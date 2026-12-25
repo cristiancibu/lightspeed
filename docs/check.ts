@@ -1,0 +1,40 @@
+// Compiles every example in the docs on web, iOS and macOS, and looks for
+// exports that have no page. Needs EXACT_ROOT, as `exact` does.
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+import { blocks, components } from "./content.ts"
+import { entry, example, exported, root } from "./source.ts"
+
+const pages = [...components, ...blocks]
+const documented = new Set(pages.flatMap(p => p.of))
+const hidden = ["BrandIcon", "BrandName"]
+const missing = exported.filter(n => !documented.has(n) && !hidden.includes(n))
+if (missing.length) throw new Error(`These have no page: ${missing.join(", ")}`)
+for (const name of documented) entry(name)
+
+const app = await Bun.file(join(root, "apps/gallery/app.json")).text()
+const folder = mkdtempSync(join(tmpdir(), "lightspeed-docs-"))
+process.on("exit", () => rmSync(folder, { recursive: true, force: true }))
+let failed = false
+const run = async (page: (typeof pages)[number]) => {
+  const dir = join(folder, page.slug)
+  mkdirSync(dir)
+  const { use, body } = example(page)
+  const lines = (page.state ? body : `view:\n${body.split("\n").map(l => "  " + l).join("\n")}`).replace(/view:\n([\s\S]*)$/, (_, view: string) =>
+    `view:\n  main:\n${view.split("\n").map(l => "  " + l).join("\n")}`)
+  writeFileSync(join(dir, "app.json"), app)
+  writeFileSync(join(dir, "app.contract"), `${use}\n\ncomponent App:\n${lines.split("\n").map(l => "  " + l).join("\n")}\n`)
+  await Bun.$`${join(root, "scripts/sync.sh")} ${dir}`.quiet()
+  for (const host of ["web", "ios", "macos"]) {
+    const out = await Bun.$`exact check ${host}`.cwd(dir).quiet().nothrow()
+    if (out.exitCode) {
+      failed = true
+      console.error(`${page.slug} on ${host}:\n${out.stdout.toString().split("\n").filter(l => /^  \S/.test(l)).slice(0, 4).join("\n")}`)
+    }
+  }
+}
+const queue = [...pages]
+await Promise.all(Array.from({ length: 6 }, async () => { for (let p; (p = queue.shift()); ) await run(p) }))
+if (failed) process.exit(1)
+console.log(`${pages.length} examples pass on web, iOS and macOS.`)

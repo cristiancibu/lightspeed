@@ -1,11 +1,18 @@
-# Lightspeed
+<picture>
+  <source srcset="assets/lightspeed-logo-white.svg" media="(prefers-color-scheme: dark)">
+  <img src="assets/lightspeed-logo-black.svg" alt="Lightspeed" width="420">
+</picture>
 
-A UI design system for [Exact](https://github.com/expo/exact), targeting web, iOS and macOS.
-
-- `packages/ui`: the library. Tokens are in `ui.forma`, components in `components/`.
-- `apps/gallery`: shows every component and holds its tests.
+A design system for [Exact](https://github.com/expo/exact), with components and blocks for web, iOS and macOS.
+It is experimental, and no app has shipped with it.
 
 ## Use
+
+You need an Exact app and [Bun](https://bun.sh). From this folder, copy Lightspeed into your app:
+
+```sh
+bun run sync ../my-app
+```
 
 ```text
 use { Button, ButtonVariant } from "@lightspeed/ui"
@@ -13,63 +20,50 @@ use { Button, ButtonVariant } from "@lightspeed/ui"
 Button(label="Save", press=save, variant=ButtonVariant.Secondary)
 ```
 
-Form controls take `bind`, which reads and writes your state:
+Run `sync` again after `bun install` in the app, which removes the copy.
 
-```text
-Input(bind=draft.email, label="Email", kind=InputKind.Email, error=problem)
-Select(bind=plan, label="Plan"):
-  option("Free", value="free")
-  option("Team", value="team")
-RadioGroup(bind=size, label="Size", options=[RadioOption(value="s", label="Small")])
+## Make it yours
+
+```sh
+bun run theme ../my-app --accent "#2563eb" --radius large --density comfortable
 ```
 
-Overlays open by `id`, and state stays with you:
+Every colour and size follows from these choices, and text stays readable in light and dark. They are kept in the
+app's `lightspeed.theme.json`, which can also set single tokens. Don't redefine `ui.` tokens in `app.forma`: that
+stops Exact 0.1.0's web preview.
 
-```text
-AlertDialog(id="confirm", title="Delete the note?", message="This can't be undone.", confirmLabel="Delete", confirm=remove, destructive=true)
-Menu(id="sort", label="Sort by", value=by, select=sort, items=[MenuItem(value="name", label="Name")])
-Tooltip(label="About seats", value="A seat is one person who can sign in.")
+## Documentation
+
+The docs have a page with a live demo, an example and the props for each component and block, and a theme builder.
+
+```sh
+bun run docs:build   # builds docs/dist
+bun run docs:serve   # shows it at http://127.0.0.1:4321/lightspeed/
 ```
 
-Call `showModal("confirm")` to open a dialog. When it sits in a route, the web build needs
-`"web_mounted_references": true` in `app.json`. Put `Toast` after the `outlet` in the app's root.
+Props come from the source, and `bun run docs:check` compiles every example on all three platforms. `BASE` sets the
+folder the site is served from. It is `/lightspeed` unless you set it, and `BASE=/` is for a domain of its own.
 
-Lists and tables take their data as records:
+## What is in it
 
-```text
-List(label="Notes", pressable=true, select=open, items=[ListItem(id="trip", title="Trip to Oslo", detail="Edited yesterday")])
-Table(label="Seats", columns=[TableColumn(key="team", label="Team"), TableColumn(key="seats", label="Seats", numeric=true)], rows=[TableRow(id="design", cells=["Design", "5"])])
-```
+- **Components:** Accordion, Alert, Alert Dialog, Aspect Ratio, Avatar, Badge, Button, Card, Checkbox, Collapsible,
+  Context Menu, Dialog, Dropdown Menu, Empty State, Form Field, Hover Card, Icon, Input, Label, Link, List, Menubar,
+  Popover, Progress, Radio Group, Select, Separator, Skeleton, Slider, Spinner, Switch, Table, Tabs, Text, Textarea,
+  Toast, Toggle, Toggle Group, Tooltip.
+- **Blocks:** sign in, sign up, verify email, forgot password and reset password forms, social connections, user menu.
 
-`Spinner` turns until you set `still`. To follow the reader's Reduce Motion setting, declare
-`type Media = { prefersReducedMotion: bool }`, read it with `resource media = exactViewport() as shape Media`
-and pass `still=media.prefersReducedMotion`. The library doesn't read it for you, because that
-stops every `exact test web` in the app (Exact 0.1.0).
-
-On iOS, a route's `header` is its navigation bar. Name the route's scroller with `navigationScroll`,
-or a large title stays put and is drawn over the next page during a swipe back. Start that scroller
-at the top of the screen: put top padding on the `header`, not on the page.
-
-```text
-column(navigationScroll="page", position="absolute", inset=0):
-  header:
-    text("Notes", role="heading", aria-level=1)
-  scroll(id="page", flex=1, min-height=0):
-    ...
-```
-
-An app overrides a token by defining it in its own `app.forma`:
-
-```text
-theme
-  ui.primary = light-dark(#1d4ed8, #93c5fd)
-```
+All of them are experimental. The list of components and blocks follows
+[React Native Reusables](https://github.com/founded-labs/react-native-reusables). The code is written for Exact.
 
 ## Develop
 
+- `packages/ui`: the library. Tokens are in `ui.forma`, the theme generator in `theme/`.
+- `apps/gallery`: shows every component and holds the tests. The docs run it for their demos.
+- `docs`: the documentation site.
+
 `bun run check` copies the library into the gallery, checks it on web, iOS and macOS, and runs the tests.
 Run `bun run sync` after editing the library while `exact dev` is running. The copy is needed because
-Exact's web build refuses sources outside the app directory.
+Exact's web build refuses sources outside the app directory. `exact` needs `EXACT_ROOT`.
 
 ## Rules the compiler enforces
 
@@ -79,6 +73,8 @@ Exact's web build refuses sources outside the app directory.
 
 - A library cannot ask which platform it runs on, and cannot give its own drawing `role="checkbox"` or `role="radio"`.
 - A `label` holds one title and one control, as plain elements. A component cannot pass its slot on to another.
+- `Input` writes its `type` out: without routes, the web build refuses one that changes.
+- `exact check macos` can pass and the app still refuse to start, as with `enterkeyhint`. Run it too.
 - On iOS a popover panel cannot sit in a route's screen, only a menu can.
 - A large title opens small when its page is only a little taller than the screen space under it (Exact 0.1.0). `min-height="100%"` on the scrolled content avoids it.
 - A timer (`task`) must be in the app's root, not in a route's screen.
@@ -89,6 +85,9 @@ Exact's web build refuses sources outside the app directory.
 - `Checkbox` and `RadioGroup` options are toggle buttons, so screen readers say "pressed" or "selected", not "checkbox" or "radio button". Arrow keys do not move between radio options; Tab does.
 - `Switch` looks like a checkbox in Chrome and Firefox, which have no switch of their own. It is announced as a switch.
 - On the web, menu items and the buttons of `AlertDialog` keep the browser's button face. With a face of their own, iOS refuses the menu items and drops the alert's buttons.
+- `Collapsible` and `Popover` need an `if` around their content: Exact lets no library hide what it is given.
+- `ContextMenu` opens on a right click or from its button. iOS reports a long press for route links only.
+- `Popover`, `HoverCard`, `UserMenu` and `Tooltip` are drawn by the library, and a press elsewhere does not close them.
 - `Tooltip` opens on a press, because phones have no hover. A mouse also gets the platform's hover tip. The bubble closes on a second press or Escape, not on a press elsewhere.
 - Plain `exact test` refuses a menu opened by a button with its own background or an icon, so the menu test runs in Chrome only: `exact test web menu.test.contract`.
 - `Switch`, `Slider` and the `Select` menu are the platform's own, and take its accent colour. So does `Progress` on macOS.
@@ -97,23 +96,3 @@ Exact's web build refuses sources outside the app directory.
 - Exact's Chrome runner cannot operate a picker or slider, or check names, focus or `disabled`, so some tests fail or are unknown there. They all pass with plain `exact test`.
 
 Type sizes are in `rem`, so text follows the reader's text-size setting.
-
-## Component status
-
-| Component | Status |
-| --- | --- |
-| Text, Heading | Experimental |
-| Icon | Experimental |
-| Button | Experimental |
-| Card | Experimental |
-| Badge | Experimental |
-| Link | Experimental |
-| Input, Textarea, Select, Form Field | Experimental |
-| Switch, Checkbox, Radio Group, Slider | Experimental |
-| Dialog, Alert Dialog | Experimental |
-| Menu, Tabs | Experimental |
-| Toast, Tooltip | Experimental |
-| List, Table | Experimental |
-| Progress, Spinner, Empty State | Experimental |
-
-Planned, experimental, implemented, then production-ready once tested on every target platform.

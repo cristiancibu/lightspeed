@@ -1,0 +1,218 @@
+// Builds the documentation site into docs/dist: plain HTML, with the gallery
+// inside it for the live demos. BASE is the folder it is served from.
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { dirname, join } from "node:path"
+import { choices } from "../packages/ui/theme/theme.ts"
+import { blocks, components, type Page } from "./content.ts"
+import { entry, example, root } from "./source.ts"
+
+const base = (process.env.BASE ?? "/lightspeed").replace(/\/$/, "")
+const dist = join(import.meta.dir, "dist")
+const escape = (s: string) => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!)
+/** Text with `code` in it. */
+const prose = (s: string) => escape(s).replace(/`([^`]+)`/g, "<code>$1</code>")
+const href = (path: string) => `${base}/${path}`
+
+// Colours for Contract code: strings, comments, keywords, names and numbers.
+const paint = (code: string) =>
+  escape(code).replace(/(\/\/[^\n]*)|(&quot;.*?&quot;|`[^`]*`)|\b(use|from|component|state|action|view|if|else|for|in|type|resource|provide|inject|task|when|every|as|shape|true|false)\b|\b([A-Z]\w*)\b|\b(\d+)\b/g,
+    (all, comment, text, word, name, number) => {
+      const kind = comment ? "c" : text ? "s" : word ? "k" : name ? "n" : number ? "d" : ""
+      return `<i class="${kind}">${all}</i>`
+    })
+const code = (text: string, plain = false) => `<div class="code"><button type="button" class="copy">Copy</button><pre tabindex="0"><code>${plain ? escape(text) : paint(text)}</code></pre></div>`
+
+const groups: [string, { path: string; title: string }[]][] = [
+  ["Start", [{ path: "installation", title: "Installation" }, { path: "customization", title: "Customization" }, { path: "guide", title: "Good to know" }]],
+  ["Components", components.map(p => ({ path: `components/${p.slug}`, title: p.title }))],
+  ["Blocks", blocks.map(p => ({ path: `blocks/${p.slug}`, title: p.title }))],
+]
+const order = groups.flatMap(([, links]) => links)
+
+const nav = (path: string) => groups.map(([title, links]) =>
+  `<section><h2>${title}</h2>${links.map(l => `<a href="${href(l.path)}"${l.path === path ? ' aria-current="page"' : ""}>${escape(l.title)}</a>`).join("")}</section>`).join("")
+
+const logo = (name: string, alt: string) =>
+  `<picture><source srcset="${href(`assets/lightspeed-${name}-white.svg`)}" media="(prefers-color-scheme: dark)"><img src="${href(`assets/lightspeed-${name}-black.svg`)}" alt="${alt}"></picture>`
+
+const frame = (path: string, title: string, summary: string, main: string, kind = "") => `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escape(path ? `${title} · Lightspeed` : "Lightspeed, a design system for Exact")}</title>
+<meta name="description" content="${escape(summary.replace(/`/g, ""))}">
+<link rel="icon" type="image/svg+xml" href="${href("assets/lightspeed-bolt-black.svg")}" media="(prefers-color-scheme: light)">
+<link rel="icon" type="image/svg+xml" href="${href("assets/lightspeed-bolt-white.svg")}" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="${href("style.css")}">
+</head>
+<body class="${kind}">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top"><a class="logo" href="${href("")}">${logo("logo", "Lightspeed")}</a>
+<nav aria-label="Sections"><a href="${href("installation")}">Docs</a><a href="${href("components/accordion")}">Components</a><a href="${href("blocks/sign-in-form")}">Blocks</a></nav></header>
+${kind === "home" ? main : `<div class="shell"><details class="side" open><summary>All pages</summary><label class="find">Find a page<input id="find" type="search" autocomplete="off"></label><nav aria-label="Pages">${nav(path)}<p class="none" hidden>No page has that name.</p></nav></details><main id="main">${main}${steps(path)}</main></div>`}
+<footer><p>Lightspeed is experimental, like Exact itself. Icons are from <a href="https://lucide.dev">Lucide</a>.</p></footer>
+<script type="module" src="${href("site.js")}"></script>
+</body>
+</html>
+`
+const steps = (path: string) => {
+  const at = order.findIndex(l => l.path === path)
+  const link = (l: { path: string; title: string } | undefined, word: string) => (l ? `<a class="${word}" href="${href(l.path)}"><span>${word === "next" ? "Next" : "Previous"}</span>${escape(l.title)}</a>` : "<span></span>")
+  return at < 0 ? "" : `<nav class="steps" aria-label="Next and previous">${link(order[at - 1], "previous")}${link(order[at + 1], "next")}</nav>`
+}
+
+const demo = (route: string, title: string, height = 440) =>
+  `<iframe class="demo" src="${href(`demo/${route}`)}" title="${escape(title)}, running" height="${height}"></iframe>`
+
+const propsTable = (name: string) => {
+  const e = entry(name)
+  if (e.kind === "enum") return `<h3 id="${name}">${name}</h3><p>${e.values.map(v => `<code>${name}.${v}</code>`).join(" ")}</p>`
+  const rows = e.props.map(p => `<tr><th scope="row"><code>${p.name}</code></th><td><code>${escape(p.type)}</code></td><td>${p.fallback ? `<code>${escape(p.fallback)}</code>` : "Required"}</td></tr>`)
+    .map((r, i) => (e.props[i].type === "sizing?" ? r.replace("Required", "None") : r))
+  const extra = [e.slot ? "Takes content: indent it under the call." : "", e.bind ? `Takes <code>bind</code>, in place of <code>${e.bind}</code> and its action.` : ""].filter(Boolean).join(" ")
+  return `<h3 id="${name}">${name}</h3>${extra ? `<p>${extra}</p>` : ""}${rows.length ? `<div class="wide" tabindex="0" role="region" aria-label="${name}"><table><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>` : ""}`
+}
+
+const pageOf = (p: Page, tall: boolean) => {
+  const { use, body } = example(p)
+  return `<h1>${escape(p.title)}</h1><p class="lead">${prose(p.summary)}</p>
+${p.demo ? demo(p.demo, p.title, tall ? 640 : 380) : ""}
+<h2 id="use">Use</h2>${code(`${use}\n\n${body}`)}
+${p.notes ? `<h2 id="notes">Good to know</h2><ul>${p.notes.map(n => `<li>${prose(n)}</li>`).join("")}</ul>` : ""}
+<h2 id="props">Props</h2>${p.of.map(propsTable).join("")}`
+}
+
+const install = `git clone https://github.com/cristiancibu/lightspeed.git
+cd lightspeed
+bun run sync ../my-app`
+
+const home = `<main id="main">
+<section class="hero"><img class="bolt" src="${href("assets/lightspeed-bolt-white.svg")}" alt=""><div><h1>One set of components for web, iOS and macOS</h1>
+<p>Lightspeed is a design system for Exact, Expo's new framework. It looks like your brand, and uses each platform's own switches, menus and alerts.</p>
+<p class="go"><a class="button" href="${href("installation")}">Get started</a><a class="button quiet" href="${href("components/accordion")}">See the components</a></p></div></section>
+<section class="show"><div><h2>Real components, running here</h2><p>This sign-in form is the same Contract code that runs on an iPhone and a Mac. Press Continue with the fields empty to see it check them.</p>${code(`SignInForm(
+  submit=signIn, forgot=forgot,
+  signUp=signUp, social=social
+)`)}</div>${demo("sign-in", "Sign in form", 680)}</section>
+<section class="facts"><div><h2>${components.length} components</h2><p>From buttons and fields to tables, tabs and menus, in light and dark.</p></div><div><h2>${blocks.length} blocks</h2><p>Sign in, sign up, reset a password, verify an email, and the account menu.</p></div><div><h2>Your look</h2><p>Choose an accent, corners and density. <a href="${href("customization")}">Try it</a> and copy the command.</p></div></section></main>`
+
+const installation = `<h1>Installation</h1><p class="lead">Lightspeed runs in apps made with Exact. It isn't on npm yet, so you copy it into your app.</p>
+<h2 id="need">What you need</h2><ul><li>An <a href="https://github.com/expo/exact">Exact</a> app. Its folder has an <code>app.contract</code>.</li><li><a href="https://bun.sh">Bun</a>.</li></ul>
+<h2 id="copy">Copy it into your app</h2>${code(install, true)}<p>This puts Lightspeed in your app's <code>node_modules</code>. Run the last line again after <code>bun install</code>, which removes it, and to get a newer version.</p>
+<h2 id="first">Use a component</h2>${code(`use { Button, Heading } from "@lightspeed/ui"
+
+component App:
+  state count = 0
+  action add:
+    count = count + 1
+  view:
+    main:
+      Heading(value=\`Pressed \${count} times\`)
+      Button(label="Press me", press=add)`)}
+<h2 id="next">Next</h2><p>Give it <a href="${href("customization")}">your own look</a>, or start from a <a href="${href("blocks/sign-in-form")}">block</a>.</p>`
+
+const radios = (name: "neutral" | "radius" | "density", title: string, start: string) =>
+  `<fieldset><legend>${title}</legend>${choices[name].map(v => `<label><input type="radio" name="${name}" value="${v}"${v === start ? " checked" : ""}><span>${v[0].toUpperCase()}${v.slice(1)}</span></label>`).join("")}</fieldset>`
+const customization = `<h1>Customization</h1><p class="lead">Make a few choices, and Lightspeed works out every colour and size from them. It keeps text readable in light and dark.</p>
+<form id="builder" class="builder"><div class="picks"><label class="hex">Accent<span><input type="color" id="swatch" value="#2563eb" aria-label="Pick the accent"><input id="accent" value="#2563eb" spellcheck="false" autocomplete="off" aria-describedby="wrong"></span></label><p id="wrong" role="alert"></p>
+${radios("neutral", "Greys", "zinc")}${radios("radius", "Corners", "medium")}${radios("density", "Density", "default")}</div>
+<div id="preview" class="preview" aria-label="Preview" role="group"></div></form>
+<p id="ratio" role="status"></p>
+<h2 id="apply">Apply it</h2><p>Run this in the <code>lightspeed</code> folder, with the path to your app:</p><div id="command">${code("bun run theme ../my-app --accent #2563eb", true)}</div>
+<p>Your choices are kept in the app's <code>lightspeed.theme.json</code>, so <code>bun run sync ../my-app</code> puts them back each time. Commit that file. <code>--reset</code> goes back to Lightspeed's own look.</p>
+<h2 id="tokens">Change a single value</h2><p>Add <code>tokens</code> to <code>lightspeed.theme.json</code>, then run <code>bun run theme ../my-app</code>. A size is one value. A colour is two, for light and dark.</p>
+${code(`{
+  "accent": "#2563eb",
+  "radius": "large",
+  "tokens": {
+    "ui.radius-card": "20px",
+    "ui.danger": ["#be123c", "#fb7185"]
+  }
+}`, true)}<p>The command stops if a change makes text hard to read, and says which pair is at fault. The names are in the table below.</p>
+<p>Don't redefine <code>ui.</code> tokens in your <code>app.forma</code>. It builds for release, but Exact 0.1.0's web preview stops with "corrupt table". Tokens of your own are fine there.</p>
+<h2 id="one">Size one component</h2><p>Components with a <code>style</code> prop take a size from the place that uses them.</p>${code(`style Wide:
+  width="100%"
+  max-width="24rem"
+
+component App:
+  view:
+    main:
+      Button(label="Continue", style=[Wide])`)}
+<h2 id="scheme">Light and dark</h2><p>Lightspeed follows the system. To let people choose, call <code>setScheme("light")</code>, <code>setScheme("dark")</code> or <code>setScheme("system")</code> in an action.</p>
+<h2 id="font">Typeface</h2><p>Components use the font around them. Set <code>font-family</code> on your app's root.</p>
+<h2 id="all">Every token</h2>TOKENS`
+
+const guide = `<h1>Good to know</h1><p class="lead">What Exact asks of an app that uses Lightspeed, and what isn't finished.</p>
+<h2 id="status">Status</h2><p>Everything here is experimental. It is tested on the web, on an iPhone simulator and on macOS, but no app has shipped with it. Exact is at version 0.1.0 and still changes.</p>
+<h2 id="state">State stays with you</h2><p>Controls don't keep their own value. Give them your state with <code>bind</code>, which reads it and writes it.</p>${code(`Input(bind=draft.email, label="Email", kind=InputKind.Email)`)}
+<h2 id="titles">Page titles on iOS</h2><p>On iOS a route's <code>header</code> is its navigation bar. Name the route's scroller with <code>navigationScroll</code>, or a large title is drawn over the next page during a swipe back. Start the scroller at the top of the screen, and put top padding on the <code>header</code>.</p>${code(`column(navigationScroll="page", position="absolute", inset=0):
+  header:
+    text("Notes", role="heading", aria-level=1)
+  scroll(id="page", flex=1, min-height=0):
+    column(min-height="100%"):
+      Text(value="Your notes")`)}
+<h2 id="timers">Timers</h2><p>A <code>task</code> must be in the app's root, not in a route's screen. That goes for Toast and for the countdown of the verify email form.</p>
+<h2 id="testing">Testing</h2><p>Give a component a <code>testId</code> to find it with <code>exact test</code>. Rows and options add their own id to it, such as <code>notes-trip</code>. Exact's Chrome runner can't use a picker or a slider yet, or read names, focus or <code>disabled</code>. Plain <code>exact test</code> can.</p>
+<h2 id="check">Check, then run</h2><p><code>exact check</code> doesn't find everything. An app can pass it on macOS and then refuse to start, so also run it on each platform.</p>
+<h2 id="from">Coming from React Native Reusables</h2><p>Lightspeed has the same components and account blocks, written for Exact. Dropdown Menu is <code>Menu</code> here, and a component's parts are props or records, not components of their own.</p>`
+
+// Everything is built in a folder of its own first, so a failed build leaves the last site alone.
+const work = mkdtempSync(join(tmpdir(), "lightspeed-site-"))
+process.on("exit", () => rmSync(work, { recursive: true, force: true }))
+const out = join(work, "site")
+const write = (path: string, text: string) => {
+  mkdirSync(dirname(join(out, path)), { recursive: true })
+  writeFileSync(join(out, path), text)
+}
+const tokens = [...(await Bun.file(join(root, "packages/ui/ui.forma")).text()).matchAll(/^  (ui\.\S+) = (light-dark\((\S+), (\S+)\)|\S+)/gm)]
+  .filter(t => !t[1].includes("google"))
+const swatch = (c: string) => `<span class="swatch" style="background:${c}"></span><code>${c}</code>`
+const tokenTable = `<div class="wide" tabindex="0" role="region" aria-label="Tokens"><table><thead><tr><th scope="col">Name</th><th scope="col">Light</th><th scope="col">Dark</th></tr></thead><tbody>${tokens
+  .map(t => `<tr><th scope="row"><code>${t[1]}</code></th>${t[3] ? `<td>${swatch(t[3])}</td><td>${swatch(t[4])}</td>` : `<td colspan="2"><code>${t[2]}</code></td>`}</tr>`).join("")}</tbody></table></div>`
+
+write("index.html", frame("", "Lightspeed", "A design system for Exact: components and blocks for web, iOS and macOS.", home, "home"))
+write("installation.html", frame("installation", "Installation", "How to add Lightspeed to an Exact app.", installation))
+write("customization.html", frame("customization", "Customization", "Choose an accent, corners and density, and copy the command.", customization.replace("TOKENS", tokenTable)))
+write("guide.html", frame("guide", "Good to know", "What Exact asks of an app that uses Lightspeed.", guide))
+for (const p of components) write(`components/${p.slug}.html`, frame(`components/${p.slug}`, p.title, p.summary, pageOf(p, false)))
+for (const p of blocks) write(`blocks/${p.slug}.html`, frame(`blocks/${p.slug}`, p.title, p.summary, pageOf(p, true)))
+write("404.html", frame("404", "Not found", "There is no page here.", `<h1>Not found</h1><p class="lead">There is no page here.</p>`))
+write(".nojekyll", "")
+cpSync(join(root, "assets"), join(out, "assets"), { recursive: true })
+cpSync(join(import.meta.dir, "style.css"), join(out, "style.css"))
+const client = await Bun.build({ entrypoints: [join(import.meta.dir, "site.ts")], minify: true })
+write("site.js", await client.outputs[0].text())
+
+// The gallery, with the site's folder in its routes: Exact has no setting for one.
+await Bun.$`${join(root, "scripts/sync.sh")}`.quiet()
+const app = join(work, "gallery")
+mkdirSync(app)
+for (const name of ["app.json", "package.json", "node_modules"]) cpSync(join(root, "apps/gallery", name), join(app, name), { recursive: true })
+const place = `${base}/demo`
+const source = (await Bun.file(join(root, "apps/gallery/app.contract")).text())
+  .replace(/"(\/[a-z-]*)" render/g, (_, r) => `"${place}${r === "/" ? "" : r}" render`)
+  .replace(/href="(\/[a-z-]+)"/g, `href="${place}$1"`)
+writeFileSync(join(app, "app.contract"), source)
+const built = await Bun.$`exact build web --release --out ${join(work, "demo")}`.cwd(app).quiet().nothrow()
+if (built.exitCode) throw new Error(`The gallery didn't build:\n${built.stdout}${built.stderr}`)
+cpSync(join(work, "demo", place), join(out, "demo"), { recursive: true })
+// `/demo/button` is served from button.html without a slash at the end, which the gallery's router needs.
+for (const name of readdirSync(join(out, "demo"))) {
+  const page = join(out, "demo", name, "index.html")
+  if (existsSync(page)) {
+    renameSync(page, join(out, "demo", `${name}.html`))
+    rmSync(join(out, "demo", name), { recursive: true })
+  }
+}
+// Every link inside the site must lead somewhere.
+const pages = [...new Bun.Glob("**/*.html").scanSync(out)].filter(f => !f.startsWith("demo/"))
+for (const page of pages)
+  for (const [, link] of (await Bun.file(join(out, page)).text()).matchAll(/(?:href|src|srcset)="(\/[^"#]*)/g)) {
+    const file = link.slice(base.length + 1)
+    if (!link.startsWith(`${base}/`) || !(file === "" || existsSync(join(out, file)) || existsSync(join(out, `${file}.html`)))) throw new Error(`${page} links to ${link}, which isn't there.`)
+  }
+rmSync(dist, { recursive: true, force: true })
+cpSync(out, dist, { recursive: true })
+console.log(`Built ${pages.length} pages into docs/dist, for ${base || "/"}.`)
