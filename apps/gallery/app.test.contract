@@ -1,4 +1,5 @@
 test "every enabled variant presses":
+  at "/button"
   expect text "count" == "Pressed 0 times"
   tap "primary"
   tap "secondary"
@@ -8,6 +9,17 @@ test "every enabled variant presses":
   expect text "count" == "Pressed 0 times"
 
 test "a disabled button is disabled and keeps its name":
+  at "/button"
   expect disabled "disabled"
   expect name "disabled" == "Disabled"
   expect enabled "primary"
+
+test "headings and badges show their words":
+  at "/badge"
+  expect text "title" == "Lightspeed"
+  expect text "badge-neutral" == "Neutral"
+
+test "a button inside a card presses":
+  at "/card"
+  tap "manage"
+  expect text "card-count" == "Card button pressed, total 1"

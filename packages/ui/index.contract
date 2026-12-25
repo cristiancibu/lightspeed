@@ -1,2 +1,6 @@
 // The public surface of @lightspeed/ui.
+use { Badge, BadgeTone } from "./components/badge.contract"
 use { Button, ButtonVariant, ButtonSize } from "./components/button.contract"
+use { Card } from "./components/card.contract"
+use { Icon, IconName } from "./components/icon.contract"
+use { Text, TextSize, TextTone, Heading } from "./components/typography.contract"

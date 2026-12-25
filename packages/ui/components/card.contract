@@ -1,0 +1,10 @@
+// A bordered surface that groups related content.
+component Card(testId: string = "", style: sizing?):
+  slot
+  view:
+    column(
+      testId=testId, style=[style], box-sizing="border-box", gap="ui.space-md", padding="ui.space-md",
+      background-color="ui.surface", color="ui.text", border-radius="ui.radius-card",
+      border-width=1, border-style="solid", border-color="ui.border"
+    ):
+      children

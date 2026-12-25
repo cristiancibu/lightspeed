@@ -30,11 +30,21 @@ Exact's web build refuses sources outside the app directory.
 
 - Library spacing, corners and colours are tokens, not literals.
 - `:hover`, `:active` and `:focus-visible` colours are fixed at build time, so each variant is its own branch.
+- `Icon` takes a literal `name`: iOS and macOS settle its shapes at build time.
+
+Type sizes are in `rem`, so text follows the reader's text-size setting.
 
 ## Component status
 
 | Component | Status |
 | --- | --- |
+| Text, Heading | Experimental |
+| Icon | Experimental |
 | Button | Experimental |
+| Card | Experimental |
+| Badge | Experimental |
+| Input, Textarea, Checkbox, Radio Group, Switch, Select, Slider, Form Field | Planned |
+| Dialog, Menu, Tabs, Toast, Tooltip | Planned |
+| List, Table, Progress, Empty State | Planned |
 
 Planned, experimental, implemented, then production-ready once tested on every target platform.

@@ -55,24 +55,25 @@ style ButtonMetrics(size: ButtonSize):
   padding-right=(size == ButtonSize.Small ? "ui.inset-sm" : size == ButtonSize.Medium ? "ui.inset-md" : "ui.inset-lg")
 
 // Each variant is its own branch: a host applies `:hover` by itself, so the
-// state's colours must be fixed at build time. The column takes the caller's size.
+// state's colours must be fixed at build time. These are `if`s because a `match`
+// here fails with "derive owner is outside its lexical scope" once
+// routes share it. The column takes the caller's size.
 component Button(label: string, press: action() = noop, variant: ButtonVariant = ButtonVariant.Primary, size: ButtonSize = ButtonSize.Medium, disabled: bool = false, testId: string = "", style: sizing?):
   view:
     column(style=[style]):
-      match variant:
-        case Primary:
-          button(press=press, disabled=disabled, testId=testId, style=[ButtonPrimary, ButtonMetrics(size)]):
-            ButtonLabel(label=label, size=size)
-        case Secondary:
-          button(press=press, disabled=disabled, testId=testId, style=[ButtonSecondary, ButtonMetrics(size)]):
-            ButtonLabel(label=label, size=size)
-        case Outline:
-          button(press=press, disabled=disabled, testId=testId, style=[ButtonOutline, ButtonMetrics(size)]):
-            ButtonLabel(label=label, size=size)
-        case Danger:
-          button(press=press, disabled=disabled, testId=testId, style=[ButtonDanger, ButtonMetrics(size)]):
-            ButtonLabel(label=label, size=size)
+      if variant == ButtonVariant.Primary:
+        button(press=press, disabled=disabled, testId=testId, style=[ButtonPrimary, ButtonMetrics(size)]):
+          ButtonLabel(label=label, size=size)
+      elif variant == ButtonVariant.Secondary:
+        button(press=press, disabled=disabled, testId=testId, style=[ButtonSecondary, ButtonMetrics(size)]):
+          ButtonLabel(label=label, size=size)
+      elif variant == ButtonVariant.Outline:
+        button(press=press, disabled=disabled, testId=testId, style=[ButtonOutline, ButtonMetrics(size)]):
+          ButtonLabel(label=label, size=size)
+      else:
+        button(press=press, disabled=disabled, testId=testId, style=[ButtonDanger, ButtonMetrics(size)]):
+          ButtonLabel(label=label, size=size)
 
 component ButtonLabel(label: string, size: ButtonSize):
   view:
-    text(label, font-size=(size == ButtonSize.Small ? 14 : size == ButtonSize.Medium ? 15 : 17), font-weight=600)
+    text(label, font-size=(size == ButtonSize.Small ? "0.875rem" : size == ButtonSize.Medium ? "0.9375rem" : "1.0625rem"), font-weight=600)

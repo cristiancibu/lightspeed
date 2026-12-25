@@ -1,10 +1,20 @@
-use { Button, ButtonVariant, ButtonSize } from "@lightspeed/ui"
+use { Badge, BadgeTone, Button, ButtonVariant, ButtonSize, Card, Heading, Icon, IconName, Text, TextSize, TextTone } from "@lightspeed/ui"
 
 routes nav:
-  home "/" render=build
+  home "/" render=build Overview
+  button "/button" render=build ButtonSection
+  text "/text" render=build TextSection
+  icon "/icon" render=build IconSection
+  badge "/badge" render=build BadgeSection
+  card "/card" render=build CardSection
+  notfound render=build NotFound
 
 component App:
   state count = 0
+  provide:
+    count = count
+    add = add
+    reset = reset
   action add:
     count = count + 1
   action reset:
@@ -14,10 +24,41 @@ component App:
   action dark:
     setScheme("dark")
   view:
-    main(padding=24, gap=24, display="flex", flex-direction="column"):
-      h1("Button")
-      text(`Pressed ${count} ${count == 1 ? "time" : "times"}`, testId="count")
-      column(gap=12, align-items="flex-start"):
+    scroll(width="100%", height="100%", background-color="ui.background", color="ui.text"):
+      main(padding=24, gap=32, display="flex", flex-direction="column"):
+        column(gap=12):
+          Heading(value="Lightspeed", level=1, testId="title")
+          Text(value="Every component, in every variant.", tone=TextTone.Muted)
+          row(gap=12):
+            Button(label="Light", press=light, variant=ButtonVariant.Outline, size=ButtonSize.Small, testId="light")
+            Button(label="Dark", press=dark, variant=ButtonVariant.Outline, size=ButtonSize.Small, testId="dark")
+        nav(aria-label="Components", display="flex", flex-direction="row", flex-wrap="wrap", gap=16):
+          link(href="/button", testId="nav-button", color="ui.text"):
+            text("Button", font-size="1rem")
+          link(href="/text", testId="nav-text", color="ui.text"):
+            text("Text", font-size="1rem")
+          link(href="/icon", testId="nav-icon", color="ui.text"):
+            text("Icon", font-size="1rem")
+          link(href="/badge", testId="nav-badge", color="ui.text"):
+            text("Badge", font-size="1rem")
+          link(href="/card", testId="nav-card", color="ui.text"):
+            text("Card", font-size="1rem")
+        outlet
+
+component Overview:
+  view:
+    Text(value="Choose a component above.")
+
+component ButtonSection:
+  inject:
+    count: number
+    add: action
+    reset: action
+  view:
+    column(gap=12):
+      Heading(value="Button")
+      Text(value=`Pressed ${count} ${count == 1 ? "time" : "times"}`, testId="count")
+      row(gap=12, flex-wrap="wrap"):
         Button(label="Primary", press=add, testId="primary")
         Button(label="Secondary", press=add, variant=ButtonVariant.Secondary, testId="secondary")
         Button(label="Outline", press=add, variant=ButtonVariant.Outline, testId="outline")
@@ -27,6 +68,59 @@ component App:
         Button(label="Small", press=add, size=ButtonSize.Small, testId="small")
         Button(label="Medium", press=add, testId="medium")
         Button(label="Large", press=add, size=ButtonSize.Large, testId="large")
-      row(gap=12):
-        Button(label="Light", press=light, variant=ButtonVariant.Outline, testId="light")
-        Button(label="Dark", press=dark, variant=ButtonVariant.Outline, testId="dark")
+
+component TextSection:
+  view:
+    column(gap=8):
+      Heading(value="Text")
+      Heading(value="Heading, level 3", level=3)
+      Text(value="Lead text introduces a page.", size=TextSize.Lead)
+      Text(value="Body text is the default.")
+      Text(value="Strong body text.", strong=true)
+      Text(value="Small muted text.", size=TextSize.Small, tone=TextTone.Muted)
+      Text(value="Danger text.", tone=TextTone.Danger)
+
+component IconSection:
+  view:
+    column(gap=12):
+      Heading(value="Icon")
+      row(gap=16, flex-wrap="wrap"):
+        Icon(name=IconName.Check, label="Check")
+        Icon(name=IconName.Close, label="Close")
+        Icon(name=IconName.Plus, label="Plus")
+        Icon(name=IconName.Minus, label="Minus")
+        Icon(name=IconName.Search, label="Search")
+        Icon(name=IconName.ChevronDown, label="Chevron down")
+        Icon(name=IconName.ChevronRight, label="Chevron right")
+        Icon(name=IconName.ArrowLeft, label="Arrow left")
+        Icon(name=IconName.ArrowRight, label="Arrow right")
+        Icon(name=IconName.Info, label="Info")
+
+component BadgeSection:
+  view:
+    column(gap=12):
+      Heading(value="Badge")
+      row(gap=8, flex-wrap="wrap"):
+        Badge(label="Neutral", testId="badge-neutral")
+        Badge(label="Success", tone=BadgeTone.Success)
+        Badge(label="Warning", tone=BadgeTone.Warning)
+        Badge(label="Danger", tone=BadgeTone.Danger)
+
+component CardSection:
+  inject:
+    count: number
+    add: action
+  view:
+    column(gap=12):
+      Heading(value="Card")
+      Card(testId="card"):
+        row(gap=8, align-items="center", justify-content="space-between"):
+          Heading(value="Team plan", level=3)
+          Badge(label="Active", tone=BadgeTone.Success)
+        Text(value="Five seats, renews on 1 March.", tone=TextTone.Muted)
+        Button(label="Manage plan", press=add, variant=ButtonVariant.Secondary, testId="manage")
+      Text(value=`Card button pressed, total ${count}`, size=TextSize.Small, tone=TextTone.Muted, testId="card-count")
+
+component NotFound:
+  view:
+    Text(value="There is no page here.")

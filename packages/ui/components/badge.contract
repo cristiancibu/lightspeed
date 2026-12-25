@@ -1,0 +1,14 @@
+// A short status label. The words carry the meaning; colour only supports it.
+enum BadgeTone = Neutral | Success | Warning | Danger
+
+style BadgeFill(tone: BadgeTone):
+  background-color=(tone == BadgeTone.Neutral ? "ui.secondary" : tone == BadgeTone.Success ? "ui.success-soft" : tone == BadgeTone.Warning ? "ui.warning-soft" : "ui.danger-soft")
+  color=(tone == BadgeTone.Neutral ? "ui.on-secondary" : tone == BadgeTone.Success ? "ui.on-success-soft" : tone == BadgeTone.Warning ? "ui.on-warning-soft" : "ui.on-danger-soft")
+
+component Badge(label: string, tone: BadgeTone = BadgeTone.Neutral, testId: string = ""):
+  view:
+    text(
+      label, testId=testId, style=[BadgeFill(tone)], font-size="0.8125rem", font-weight=600, line-height=1.4,
+      padding-left="ui.space-sm", padding-right="ui.space-sm", padding-top="ui.space-xs", padding-bottom="ui.space-xs",
+      border-radius="ui.radius-badge"
+    )

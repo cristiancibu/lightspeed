@@ -1,0 +1,28 @@
+// Sizes are in rem, so text follows the reader's text-size setting.
+enum TextSize = Small | Body | Lead
+enum TextTone = Default | Muted | Danger
+
+style HeadingBase:
+  margin=0
+  color="ui.text"
+  font-weight=700
+
+component Text(value: string, size: TextSize = TextSize.Body, tone: TextTone = TextTone.Default, strong: bool = false, testId: string = "", style: sizing?):
+  view:
+    text(
+      value, testId=testId, style=[style],
+      font-size=(size == TextSize.Small ? "0.875rem" : size == TextSize.Body ? "1rem" : "1.125rem"),
+      line-height=1.5,
+      font-weight=(strong ? 600 : 400),
+      color=(tone == TextTone.Default ? "ui.text" : tone == TextTone.Muted ? "ui.text-muted" : "ui.text-danger")
+    )
+
+// `level` is the place in the page's outline, 1 to 3.
+component Heading(value: string, level: number = 2, testId: string = ""):
+  view:
+    if level <= 1:
+      h1(value, testId=testId, class=HeadingBase, font-size="1.875rem", line-height=1.2)
+    elif level == 2:
+      h2(value, testId=testId, class=HeadingBase, font-size="1.375rem", line-height=1.3)
+    else:
+      h3(value, testId=testId, class=HeadingBase, font-size="1.125rem", line-height=1.4)

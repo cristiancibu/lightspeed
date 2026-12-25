@@ -1,6 +1,13 @@
 forma ui
 
 theme
+  // Grounds and the text on them.
+  ui.background = light-dark(#ffffff, #0f0f11)
+  ui.surface = light-dark(#ffffff, #18181b)
+  ui.text = light-dark(#18181b, #fafafa)  pair=ui.background
+  ui.text-muted = light-dark(#63636b, #a1a1aa)  pair=ui.surface
+  ui.text-danger = light-dark(#b91c1c, #fca5a5)  pair=ui.surface
+
   // Fills, each with the ink that sits on it.
   ui.primary = light-dark(#18181b, #fafafa)
   ui.primary-hover = light-dark(#2f2f35, #e4e4e7)
@@ -12,11 +19,27 @@ theme
   ui.danger-hover = light-dark(#a71919, #fca5a5)
   ui.on-danger = light-dark(#ffffff, #18181b)  pair=ui.danger
 
+  // Soft fills for status.
+  ui.success-soft = light-dark(#dcfce7, #14352a)
+  ui.on-success-soft = light-dark(#166534, #86efac)  pair=ui.success-soft
+  ui.warning-soft = light-dark(#fef3c7, #3b2a0c)
+  ui.on-warning-soft = light-dark(#854d0e, #fcd34d)  pair=ui.warning-soft
+  ui.danger-soft = light-dark(#fee2e2, #451a1a)
+  ui.on-danger-soft = light-dark(#991b1b, #fca5a5)  pair=ui.danger-soft
+
   // Lines.
   ui.border = light-dark(#d4d4d8, #3f3f46)
 
   // Corners.
   ui.radius-control = 8px
+  ui.radius-card = 12px
+  ui.radius-badge = 6px
+
+  // Space between and inside things.
+  ui.space-xs = 4px
+  ui.space-sm = 8px
+  ui.space-md = 16px
+  ui.space-lg = 24px
 
   // Horizontal insets of a control, by size.
   ui.inset-sm = 12px
