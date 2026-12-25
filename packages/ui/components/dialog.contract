@@ -28,5 +28,5 @@ component Dialog(id: string, title: string, closeLabel: string = "Close", closed
       column(gap="ui.space-md", box-sizing="border-box", padding="ui.space-lg", border-radius="ui.radius-card", background-color="ui.surface", color="ui.text"):
         Heading(value=title, level=2)
         children
-        button(commandfor=id, command="close", testId=`${id}-close`, appearance="none", min-height=44, border-radius="ui.radius-control", background-color="ui.secondary", color="ui.on-secondary", style=[DialogFocus]):
+        button(commandfor=id, command="close", testId=`${id}-close`, appearance="none", min-height="ui.control-md", border-radius="ui.radius-control", background-color="ui.secondary", color="ui.on-secondary", style=[DialogFocus]):
           text(closeLabel, font-size="0.9375rem", font-weight=600)

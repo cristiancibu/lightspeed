@@ -9,3 +9,5 @@ exact test
 exact test forms.test.contract
 exact test overlays.test.contract
 exact test data.test.contract
+exact test more.test.contract
+exact test blocks.test.contract

@@ -27,6 +27,12 @@ theme
   ui.danger-soft = light-dark(#fee2e2, #451a1a)
   ui.on-danger-soft = light-dark(#991b1b, #fca5a5)  pair=ui.danger-soft
 
+  // Google's mark keeps its own colours.
+  ui.brand-google-red = #ea4335  scheme=fixed
+  ui.brand-google-blue = #4285f4  scheme=fixed
+  ui.brand-google-yellow = #fbbc05  scheme=fixed
+  ui.brand-google-green = #34a853  scheme=fixed
+
   // Lines.
   ui.border = light-dark(#d4d4d8, #3f3f46)
   // The edge of a field, box or radio: 3:1 against its ground, so it can be found.
@@ -39,6 +45,11 @@ theme
   ui.radius-badge = 6px
   ui.radius-check = 5px
   ui.radius-round = 999px
+
+  // Height of a control, by size. Phones need at least 44px to press well.
+  ui.control-sm = 36px
+  ui.control-md = 44px
+  ui.control-lg = 52px
 
   // Space between and inside things.
   ui.space-xs = 4px

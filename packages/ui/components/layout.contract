@@ -1,0 +1,34 @@
+// A line between things. With a `label`, such as "or", the words sit in it.
+component Separator(vertical: bool = false, label: string = ""):
+  view:
+    if vertical:
+      box(role="separator", aria-orientation="vertical", width=1, align-self="stretch", flex-shrink=0, background-color="ui.border")
+    elif label != "":
+      row(align-items="center", gap="ui.space-md"):
+        box(aria-hidden=true, height=1, flex=1, background-color="ui.border")
+        text(label, font-size="0.875rem", line-height=1.4, color="ui.text-muted")
+        box(aria-hidden=true, height=1, flex=1, background-color="ui.border")
+    else:
+      box(role="separator", height=1, align-self="stretch", flex-shrink=0, background-color="ui.border")
+
+// Keeps its content in one shape at any width. `ratio` is written as in CSS.
+component AspectRatio(ratio: string = "16 / 9", testId: string = "", style: sizing?):
+  slot
+  view:
+    column(style=[style], testId=testId, aspect-ratio=ratio, overflow="hidden", border-radius="ui.radius-card", background-color="ui.secondary", color="ui.on-secondary"):
+      children
+
+keyframes pulse:
+  50% opacity=0.5
+
+// A grey shape in the place of content that is loading. Screen readers skip it,
+// so say that something is loading with a Spinner or a status text. Set `still`
+// for readers who ask for less motion.
+component Skeleton(round: bool = false, still: bool = false, testId: string = "", style: sizing?):
+  view:
+    box(aria-hidden=true, testId=testId, style=[style], min-height=16, border-radius=(round ? "ui.radius-round" : "ui.radius-control"), background-color="ui.secondary-hover", animation=(still ? "none" : "pulse 2s ease-in-out infinite"))
+
+// The title of a control of your own. The library's fields have theirs built in.
+component Label(value: string, id: string = "", disabled: bool = false):
+  view:
+    text(value, id=id, font-size="0.875rem", line-height=1.5, font-weight=600, color="ui.text", opacity=(disabled ? 0.5 : 1))

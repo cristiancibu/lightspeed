@@ -12,7 +12,7 @@ component Switch(label: string, checked: bool, change: action(bool), help: strin
   bind checked = change
   view:
     column(style=[style]):
-      label(display="flex", flex-direction="row", align-items="center", justify-content="space-between", gap="ui.space-md", min-height=44):
+      label(display="flex", flex-direction="row", align-items="center", justify-content="space-between", gap="ui.space-md", min-height="ui.control-md"):
         text(label, min-width=0, font-size="1rem", line-height=1.5, color="ui.text", opacity=(disabled ? 0.5 : 1))
         input(type="checkbox", switch, checked=checked, change=change, disabled=disabled, testId=testId, aria-label=label, aria-description=help, flex-shrink=0, min-width=54)
       FieldNote(help=help, error="", testId="")
@@ -29,7 +29,7 @@ component Checkbox(label: string, checked: bool, change: action(bool), help: str
       button(
         aria-pressed=checked, aria-label=label, aria-description=(error == "" ? help : error), press=flip, disabled=disabled, testId=testId,
         appearance="none", display="flex", flex-direction="row", align-items="center", justify-content="flex-start", gap="ui.space-sm",
-        min-height=44, border-radius="ui.radius-control", text-align="start", style=[CheckFocus]
+        min-height="ui.control-md", border-radius="ui.radius-control", text-align="start", style=[CheckFocus]
       ):
         row(
           aria-hidden=true, width=20, height=20, flex-shrink=0, box-sizing="border-box", align-items="center", justify-content="center",

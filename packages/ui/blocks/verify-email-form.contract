@@ -1,0 +1,26 @@
+use { Alert, AlertTone } from "../components/alert.contract"
+use { Button, ButtonSize, ButtonVariant } from "../components/button.contract"
+use { Input, InputKind } from "../components/input.contract"
+use { AuthCard, codeProblem } from "./auth-card.contract"
+
+// The code that was sent to `email`. `wait` is the number of seconds until the
+// reader may ask for another. The app counts it down, because Exact runs a timer
+// in the app's root only, not in a route's screen.
+component VerifyEmailForm(email: string, submit: action(string), resend: action(), cancel: action(), wait: number = 0, title: string = "Check your email", busy: bool = false, error: string = "", testId: string = "verify", style: sizing?):
+  state code = ""
+  state codeError = ""
+  action send:
+    codeError = codeProblem(code)
+    if codeProblem(code) != "":
+      focus("verify-code")
+    elif !busy:
+      submit(code.trim())
+  view:
+    AuthCard(title=title, message=`Enter the code we sent to ${email}.`, testId=testId, style=style):
+      if error != "":
+        Alert(title=error, tone=AlertTone.Danger, live=true, testId=`${testId}-problem`)
+      Input(bind=code, id="verify-code", label="Verification code", kind=InputKind.Code, autocomplete="one-time-code", error=codeError, submit=send, testId=`${testId}-code`)
+      Button(label=(busy ? "Checking…" : "Continue"), press=send, disabled=busy, testId=`${testId}-submit`)
+      column(gap="ui.space-xs"):
+        Button(label=(wait > 0 ? `Send another code in ${wait}s` : "Send another code"), press=resend, disabled=(wait > 0 || busy), variant=ButtonVariant.Ghost, testId=`${testId}-resend`)
+        Button(label="Cancel", press=cancel, variant=ButtonVariant.Ghost, testId=`${testId}-cancel`)

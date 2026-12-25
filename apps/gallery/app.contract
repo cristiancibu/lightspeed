@@ -1,4 +1,4 @@
-use { AlertDialog, Badge, BadgeTone, Button, ButtonVariant, ButtonSize, Card, Checkbox, Dialog, EmptyState, FormField, Heading, Icon, IconName, Input, InputKind, Link, List, ListItem, Menu, MenuItem, Progress, RadioGroup, RadioOption, Select, Slider, Spinner, Switch, TabOption, Table, TableColumn, TableRow, Tabs, Text, TextSize, TextTone, Textarea, Toast, Tooltip } from "@lightspeed/ui"
+use { Accordion, AccordionItem, Alert, AlertDialog, AlertTone, AspectRatio, Avatar, Badge, BadgeTone, Button, ButtonVariant, ButtonSize, Card, Checkbox, Collapsible, ContextMenu, Dialog, EmptyState, ForgotPasswordForm, FormField, Heading, HoverCard, Icon, IconButton, IconName, Input, InputKind, Label, Link, List, ListItem, Menu, Menubar, MenuItem, Popover, Progress, RadioGroup, RadioOption, ResetPasswordForm, Select, Separator, SignInForm, SignUpForm, Skeleton, Slider, SocialConnections, Spinner, Switch, TabOption, Table, TableColumn, TableRow, Tabs, Text, TextSize, TextTone, Textarea, Toast, Toggle, ToggleGroup, ToggleOption, Tooltip, UserMenu, VerifyEmailForm } from "@lightspeed/ui"
 
 routes nav:
   home "/" render=build Overview:
@@ -19,18 +19,42 @@ routes nav:
     table "/table" render=build TableSection
     progress "/progress" render=build ProgressSection
     empty "/empty" render=build EmptySection
+    alert "/alert" render=build AlertSection
+    accordion "/accordion" render=build AccordionSection
+    avatar "/avatar" render=build AvatarSection
+    layout "/layout" render=build LayoutSection
+    toggle "/toggle" render=build ToggleSection
+    popover "/popover" render=build PopoverSection
+    context "/context" render=build ContextSection
+    menubar "/menubar" render=build MenubarSection
+    signin "/sign-in" render=build SignInSection
+    signup "/sign-up" render=build SignUpSection
+    forgot "/forgot" render=build ForgotSection
+    reset "/reset" render=build ResetSection
+    verify "/verify" render=build VerifySection
+    social "/social" render=build SocialSection
+    user "/user" render=build UserSection
   notfound render=build NotFound
 
 component App:
   state count = 0
   state message = ""
+  state wait = 0
+  task countdown when wait > 0:
+    every(1000, tick)
   provide:
+    wait = wait
+    startWait = startWait
     count = count
     add = add
     reset = reset
     light = light
     dark = dark
     save = save
+  action tick:
+    wait = max(0, wait - 1)
+  action startWait:
+    wait = 30
   action save:
     message = "Changes saved."
   action dismiss:
@@ -93,7 +117,24 @@ component Overview:
         Link(label="Table", href="/table", testId="nav-table")
         Link(label="Progress", href="/progress", testId="nav-progress")
         Link(label="Empty State", href="/empty", testId="nav-empty")
-        Link(label="Exact on GitHub", href="https://github.com/expo/exact", testId="nav-exact")
+        Link(label="Alert", href="/alert", testId="nav-alert")
+        Link(label="Accordion and Collapsible", href="/accordion", testId="nav-accordion")
+        Link(label="Avatar", href="/avatar", testId="nav-avatar")
+        Link(label="Separator, Skeleton and Aspect Ratio", href="/layout", testId="nav-layout")
+        Link(label="Toggle and Toggle Group", href="/toggle", testId="nav-toggle")
+        Link(label="Popover and Hover Card", href="/popover", testId="nav-popover")
+        Link(label="Context Menu", href="/context", testId="nav-context")
+        Link(label="Menubar", href="/menubar", testId="nav-menubar")
+      Heading(value="Blocks", level=2)
+      nav(aria-label="Blocks", display="flex", flex-direction="column"):
+        Link(label="Sign In", href="/sign-in", testId="nav-sign-in")
+        Link(label="Sign Up", href="/sign-up", testId="nav-sign-up")
+        Link(label="Forgot Password", href="/forgot", testId="nav-forgot")
+        Link(label="Reset Password", href="/reset", testId="nav-reset")
+        Link(label="Verify Email", href="/verify", testId="nav-verify")
+        Link(label="Social Connections", href="/social", testId="nav-social")
+        Link(label="User Menu", href="/user", testId="nav-user")
+      Link(label="Exact on GitHub", href="https://github.com/expo/exact", testId="nav-exact")
 
 component ButtonSection:
   inject:
@@ -108,7 +149,10 @@ component ButtonSection:
         Button(label="Secondary", press=add, variant=ButtonVariant.Secondary, testId="secondary")
         Button(label="Outline", press=add, variant=ButtonVariant.Outline, testId="outline")
         Button(label="Reset", press=reset, variant=ButtonVariant.Danger, testId="danger")
+        Button(label="Ghost", press=add, variant=ButtonVariant.Ghost, testId="ghost")
+        Button(label="Link", press=add, variant=ButtonVariant.Link, testId="link")
         Button(label="Disabled", press=add, disabled=true, testId="disabled")
+        IconButton(label="Settings", icon=IconName.Settings, press=add, bordered=true, testId="icon-button")
       row(gap=12, align-items="center"):
         Button(label="Small", press=add, size=ButtonSize.Small, testId="small")
         Button(label="Medium", press=add, testId="medium")
@@ -319,6 +363,198 @@ component EmptySection:
       else:
         List(label="Notes", testId="written", items=[ListItem(id="first", title="Untitled note")])
         Button(label="Delete the note", press=clear, variant=ButtonVariant.Outline, testId="clear")
+
+component AlertSection:
+  view:
+    Page(title="Alert"):
+      Alert(title="A new version is ready", message="Restart to update.", testId="note")
+      Alert(title="Payment received", tone=AlertTone.Success)
+      Alert(title="Your trial ends tomorrow", message="Pick a plan to keep your notes.", tone=AlertTone.Warning)
+      Alert(title="Couldn't save the note", message="Check your connection and try again.", tone=AlertTone.Danger)
+
+component AccordionSection:
+  state more = false
+  view:
+    Page(title="Accordion"):
+      Accordion(testId="faq", start="ship", items=[AccordionItem(id="ship", title="When does it ship?", body="Orders leave within two days."), AccordionItem(id="return", title="Can I return it?", body="Yes, within 30 days."), AccordionItem(id="gift", title="Do you wrap gifts?", body="Tick the box at checkout.")])
+      Collapsible(bind=more, title="Advanced settings", testId="more"):
+        if more:
+          Text(value="Anything can go in a Collapsible.", testId="more-text")
+          Button(label="Restore the defaults", variant=ButtonVariant.Outline, testId="more-button")
+
+component AvatarSection:
+  view:
+    Page(title="Avatar"):
+      row(gap=12, align-items="center"):
+        Avatar(initials="AL", label="Ada Lovelace", testId="avatar")
+        Avatar(initials="GH", size=3)
+        Avatar(initials="KJ", size=4, src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAM0lEQVR42m3CoREAIQADwWskLb1EIpEvkUhqvHJoIDtLPmsyrMm0Jsua/NZkW5NjTa71AxR3V8EVDvELAAAAAElFTkSuQmCC")
+      Text(value="Initials show until the picture has loaded.", size=TextSize.Small, tone=TextTone.Muted)
+
+style Dot:
+  width=40
+  height=40
+
+style Short:
+  width="60%"
+
+style Long:
+  width="90%"
+
+component LayoutSection:
+  view:
+    Page(title="Layout"):
+      Label(value="Separator")
+      Separator()
+      Separator(label="or")
+      row(gap=12, height=24, align-items="center"):
+        Text(value="Notes")
+        Separator(vertical=true)
+        Text(value="Tasks")
+      Label(value="Skeleton")
+      row(gap=12, align-items="center"):
+        Skeleton(round=true, style=[Dot])
+        column(flex=1, gap=8):
+          Skeleton(style=[Short], testId="skeleton")
+          Skeleton(style=[Long])
+      Label(value="Aspect Ratio")
+      AspectRatio(ratio="16 / 9", testId="ratio"):
+        column(flex=1, align-items="center", justify-content="center"):
+          Text(value="16 to 9")
+
+component ToggleSection:
+  state bold = false
+  state align = ["left"]
+  state days = ["mon", "wed"]
+  view:
+    Page(title="Toggle"):
+      row(gap=12):
+        Toggle(bind=bold, label="Bold", testId="bold")
+      ToggleGroup(bind=align, label="Align", testId="align", options=[ToggleOption(value="left", label="Left"), ToggleOption(value="center", label="Centre"), ToggleOption(value="right", label="Right")])
+      ToggleGroup(bind=days, label="Days", testId="days", multiple=true, options=[ToggleOption(value="mon", label="Mon"), ToggleOption(value="tue", label="Tue"), ToggleOption(value="wed", label="Wed")])
+      Text(value=`Bold ${bold ? "on" : "off"}, align ${align.slice(0, 9).join(" ")}, days ${days.slice(0, 9).join(" ")}`, size=TextSize.Small, tone=TextTone.Muted, testId="toggles-state")
+
+component PopoverSection:
+  state open = false
+  state width = "320"
+  action done:
+    open = false
+  view:
+    Page(title="Popover"):
+      Popover(bind=open, label="Size", testId="size"):
+        if open:
+          Input(bind=width, label="Width", testId="width")
+          Button(label="Done", press=done, testId="done")
+      Text(value=`Width ${width}`, testId="width-now")
+      HoverCard(label="@lightspeed", title="Lightspeed", message="A design system for web, iOS and macOS.", initials="LS", testId="who")
+      Text(value="The panels float over this text.", tone=TextTone.Muted)
+
+component ContextSection:
+  state did = "nothing"
+  action act(v: string):
+    did = v
+  view:
+    Page(title="Context Menu"):
+      ContextMenu(label="Note actions", select=act, testId="note-menu", items=[MenuItem(value="copy", label="Copy"), MenuItem(value="rename", label="Rename"), MenuItem(value="delete", label="Delete", destructive=true)]):
+        Card():
+          Text(value="Right-click this card, or press the button.")
+      Text(value=`Chose ${did}`, tone=TextTone.Muted, testId="did")
+
+component MenubarSection:
+  state did = "nothing"
+  action act(v: string):
+    did = v
+  view:
+    Page(title="Menubar"):
+      Menubar(label="Document", testId="bar"):
+        Menu(id="file-menu", label="File", select=act, items=[MenuItem(value="new", label="New"), MenuItem(value="open", label="Open")], testId="file")
+        Menu(id="edit-menu", label="Edit", select=act, items=[MenuItem(value="undo", label="Undo"), MenuItem(value="clear", label="Clear all", destructive=true)], testId="edit")
+      Text(value=`Chose ${did}`, tone=TextTone.Muted, testId="did")
+
+component SignInSection:
+  state said = ""
+  state problem = ""
+  action send(email: string, password: string):
+    problem = password == "wrong" ? "That email and password don't match." : ""
+    said = password == "wrong" ? "" : `Signed in as ${email}.`
+  action forgot:
+    said = "Forgot password"
+  action signUp:
+    said = "Sign up"
+  action social(name: string):
+    said = `Continue with ${name}`
+  view:
+    Page(title="Sign In"):
+      SignInForm(submit=send, forgot=forgot, signUp=signUp, social=social, error=problem)
+      Text(value=said, testId="said")
+
+component SignUpSection:
+  state said = ""
+  action send(email: string, password: string):
+    said = `Account ready for ${email}.`
+  action signIn:
+    said = "Sign in"
+  action social(name: string):
+    said = `Continue with ${name}`
+  view:
+    Page(title="Sign Up"):
+      SignUpForm(submit=send, signIn=signIn, social=social)
+      Text(value=said, testId="said")
+
+component ForgotSection:
+  state said = ""
+  action send(email: string):
+    said = `If ${email} has an account, a code is on its way.`
+  view:
+    Page(title="Forgot Password"):
+      ForgotPasswordForm(submit=send)
+      Text(value=said, testId="said")
+
+component ResetSection:
+  state said = ""
+  action send(password: string, code: string):
+    said = `Password changed with code ${code}.`
+  view:
+    Page(title="Reset Password"):
+      ResetPasswordForm(submit=send)
+      Text(value=said, testId="said")
+
+component VerifySection:
+  inject:
+    wait: number
+    startWait: action
+  state said = ""
+  action send(code: string):
+    said = `Checked ${code}.`
+  action cancel:
+    said = "Cancelled"
+  view:
+    Page(title="Verify Email"):
+      VerifyEmailForm(email="m@example.com", submit=send, resend=startWait, cancel=cancel, wait=wait)
+      Text(value=said, testId="said")
+
+component SocialSection:
+  state said = ""
+  action pick(name: string):
+    said = name
+  view:
+    Page(title="Social"):
+      SocialConnections(select=pick)
+      Text(value=said, testId="said")
+
+component UserSection:
+  state said = ""
+  action manage:
+    said = "Manage account"
+  action add:
+    said = "Add account"
+  action out:
+    said = "Signed out"
+  view:
+    Page(title="User Menu"):
+      UserMenu(name="Ada Lovelace", detail="ada@example.com", initials="AL", manage=manage, signOut=out, addAccount=true, add=add)
+      Text(value=said, testId="said")
+      Text(value="The panel floats over this text.", tone=TextTone.Muted)
 
 component NotFound:
   view:

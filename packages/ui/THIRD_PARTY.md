@@ -48,3 +48,10 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ```
+
+---
+
+The Apple and GitHub marks in `components/icon.contract` come from
+[Simple Icons](https://simpleicons.org) (CC0 1.0). Apple, Google and GitHub and
+their marks are trademarks of their owners. Follow each owner's rules for
+sign-in buttons before you ship them.

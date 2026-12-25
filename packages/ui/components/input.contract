@@ -4,7 +4,7 @@ style PlaceholderText:
   ::placeholder:
     color="ui.text-muted"
 
-enum InputKind = Plain | Email | Password | Search | Phone | Url
+enum InputKind = Plain | Email | Password | Search | Phone | Url | Code
 
 // A one-line text field with its title, help and error. `id` is for `focus(id)`.
 // `kind` picks the keyboard: the web lets a changing `type` be only text or
@@ -17,12 +17,12 @@ component Input(label: string, value: string, edit: action(string), submit: acti
         text(label, style=[TitleText])
         input(
           type=(kind == InputKind.Password ? "password" : "text"),
-          inputmode=(kind == InputKind.Email ? "email" : kind == InputKind.Search ? "search" : kind == InputKind.Phone ? "tel" : kind == InputKind.Url ? "url" : "text"),
+          inputmode=(kind == InputKind.Email ? "email" : kind == InputKind.Search ? "search" : kind == InputKind.Phone ? "tel" : kind == InputKind.Url ? "url" : kind == InputKind.Code ? "numeric" : "text"),
           autocapitalize=(kind == InputKind.Plain || kind == InputKind.Search ? "sentences" : "none"),
           autocomplete=autocomplete,
           value=value, input=edit, submit=submit, placeholder=placeholder, disabled=disabled, id=id, testId=testId,
           aria-label=label, aria-description=(error == "" ? help : error), aria-invalid=(error != ""),
-          appearance="none", style=[FieldBox(error != "", disabled), PlaceholderText], min-height=44, padding-left="ui.inset-sm", padding-right="ui.inset-sm"
+          appearance="none", style=[FieldBox(error != "", disabled), PlaceholderText], min-height="ui.control-md", padding-left="ui.inset-sm", padding-right="ui.inset-sm"
         )
       FieldNote(help=help, error=error, testId=testId)
 

@@ -1,0 +1,54 @@
+test "an accordion shows one body at a time":
+  at "/accordion"
+  expect text "faq-ship-body" == "Orders leave within two days."
+  tap "faq-return"
+  expect text "faq-return-body" == "Yes, within 30 days."
+  expect tree missing "faq-ship-body"
+  tap "faq-return"
+  expect tree missing "faq-return-body"
+
+test "a collapsible shows its content while it is open":
+  at "/accordion"
+  expect tree missing "more-text"
+  tap "more"
+  expect text "more-text" == "Anything can go in a Collapsible."
+  tap "more"
+  expect tree missing "more-text"
+
+test "toggles keep one value or several":
+  at "/toggle"
+  tap "bold"
+  tap "align-right"
+  tap "days-tue"
+  tap "days-mon"
+  expect text "toggles-state" == "Bold on, align right, days wed tue"
+  tap "align-right"
+  expect text "toggles-state" == "Bold on, align , days wed tue"
+
+test "a popover opens and closes from inside":
+  at "/popover"
+  expect tree missing "width"
+  tap "size"
+  type "width" "480"
+  tap "done"
+  expect tree missing "width"
+  expect text "width-now" == "Width 480"
+
+test "a hover card opens on a press":
+  at "/popover"
+  expect tree missing "who-panel"
+  tap "who"
+  expect tree has "who-panel"
+  tap "who"
+  expect tree missing "who-panel"
+
+test "a context menu reports the action":
+  at "/context"
+  expect tree missing "note-menu-panel"
+  tap "note-menu" contextmenu
+  tap "note-menu-rename"
+  expect text "did" == "Chose rename"
+  expect tree missing "note-menu-panel"
+  tap "note-menu-more"
+  tap "note-menu-close"
+  expect tree missing "note-menu-panel"

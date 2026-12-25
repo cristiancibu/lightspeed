@@ -1,0 +1,41 @@
+type ToggleOption = { value: string, label: string }
+
+style ToggleFace(on: bool, joined: bool):
+  appearance="none"
+  display="flex"
+  align-items="center"
+  justify-content="center"
+  min-height="ui.control-md"
+  padding-left="ui.inset-md"
+  padding-right="ui.inset-md"
+  border-width=1
+  border-style="solid"
+  border-color=(joined ? "transparent" : "ui.border")
+  border-radius="ui.radius-control"
+  background-color=(on ? "ui.secondary-hover" : "transparent")
+  color=(on ? "ui.on-secondary" : "ui.text-muted")
+  :focus-visible:
+    outline="2px solid AccentColor"
+
+// A button that stays pressed. For a setting use Switch.
+component Toggle(label: string, pressed: bool, change: action(bool), disabled: bool = false, testId: string = ""):
+  bind pressed = change
+  action flip:
+    change(!pressed)
+  view:
+    button(press=flip, aria-pressed=pressed, disabled=disabled, testId=testId, style=[ToggleFace(pressed, false)]):
+      text(label, font-size="0.9375rem", font-weight=600)
+
+// Toggles that belong together. `values` holds the ones that are pressed. One
+// at most is pressed unless `multiple`. An option's testId is the group's, a
+// dash and its value. It shows 50 options at most.
+component ToggleGroup(label: string, options: ToggleOption[], values: string[], change: action(string[]), multiple: bool = false, disabled: bool = false, testId: string = "toggles"):
+  bind values = change
+  action flip(value: string):
+    let now = values.slice(0, 50)
+    change(now.includes(value) ? now.filter(x => x != value) : multiple ? now.concat([value]).slice(0, 50) : [value])
+  view:
+    row(role="group", aria-label=label, testId=testId, align-self="flex-start", flex-wrap="wrap", border-width=1, border-style="solid", border-color="ui.border", border-radius="ui.radius-control"):
+      for option in options.slice(0, 50) key=option.value:
+        button(press=flip(option.value), aria-pressed=values.slice(0, 50).includes(option.value), disabled=disabled, testId=`${testId}-${option.value}`, style=[ToggleFace(values.slice(0, 50).includes(option.value), true)]):
+          text(option.label, font-size="0.9375rem", font-weight=600)

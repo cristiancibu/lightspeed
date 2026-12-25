@@ -1,6 +1,6 @@
 use { Icon, IconName } from "./icon.contract"
 
-type MenuItem = { value: string, label: string }
+type MenuItem = { value: string, label: string, destructive: bool = false }
 
 style MenuFocus:
   :focus-visible:
@@ -16,7 +16,7 @@ component Menu(id: string, label: string, items: MenuItem[], select: action(stri
     box(display="block"):
       button(
         popovertarget=id, aria-haspopup="menu", testId=testId, appearance="none", display="flex", align-items="center", justify-content="center", gap="ui.space-sm",
-        min-height=44, padding-left="ui.inset-md", padding-right="ui.inset-md", border-width=1, border-style="solid", border-color="ui.border",
+        min-height="ui.control-md", padding-left="ui.inset-md", padding-right="ui.inset-md", border-width=1, border-style="solid", border-color="ui.border",
         border-radius="ui.radius-control", background-color="transparent", color="ui.on-secondary", style=[MenuFocus]
       ):
         text(label, font-size="0.9375rem", font-weight=600)
@@ -26,7 +26,15 @@ component Menu(id: string, label: string, items: MenuItem[], select: action(stri
         background-color="ui.surface", color="ui.text", border-width=1, border-style="solid", border-color="ui.border", border-radius="ui.radius-card"
       ):
         for item in items key=item.value:
-          button(press=select(item.value), popovertarget=id, popovertargetaction="hide", role="menuitemradio", aria-checked=(item.value == value), testId=`${id}-${item.value}`,
+          button(press=select(item.value), popovertarget=id, popovertargetaction="hide", role="menuitemradio", aria-checked=(item.value == value), destructive=item.destructive, testId=`${id}-${item.value}`,
             padding-left="ui.inset-sm", padding-right="ui.inset-sm", padding-top="ui.space-sm", padding-bottom="ui.space-sm"
           ):
             text(item.label, font-size="0.9375rem", font-weight=(item.value == value ? 700 : 400))
+
+// Menus side by side, as in a desktop app's window. Indent a Menu for each. For
+// the Mac's own menu bar put `-exact-menu` on a button in the app instead.
+component Menubar(label: string, testId: string = ""):
+  slot
+  view:
+    row(role="group", aria-label=label, testId=testId, align-self="flex-start", flex-wrap="wrap", gap="ui.space-xs", padding="ui.space-xs", border-width=1, border-style="solid", border-color="ui.border", border-radius="ui.radius-card", background-color="ui.surface"):
+      children

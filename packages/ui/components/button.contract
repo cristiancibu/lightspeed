@@ -1,5 +1,7 @@
+use { Icon, IconName } from "./icon.contract"
+
 // A branded button. `disabled` blocks the press and fades the button.
-enum ButtonVariant = Primary | Secondary | Outline | Danger
+enum ButtonVariant = Primary | Secondary | Outline | Danger | Ghost | Link
 enum ButtonSize = Small | Medium | Large
 
 style ButtonBase:
@@ -49,8 +51,22 @@ style ButtonDanger = ButtonBase with:
   :active:
     background-color="ui.danger-hover"
 
+style ButtonGhost = ButtonBase with:
+  background-color="transparent"
+  border-color="transparent"
+  color="ui.on-secondary"
+  :hover:
+    background-color="ui.secondary"
+  :active:
+    background-color="ui.secondary"
+
+style ButtonLink = ButtonBase with:
+  background-color="transparent"
+  border-color="transparent"
+  color="ui.text"
+
 style ButtonMetrics(size: ButtonSize):
-  min-height=(size == ButtonSize.Small ? 36 : size == ButtonSize.Medium ? 44 : 52)
+  min-height=(size == ButtonSize.Small ? "ui.control-sm" : size == ButtonSize.Medium ? "ui.control-md" : "ui.control-lg")
   padding-left=(size == ButtonSize.Small ? "ui.inset-sm" : size == ButtonSize.Medium ? "ui.inset-md" : "ui.inset-lg")
   padding-right=(size == ButtonSize.Small ? "ui.inset-sm" : size == ButtonSize.Medium ? "ui.inset-md" : "ui.inset-lg")
 
@@ -70,10 +86,23 @@ component Button(label: string, press: action() = noop, variant: ButtonVariant =
       elif variant == ButtonVariant.Outline:
         button(press=press, disabled=disabled, testId=testId, style=[ButtonOutline, ButtonMetrics(size)]):
           ButtonLabel(label=label, size=size)
-      else:
+      elif variant == ButtonVariant.Danger:
         button(press=press, disabled=disabled, testId=testId, style=[ButtonDanger, ButtonMetrics(size)]):
           ButtonLabel(label=label, size=size)
+      elif variant == ButtonVariant.Ghost:
+        button(press=press, disabled=disabled, testId=testId, style=[ButtonGhost, ButtonMetrics(size)]):
+          ButtonLabel(label=label, size=size)
+      else:
+        button(press=press, disabled=disabled, testId=testId, style=[ButtonLink, ButtonMetrics(size)]):
+          ButtonLabel(label=label, size=size, underline=true)
 
-component ButtonLabel(label: string, size: ButtonSize):
+component ButtonLabel(label: string, size: ButtonSize, underline: bool = false):
   view:
-    text(label, font-size=(size == ButtonSize.Small ? "0.875rem" : size == ButtonSize.Medium ? "0.9375rem" : "1.0625rem"), font-weight=600)
+    text(label, font-size=(size == ButtonSize.Small ? "0.875rem" : size == ButtonSize.Medium ? "0.9375rem" : "1.0625rem"), font-weight=600, text-decoration-line=(underline ? "underline" : "none"))
+
+// A square button that shows an icon. `label` is its name for screen readers.
+// Pass `icon` as a literal.
+component IconButton(label: string, icon: IconName, press: action() = noop, bordered: bool = false, disabled: bool = false, testId: string = ""):
+  view:
+    button(press=press, disabled=disabled, aria-label=label, title=label, testId=testId, style=[ButtonGhost], width="ui.control-md", height="ui.control-md", flex-shrink=0, border-color=(bordered ? "ui.border" : "transparent")):
+      Icon(name=icon, size=20)

@@ -20,7 +20,7 @@ component RadioGroup(label: string, value: string, change: action(string), optio
           button(
             testId=`${testId}-${o.value}`, aria-pressed=(o.value == value), aria-label=o.label, press=change(o.value), disabled=disabled,
             appearance="none", display="flex", flex-direction="row", align-items="center", justify-content="flex-start", gap="ui.space-sm",
-            min-height=44, border-radius="ui.radius-control", text-align="start", style=[RadioFocus]
+            min-height="ui.control-md", border-radius="ui.radius-control", text-align="start", style=[RadioFocus]
           ):
             row(
               aria-hidden=true, width=20, height=20, flex-shrink=0, box-sizing="border-box", align-items="center", justify-content="center",

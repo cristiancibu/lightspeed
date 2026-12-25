@@ -1,0 +1,35 @@
+use { Alert, AlertTone } from "../components/alert.contract"
+use { Button, ButtonSize, ButtonVariant } from "../components/button.contract"
+use { Input, InputKind } from "../components/input.contract"
+use { Separator } from "../components/layout.contract"
+use { AuthCard, AuthSwitch, emailProblem, characters, passwordProblem } from "./auth-card.contract"
+use { SocialConnections } from "./social-connections.contract"
+
+// A new account. `submit` gets the trimmed email and a password of at least
+// `least` characters. Your server must check both again.
+component SignUpForm(submit: action(string, string), signIn: action(), social: action(string), title: string = "Create your account", message: string = "Fill in the details to get started.", least: number = 8, busy: bool = false, error: string = "", testId: string = "sign-up", style: sizing?):
+  state email = ""
+  state password = ""
+  state emailError = ""
+  state passwordError = ""
+  action next:
+    focus("sign-up-password")
+  action send:
+    emailError = emailProblem(email)
+    passwordError = passwordProblem(password, least)
+    if emailProblem(email) != "":
+      focus("sign-up-email")
+    elif passwordProblem(password, least) != "":
+      focus("sign-up-password")
+    elif !busy:
+      submit(email.trim(), password)
+  view:
+    AuthCard(title=title, message=message, testId=testId, style=style):
+      if error != "":
+        Alert(title=error, tone=AlertTone.Danger, live=true, testId=`${testId}-problem`)
+      Input(bind=email, id="sign-up-email", label="Email", kind=InputKind.Email, autocomplete="email", placeholder="m@example.com", error=emailError, submit=next, testId=`${testId}-email`)
+      Input(bind=password, id="sign-up-password", label="Password", kind=InputKind.Password, autocomplete="new-password", help=`At least ${characters(least)}.`, error=passwordError, submit=send, testId=`${testId}-password`)
+      Button(label=(busy ? "Creating your account…" : "Continue"), press=send, disabled=busy, testId=`${testId}-submit`)
+      AuthSwitch(question="Already have an account?", label="Sign in", press=signIn, testId=`${testId}-sign-in`)
+      Separator(label="or")
+      SocialConnections(select=social, disabled=busy, testId=`${testId}-social`)

@@ -9,6 +9,6 @@ component Select(label: string, value: string, change: action(string), help: str
     column(gap="ui.space-xs", style=[style]):
       label(style=[FieldStack]):
         text(label, style=[TitleText])
-        select(value=value, change=change, disabled=disabled, testId=testId, aria-label=label, aria-description=(error == "" ? help : error), aria-invalid=(error != ""), style=[FieldBox(error != "", disabled)], min-height=44, padding-left="ui.inset-sm", padding-right="ui.inset-sm"):
+        select(value=value, change=change, disabled=disabled, testId=testId, aria-label=label, aria-description=(error == "" ? help : error), aria-invalid=(error != ""), style=[FieldBox(error != "", disabled)], min-height="ui.control-md", padding-left="ui.inset-sm", padding-right="ui.inset-sm"):
           children
       FieldNote(help=help, error=error, testId=testId)

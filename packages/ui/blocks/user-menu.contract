@@ -1,0 +1,68 @@
+use { Avatar } from "../components/avatar.contract"
+use { Icon, IconName } from "../components/icon.contract"
+
+style UserMenuRow:
+  appearance="none"
+  display="flex"
+  align-items="center"
+  gap="ui.space-sm"
+  min-height="ui.control-md"
+  padding-left="ui.inset-sm"
+  padding-right="ui.inset-sm"
+  border-radius="ui.radius-control"
+  background-color="transparent"
+  color="ui.text"
+  :hover:
+    background-color="ui.secondary"
+  :active:
+    background-color="ui.secondary"
+  :focus-visible:
+    outline="2px solid AccentColor"
+
+// A picture that opens a panel about the person who is signed in. The panel
+// lines up with the end of the picture, for the corner of a page. Set `start`
+// when the picture sits on the left. `addAccount` shows a third row.
+component UserMenu(name: string, detail: string, initials: string, manage: action(), signOut: action(), src: string = "", addAccount: bool = false, add: action() = noop, start: bool = false, testId: string = "user-menu"):
+  state open = false
+  action flip:
+    open = !open
+  action key(key: string):
+    if key == "Escape":
+      open = false
+  action goManage:
+    open = false
+    manage()
+  action goAdd:
+    open = false
+    add()
+  action goOut:
+    open = false
+    signOut()
+  view:
+    column(position="relative", z-index=(open ? 10 : 0), align-self=(start ? "flex-start" : "flex-end"), keydown=key):
+      button(press=flip, aria-label=`Account: ${name}`, aria-expanded=open, testId=testId, appearance="none", display="flex", align-items="center", justify-content="center", min-width="ui.control-md", min-height="ui.control-md", background-color="transparent", border-radius="ui.radius-round", style=[UserMenuFocus]):
+        Avatar(initials=initials, src=src, size=2.25)
+      if open:
+        column(
+          role="group", aria-label="Account", testId=`${testId}-panel`, position="absolute", top="100%", left=(start ? "0px" : "auto"), right=(start ? "auto" : "0px"), width="17rem", box-sizing="border-box",
+          padding="ui.space-xs", border-width=1, border-style="solid", border-color="ui.border", border-radius="ui.radius-card", background-color="ui.surface", color="ui.text"
+        ):
+          row(align-items="center", gap="ui.space-sm", padding="ui.space-sm", border-bottom-width=1, border-bottom-style="solid", border-bottom-color="ui.border"):
+            Avatar(initials=initials, src=src)
+            column(flex=1, min-width=0):
+              text(name, testId=`${testId}-name`, font-size="0.9375rem", line-height=1.4, font-weight=600)
+              text(detail, font-size="0.875rem", line-height=1.4, color="ui.text-muted")
+          button(press=goManage, testId=`${testId}-manage`, style=[UserMenuRow]):
+            Icon(name=IconName.Settings, size=18)
+            text("Manage account", font-size="0.9375rem")
+          if addAccount:
+            button(press=goAdd, testId=`${testId}-add`, style=[UserMenuRow]):
+              Icon(name=IconName.Plus, size=18)
+              text("Add account", font-size="0.9375rem")
+          button(press=goOut, testId=`${testId}-sign-out`, style=[UserMenuRow]):
+            Icon(name=IconName.LogOut, size=18)
+            text("Sign out", font-size="0.9375rem")
+
+style UserMenuFocus:
+  :focus-visible:
+    outline="2px solid AccentColor"

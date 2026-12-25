@@ -1,0 +1,27 @@
+use { Heading, Text, TextTone } from "../components/typography.contract"
+
+// The frame of the sign-in blocks: a card with a title and a line under it.
+component AuthCard(title: string, message: string, testId: string = "", style: sizing?):
+  slot
+  view:
+    column(testId=testId, style=[style], box-sizing="border-box", width="100%", max-width="26rem", align-self="center", gap="ui.space-lg", padding="ui.space-lg", border-width=1, border-style="solid", border-color="ui.border", border-radius="ui.radius-card", background-color="ui.surface", color="ui.text"):
+      column(gap="ui.space-xs"):
+        Heading(value=title, level=2)
+        Text(value=message, tone=TextTone.Muted)
+      children
+
+// A question and the link-like button that answers it.
+component AuthSwitch(question: string, label: string, press: action(), testId: string):
+  view:
+    row(align-items="center", justify-content="center", flex-wrap="wrap", column-gap="ui.space-xs"):
+      text(question, font-size="0.875rem", line-height=1.5, color="ui.text-muted")
+      button(label, press=press, testId=testId, appearance="none", min-height="ui.control-md", background-color="transparent", color="ui.text", font-size="0.875rem", font-weight=600, text-decoration-line="underline", border-radius="ui.radius-control", style=[AuthFocus])
+
+style AuthFocus:
+  :focus-visible:
+    outline="2px solid AccentColor"
+
+fn emailProblem(email: string) -> string = email.trim() == "" ? "Enter your email address." : email.trim().includes("@") ? "" : "Enter an email address with an @ sign."
+fn characters(n: number) -> string = `${n} ${n == 1 ? "character" : "characters"}`
+fn passwordProblem(password: string, least: number) -> string = password == "" ? "Enter a password." : password.length < least ? `Use at least ${characters(least)}.` : ""
+fn codeProblem(code: string) -> string = code.trim() == "" ? "Enter the code from the email." : ""

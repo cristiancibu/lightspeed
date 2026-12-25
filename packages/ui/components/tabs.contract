@@ -16,7 +16,7 @@ component Tabs(id: string, label: string, tabs: TabOption[], value: string, chan
         for tab in tabs key=tab.value:
           button(
             role="tab", aria-selected=(tab.value == value), aria-controls=id, press=change(tab.value), testId=`${id}-${tab.value}`,
-            appearance="none", background-color="transparent", min-height=44, padding-left="ui.space-md", padding-right="ui.space-md",
+            appearance="none", background-color="transparent", min-height="ui.control-md", padding-left="ui.space-md", padding-right="ui.space-md",
             border-bottom-width=2, border-bottom-style="solid", border-bottom-color=(tab.value == value ? "ui.primary" : "transparent"), style=[TabFocus]
           ):
             text(tab.label, font-size="0.9375rem", font-weight=600, color=(tab.value == value ? "ui.text" : "ui.text-muted"))

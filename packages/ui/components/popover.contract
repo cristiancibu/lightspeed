@@ -1,0 +1,129 @@
+use { Avatar } from "./avatar.contract"
+use { Icon, IconName } from "./icon.contract"
+use { MenuItem } from "./menu.contract"
+
+style PanelFocus:
+  :focus-visible:
+    outline="2px solid AccentColor"
+
+style PanelButton:
+  appearance="none"
+  display="flex"
+  align-items="center"
+  justify-content="center"
+  min-height="ui.control-md"
+  padding-left="ui.inset-md"
+  padding-right="ui.inset-md"
+  border-width=1
+  border-style="solid"
+  border-color="ui.border"
+  border-radius="ui.radius-control"
+  background-color="transparent"
+  color="ui.on-secondary"
+  :focus-visible:
+    outline="2px solid AccentColor"
+
+style PanelItem:
+  appearance="none"
+  display="flex"
+  align-items="center"
+  min-height="ui.control-md"
+  padding-left="ui.inset-sm"
+  padding-right="ui.inset-sm"
+  border-radius="ui.radius-control"
+  background-color="transparent"
+  :hover:
+    background-color="ui.secondary"
+  :active:
+    background-color="ui.secondary"
+  :focus-visible:
+    outline="2px solid AccentColor"
+
+// The floating box of Popover, HoverCard and ContextMenu.
+style PanelBox:
+  position="absolute"
+  left=0
+  box-sizing="border-box"
+  background-color="ui.surface"
+  color="ui.text"
+  border-width=1
+  border-style="solid"
+  border-color="ui.border"
+  border-radius="ui.radius-card"
+
+// A panel under a button, for content of your own. Indent the content inside an
+// `if` on the state you bind to `open`: Exact lets no library hide what it is
+// given. Set that state to false to close the panel from inside. A second press of the button or Escape closes it; a press elsewhere
+// does not. It is drawn here because iOS refuses a popover in a route's screen.
+component Popover(label: string, open: bool, change: action(bool), testId: string = "popover"):
+  slot
+  bind open = change
+  action flip:
+    change(!open)
+  action key(key: string):
+    if key == "Escape":
+      change(false)
+  view:
+    column(position="relative", z-index=(open ? 10 : 0), align-self="flex-start", keydown=key):
+      button(press=flip, aria-expanded=open, testId=testId, style=[PanelButton]):
+        text(label, font-size="0.9375rem", font-weight=600)
+      column(role="group", aria-label=label, testId=`${testId}-panel`, style=[PanelBox], top="100%", width="18rem", gap="ui.space-sm", margin-top="ui.space-xs", padding=(open ? "ui.space-md" : "0px"), border-width=(open ? 1 : 0), background-color=(open ? "ui.surface" : "transparent"), pointer-events=(open ? "auto" : "none")):
+        children
+
+// More about a name: a title, a message and a picture or initials. It opens
+// while a mouse is over it, and on a press, because phones have no hover.
+component HoverCard(label: string, title: string, message: string = "", initials: string = "", src: string = "", testId: string = "hover-card"):
+  state over = false
+  state pinned = false
+  action hover(on: bool):
+    over = on
+  action flip:
+    pinned = !pinned
+  action key(key: string):
+    if key == "Escape":
+      pinned = false
+      over = false
+  view:
+    column(position="relative", z-index=(over || pinned ? 10 : 0), align-self="flex-start", hover=hover, keydown=key):
+      button(press=flip, aria-expanded=(over || pinned), testId=testId, appearance="none", min-height="ui.control-md", background-color="transparent", color="ui.text", border-radius="ui.radius-control", style=[PanelFocus]):
+        text(label, font-size="1rem", font-weight=600, text-decoration-line="underline")
+      if over || pinned:
+        row(role="group", aria-label=label, testId=`${testId}-panel`, style=[PanelBox], top="100%", width="18rem", gap="ui.space-md", padding="ui.space-md"):
+          if initials != "":
+            Avatar(initials=initials, src=src)
+          column(flex=1, min-width=0, gap="ui.space-xs"):
+            text(title, font-size="0.9375rem", line-height=1.4, font-weight=600)
+            if message != "":
+              text(message, font-size="0.875rem", line-height=1.5, color="ui.text-muted")
+
+// Actions for what it holds. They open on a right click, and from the button
+// beside it, which phones and keyboards need: Exact 0.1.0 reports a long press on
+// iOS for route links only. Escape, Close or a second press closes them.
+component ContextMenu(label: string, items: MenuItem[], select: action(string), testId: string = "context-menu"):
+  slot
+  state open = false
+  action show:
+    open = true
+  action hide:
+    open = false
+  action flip:
+    open = !open
+  action key(key: string):
+    if key == "Escape":
+      open = false
+  action pick(value: string):
+    open = false
+    select(value)
+  view:
+    row(position="relative", z-index=(open ? 10 : 0), align-items="center", gap="ui.space-xs", contextmenu=show, keydown=key, testId=testId):
+      column(flex=1, min-width=0):
+        children
+      button(press=flip, aria-label=label, title=label, aria-expanded=open, testId=`${testId}-more`, appearance="none", display="flex", align-items="center", justify-content="center", width="ui.control-md", height="ui.control-md", flex-shrink=0, background-color="transparent", color="ui.text-muted", border-radius="ui.radius-control", style=[PanelFocus]):
+        Icon(name=IconName.More, size=20)
+      if open:
+        column(role="group", aria-label=label, testId=`${testId}-panel`, style=[PanelBox], left="auto", right=0, top="100%", min-width="12rem", padding="ui.space-xs"):
+          for item in items key=item.value:
+            button(press=pick(item.value), testId=`${testId}-${item.value}`, style=[PanelItem]):
+              text(item.label, font-size="0.9375rem", color=(item.destructive ? "ui.text-danger" : "ui.text"))
+          button(press=hide, testId=`${testId}-close`, style=[PanelItem]):
+            text("Close", font-size="0.9375rem", color="ui.text-muted")
