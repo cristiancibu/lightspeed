@@ -23,6 +23,17 @@ Select(bind=plan, label="Plan"):
 RadioGroup(bind=size, label="Size", options=[RadioOption(value="s", label="Small")])
 ```
 
+Overlays open by `id`, and state stays with you:
+
+```text
+AlertDialog(id="confirm", title="Delete the note?", message="This can't be undone.", confirmLabel="Delete", confirm=remove, destructive=true)
+Menu(id="sort", label="Sort by", value=by, select=sort, items=[MenuItem(value="name", label="Name")])
+Tooltip(label="About seats", value="A seat is one person who can sign in.")
+```
+
+Call `showModal("confirm")` to open a dialog. When it sits in a route, the web build needs
+`"web_mounted_references": true` in `app.json`. Put `Toast` after the `outlet` in the app's root.
+
 An app overrides a token by defining it in its own `app.forma`:
 
 ```text
@@ -44,12 +55,17 @@ Exact's web build refuses sources outside the app directory.
 
 - A library cannot ask which platform it runs on, and cannot give its own drawing `role="checkbox"` or `role="radio"`.
 - A `label` holds one title and one control, as plain elements. A component cannot pass its slot on to another.
+- On iOS a popover panel cannot sit in a route's screen, only a menu can.
+- A timer (`task`) must be in the app's root, not in a route's screen.
 - macOS takes only written-out `option`s in a `Select`, with no `for` or `if`.
 
 ## Known limits
 
 - `Checkbox` and `RadioGroup` options are toggle buttons, so screen readers say "pressed" or "selected", not "checkbox" or "radio button". Arrow keys do not move between radio options; Tab does.
 - `Switch` looks like a checkbox in Chrome and Firefox, which have no switch of their own. It is announced as a switch.
+- On the web, menu items and the buttons of `AlertDialog` keep the browser's button face. With a face of their own, iOS refuses the menu items and drops the alert's buttons.
+- `Tooltip` opens on a press, because phones have no hover. A mouse also gets the platform's hover tip. The bubble closes on a second press or Escape, not on a press elsewhere.
+- Plain `exact test` refuses a menu opened by a button with its own background or an icon, so the menu test runs in Chrome only: `exact test web menu.test.contract`.
 - `Switch`, `Slider` and the `Select` menu are the platform's own, and take its accent colour.
 - Exact's Chrome runner cannot operate a picker or slider, or check names, focus or `disabled`, so some tests fail or are unknown there. They all pass with plain `exact test`.
 
@@ -67,7 +83,9 @@ Type sizes are in `rem`, so text follows the reader's text-size setting.
 | Link | Experimental |
 | Input, Textarea, Select, Form Field | Experimental |
 | Switch, Checkbox, Radio Group, Slider | Experimental |
-| Dialog, Menu, Tabs, Toast, Tooltip | Planned |
+| Dialog, Alert Dialog | Experimental |
+| Menu, Tabs | Experimental |
+| Toast, Tooltip | Experimental |
 | List, Table, Progress, Empty State | Planned |
 
 Planned, experimental, implemented, then production-ready once tested on every target platform.

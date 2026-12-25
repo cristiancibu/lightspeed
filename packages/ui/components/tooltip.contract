@@ -1,0 +1,26 @@
+use { Icon, IconName } from "./icon.contract"
+
+style TooltipFocus:
+  :focus-visible:
+    outline="2px solid AccentColor"
+
+// A small info button that explains something. A press opens and closes it,
+// because a phone has no hover; a mouse also gets the platform's own hover tip.
+// `label` says what it explains, such as "About seats". The bubble is drawn
+// here because iOS refuses a popover inside a route's screen.
+component Tooltip(label: string, value: string, testId: string = "tooltip"):
+  state shown = false
+  action toggle:
+    shown = !shown
+  action key(key: string):
+    if key == "Escape":
+      shown = false
+  view:
+    column(position="relative", z-index=(shown ? 10 : 0), width=44, height=44, flex-shrink=0, keydown=key):
+      button(press=toggle, title=value, aria-label=label, aria-expanded=shown, testId=testId, appearance="none", display="flex", align-items="center", justify-content="center", width=44, height=44, background-color="transparent", color="ui.text-muted", border-radius="ui.radius-control", style=[TooltipFocus]):
+        Icon(name=IconName.Info, size=20)
+      column(
+        position="absolute", top=44, left=0, width="14rem", box-sizing="border-box", padding="ui.space-sm", border-radius="ui.radius-control",
+        background-color="ui.primary", color="ui.on-primary", opacity=(shown ? 1 : 0), transition="opacity 120ms ease-out", pointer-events="none"
+      ):
+        text((shown ? value : ""), role="status", aria-live="polite", testId=`${testId}-text`, font-size="0.875rem", line-height=1.5)

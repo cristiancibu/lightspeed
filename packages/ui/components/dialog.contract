@@ -1,0 +1,32 @@
+use { Heading } from "./typography.contract"
+
+style DialogFocus:
+  :focus-visible:
+    outline="2px solid AccentColor"
+
+// A yes or no question. iOS and macOS show their own alert; the styles are for
+// the web. Open it with `showModal("the id")`. Cancel and Escape close it
+// without calling `confirm`. `id` must be a literal, unique on the page.
+// It sets no background, and its buttons keep the platform's face: with either,
+// iOS stops showing its own alert or loses the buttons.
+component AlertDialog(id: string, title: string, message: string, confirmLabel: string, confirm: action(), cancelLabel: string = "Cancel", destructive: bool = false):
+  view:
+    dialog(id=id, role="alertdialog", box-sizing="border-box", width="calc(100% - 32px)", max-width="24rem", padding="ui.space-lg", border-radius="ui.radius-card", border-width=1, border-style="solid", border-color="ui.border"):
+      text(title, font-size="1.125rem", line-height=1.4, font-weight=700, padding-bottom="ui.space-xs")
+      text(message, font-size="1rem", line-height=1.5, padding-bottom="ui.space-md")
+      button(cancelLabel, commandfor=id, command="close", testId=`${id}-cancel`, padding="ui.space-sm", font-size="0.9375rem")
+      button(confirmLabel, press=confirm, commandfor=id, command="close", destructive=destructive, testId=`${id}-confirm`, padding="ui.space-sm", font-size="0.9375rem")
+
+// A panel over the page for content of your own. Open it with
+// `showModal("the id")` and close it with `close("the id")`. It has a close
+// button, and Escape or a press outside closes it too. iOS shows a sheet, so the
+// background is on the box inside: one on the dialog would replace the sheet.
+component Dialog(id: string, title: string, closeLabel: string = "Close", closed: action() = noop):
+  slot
+  view:
+    dialog(id=id, aria-label=title, closedby="any", close=closed, testId=id, box-sizing="border-box", width="100%", max-width="31rem", padding="ui.space-sm", border-width=0, background-color="transparent"):
+      column(gap="ui.space-md", box-sizing="border-box", padding="ui.space-lg", border-radius="ui.radius-card", background-color="ui.surface", color="ui.text"):
+        Heading(value=title, level=2)
+        children
+        button(commandfor=id, command="close", testId=`${id}-close`, appearance="none", min-height=44, border-radius="ui.radius-control", background-color="ui.secondary", color="ui.on-secondary", style=[DialogFocus]):
+          text(closeLabel, font-size="0.9375rem", font-weight=600)

@@ -1,0 +1,32 @@
+use { Icon, IconName } from "./icon.contract"
+
+type MenuItem = { value: string, label: string }
+
+style MenuFocus:
+  :focus-visible:
+    outline="2px solid AccentColor"
+
+// A button that opens the platform's own menu. `select` gets the value of the
+// item pressed. Give `value` to show a checkmark beside the current choice.
+// iOS and macOS draw it; the styles are for the web, where the items keep the
+// browser's button face: iOS refuses items with a face of their own. `id` must be a literal,
+// unique on the page.
+component Menu(id: string, label: string, items: MenuItem[], select: action(string), value: string = "", testId: string = ""):
+  view:
+    box(display="block"):
+      button(
+        popovertarget=id, aria-haspopup="menu", testId=testId, appearance="none", display="flex", align-items="center", justify-content="center", gap="ui.space-sm",
+        min-height=44, padding-left="ui.inset-md", padding-right="ui.inset-md", border-width=1, border-style="solid", border-color="ui.border",
+        border-radius="ui.radius-control", background-color="transparent", color="ui.on-secondary", style=[MenuFocus]
+      ):
+        text(label, font-size="0.9375rem", font-weight=600)
+        Icon(name=IconName.ChevronDown, size=16)
+      column(
+        id=id, popover="auto", role="menu", aria-label=label, position-area="bottom span-right", margin="ui.space-xs", padding="ui.space-xs", min-width="10rem",
+        background-color="ui.surface", color="ui.text", border-width=1, border-style="solid", border-color="ui.border", border-radius="ui.radius-card"
+      ):
+        for item in items key=item.value:
+          button(press=select(item.value), popovertarget=id, popovertargetaction="hide", role="menuitemradio", aria-checked=(item.value == value), testId=`${id}-${item.value}`,
+            padding-left="ui.inset-sm", padding-right="ui.inset-sm", padding-top="ui.space-sm", padding-bottom="ui.space-sm"
+          ):
+            text(item.label, font-size="0.9375rem", font-weight=(item.value == value ? 700 : 400))

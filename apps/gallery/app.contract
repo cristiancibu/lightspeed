@@ -1,4 +1,4 @@
-use { Badge, BadgeTone, Button, ButtonVariant, ButtonSize, Card, Checkbox, FormField, Heading, Icon, IconName, Input, InputKind, Link, RadioGroup, RadioOption, Select, Slider, Switch, Text, TextSize, TextTone, Textarea } from "@lightspeed/ui"
+use { AlertDialog, Badge, BadgeTone, Button, ButtonVariant, ButtonSize, Card, Checkbox, Dialog, FormField, Heading, Icon, IconName, Input, InputKind, Link, Menu, MenuItem, RadioGroup, RadioOption, Select, Slider, Switch, TabOption, Tabs, Text, TextSize, TextTone, Textarea, Toast, Tooltip } from "@lightspeed/ui"
 
 routes nav:
   home "/" render=build Overview:
@@ -11,16 +11,26 @@ routes nav:
     choices "/choices" render=build ChoicesSection
     slider "/slider" render=build SliderSection
     form "/form" render=build FormSection
+    dialogs "/dialogs" render=build DialogsSection
+    menus "/menus" render=build MenusSection
+    tabs "/tabs" render=build TabsSection
+    toast "/toast" render=build ToastSection
   notfound render=build NotFound
 
 component App:
   state count = 0
+  state message = ""
   provide:
     count = count
     add = add
     reset = reset
     light = light
     dark = dark
+    save = save
+  action save:
+    message = "Changes saved."
+  action dismiss:
+    message = ""
   action add:
     count = count + 1
   action reset:
@@ -32,6 +42,7 @@ component App:
   view:
     main(viewport-fit="cover", navigationKey=`${top(nav).id}`, width="100%", height="100%", background-color="ui.background", color="ui.text"):
       outlet
+      Toast(message=message, dismiss=dismiss)
 
 // One screen: its title is the platform's navigation bar on iOS. The ground
 // runs under the system bars, and the padding keeps the content clear of them.
@@ -65,6 +76,10 @@ component Overview:
         Link(label="Switch, Checkbox and Radio Group", href="/choices", testId="nav-choices")
         Link(label="Slider", href="/slider", testId="nav-slider")
         Link(label="Form with validation", href="/form", testId="nav-form")
+        Link(label="Dialogs", href="/dialogs", testId="nav-dialogs")
+        Link(label="Menu and Tooltip", href="/menus", testId="nav-menus")
+        Link(label="Tabs", href="/tabs", testId="nav-tabs")
+        Link(label="Toast", href="/toast", testId="nav-toast")
         Link(label="Exact on GitHub", href="https://github.com/expo/exact", testId="nav-exact")
 
 component ButtonSection:
@@ -199,6 +214,58 @@ component FormSection:
         FormField(label="Anything can go in a FormField", help="Here, a plain button."):
           Button(label="Create account", press=send, testId="send")
         text(done, role="status", aria-live="polite", testId="done", color="ui.text")
+
+component DialogsSection:
+  state notes = 3
+  state name = ""
+  state closes = 0
+  action ask:
+    showModal("confirm")
+  action remove:
+    notes = notes - 1
+  action edit:
+    showModal("rename")
+  action closed:
+    closes = closes + 1
+  view:
+    Page(title="Dialogs"):
+      Text(value=`${notes} ${notes == 1 ? "note" : "notes"}`, testId="notes-left")
+      Button(label="Delete a note", press=ask, variant=ButtonVariant.Danger, testId="ask")
+      AlertDialog(id="confirm", title="Delete the note?", message="This can't be undone.", confirmLabel="Delete", confirm=remove, destructive=true)
+      Button(label="Open a panel", press=edit, variant=ButtonVariant.Secondary, testId="open-panel")
+      Dialog(id="rename", title="Rename the note", closed=closed):
+        Text(value="Anything can go in a Dialog.", tone=TextTone.Muted)
+        Input(bind=name, label="Note name", testId="note-name")
+      Text(value=`Named ${name == "" ? "nothing" : name}, closed ${closes}`, size=TextSize.Small, tone=TextTone.Muted, testId="panel-state")
+
+component MenusSection:
+  state by = "name"
+  action sort(v: string):
+    by = v
+  view:
+    Page(title="Menu and Tooltip"):
+      Menu(id="sort-menu", label="Sort by", value=by, select=sort, items=[MenuItem(value="name", label="Name"), MenuItem(value="date", label="Date"), MenuItem(value="size", label="Size")], testId="sort")
+      Text(value=`Sorted by ${by}`, testId="sorted")
+      row(align-items="center"):
+        Text(value="Five seats")
+        Tooltip(label="About seats", value="A seat is one person who can sign in.", testId="tip")
+      Card():
+        Text(value="The bubble floats over this card.")
+
+component TabsSection:
+  state tab = "day"
+  view:
+    Page(title="Tabs"):
+      Tabs(bind=tab, id="range", label="Range", tabs=[TabOption(value="day", label="Day"), TabOption(value="week", label="Week"), TabOption(value="month", label="Month")]):
+        Text(value=(tab == "day" ? "Today's plan" : tab == "week" ? "This week's plan" : "This month's plan"), testId="tab-text")
+
+component ToastSection:
+  inject:
+    save: action
+  view:
+    Page(title="Toast"):
+      Button(label="Save changes", press=save, testId="save")
+      Text(value="The message leaves after six seconds.", size=TextSize.Small, tone=TextTone.Muted)
 
 component NotFound:
   view:

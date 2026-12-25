@@ -1,0 +1,24 @@
+type TabOption = { value: string, label: string }
+
+style TabFocus:
+  :focus-visible:
+    outline="2px solid AccentColor"
+
+// Views that share one place. Indent the content for the current `value`.
+// `id` names the panel and must be unique on the page. A tab's testId is the
+// id, a dash and the tab's value.
+component Tabs(id: string, label: string, tabs: TabOption[], value: string, change: action(string), style: sizing?):
+  bind value = change
+  slot
+  view:
+    column(gap="ui.space-md", style=[style]):
+      row(role="tablist", aria-label=label, border-bottom-width=1, border-bottom-style="solid", border-bottom-color="ui.border"):
+        for tab in tabs key=tab.value:
+          button(
+            role="tab", aria-selected=(tab.value == value), aria-controls=id, press=change(tab.value), testId=`${id}-${tab.value}`,
+            appearance="none", background-color="transparent", min-height=44, padding-left="ui.space-md", padding-right="ui.space-md",
+            border-bottom-width=2, border-bottom-style="solid", border-bottom-color=(tab.value == value ? "ui.primary" : "transparent"), style=[TabFocus]
+          ):
+            text(tab.label, font-size="0.9375rem", font-weight=600, color=(tab.value == value ? "ui.text" : "ui.text-muted"))
+      column(id=id, role="tabpanel", aria-label=label, gap="ui.space-md"):
+        children

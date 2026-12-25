@@ -1,0 +1,50 @@
+test "deleting asks first, and Cancel keeps the note":
+  at "/dialogs"
+  tap "ask"
+  tap "confirm-cancel"
+  expect text "notes-left" == "3 notes"
+  tap "ask"
+  tap "confirm-confirm"
+  expect text "notes-left" == "2 notes"
+
+test "a panel edits the page's state and reports its close":
+  at "/dialogs"
+  tap "open-panel"
+  type "note-name" "Trip"
+  tap "rename-close"
+  expect text "panel-state" == "Named Trip, closed 1"
+
+test "a tooltip opens and closes":
+  at "/menus"
+  expect text "tip-text" == ""
+  tap "tip"
+  expect text "tip-text" == "A seat is one person who can sign in."
+  tap "tip"
+  expect text "tip-text" == ""
+
+test "a tab shows its panel":
+  at "/tabs"
+  expect text "tab-text" == "Today's plan"
+  tap "range-week"
+  expect text "tab-text" == "This week's plan"
+
+test "a toast shows and can be dismissed":
+  at "/toast"
+  tap "save"
+  expect text "toast" == "Changes saved."
+  tap "toast-dismiss"
+  expect text "toast" == ""
+
+test "a toast leaves by itself":
+  at "/toast"
+  tap "save"
+  expect text "toast" == "Changes saved."
+  clock +5000
+  expect text "toast" == "Changes saved."
+  clock +1500
+  expect text "toast" == ""
+
+test "overlay controls keep their names":
+  at "/menus"
+  expect name "tip" == "About seats"
+  expect name "sort" == "Sort by"
