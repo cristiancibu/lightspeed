@@ -1,0 +1,17 @@
+use { Button } from "./button.contract"
+use { Icon, IconName } from "./icon.contract"
+
+// What shows in place of content that isn't there yet. Say what belongs here,
+// and give `actionLabel` and `action` when there is a way to add it. Pass `icon`
+// as a literal.
+component EmptyState(title: string, message: string = "", icon: IconName = IconName.Info, actionLabel: string = "", action: action() = noop, testId: string = "empty", style: sizing?):
+  view:
+    column(testId=testId, style=[style], align-items="center", gap="ui.space-md", padding="ui.space-lg", color="ui.text"):
+      box(padding="ui.space-md", border-radius="ui.radius-round", background-color="ui.secondary", color="ui.on-secondary"):
+        Icon(name=icon, size=24)
+      column(align-items="center", gap="ui.space-xs"):
+        h3(title, testId=`${testId}-title`, margin=0, font-size="1.125rem", line-height=1.4, font-weight=700, text-align="center")
+        if message != "":
+          text(message, font-size="1rem", line-height=1.5, text-align="center", color="ui.text-muted")
+      if actionLabel != "":
+        Button(label=actionLabel, press=action, testId=`${testId}-action`)

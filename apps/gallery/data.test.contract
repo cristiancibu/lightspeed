@@ -1,0 +1,25 @@
+test "a list reports the row pressed":
+  at "/list"
+  expect text "opened" == "Opened nothing"
+  tap "notes-trip"
+  expect text "opened" == "Opened trip"
+  tap "notes-long"
+  expect text "opened" == "Opened long"
+
+test "progress shows its share and stops at the end":
+  at "/progress"
+  expect text "upload-share" == "40%"
+  tap "more"
+  expect text "upload-share" == "60%"
+  tap "more"
+  tap "more"
+  tap "more"
+  expect text "upload-share" == "100%"
+
+test "an empty state gives way to content and comes back":
+  at "/empty"
+  expect text "no-notes-title" == "No notes yet"
+  tap "no-notes-action"
+  expect text "written-first" == "Untitled note"
+  tap "clear"
+  expect text "no-notes-title" == "No notes yet"

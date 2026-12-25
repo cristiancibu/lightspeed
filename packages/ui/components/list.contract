@@ -1,0 +1,55 @@
+use { Icon, IconName } from "./icon.contract"
+
+type ListItem = { id: string, title: string, detail: string = "", value: string = "" }
+
+style ListRow:
+  display="flex"
+  align-items="center"
+  gap="ui.space-md"
+  min-height=52
+  box-sizing="border-box"
+  padding-left="ui.inset-md"
+  padding-right="ui.inset-md"
+  padding-top="ui.space-sm"
+  padding-bottom="ui.space-sm"
+
+style ListPress = ListRow with:
+  appearance="none"
+  background-color="transparent"
+  color="ui.text"
+  :hover:
+    background-color="ui.secondary"
+  :active:
+    background-color="ui.secondary"
+  :focus-visible:
+    outline="2px solid AccentColor"
+    outline-offset="-2px"
+
+// Rows of one kind. `value` sits at the end of a row. With `pressable`, each row
+// is a button that reports its id to `select`. A row's testId is the list's
+// testId, a dash and the row's id. For very long lists use Exact's `list`.
+component List(label: string, items: ListItem[], pressable: bool = false, select: action(string) = noop, testId: string = "list", style: sizing?):
+  view:
+    column(
+      style=[style], box-sizing="border-box",
+      background-color="ui.surface", color="ui.text", border-radius="ui.radius-card", border-width=1, border-style="solid", border-color="ui.border"
+    ):
+      column(role="list", aria-label=label, testId=testId, overflow="hidden", border-radius="ui.radius-card"):
+        for item, i in items key=item.id:
+          column(role="listitem", border-top-width=(i == 0 ? 0 : 1), border-top-style="solid", border-top-color="ui.border"):
+            if pressable:
+              button(press=select(item.id), testId=`${testId}-${item.id}`, style=[ListPress]):
+                ListText(title=item.title, detail=item.detail, value=item.value)
+                Icon(name=IconName.ChevronRight, size=16)
+            else:
+              row(testId=`${testId}-${item.id}`, style=[ListRow]):
+                ListText(title=item.title, detail=item.detail, value=item.value)
+
+component ListText(title: string, detail: string, value: string):
+  view:
+    column(flex=1, min-width=0, align-items="flex-start"):
+      text(title, font-size="1rem", line-height=1.4, text-align="left")
+      if detail != "":
+        text(detail, font-size="0.875rem", line-height=1.4, text-align="left", color="ui.text-muted")
+    if value != "":
+      text(value, font-size="0.9375rem", line-height=1.4, color="ui.text-muted")

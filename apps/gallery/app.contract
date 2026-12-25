@@ -1,4 +1,4 @@
-use { AlertDialog, Badge, BadgeTone, Button, ButtonVariant, ButtonSize, Card, Checkbox, Dialog, FormField, Heading, Icon, IconName, Input, InputKind, Link, Menu, MenuItem, RadioGroup, RadioOption, Select, Slider, Switch, TabOption, Tabs, Text, TextSize, TextTone, Textarea, Toast, Tooltip } from "@lightspeed/ui"
+use { AlertDialog, Badge, BadgeTone, Button, ButtonVariant, ButtonSize, Card, Checkbox, Dialog, EmptyState, FormField, Heading, Icon, IconName, Input, InputKind, Link, List, ListItem, Menu, MenuItem, Progress, RadioGroup, RadioOption, Select, Slider, Spinner, Switch, TabOption, Table, TableColumn, TableRow, Tabs, Text, TextSize, TextTone, Textarea, Toast, Tooltip } from "@lightspeed/ui"
 
 routes nav:
   home "/" render=build Overview:
@@ -15,6 +15,10 @@ routes nav:
     menus "/menus" render=build MenusSection
     tabs "/tabs" render=build TabsSection
     toast "/toast" render=build ToastSection
+    list "/list" render=build ListSection
+    table "/table" render=build TableSection
+    progress "/progress" render=build ProgressSection
+    empty "/empty" render=build EmptySection
   notfound render=build NotFound
 
 component App:
@@ -85,6 +89,10 @@ component Overview:
         Link(label="Menu and Tooltip", href="/menus", testId="nav-menus")
         Link(label="Tabs", href="/tabs", testId="nav-tabs")
         Link(label="Toast", href="/toast", testId="nav-toast")
+        Link(label="List", href="/list", testId="nav-list")
+        Link(label="Table", href="/table", testId="nav-table")
+        Link(label="Progress", href="/progress", testId="nav-progress")
+        Link(label="Empty State", href="/empty", testId="nav-empty")
         Link(label="Exact on GitHub", href="https://github.com/expo/exact", testId="nav-exact")
 
 component ButtonSection:
@@ -271,6 +279,46 @@ component ToastSection:
     Page(title="Toast"):
       Button(label="Save changes", press=save, testId="save")
       Text(value="The message leaves after six seconds.", size=TextSize.Small, tone=TextTone.Muted)
+
+component ListSection:
+  state opened = "nothing"
+  action open(id: string):
+    opened = id
+  view:
+    Page(title="List"):
+      List(label="Notes", testId="notes", pressable=true, select=open, items=[ListItem(id="trip", title="Trip to Oslo", detail="Edited yesterday", value="3"), ListItem(id="shop", title="Shopping"), ListItem(id="long", title="A note with a title long enough to wrap onto a second line", detail="Edited last week")])
+      Text(value=`Opened ${opened}`, tone=TextTone.Muted, testId="opened")
+      List(label="Device", testId="device", items=[ListItem(id="name", title="Name", value="Studio Mac"), ListItem(id="storage", title="Storage", value="512 GB")])
+
+component TableSection:
+  view:
+    Page(title="Table"):
+      Table(label="Seats by team", testId="seats", columns=[TableColumn(key="team", label="Team"), TableColumn(key="seats", label="Seats", numeric=true), TableColumn(key="cost", label="Cost", numeric=true)], rows=[TableRow(id="design", cells=["Design", "5", "€60"]), TableRow(id="eng", cells=["Engineering", "12", "€144"]), TableRow(id="ops", cells=["Operations", "3", "€36"])])
+      Table(label="Releases", testId="releases", columns=[TableColumn(key="version", label="Version"), TableColumn(key="date", label="Released on"), TableColumn(key="who", label="Released by"), TableColumn(key="notes", label="What changed")], rows=[TableRow(id="r1", cells=["0.1.0", "1 March 2026", "Design systems", "First components"]), TableRow(id="r2", cells=["0.2.0", "9 April 2026", "Design systems", "Form controls"])])
+
+component ProgressSection:
+  state done = 40
+  action more:
+    done = min(done + 20, 100)
+  view:
+    Page(title="Progress"):
+      Progress(label="Uploading photos", value=done, testId="upload")
+      Button(label="Upload more", press=more, variant=ButtonVariant.Secondary, testId="more")
+      Spinner(label="Checking for updates", testId="checking")
+
+component EmptySection:
+  state made = 0
+  action make:
+    made = made + 1
+  action clear:
+    made = 0
+  view:
+    Page(title="Empty State"):
+      if made == 0:
+        EmptyState(title="No notes yet", message="Notes you write show up here.", icon=IconName.Plus, actionLabel="Write a note", action=make, testId="no-notes")
+      else:
+        List(label="Notes", testId="written", items=[ListItem(id="first", title="Untitled note")])
+        Button(label="Delete the note", press=clear, variant=ButtonVariant.Outline, testId="clear")
 
 component NotFound:
   view:

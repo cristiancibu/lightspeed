@@ -8,3 +8,4 @@ for host in web ios macos; do exact check "$host"; done
 exact test
 exact test forms.test.contract
 exact test overlays.test.contract
+exact test data.test.contract

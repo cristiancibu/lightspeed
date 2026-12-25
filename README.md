@@ -34,6 +34,18 @@ Tooltip(label="About seats", value="A seat is one person who can sign in.")
 Call `showModal("confirm")` to open a dialog. When it sits in a route, the web build needs
 `"web_mounted_references": true` in `app.json`. Put `Toast` after the `outlet` in the app's root.
 
+Lists and tables take their data as records:
+
+```text
+List(label="Notes", pressable=true, select=open, items=[ListItem(id="trip", title="Trip to Oslo", detail="Edited yesterday")])
+Table(label="Seats", columns=[TableColumn(key="team", label="Team"), TableColumn(key="seats", label="Seats", numeric=true)], rows=[TableRow(id="design", cells=["Design", "5"])])
+```
+
+`Spinner` turns until you set `still`. To follow the reader's Reduce Motion setting, declare
+`type Media = { prefersReducedMotion: bool }`, read it with `resource media = exactViewport() as shape Media`
+and pass `still=media.prefersReducedMotion`. The library doesn't read it for you, because that
+stops every `exact test web` in the app (Exact 0.1.0).
+
 On iOS, a route's `header` is its navigation bar. Name the route's scroller with `navigationScroll`,
 or a large title stays put and is drawn over the next page during a swipe back. Start that scroller
 at the top of the screen: put top padding on the `header`, not on the page.
@@ -79,7 +91,9 @@ Exact's web build refuses sources outside the app directory.
 - On the web, menu items and the buttons of `AlertDialog` keep the browser's button face. With a face of their own, iOS refuses the menu items and drops the alert's buttons.
 - `Tooltip` opens on a press, because phones have no hover. A mouse also gets the platform's hover tip. The bubble closes on a second press or Escape, not on a press elsewhere.
 - Plain `exact test` refuses a menu opened by a button with its own background or an icon, so the menu test runs in Chrome only: `exact test web menu.test.contract`.
-- `Switch`, `Slider` and the `Select` menu are the platform's own, and take its accent colour.
+- `Switch`, `Slider` and the `Select` menu are the platform's own, and take its accent colour. So does `Progress` on macOS.
+- `List` draws every row, and has no swipe actions. For long lists, or rows that swipe to delete, use Exact's `list`.
+- On iOS, screen readers get a `Table` as a named group of texts, without rows and columns.
 - Exact's Chrome runner cannot operate a picker or slider, or check names, focus or `disabled`, so some tests fail or are unknown there. They all pass with plain `exact test`.
 
 Type sizes are in `rem`, so text follows the reader's text-size setting.
@@ -99,6 +113,7 @@ Type sizes are in `rem`, so text follows the reader's text-size setting.
 | Dialog, Alert Dialog | Experimental |
 | Menu, Tabs | Experimental |
 | Toast, Tooltip | Experimental |
-| List, Table, Progress, Empty State | Planned |
+| List, Table | Experimental |
+| Progress, Spinner, Empty State | Experimental |
 
 Planned, experimental, implemented, then production-ready once tested on every target platform.

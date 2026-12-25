@@ -1,0 +1,44 @@
+type TableColumn = { key: string, label: string, numeric: bool = false }
+type TableRow = { id: string, cells: string[] }
+
+style TableCell(numeric: bool):
+  padding-left="ui.inset-md"
+  padding-right="ui.inset-md"
+  padding-top="ui.space-sm"
+  padding-bottom="ui.space-sm"
+  text-align=(numeric ? "right" : "left")
+
+// A real table. `cells` follow the order of `columns`, and the first cell names
+// its row. `numeric` columns line up on the right. A short row leaves its last
+// cells empty, and a table wider than its place scrolls sideways.
+component Table(label: string, columns: TableColumn[], rows: TableRow[], testId: string = "", style: sizing?):
+  view:
+    column(
+      style=[style], box-sizing="border-box", background-color="ui.surface", color="ui.text",
+      border-radius="ui.radius-card", border-width=1, border-style="solid", border-color="ui.border"
+    ):
+      column(overflow-x="auto"):
+        table(aria-label=label, testId=testId, width="100%"):
+          thead:
+            tr:
+              for column in columns key=column.key:
+                th(scope="col", style=[TableCell(column.numeric)]):
+                  text(column.label, font-size="0.875rem", line-height=1.4, font-weight=600, color="ui.text-muted")
+          tbody:
+            for line in rows key=line.id:
+              tr:
+                for column, i in columns key=column.key:
+                  if i == 0:
+                    th(scope="row", position="relative", style=[TableCell(column.numeric)]):
+                      TableRule()
+                      text((match line.cells.at(i) { case some(x) => x, case none => "" }), font-size="0.9375rem", line-height=1.4, font-weight=500)
+                  else:
+                    td(position="relative", style=[TableCell(column.numeric)]):
+                      TableRule()
+                      text((match line.cells.at(i) { case some(x) => x, case none => "" }), font-size="0.9375rem", line-height=1.4, font-variant-numeric="tabular-nums")
+
+// The line above a cell. iOS and macOS keep a 2px gap between cells and take no
+// `border-spacing`, so the line reaches across it.
+component TableRule:
+  view:
+    box(aria-hidden=true, position="absolute", top=0, left="-2px", right="-2px", height=1, background-color="ui.border")
