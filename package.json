@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "sync": "./scripts/sync.sh",
-    "check": "./scripts/check.sh"
+    "check": "./scripts/check.sh",
+    "theme": "bun packages/ui/theme/cli.ts"
   }
 }

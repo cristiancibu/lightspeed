@@ -3,6 +3,10 @@
   "version": "0.0.1",
   "private": true,
   "exports": {
-    ".": "./index.contract"
+    ".": "./index.contract",
+    "./theme": "./theme/theme.ts"
+  },
+  "bin": {
+    "lightspeed-theme": "./theme/cli.ts"
   }
 }
