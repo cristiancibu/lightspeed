@@ -1,4 +1,4 @@
-use { Badge, BadgeTone, Button, ButtonVariant, ButtonSize, Card, Heading, Icon, IconName, Text, TextSize, TextTone } from "@lightspeed/ui"
+use { Badge, BadgeTone, Button, ButtonVariant, ButtonSize, Card, Checkbox, FormField, Heading, Icon, IconName, Input, InputKind, Link, RadioGroup, RadioOption, Select, Slider, Switch, Text, TextSize, TextTone, Textarea } from "@lightspeed/ui"
 
 routes nav:
   home "/" render=build Overview:
@@ -7,6 +7,10 @@ routes nav:
     icon "/icon" render=build IconSection
     badge "/badge" render=build BadgeSection
     card "/card" render=build CardSection
+    fields "/fields" render=build FieldsSection
+    choices "/choices" render=build ChoicesSection
+    slider "/slider" render=build SliderSection
+    form "/form" render=build FormSection
   notfound render=build NotFound
 
 component App:
@@ -51,17 +55,17 @@ component Overview:
       row(gap=12):
         Button(label="Light", press=light, variant=ButtonVariant.Outline, size=ButtonSize.Small, testId="light")
         Button(label="Dark", press=dark, variant=ButtonVariant.Outline, size=ButtonSize.Small, testId="dark")
-      nav(aria-label="Components", display="flex", flex-direction="column", gap=4):
-        link(href="/button", testId="nav-button", color="ui.text", padding="10px 0"):
-          text("Button", font-size="1rem", text-decoration-line="underline")
-        link(href="/text", testId="nav-text", color="ui.text", padding="10px 0"):
-          text("Text", font-size="1rem", text-decoration-line="underline")
-        link(href="/icon", testId="nav-icon", color="ui.text", padding="10px 0"):
-          text("Icon", font-size="1rem", text-decoration-line="underline")
-        link(href="/badge", testId="nav-badge", color="ui.text", padding="10px 0"):
-          text("Badge", font-size="1rem", text-decoration-line="underline")
-        link(href="/card", testId="nav-card", color="ui.text", padding="10px 0"):
-          text("Card", font-size="1rem", text-decoration-line="underline")
+      nav(aria-label="Components", display="flex", flex-direction="column"):
+        Link(label="Button", href="/button", testId="nav-button")
+        Link(label="Text", href="/text", testId="nav-text")
+        Link(label="Icon", href="/icon", testId="nav-icon")
+        Link(label="Badge", href="/badge", testId="nav-badge")
+        Link(label="Card", href="/card", testId="nav-card")
+        Link(label="Input, Textarea and Select", href="/fields", testId="nav-fields")
+        Link(label="Switch, Checkbox and Radio Group", href="/choices", testId="nav-choices")
+        Link(label="Slider", href="/slider", testId="nav-slider")
+        Link(label="Form with validation", href="/form", testId="nav-form")
+        Link(label="Exact on GitHub", href="https://github.com/expo/exact", testId="nav-exact")
 
 component ButtonSection:
   inject:
@@ -129,6 +133,72 @@ component CardSection:
         Text(value="Five seats, renews on 1 March.", tone=TextTone.Muted)
         Button(label="Manage plan", press=add, variant=ButtonVariant.Secondary, testId="manage")
       Text(value=`Card button pressed, total ${count}`, size=TextSize.Small, tone=TextTone.Muted, testId="card-count")
+
+component FieldsSection:
+  state name = ""
+  state notes = ""
+  state plan = "free"
+  state broken = "ada@"
+  state locked = "Locked"
+  action setPlan(v: string):
+    plan = v
+  view:
+    Page(title="Fields"):
+      Input(bind=name, label="Name", placeholder="Ada Lovelace", help="As it should appear on invoices.", testId="name")
+      Text(value=`Hello, ${name == "" ? "stranger" : name}`, size=TextSize.Small, tone=TextTone.Muted, testId="hello")
+      Select(value=plan, change=setPlan, label="Plan", testId="plan"):
+        option("Free", value="free")
+        option("Team", value="team")
+        option("Business", value="business")
+      Text(value=`Plan: ${plan}`, size=TextSize.Small, tone=TextTone.Muted, testId="plan-value")
+      Textarea(bind=notes, label="Notes", rows=3, testId="notes")
+      Input(bind=broken, label="Email", kind=InputKind.Email, error="Enter a full email address.", testId="wrong")
+      Input(bind=locked, label="Disabled", disabled=true, testId="locked")
+
+component ChoicesSection:
+  state wifi = false
+  state terms = false
+  state size = "m"
+  state fixed = true
+  view:
+    Page(title="Choices"):
+      Switch(bind=wifi, label="Wi-Fi", help="Joins known networks.", testId="wifi")
+      Switch(bind=fixed, label="Disabled switch", disabled=true, testId="switch-off")
+      Checkbox(bind=terms, label="Accept the terms", testId="terms")
+      Checkbox(bind=fixed, label="Disabled checkbox", disabled=true, testId="check-off")
+      RadioGroup(bind=size, testId="size", label="Size", options=[RadioOption(value="s", label="Small"), RadioOption(value="m", label="Medium"), RadioOption(value="l", label="Large")])
+      Text(value=`Wi-Fi ${wifi ? "on" : "off"}, terms ${terms ? "accepted" : "open"}, size ${size}`, size=TextSize.Small, tone=TextTone.Muted, testId="choices")
+
+component SliderSection:
+  state volume = 50
+  state fixed = 30
+  view:
+    Page(title="Slider"):
+      Slider(bind=volume, label="Volume", step=5, unit="%", testId="volume")
+      Slider(bind=fixed, label="Disabled", disabled=true, testId="slider-off")
+      Text(value=`Volume is ${volume}`, size=TextSize.Small, tone=TextTone.Muted, testId="volume-value")
+
+type SignUp = { email: string, password: string, terms: bool }
+
+component FormSection:
+  state draft = SignUp(email="", password="", terms=false)
+  state problem = ""
+  state done = ""
+  action send:
+    let valid = draft.email.includes("@")
+    problem = valid ? "" : "Enter an email address with an @ sign."
+    done = valid ? `Account ready for ${draft.email}.` : ""
+    if !valid:
+      focus("email")
+  view:
+    Page(title="Form"):
+      Card():
+        Input(bind=draft.email, id="email", label="Email", kind=InputKind.Email, autocomplete="email", error=problem, submit=send, testId="email")
+        Input(bind=draft.password, label="Password", kind=InputKind.Password, autocomplete="new-password", help="At least 12 characters.", submit=send, testId="password")
+        Checkbox(bind=draft.terms, label="Send me product news", testId="news")
+        FormField(label="Anything can go in a FormField", help="Here, a plain button."):
+          Button(label="Create account", press=send, testId="send")
+        text(done, role="status", aria-live="polite", testId="done", color="ui.text")
 
 component NotFound:
   view:

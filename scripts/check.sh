@@ -6,3 +6,4 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 cd "$root/apps/gallery"
 for host in web ios macos; do exact check "$host"; done
 exact test
+exact test forms.test.contract

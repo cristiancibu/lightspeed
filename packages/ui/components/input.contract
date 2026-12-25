@@ -1,0 +1,41 @@
+use { FieldBox, FieldStack, TitleText, FieldNote } from "./form-field.contract"
+
+style PlaceholderText:
+  ::placeholder:
+    color="ui.text-muted"
+
+enum InputKind = Plain | Email | Password | Search | Phone | Url
+
+// A one-line text field with its title, help and error. `id` is for `focus(id)`.
+// `kind` picks the keyboard: the web lets a changing `type` be only text or
+// password. `autocomplete` takes HTML's names, such as "email".
+component Input(label: string, value: string, edit: action(string), submit: action() = noop, kind: InputKind = InputKind.Plain, autocomplete: string = "", placeholder: string = "", help: string = "", error: string = "", disabled: bool = false, id: string = "", testId: string = "", style: sizing?):
+  bind value = edit
+  view:
+    column(gap="ui.space-xs", style=[style]):
+      label(style=[FieldStack]):
+        text(label, style=[TitleText])
+        input(
+          type=(kind == InputKind.Password ? "password" : "text"),
+          inputmode=(kind == InputKind.Email ? "email" : kind == InputKind.Search ? "search" : kind == InputKind.Phone ? "tel" : kind == InputKind.Url ? "url" : "text"),
+          autocapitalize=(kind == InputKind.Plain || kind == InputKind.Search ? "sentences" : "none"),
+          autocomplete=autocomplete,
+          value=value, input=edit, submit=submit, placeholder=placeholder, disabled=disabled, id=id, testId=testId,
+          aria-label=label, aria-description=(error == "" ? help : error), aria-invalid=(error != ""),
+          appearance="none", style=[FieldBox(error != "", disabled), PlaceholderText], min-height=44, padding-left="ui.inset-sm", padding-right="ui.inset-sm"
+        )
+      FieldNote(help=help, error=error, testId=testId)
+
+// The same field for longer text. `rows` sets its height in lines.
+component Textarea(label: string, value: string, edit: action(string), rows: number = 4, placeholder: string = "", help: string = "", error: string = "", disabled: bool = false, id: string = "", testId: string = "", style: sizing?):
+  bind value = edit
+  view:
+    column(gap="ui.space-xs", style=[style]):
+      label(style=[FieldStack]):
+        text(label, style=[TitleText])
+        textarea(
+          value=value, input=edit, placeholder=placeholder, disabled=disabled, id=id, testId=testId,
+          aria-label=label, aria-description=(error == "" ? help : error), aria-invalid=(error != ""),
+          appearance="none", style=[FieldBox(error != "", disabled), PlaceholderText], height=`${rows * 1.5 + 1.5}rem`, line-height=1.5, padding="ui.inset-sm"
+        )
+      FieldNote(help=help, error=error, testId=testId)

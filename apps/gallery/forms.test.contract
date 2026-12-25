@@ -1,0 +1,64 @@
+test "typing in fields updates the caller's state":
+  at "/fields"
+  type "name" "Ada"
+  expect text "hello" == "Hello, Ada"
+  type "notes" "Two lines"
+  expect text "notes" == "Two lines"
+
+test "a picker reports its choice":
+  at "/fields"
+  type "plan" "team"
+  expect text "plan-value" == "Plan: team"
+
+test "fields keep their names and disabled state":
+  at "/fields"
+  expect name "name" == "Name"
+  expect name "plan" == "Plan"
+  expect disabled "locked"
+
+test "a field shows its error":
+  at "/fields"
+  expect text "wrong-error" == "Enter a full email address."
+
+test "a switch, a checkbox and a radio group change":
+  at "/choices"
+  expect text "choices" == "Wi-Fi off, terms open, size m"
+  tap "wifi"
+  tap "terms"
+  tap "size-l"
+  expect text "choices" == "Wi-Fi on, terms accepted, size l"
+  tap "terms"
+  expect text "choices" == "Wi-Fi on, terms open, size l"
+
+test "choices keep their names and disabled state":
+  at "/choices"
+  expect name "wifi" == "Wi-Fi"
+  expect name "terms" == "Accept the terms"
+  expect name "size-l" == "Large"
+  expect disabled "switch-off"
+  expect disabled "check-off"
+
+test "a slider moves":
+  at "/slider"
+  type "volume" "75"
+  expect text "volume-value" == "Volume is 75"
+
+test "a slider keeps its name and disabled state":
+  at "/slider"
+  expect name "volume" == "Volume"
+  expect disabled "slider-off"
+
+test "a bad email shows an error, then a good one clears it":
+  at "/form"
+  tap "send"
+  expect text "email-error" == "Enter an email address with an @ sign."
+  expect text "done" == ""
+  type "email" "ada@example.com"
+  tap "send"
+  expect text "email-error" == ""
+  expect text "done" == "Account ready for ada@example.com."
+
+test "a failed send moves focus to the field":
+  at "/form"
+  tap "send"
+  expect focused "email"

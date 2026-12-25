@@ -25,3 +25,7 @@ test "a button inside a card presses":
   at "/card"
   tap "manage"
   expect text "card-count" == "Card button pressed, total 1"
+
+test "a link opens its page":
+  tap "nav-button"
+  expect text "count" == "Pressed 0 times"

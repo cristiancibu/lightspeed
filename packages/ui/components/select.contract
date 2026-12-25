@@ -1,0 +1,14 @@
+use { FieldBox, FieldStack, TitleText, FieldNote } from "./form-field.contract"
+
+// The platform's own picker. Indent an `option` for each choice. macOS needs
+// them written out: it refuses a list built with `for` or `if`.
+component Select(label: string, value: string, change: action(string), help: string = "", error: string = "", disabled: bool = false, testId: string = "", style: sizing?):
+  bind value = change
+  slot
+  view:
+    column(gap="ui.space-xs", style=[style]):
+      label(style=[FieldStack]):
+        text(label, style=[TitleText])
+        select(value=value, change=change, disabled=disabled, testId=testId, aria-label=label, aria-description=(error == "" ? help : error), aria-invalid=(error != ""), style=[FieldBox(error != "", disabled)], min-height=44, padding-left="ui.inset-sm", padding-right="ui.inset-sm"):
+          children
+      FieldNote(help=help, error=error, testId=testId)

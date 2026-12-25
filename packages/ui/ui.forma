@@ -29,11 +29,16 @@ theme
 
   // Lines.
   ui.border = light-dark(#d4d4d8, #3f3f46)
+  // The edge of a field, box or radio: 3:1 against its ground, so it can be found.
+  ui.border-control = light-dark(#85858f, #7c7c86)  pair=ui.background
+  ui.border-danger = light-dark(#c81e1e, #f87171)  pair=ui.background
 
   // Corners.
   ui.radius-control = 8px
   ui.radius-card = 12px
   ui.radius-badge = 6px
+  ui.radius-check = 5px
+  ui.radius-round = 999px
 
   // Space between and inside things.
   ui.space-xs = 4px

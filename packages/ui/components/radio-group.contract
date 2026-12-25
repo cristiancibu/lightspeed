@@ -1,0 +1,33 @@
+use { FieldTitle, FieldNote } from "./form-field.contract"
+
+type RadioOption = { value: string, label: string }
+
+style RadioFocus:
+  :focus-visible:
+    outline="2px solid AccentColor"
+
+// One choice from a few, all in view. The options are toggle buttons drawn as
+// radio buttons, each with its own Tab stop: no Exact host draws a native radio,
+// and a library may not give its own drawing `role="radio"`.
+// An option's testId is the group's, a dash and the option's value.
+component RadioGroup(label: string, value: string, change: action(string), options: RadioOption[], help: string = "", error: string = "", disabled: bool = false, testId: string = "", style: sizing?):
+  bind value = change
+  view:
+    column(gap="ui.space-xs", style=[style]):
+      FieldTitle(value=label)
+      column(role="group", aria-label=label, aria-description=(error == "" ? help : error)):
+        for o in options key=o.value:
+          button(
+            testId=`${testId}-${o.value}`, aria-pressed=(o.value == value), aria-label=o.label, press=change(o.value), disabled=disabled,
+            appearance="none", display="flex", flex-direction="row", align-items="center", justify-content="flex-start", gap="ui.space-sm",
+            min-height=44, border-radius="ui.radius-control", text-align="start", style=[RadioFocus]
+          ):
+            row(
+              aria-hidden=true, width=20, height=20, flex-shrink=0, box-sizing="border-box", align-items="center", justify-content="center",
+              border-width=1, border-style="solid", border-radius="ui.radius-round",
+              border-color=(o.value == value ? "ui.primary" : "ui.border-control"), background-color="ui.surface"
+            ):
+              if o.value == value:
+                box(width=10, height=10, border-radius="ui.radius-round", background-color="ui.primary")
+            text(o.label, aria-hidden=true, min-width=0, font-size="1rem", line-height=1.5, color="ui.text")
+      FieldNote(help=help, error=error, testId=testId)

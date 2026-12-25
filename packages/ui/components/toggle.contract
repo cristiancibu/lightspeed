@@ -1,0 +1,42 @@
+use { Icon, IconName } from "./icon.contract"
+use { FieldNote } from "./form-field.contract"
+
+style CheckFocus:
+  :focus-visible:
+    outline="2px solid AccentColor"
+
+// A setting that takes effect at once. This is the platform's own switch.
+// Chrome and Firefox have none, so they draw a checkbox and announce a switch.
+// The width is a Mac switch's: Exact reserves less, and it ran past its margin.
+component Switch(label: string, checked: bool, change: action(bool), help: string = "", disabled: bool = false, testId: string = "", style: sizing?):
+  bind checked = change
+  view:
+    column(style=[style]):
+      label(display="flex", flex-direction="row", align-items="center", justify-content="space-between", gap="ui.space-md", min-height=44):
+        text(label, min-width=0, font-size="1rem", line-height=1.5, color="ui.text", opacity=(disabled ? 0.5 : 1))
+        input(type="checkbox", switch, checked=checked, change=change, disabled=disabled, testId=testId, aria-label=label, aria-description=help, flex-shrink=0, min-width=54)
+      FieldNote(help=help, error="", testId="")
+
+// A choice that takes effect when a form is sent. It is a toggle button drawn
+// as a checkbox: iOS has no checkbox, and Exact refuses `role="checkbox"` on a
+// control that a library draws. Screen readers say pressed or selected.
+component Checkbox(label: string, checked: bool, change: action(bool), help: string = "", error: string = "", disabled: bool = false, testId: string = "", style: sizing?):
+  bind checked = change
+  action flip:
+    change(!checked)
+  view:
+    column(style=[style]):
+      button(
+        aria-pressed=checked, aria-label=label, aria-description=(error == "" ? help : error), press=flip, disabled=disabled, testId=testId,
+        appearance="none", display="flex", flex-direction="row", align-items="center", justify-content="flex-start", gap="ui.space-sm",
+        min-height=44, border-radius="ui.radius-control", text-align="start", style=[CheckFocus]
+      ):
+        row(
+          aria-hidden=true, width=20, height=20, flex-shrink=0, box-sizing="border-box", align-items="center", justify-content="center",
+          border-width=1, border-style="solid", border-radius="ui.radius-check",
+          border-color=(checked ? "ui.primary" : "ui.border-control"), background-color=(checked ? "ui.primary" : "ui.surface"), color="ui.on-primary"
+        ):
+          if checked:
+            Icon(name=IconName.Check, size=16)
+        text(label, aria-hidden=true, min-width=0, font-size="1rem", line-height=1.5, color="ui.text")
+      FieldNote(help=help, error=error, testId=testId)
