@@ -34,6 +34,18 @@ Tooltip(label="About seats", value="A seat is one person who can sign in.")
 Call `showModal("confirm")` to open a dialog. When it sits in a route, the web build needs
 `"web_mounted_references": true` in `app.json`. Put `Toast` after the `outlet` in the app's root.
 
+On iOS, a route's `header` is its navigation bar. Name the route's scroller with `navigationScroll`,
+or a large title stays put and is drawn over the next page during a swipe back. Start that scroller
+at the top of the screen: put top padding on the `header`, not on the page.
+
+```text
+column(navigationScroll="page", position="absolute", inset=0):
+  header:
+    text("Notes", role="heading", aria-level=1)
+  scroll(id="page", flex=1, min-height=0):
+    ...
+```
+
 An app overrides a token by defining it in its own `app.forma`:
 
 ```text
@@ -56,6 +68,7 @@ Exact's web build refuses sources outside the app directory.
 - A library cannot ask which platform it runs on, and cannot give its own drawing `role="checkbox"` or `role="radio"`.
 - A `label` holds one title and one control, as plain elements. A component cannot pass its slot on to another.
 - On iOS a popover panel cannot sit in a route's screen, only a menu can.
+- A large title opens small when its page is only a little taller than the screen space under it (Exact 0.1.0). `min-height="100%"` on the scrolled content avoids it.
 - A timer (`task`) must be in the app's root, not in a route's screen.
 - macOS takes only written-out `option`s in a `Select`, with no `for` or `if`.
 

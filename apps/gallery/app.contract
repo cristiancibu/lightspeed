@@ -46,14 +46,19 @@ component App:
 
 // One screen: its title is the platform's navigation bar on iOS. The ground
 // runs under the system bars, and the padding keeps the content clear of them.
+// `navigationScroll` names the scroller the title shrinks and moves with. That
+// scroller must start at the top of the screen on iOS, so the top padding is on
+// the header, which iOS replaces with its own bar. The `min-height` keeps the
+// large title open at launch: Exact 0.1.0 shrinks it when a page is only a
+// little taller than the space under the title.
 component Page(title: string, level: number = 2):
   slot
   view:
-    column(position="absolute", inset=0, background-color="ui.background", padding-top="var(--exact-safe-area-inset-top)", padding-right="var(--exact-safe-area-inset-right)", padding-bottom="var(--exact-safe-area-inset-bottom)", padding-left="var(--exact-safe-area-inset-left)"):
-      header(padding="16px"):
+    column(navigationScroll="page", position="absolute", inset=0, background-color="ui.background", padding-right="var(--exact-safe-area-inset-right)", padding-bottom="var(--exact-safe-area-inset-bottom)", padding-left="var(--exact-safe-area-inset-left)"):
+      header(padding-top="calc(16px + var(--exact-safe-area-inset-top))", padding-right="16px", padding-bottom="16px", padding-left="16px"):
         text(title, role="heading", aria-level=level, font-size="1.375rem", font-weight=700, testId="title")
-      scroll(flex=1, min-height=0):
-        column(gap=12, padding="8px 16px 24px"):
+      scroll(id="page", flex=1, min-height=0):
+        column(gap=12, box-sizing="border-box", padding="8px 16px 24px", min-height=(level == 1 ? "100%" : "0px")):
           children
 
 component Overview:
