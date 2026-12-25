@@ -1,0 +1,8 @@
+{
+  "name": "lightspeed",
+  "private": true,
+  "scripts": {
+    "sync": "./scripts/sync.sh",
+    "check": "./scripts/check.sh"
+  }
+}

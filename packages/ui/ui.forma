@@ -1,0 +1,24 @@
+forma ui
+
+theme
+  // Fills, each with the ink that sits on it.
+  ui.primary = light-dark(#18181b, #fafafa)
+  ui.primary-hover = light-dark(#2f2f35, #e4e4e7)
+  ui.on-primary = light-dark(#fafafa, #18181b)  pair=ui.primary
+  ui.secondary = light-dark(#f4f4f5, #27272a)
+  ui.secondary-hover = light-dark(#e4e4e7, #3f3f46)
+  ui.on-secondary = light-dark(#18181b, #fafafa)  pair=ui.secondary
+  ui.danger = light-dark(#c81e1e, #f87171)
+  ui.danger-hover = light-dark(#a71919, #fca5a5)
+  ui.on-danger = light-dark(#ffffff, #18181b)  pair=ui.danger
+
+  // Lines.
+  ui.border = light-dark(#d4d4d8, #3f3f46)
+
+  // Corners.
+  ui.radius-control = 8px
+
+  // Horizontal insets of a control, by size.
+  ui.inset-sm = 12px
+  ui.inset-md = 16px
+  ui.inset-lg = 24px

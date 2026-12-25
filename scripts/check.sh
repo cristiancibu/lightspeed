@@ -1,0 +1,8 @@
+#!/bin/sh
+# Syncs the library, then checks the gallery on each supported platform and tests it.
+set -eu
+root=$(cd "$(dirname "$0")/.." && pwd)
+"$root/scripts/sync.sh"
+cd "$root/apps/gallery"
+for host in web ios macos; do exact check "$host"; done
+exact test

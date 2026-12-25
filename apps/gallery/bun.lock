@@ -1,0 +1,15 @@
+{
+  "lockfileVersion": 1,
+  "configVersion": 1,
+  "workspaces": {
+    "": {
+      "name": "gallery",
+      "dependencies": {
+        "@lightspeed/ui": "file:../../packages/ui",
+      },
+    },
+  },
+  "packages": {
+    "@lightspeed/ui": ["@lightspeed/ui@file:../../packages/ui", {}],
+  }
+}

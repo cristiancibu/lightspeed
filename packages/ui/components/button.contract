@@ -1,0 +1,78 @@
+// A branded button. `disabled` blocks the press and fades the button.
+enum ButtonVariant = Primary | Secondary | Outline | Danger
+enum ButtonSize = Small | Medium | Large
+
+style ButtonBase:
+  appearance="none"
+  display="flex"
+  align-items="center"
+  justify-content="center"
+  border-radius="ui.radius-control"
+  border-width=1
+  border-style="solid"
+  :focus-visible:
+    outline="2px solid AccentColor"
+
+style ButtonPrimary = ButtonBase with:
+  background-color="ui.primary"
+  border-color="ui.primary"
+  color="ui.on-primary"
+  :hover:
+    background-color="ui.primary-hover"
+  :active:
+    background-color="ui.primary-hover"
+
+style ButtonSecondary = ButtonBase with:
+  background-color="ui.secondary"
+  border-color="ui.secondary"
+  color="ui.on-secondary"
+  :hover:
+    background-color="ui.secondary-hover"
+  :active:
+    background-color="ui.secondary-hover"
+
+style ButtonOutline = ButtonBase with:
+  background-color="transparent"
+  border-color="ui.border"
+  color="ui.on-secondary"
+  :hover:
+    background-color="ui.secondary"
+  :active:
+    background-color="ui.secondary"
+
+style ButtonDanger = ButtonBase with:
+  background-color="ui.danger"
+  border-color="ui.danger"
+  color="ui.on-danger"
+  :hover:
+    background-color="ui.danger-hover"
+  :active:
+    background-color="ui.danger-hover"
+
+style ButtonMetrics(size: ButtonSize):
+  min-height=(size == ButtonSize.Small ? 36 : size == ButtonSize.Medium ? 44 : 52)
+  padding-left=(size == ButtonSize.Small ? "ui.inset-sm" : size == ButtonSize.Medium ? "ui.inset-md" : "ui.inset-lg")
+  padding-right=(size == ButtonSize.Small ? "ui.inset-sm" : size == ButtonSize.Medium ? "ui.inset-md" : "ui.inset-lg")
+
+// Each variant is its own branch: a host applies `:hover` by itself, so the
+// state's colours must be fixed at build time. The column takes the caller's size.
+component Button(label: string, press: action() = noop, variant: ButtonVariant = ButtonVariant.Primary, size: ButtonSize = ButtonSize.Medium, disabled: bool = false, testId: string = "", style: sizing?):
+  view:
+    column(style=[style]):
+      match variant:
+        case Primary:
+          button(press=press, disabled=disabled, testId=testId, style=[ButtonPrimary, ButtonMetrics(size)]):
+            ButtonLabel(label=label, size=size)
+        case Secondary:
+          button(press=press, disabled=disabled, testId=testId, style=[ButtonSecondary, ButtonMetrics(size)]):
+            ButtonLabel(label=label, size=size)
+        case Outline:
+          button(press=press, disabled=disabled, testId=testId, style=[ButtonOutline, ButtonMetrics(size)]):
+            ButtonLabel(label=label, size=size)
+        case Danger:
+          button(press=press, disabled=disabled, testId=testId, style=[ButtonDanger, ButtonMetrics(size)]):
+            ButtonLabel(label=label, size=size)
+
+component ButtonLabel(label: string, size: ButtonSize):
+  view:
+    text(label, font-size=(size == ButtonSize.Small ? 14 : size == ButtonSize.Medium ? 15 : 17), font-weight=600)

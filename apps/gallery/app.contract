@@ -1,0 +1,32 @@
+use { Button, ButtonVariant, ButtonSize } from "@lightspeed/ui"
+
+routes nav:
+  home "/" render=build
+
+component App:
+  state count = 0
+  action add:
+    count = count + 1
+  action reset:
+    count = 0
+  action light:
+    setScheme("light")
+  action dark:
+    setScheme("dark")
+  view:
+    main(padding=24, gap=24, display="flex", flex-direction="column"):
+      h1("Button")
+      text(`Pressed ${count} ${count == 1 ? "time" : "times"}`, testId="count")
+      column(gap=12, align-items="flex-start"):
+        Button(label="Primary", press=add, testId="primary")
+        Button(label="Secondary", press=add, variant=ButtonVariant.Secondary, testId="secondary")
+        Button(label="Outline", press=add, variant=ButtonVariant.Outline, testId="outline")
+        Button(label="Reset", press=reset, variant=ButtonVariant.Danger, testId="danger")
+        Button(label="Disabled", press=add, disabled=true, testId="disabled")
+      row(gap=12, align-items="center"):
+        Button(label="Small", press=add, size=ButtonSize.Small, testId="small")
+        Button(label="Medium", press=add, testId="medium")
+        Button(label="Large", press=add, size=ButtonSize.Large, testId="large")
+      row(gap=12):
+        Button(label="Light", press=light, variant=ButtonVariant.Outline, testId="light")
+        Button(label="Dark", press=dark, variant=ButtonVariant.Outline, testId="dark")

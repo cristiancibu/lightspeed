@@ -1,0 +1,5 @@
+{
+  "name": "Lightspeed Gallery",
+  "app": { "id": "dev.lightspeed.gallery", "name": "Lightspeed Gallery" },
+  "host": { "ios": { "minimumOS": "17.0" } }
+}

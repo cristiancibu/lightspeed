@@ -1,0 +1,7 @@
+{
+  "name": "gallery",
+  "private": true,
+  "dependencies": {
+    "@lightspeed/ui": "file:../../packages/ui"
+  }
+}

@@ -1,0 +1,7 @@
+node_modules/
+.exact/
+target/
+dist/
+*.plan
+.DS_Store
+.exact-build-*.json

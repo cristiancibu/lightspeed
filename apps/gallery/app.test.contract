@@ -1,0 +1,13 @@
+test "every enabled variant presses":
+  expect text "count" == "Pressed 0 times"
+  tap "primary"
+  tap "secondary"
+  tap "outline"
+  expect text "count" == "Pressed 3 times"
+  tap "danger"
+  expect text "count" == "Pressed 0 times"
+
+test "a disabled button is disabled and keeps its name":
+  expect disabled "disabled"
+  expect name "disabled" == "Disabled"
+  expect enabled "primary"
