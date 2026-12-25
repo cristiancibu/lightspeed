@@ -14,9 +14,11 @@ test "a disabled button is disabled and keeps its name":
   expect name "disabled" == "Disabled"
   expect enabled "primary"
 
-test "headings and badges show their words":
-  at "/badge"
+test "the home page names the library":
   expect text "title" == "Lightspeed"
+
+test "badges show their words":
+  at "/badge"
   expect text "badge-neutral" == "Neutral"
 
 test "a button inside a card presses":

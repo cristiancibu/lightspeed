@@ -1,12 +1,12 @@
 use { Badge, BadgeTone, Button, ButtonVariant, ButtonSize, Card, Heading, Icon, IconName, Text, TextSize, TextTone } from "@lightspeed/ui"
 
 routes nav:
-  home "/" render=build Overview
-  button "/button" render=build ButtonSection
-  text "/text" render=build TextSection
-  icon "/icon" render=build IconSection
-  badge "/badge" render=build BadgeSection
-  card "/card" render=build CardSection
+  home "/" render=build Overview:
+    button "/button" render=build ButtonSection
+    text "/text" render=build TextSection
+    icon "/icon" render=build IconSection
+    badge "/badge" render=build BadgeSection
+    card "/card" render=build CardSection
   notfound render=build NotFound
 
 component App:
@@ -15,6 +15,8 @@ component App:
     count = count
     add = add
     reset = reset
+    light = light
+    dark = dark
   action add:
     count = count + 1
   action reset:
@@ -24,30 +26,42 @@ component App:
   action dark:
     setScheme("dark")
   view:
-    scroll(width="100%", height="100%", background-color="ui.background", color="ui.text"):
-      main(padding=24, gap=32, display="flex", flex-direction="column"):
-        column(gap=12):
-          Heading(value="Lightspeed", level=1, testId="title")
-          Text(value="Every component, in every variant.", tone=TextTone.Muted)
-          row(gap=12):
-            Button(label="Light", press=light, variant=ButtonVariant.Outline, size=ButtonSize.Small, testId="light")
-            Button(label="Dark", press=dark, variant=ButtonVariant.Outline, size=ButtonSize.Small, testId="dark")
-        nav(aria-label="Components", display="flex", flex-direction="row", flex-wrap="wrap", gap=16):
-          link(href="/button", testId="nav-button", color="ui.text"):
-            text("Button", font-size="1rem")
-          link(href="/text", testId="nav-text", color="ui.text"):
-            text("Text", font-size="1rem")
-          link(href="/icon", testId="nav-icon", color="ui.text"):
-            text("Icon", font-size="1rem")
-          link(href="/badge", testId="nav-badge", color="ui.text"):
-            text("Badge", font-size="1rem")
-          link(href="/card", testId="nav-card", color="ui.text"):
-            text("Card", font-size="1rem")
-        outlet
+    main(viewport-fit="cover", navigationKey=`${top(nav).id}`, width="100%", height="100%", background-color="ui.background", color="ui.text"):
+      outlet
+
+// One screen: its title is the platform's navigation bar on iOS. The ground
+// runs under the system bars, and the padding keeps the content clear of them.
+component Page(title: string, level: number = 2):
+  slot
+  view:
+    column(position="absolute", inset=0, background-color="ui.background", padding-top="var(--exact-safe-area-inset-top)", padding-right="var(--exact-safe-area-inset-right)", padding-bottom="var(--exact-safe-area-inset-bottom)", padding-left="var(--exact-safe-area-inset-left)"):
+      header(padding="16px"):
+        text(title, role="heading", aria-level=level, font-size="1.375rem", font-weight=700, testId="title")
+      scroll(flex=1, min-height=0):
+        column(gap=12, padding="8px 16px 24px"):
+          children
 
 component Overview:
+  inject:
+    light: action
+    dark: action
   view:
-    Text(value="Choose a component above.")
+    Page(title="Lightspeed", level=1):
+      Text(value="Every component, in every variant.", tone=TextTone.Muted)
+      row(gap=12):
+        Button(label="Light", press=light, variant=ButtonVariant.Outline, size=ButtonSize.Small, testId="light")
+        Button(label="Dark", press=dark, variant=ButtonVariant.Outline, size=ButtonSize.Small, testId="dark")
+      nav(aria-label="Components", display="flex", flex-direction="column", gap=4):
+        link(href="/button", testId="nav-button", color="ui.text", padding="10px 0"):
+          text("Button", font-size="1rem", text-decoration-line="underline")
+        link(href="/text", testId="nav-text", color="ui.text", padding="10px 0"):
+          text("Text", font-size="1rem", text-decoration-line="underline")
+        link(href="/icon", testId="nav-icon", color="ui.text", padding="10px 0"):
+          text("Icon", font-size="1rem", text-decoration-line="underline")
+        link(href="/badge", testId="nav-badge", color="ui.text", padding="10px 0"):
+          text("Badge", font-size="1rem", text-decoration-line="underline")
+        link(href="/card", testId="nav-card", color="ui.text", padding="10px 0"):
+          text("Card", font-size="1rem", text-decoration-line="underline")
 
 component ButtonSection:
   inject:
@@ -55,8 +69,7 @@ component ButtonSection:
     add: action
     reset: action
   view:
-    column(gap=12):
-      Heading(value="Button")
+    Page(title="Button"):
       Text(value=`Pressed ${count} ${count == 1 ? "time" : "times"}`, testId="count")
       row(gap=12, flex-wrap="wrap"):
         Button(label="Primary", press=add, testId="primary")
@@ -71,8 +84,7 @@ component ButtonSection:
 
 component TextSection:
   view:
-    column(gap=8):
-      Heading(value="Text")
+    Page(title="Text"):
       Heading(value="Heading, level 3", level=3)
       Text(value="Lead text introduces a page.", size=TextSize.Lead)
       Text(value="Body text is the default.")
@@ -82,8 +94,7 @@ component TextSection:
 
 component IconSection:
   view:
-    column(gap=12):
-      Heading(value="Icon")
+    Page(title="Icon"):
       row(gap=16, flex-wrap="wrap"):
         Icon(name=IconName.Check, label="Check")
         Icon(name=IconName.Close, label="Close")
@@ -98,8 +109,7 @@ component IconSection:
 
 component BadgeSection:
   view:
-    column(gap=12):
-      Heading(value="Badge")
+    Page(title="Badge"):
       row(gap=8, flex-wrap="wrap"):
         Badge(label="Neutral", testId="badge-neutral")
         Badge(label="Success", tone=BadgeTone.Success)
@@ -111,8 +121,7 @@ component CardSection:
     count: number
     add: action
   view:
-    column(gap=12):
-      Heading(value="Card")
+    Page(title="Card"):
       Card(testId="card"):
         row(gap=8, align-items="center", justify-content="space-between"):
           Heading(value="Team plan", level=3)
@@ -123,4 +132,5 @@ component CardSection:
 
 component NotFound:
   view:
-    Text(value="There is no page here.")
+    Page(title="Not found"):
+      Text(value="There is no page here.")
