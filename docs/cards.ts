@@ -23,12 +23,12 @@ const wait = (ms: number) => new Promise(r => setTimeout(r, ms))
 // The panel leans like the bars of the logo, which run beside it.
 const page = (card: Card) => {
   return `<!doctype html><meta charset="utf-8"><style>
-@font-face{font-family:Geist;src:url("${base}/assets/geist.woff2");font-weight:100 900}
+${[["Regular", 400], ["SemiBold", 600]].map(([name, weight]) => `@font-face{font-family:Inter;src:url("${base}/assets/fonts/Inter-${name}.woff2");font-weight:${weight}}`).join("")}
 *{box-sizing:border-box}:root{color-scheme:light}
-body{position:relative;width:1200px;height:630px;margin:0;overflow:hidden;background:#000;color:#fff;font-family:Geist}
+body{position:relative;width:1200px;height:630px;margin:0;overflow:hidden;background:#000;color:#fff;font-family:Inter}
 .words{position:absolute;inset:60px auto 60px 60px;width:372px;display:flex;flex-direction:column}
-.words img{width:270px}h1{margin:auto 0 18px;font-size:${/\w{11}/.test(card.title) ? 48 : 56}px;line-height:1.02;letter-spacing:-.04em;font-weight:700;text-wrap:balance}
-p{width:350px;margin:0 0 4px;font-size:26px;line-height:1.35;color:#c9c9d0;text-wrap:pretty}
+.words img{width:270px}h1{margin:auto 0 18px;font-size:${/\w{11}/.test(card.title) ? 45 : 53}px;line-height:1.02;letter-spacing:-.04em;font-weight:600;text-wrap:balance}
+p{width:350px;margin:0 0 4px;font-size:24px;line-height:1.35;color:#c9c9d0;text-wrap:pretty}
 .bar,.panel{position:absolute;inset:0;background:#fff}
 .bar.a{clip-path:polygon(585px 0,597px 0,447px 100%,435px 100%)}.bar.b{clip-path:polygon(611px 0,633px 0,483px 100%,461px 100%)}
 .panel{clip-path:polygon(647px 0,100% 0,100% 100%,497px 100%);background:radial-gradient(closest-side,#fff 60%,transparent) 583px 0/617px 630px no-repeat,radial-gradient(#c8c8c8 1.2px,transparent 1.2px) 0 0/22px 22px #fff}

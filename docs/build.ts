@@ -199,7 +199,7 @@ component App:
     main:
       Button(label="Continue", style=[Wide])`)}
 <h2 id="scheme">Light and dark</h2><p>Lightspeed follows the system. To let people choose, call <code>setScheme("light")</code>, <code>setScheme("dark")</code> or <code>setScheme("system")</code> in an action.</p>
-<h2 id="font">Typeface</h2><p>Components use the font around them. Set <code>font-family</code> on your app's root. The demos here use <a href="https://vercel.com/font">Geist</a> on the web, as React Native Reusables does, and the system font on iOS and macOS.</p>
+<h2 id="font">Typeface</h2><p>Components use the font around them. Set <code>font-family</code> on your app's root. The demos here use <a href="https://rsms.me/inter/">Inter</a>, as Exact's own site does.</p>
 <h2 id="all">Every token</h2><p>Each name with <code>-foreground</code> is the text on the one before it. The states and see-through shades follow from the main colours, so you rarely set them.</p>TOKENS`
 
 const guide = `<h1>Good to know</h1><p class="lead">What Exact asks of an app that uses Lightspeed, and what isn't finished.</p>
@@ -251,9 +251,7 @@ ${([["Components", "components", components], ["Blocks", "blocks", blocks]] as c
 `)
 for (const name of ["logo-black", "logo-white", "bolt-black", "bolt-white"]) cpSync(join(root, `assets/lightspeed-${name}.svg`), join(out, `assets/lightspeed-${name}.svg`))
 cpSync(join(import.meta.dir, "style.css"), join(out, "style.css"))
-cpSync(join(import.meta.dir, "geist.woff2"), join(out, "assets/geist.woff2"))
-cpSync(join(import.meta.dir, "geist-mono.woff2"), join(out, "assets/geist-mono.woff2"))
-cpSync(join(import.meta.dir, "geist-LICENSE.txt"), join(out, "assets/geist-LICENSE.txt"))
+cpSync(join(import.meta.dir, "fonts"), join(out, "assets/fonts"), { recursive: true, filter: file => !file.endsWith("/demo") })
 const client = await Bun.build({ entrypoints: [join(import.meta.dir, "site.ts")], minify: true })
 write("site.js", await client.outputs[0].text())
 
@@ -261,7 +259,8 @@ write("site.js", await client.outputs[0].text())
 await Bun.$`${join(root, "scripts/sync.sh")}`.quiet()
 const app = join(work, "demos")
 mkdirSync(app)
-for (const name of ["app.json", "package.json", "node_modules", "assets"]) cpSync(join(root, "apps/gallery", name), join(app, name), { recursive: true })
+cpSync(join(import.meta.dir, "fonts/demo"), join(app, "assets"), { recursive: true }) // Exact takes only TTF, and compresses it.
+for (const name of ["app.json", "package.json", "node_modules"]) cpSync(join(root, "apps/gallery", name), join(app, name), { recursive: true })
 const place = `${base}/demo`
 writeFileSync(join(app, "app.contract"), demoApp(place))
 const built = await Bun.$`exact build web --release --out ${join(work, "demo")}`.cwd(app).quiet().nothrow()

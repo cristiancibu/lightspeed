@@ -17,11 +17,11 @@ export function demoApp(place: string) {
   const inRoot = pages.filter(p => p.root)
   return `use { ${[...new Set(pages.flatMap(p => example(p).used))].sort().join(", ")} } from "@lightspeed/ui"
 
-font "Geist":
-  400 = "assets/Geist-Regular.ttf"
-  500 = "assets/Geist-Medium.ttf"
-  600 = "assets/Geist-SemiBold.ttf"
-  800 = "assets/Geist-UltraBlack.ttf"
+font "Inter":
+  400 = "assets/Inter-Regular.ttf"
+  500 = "assets/Inter-Medium.ttf"
+  600 = "assets/Inter-SemiBold.ttf"
+  800 = "assets/Inter-ExtraBold.ttf"
 
 routes nav:
   home "${place}" render=build Nothing:
@@ -31,7 +31,7 @@ ${pages.map(p => `    ${name(p.slug)} "${place}/${p.slug}" render=build ${p.root
 component App:
 ${inRoot.map(p => indent(p.state ?? "", 2)).join("\n")}
   view:
-    main(navigationKey=\`\${top(nav).id}\`, width="100%", min-height="100%", color="ui.foreground", font-family="Geist, sans-serif"):
+    main(navigationKey=\`\${top(nav).id}\`, width="100%", min-height="100%", color="ui.foreground", font-family="Inter, sans-serif"):
       outlet
 ${inRoot.map(p => `      if top(nav).name == "${name(p.slug)}":\n${indent(stage(p), 8)}`).join("\n")}
 
