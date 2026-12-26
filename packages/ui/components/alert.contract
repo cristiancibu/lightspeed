@@ -1,27 +1,26 @@
 use { Icon, IconName } from "./icon.contract"
 
-enum AlertTone = Neutral | Success | Warning | Danger
+enum AlertVariant = Default | Success | Warning | Destructive
 
-style AlertFill(tone: AlertTone):
-  background-color=(tone == AlertTone.Neutral ? "ui.surface" : tone == AlertTone.Success ? "ui.success-soft" : tone == AlertTone.Warning ? "ui.warning-soft" : "ui.danger-soft")
-  border-color=(tone == AlertTone.Neutral ? "ui.border" : tone == AlertTone.Success ? "ui.success-soft" : tone == AlertTone.Warning ? "ui.warning-soft" : "ui.danger-soft")
-  color=(tone == AlertTone.Neutral ? "ui.text" : tone == AlertTone.Success ? "ui.on-success-soft" : tone == AlertTone.Warning ? "ui.on-warning-soft" : "ui.on-danger-soft")
+style AlertColour(variant: AlertVariant):
+  color=(variant == AlertVariant.Default ? "ui.card-foreground" : variant == AlertVariant.Success ? "ui.success" : variant == AlertVariant.Warning ? "ui.warning" : "ui.destructive")
 
 // A message that stays in the page. For one that asks a question use
 // AlertDialog, and for one that leaves by itself use Toast. Set `live` when it
 // appears after an action, so that screen readers read it out.
-component Alert(title: string, message: string = "", tone: AlertTone = AlertTone.Neutral, live: bool = false, testId: string = "alert", style: sizing?):
+component Alert(title: string, description: string = "", variant: AlertVariant = AlertVariant.Default, live: bool = false, testId: string = "alert", style: sizing?):
   view:
-    row(role=(live ? "alert" : "group"), testId=testId, style=[style, AlertFill(tone)], box-sizing="border-box", gap="ui.space-sm", align-items="flex-start", padding="ui.space-md", border-radius="ui.radius-card", border-width=1, border-style="solid"):
-      if tone == AlertTone.Neutral:
-        Icon(name=IconName.Info)
-      elif tone == AlertTone.Success:
-        Icon(name=IconName.CircleCheck)
-      elif tone == AlertTone.Warning:
-        Icon(name=IconName.Alert)
-      else:
-        Icon(name=IconName.CircleX)
-      column(flex=1, min-width=0, gap="ui.space-xs"):
-        text(title, testId=`${testId}-title`, font-size="0.9375rem", line-height=1.4, font-weight=600)
-        if message != "":
-          text(message, testId=`${testId}-message`, font-size="0.9375rem", line-height=1.5)
+    row(role=(live ? "alert" : "group"), testId=testId, style=[style, AlertColour(variant)], box-sizing="border-box", gap="ui.space-md", align-items="flex-start", padding-left="ui.space-xl", padding-right="ui.space-xl", padding-top="ui.space-lg", padding-bottom="ui.space-lg", border-radius="ui.radius-lg", border-width=1, border-style="solid", border-color="ui.border", background-color="ui.card"):
+      row(min-height=20, align-items="center"):
+        if variant == AlertVariant.Default:
+          Icon(name=IconName.Info, size=16)
+        elif variant == AlertVariant.Success:
+          Icon(name=IconName.CircleCheck, size=16)
+        elif variant == AlertVariant.Warning:
+          Icon(name=IconName.Alert, size=16)
+        else:
+          Icon(name=IconName.CircleX, size=16)
+      column(flex=1, min-width=0):
+        text(title, testId=`${testId}-title`, font-size="0.875rem", line-height=1.42857, font-weight=500)
+        if description != "":
+          text(description, testId=`${testId}-description`, font-size="0.875rem", line-height=1.625, color=(variant == AlertVariant.Destructive ? "ui.destructive" : "ui.muted-foreground"))

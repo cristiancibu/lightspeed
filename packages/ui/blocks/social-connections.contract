@@ -1,39 +1,23 @@
+use { ControlSmall } from "../components/base.contract"
+use { ButtonOutline } from "../components/button.contract"
 use { BrandIcon, BrandName } from "../components/icon.contract"
 
-style SocialFace:
-  appearance="none"
-  display="flex"
-  align-items="center"
-  justify-content="center"
-  gap="ui.space-sm"
-  min-height="ui.control-md"
-  border-width=1
-  border-style="solid"
-  border-color="ui.border"
-  border-radius="ui.radius-control"
-  background-color="transparent"
-  color="ui.on-secondary"
-  :hover:
-    background-color="ui.secondary"
-  :active:
-    background-color="ui.secondary"
-  :focus-visible:
-    outline="2px solid AccentColor"
+// Side by side, and one above the other on a phone.
+style SocialPlace:
+  flex-grow=1
+  flex-basis="clamp(0px, calc((640px - 100vw) * 1000), 100%)"
 
 // Buttons for signing in with another account. `select` gets "apple", "google"
 // or "github". The block only draws them: the app does the signing in.
 component SocialConnections(select: action(string), apple: bool = true, google: bool = true, github: bool = true, disabled: bool = false, testId: string = "social"):
   view:
-    column(role="group", aria-label="Other ways to continue", testId=testId, gap="ui.space-sm"):
+    row(role="group", aria-label="Other ways to continue", testId=testId, flex-wrap="wrap", row-gap="ui.space-md", column-gap="ui.space-lg"):
       if apple:
-        button(press=select("apple"), disabled=disabled, testId=`${testId}-apple`, style=[SocialFace]):
-          BrandIcon(name=BrandName.Apple)
-          text("Continue with Apple", font-size="0.9375rem", font-weight=600)
+        button(press=select("apple"), disabled=disabled, aria-label="Continue with Apple", testId=`${testId}-apple`, style=[ButtonOutline, SocialPlace, ControlSmall]):
+          BrandIcon(name=BrandName.Apple, size=16)
       if google:
-        button(press=select("google"), disabled=disabled, testId=`${testId}-google`, style=[SocialFace]):
-          BrandIcon(name=BrandName.Google)
-          text("Continue with Google", font-size="0.9375rem", font-weight=600)
+        button(press=select("google"), disabled=disabled, aria-label="Continue with Google", testId=`${testId}-google`, style=[ButtonOutline, SocialPlace, ControlSmall]):
+          BrandIcon(name=BrandName.Google, size=16)
       if github:
-        button(press=select("github"), disabled=disabled, testId=`${testId}-github`, style=[SocialFace]):
-          BrandIcon(name=BrandName.GitHub)
-          text("Continue with GitHub", font-size="0.9375rem", font-weight=600)
+        button(press=select("github"), disabled=disabled, aria-label="Continue with GitHub", testId=`${testId}-github`, style=[ButtonOutline, SocialPlace, ControlSmall]):
+          BrandIcon(name=BrandName.GitHub, size=16)

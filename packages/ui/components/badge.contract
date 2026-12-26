@@ -1,14 +1,12 @@
 // A short status label. The words carry the meaning; colour only supports it.
-enum BadgeTone = Neutral | Success | Warning | Danger
+enum BadgeVariant = Default | Secondary | Destructive | Outline | Success | Warning
 
-style BadgeFill(tone: BadgeTone):
-  background-color=(tone == BadgeTone.Neutral ? "ui.secondary" : tone == BadgeTone.Success ? "ui.success-soft" : tone == BadgeTone.Warning ? "ui.warning-soft" : "ui.danger-soft")
-  color=(tone == BadgeTone.Neutral ? "ui.on-secondary" : tone == BadgeTone.Success ? "ui.on-success-soft" : tone == BadgeTone.Warning ? "ui.on-warning-soft" : "ui.on-danger-soft")
+style BadgeFill(variant: BadgeVariant):
+  background-color=(variant == BadgeVariant.Default ? "ui.primary" : variant == BadgeVariant.Secondary ? "ui.secondary" : variant == BadgeVariant.Destructive ? "ui.destructive-fill" : "ui.clear")
+  border-color=(variant == BadgeVariant.Outline || variant == BadgeVariant.Success || variant == BadgeVariant.Warning ? "ui.border" : "ui.clear")
+  color=(variant == BadgeVariant.Default ? "ui.primary-foreground" : variant == BadgeVariant.Secondary ? "ui.secondary-foreground" : variant == BadgeVariant.Destructive ? "ui.destructive-foreground" : variant == BadgeVariant.Success ? "ui.success" : variant == BadgeVariant.Warning ? "ui.warning" : "ui.foreground")
 
-component Badge(label: string, tone: BadgeTone = BadgeTone.Neutral, testId: string = ""):
+component Badge(label: string, variant: BadgeVariant = BadgeVariant.Default, testId: string = ""):
   view:
-    text(
-      label, testId=testId, style=[BadgeFill(tone)], font-size="0.8125rem", font-weight=600, line-height=1.4,
-      padding-left="ui.space-sm", padding-right="ui.space-sm", padding-top="ui.space-xs", padding-bottom="ui.space-xs",
-      border-radius="ui.radius-badge"
-    )
+    row(style=[BadgeFill(variant)], align-self="flex-start", flex-shrink=0, align-items="center", justify-content="center", box-sizing="border-box", min-height=22, padding-left="ui.space-md", padding-right="ui.space-md", border-width=1, border-style="solid", border-radius="ui.radius-full"):
+      text(label, testId=testId, font-size="0.75rem", font-weight=500, line-height=1.3333)

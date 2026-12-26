@@ -4,7 +4,7 @@
 // a `ui.` token there stops Exact 0.1.0's web preview ("corrupt table").
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
-import { accentInto, applyTo, checkTheme, choices, themeOf, type ThemeFile } from "./theme.ts"
+import { accentInto, applyTo, checkTheme, choices, fromShadcn, themeOf, type ThemeFile } from "./theme.ts"
 
 const usage = `Usage: lightspeed-theme [app folder] [options]
 
@@ -12,6 +12,8 @@ const usage = `Usage: lightspeed-theme [app folder] [options]
   --neutral <name>    ${choices.neutral.join(", ")}
   --radius <name>     ${choices.radius.join(", ")}
   --density <name>    ${choices.density.join(", ")}
+  --contrast <name>   ${choices.contrast.join(", ")}: high makes edges, greys and reds easier to see
+  --from <file>       a shadcn/ui theme: CSS with :root and .dark
   --reset             go back to Lightspeed's own look
 
 Choices add to those in lightspeed.theme.json. With no options it applies that file.`
@@ -24,7 +26,7 @@ function run(args: string[]) {
     const arg = args[i]
     if (arg === "--help" || arg === "-h") return console.log(usage)
     if (arg === "--reset") reset = true
-    else if (/^--(accent|neutral|radius|density)$/.test(arg)) {
+    else if (/^--(accent|neutral|radius|density|contrast|from)$/.test(arg)) {
       const value = args[++i]
       if (value === undefined || value.startsWith("--")) throw new Error(`${arg} needs a value.`)
       options[arg.slice(2)] = value
@@ -35,7 +37,9 @@ function run(args: string[]) {
   if (!existsSync(installed)) throw new Error(`${folder} has no Lightspeed in it. Install it first.`)
   const file = join(folder, "lightspeed.theme.json")
   const saved: ThemeFile = existsSync(file) && !reset ? JSON.parse(readFileSync(file, "utf8")) : {}
-  const chosen = { ...saved, ...options } as ThemeFile
+  const { from, ...picked } = options
+  const chosen = { ...saved, ...picked } as ThemeFile
+  if (from) chosen.tokens = { ...chosen.tokens, ...fromShadcn(readFileSync(from, "utf8")) }
   // `ui.base.forma` keeps the original, so that a theme never builds on another.
   const base = join(dirname(installed), "theme/ui.base.forma")
   if (!existsSync(base)) writeFileSync(base, readFileSync(installed, "utf8"))
@@ -50,7 +54,10 @@ function run(args: string[]) {
   }
   const theme = themeOf(chosen)
   const bad = checkTheme(theme).filter(c => c.ratio < c.least)
-  if (bad.length) throw new Error(bad.map(c => `${c.text} on ${c.on} is ${c.ratio.toFixed(2)}:1 in ${c.scheme}, and needs ${c.least}:1.`).join("\n"))
+  const complaint = bad.map(c => `${c.text} on ${c.on} is ${c.ratio.toFixed(2)}:1 in ${c.scheme}, and needs ${c.least}:1.`).join("\n")
+  // Someone else's theme is used as it is, with a warning.
+  if (bad.length && !from) throw new Error(complaint)
+  if (bad.length) console.warn(`This theme is hard to read in places:\n${complaint}`)
   const forma = applyTo(original, theme)
   writeFileSync(file, `${JSON.stringify(chosen, null, 2)}\n`)
   writeFileSync(installed, forma)

@@ -1,26 +1,27 @@
+use { ControlSquare, FocusRing, Page } from "./base.contract"
 use { Icon, IconName } from "./icon.contract"
 
-style TooltipFocus:
-  :focus-visible:
-    outline="2px solid AccentColor"
-
-// A small info button that explains something. A press opens and closes it,
-// because a phone has no hover; a mouse also gets the platform's own hover tip.
-// `label` says what it explains, such as "About seats". The bubble is drawn
-// here because iOS refuses a popover inside a route's screen.
+// A small info button that explains something. A mouse over it or a press opens
+// it, because a phone has no hover. `label` says what it explains, such as
+// "About seats". The bubble is drawn here because iOS refuses a popover inside a
+// route's screen. On a Mac, hovering shows the platform's own tip instead.
 component Tooltip(label: string, value: string, testId: string = "tooltip"):
   state shown = false
+  resource page = exactPage() as shape Page
   action toggle:
     shown = !shown
+  action hover(on: bool):
+    if page.platform == "web":
+      shown = on
   action key(key: string):
     if key == "Escape":
       shown = false
   view:
-    column(position="relative", z-index=(shown ? 10 : 0), width=44, height=44, flex-shrink=0, keydown=key):
-      button(press=toggle, title=value, aria-label=label, aria-expanded=shown, testId=testId, appearance="none", display="flex", align-items="center", justify-content="center", width=44, height=44, background-color="transparent", color="ui.text-muted", border-radius="ui.radius-control", style=[TooltipFocus]):
-        Icon(name=IconName.Info, size=20)
+    column(position="relative", z-index=(shown ? 10 : 0), style=[ControlSquare], hover=hover, keydown=key):
+      button(press=toggle, title=(page.platform == "web" ? "" : value), aria-label=label, aria-expanded=shown, testId=testId, appearance="none", display="flex", align-items="center", justify-content="center", border-width=0, background-color="ui.clear", color="ui.muted-foreground", border-radius="ui.radius-md", style=[ControlSquare, FocusRing]):
+        Icon(name=IconName.Info, size=16)
       column(
-        position="absolute", top=44, left=0, width="14rem", box-sizing="border-box", padding="ui.space-sm", border-radius="ui.radius-control",
-        background-color="ui.primary", color="ui.on-primary", opacity=(shown ? 1 : 0), transition="opacity 120ms ease-out", pointer-events="none"
+        position="absolute", top="100%", left=0, width="max-content", max-width="16rem", box-sizing="border-box", padding-left="ui.space-lg", padding-right="ui.space-lg", padding-top="ui.space-sm", padding-bottom="ui.space-sm", border-radius="ui.radius-md",
+        background-color="ui.primary", color="ui.primary-foreground", opacity=(shown ? 1 : 0), scale=(shown ? 1 : 0.95), transition="opacity 120ms ease-out, scale 120ms ease-out", pointer-events="none"
       ):
-        text((shown ? value : ""), role="status", aria-live="polite", testId=`${testId}-text`, font-size="0.875rem", line-height=1.5)
+        text((shown ? value : ""), role="status", aria-live="polite", testId=`${testId}-text`, font-size="0.75rem", line-height=1.3333)

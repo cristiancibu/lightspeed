@@ -1,0 +1,9 @@
+type Window = { width: number, height: number }
+
+// An unseen cover over the window, behind an open panel: a press anywhere else
+// closes it. `x` and `y` are where its box sits, from `frame`. No host but the
+// web has `position="fixed"`, so the cover is moved there instead.
+component PressAway(x: number, y: number, close: action(), testId: string):
+  resource window = exactViewport() as shape Window
+  view:
+    button(press=close, aria-hidden=true, aria-label="Close", tabindex=-1, testId=testId, appearance="none", position="absolute", left=`${0 - x}px`, top=`${0 - y}px`, width=`${max(window.width - 20, 0)}px`, height=`${window.height}px`, border-width=0, border-radius=0, background-color="ui.clear")

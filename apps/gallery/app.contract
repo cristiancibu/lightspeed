@@ -1,4 +1,11 @@
-use { Accordion, AccordionItem, Alert, AlertDialog, AlertTone, AspectRatio, Avatar, Badge, BadgeTone, Button, ButtonVariant, ButtonSize, Card, Checkbox, Collapsible, ContextMenu, Dialog, EmptyState, ForgotPasswordForm, FormField, Heading, HoverCard, Icon, IconButton, IconName, Input, InputKind, Label, Link, List, ListItem, Menu, Menubar, MenuItem, Popover, Progress, RadioGroup, RadioOption, ResetPasswordForm, Select, Separator, SignInForm, SignUpForm, Skeleton, Slider, SocialConnections, Spinner, Switch, TabOption, Table, TableColumn, TableRow, Tabs, Text, TextSize, TextTone, Textarea, Toast, Toggle, ToggleGroup, ToggleOption, Tooltip, UserMenu, VerifyEmailForm } from "@lightspeed/ui"
+use { Accordion, AccordionItem, Alert, AlertDialog, AlertVariant, AspectRatio, Avatar, Badge, BadgeVariant, Button, ButtonVariant, ButtonSize, Card, Checkbox, Collapsible, ContextMenu, Dialog, EmptyState, ForgotPasswordForm, FormField, Heading, HoverCard, Icon, IconButton, IconName, Input, InputKind, Label, Link, List, ListItem, Menu, Menubar, MenuItem, Popover, Progress, RadioGroup, RadioOption, ResetPasswordForm, Select, Separator, SignInForm, SignUpForm, Skeleton, Slider, SocialConnections, Spinner, Switch, TabOption, Table, TableColumn, TableRow, Tabs, Text, TextSize, TextTone, Textarea, Toast, Toggle, ToggleGroup, ToggleOption, Tooltip, UserMenu, VerifyEmailForm } from "@lightspeed/ui"
+
+// Geist, by Vercel and basement.studio (SIL Open Font License 1.1: see assets).
+font "Geist":
+  400 = "assets/Geist-Regular.ttf"
+  500 = "assets/Geist-Medium.ttf"
+  600 = "assets/Geist-SemiBold.ttf"
+  800 = "assets/Geist-UltraBlack.ttf"
 
 routes nav:
   home "/" render=build Overview:
@@ -36,7 +43,10 @@ routes nav:
     user "/user" render=build UserSection
   notfound render=build NotFound
 
+type Host = { platform: string }
+
 component App:
+  resource page = exactPage() as shape Host
   state count = 0
   state message = ""
   state wait = 0
@@ -68,7 +78,7 @@ component App:
   action dark:
     setScheme("dark")
   view:
-    main(viewport-fit="cover", navigationKey=`${top(nav).id}`, width="100%", height="100%", background-color="ui.background", color="ui.text"):
+    main(viewport-fit="cover", navigationKey=`${top(nav).id}`, width="100%", height="100%", background-color="ui.background", color="ui.foreground", font-family=(page.platform == "web" ? "Geist, sans-serif" : "system-ui")):
       outlet
       Toast(message=message, dismiss=dismiss)
 
@@ -84,7 +94,7 @@ component Page(title: string, level: number = 2):
   view:
     column(navigationScroll="page", position="absolute", inset=0, background-color="ui.background", padding-right="var(--exact-safe-area-inset-right)", padding-bottom="var(--exact-safe-area-inset-bottom)", padding-left="var(--exact-safe-area-inset-left)"):
       header(padding-top="calc(16px + var(--exact-safe-area-inset-top))", padding-right="16px", padding-bottom="16px", padding-left="16px"):
-        text(title, role="heading", aria-level=level, font-size="1.375rem", font-weight=700, testId="title")
+        text(title, role="heading", aria-level=level, font-size="1.25rem", line-height=1.4, font-weight=600, letter-spacing="-0.025em", testId="title")
       scroll(id="page", flex=1, min-height=0):
         column(gap=12, box-sizing="border-box", padding="8px 16px 24px", min-height=(level == 1 ? "100%" : "0px")):
           children
@@ -125,7 +135,7 @@ component Overview:
         Link(label="Popover and Hover Card", href="/popover", testId="nav-popover")
         Link(label="Context Menu", href="/context", testId="nav-context")
         Link(label="Menubar", href="/menubar", testId="nav-menubar")
-      Heading(value="Blocks", level=2)
+      Heading(value="Blocks", level=3)
       nav(aria-label="Blocks", display="flex", flex-direction="column"):
         Link(label="Sign In", href="/sign-in", testId="nav-sign-in")
         Link(label="Sign Up", href="/sign-up", testId="nav-sign-up")
@@ -145,10 +155,10 @@ component ButtonSection:
     Page(title="Button"):
       Text(value=`Pressed ${count} ${count == 1 ? "time" : "times"}`, testId="count")
       row(gap=12, flex-wrap="wrap"):
-        Button(label="Primary", press=add, testId="primary")
+        Button(label="Default", press=add, testId="primary")
         Button(label="Secondary", press=add, variant=ButtonVariant.Secondary, testId="secondary")
         Button(label="Outline", press=add, variant=ButtonVariant.Outline, testId="outline")
-        Button(label="Reset", press=reset, variant=ButtonVariant.Danger, testId="danger")
+        Button(label="Reset", press=reset, variant=ButtonVariant.Destructive, testId="danger")
         Button(label="Ghost", press=add, variant=ButtonVariant.Ghost, testId="ghost")
         Button(label="Link", press=add, variant=ButtonVariant.Link, testId="link")
         Button(label="Disabled", press=add, disabled=true, testId="disabled")
@@ -161,12 +171,15 @@ component ButtonSection:
 component TextSection:
   view:
     Page(title="Text"):
+      Heading(value="Heading, level 1", level=1)
+      Heading(value="Heading, level 2", level=2)
       Heading(value="Heading, level 3", level=3)
+      Heading(value="Heading, level 4", level=4)
       Text(value="Lead text introduces a page.", size=TextSize.Lead)
       Text(value="Body text is the default.")
       Text(value="Strong body text.", strong=true)
       Text(value="Small muted text.", size=TextSize.Small, tone=TextTone.Muted)
-      Text(value="Danger text.", tone=TextTone.Danger)
+      Text(value="Destructive text.", tone=TextTone.Destructive)
 
 component IconSection:
   view:
@@ -187,10 +200,12 @@ component BadgeSection:
   view:
     Page(title="Badge"):
       row(gap=8, flex-wrap="wrap"):
-        Badge(label="Neutral", testId="badge-neutral")
-        Badge(label="Success", tone=BadgeTone.Success)
-        Badge(label="Warning", tone=BadgeTone.Warning)
-        Badge(label="Danger", tone=BadgeTone.Danger)
+        Badge(label="Default", testId="badge-neutral")
+        Badge(label="Secondary", variant=BadgeVariant.Secondary)
+        Badge(label="Outline", variant=BadgeVariant.Outline)
+        Badge(label="Success", variant=BadgeVariant.Success)
+        Badge(label="Warning", variant=BadgeVariant.Warning)
+        Badge(label="Destructive", variant=BadgeVariant.Destructive)
 
 component CardSection:
   inject:
@@ -198,11 +213,8 @@ component CardSection:
     add: action
   view:
     Page(title="Card"):
-      Card(testId="card"):
-        row(gap=8, align-items="center", justify-content="space-between"):
-          Heading(value="Team plan", level=3)
-          Badge(label="Active", tone=BadgeTone.Success)
-        Text(value="Five seats, renews on 1 March.", tone=TextTone.Muted)
+      Card(title="Team plan", description="Five seats, renews on 1 March.", testId="card"):
+        Badge(label="Active", variant=BadgeVariant.Success)
         Button(label="Manage plan", press=add, variant=ButtonVariant.Secondary, testId="manage")
       Text(value=`Card button pressed, total ${count}`, size=TextSize.Small, tone=TextTone.Muted, testId="card-count")
 
@@ -270,7 +282,7 @@ component FormSection:
         Checkbox(bind=draft.terms, label="Send me product news", testId="news")
         FormField(label="Anything can go in a FormField", help="Here, a plain button."):
           Button(label="Create account", press=send, testId="send")
-        text(done, role="status", aria-live="polite", testId="done", color="ui.text")
+        text(done, role="status", aria-live="polite", testId="done", color="ui.foreground")
 
 component DialogsSection:
   state notes = 3
@@ -287,11 +299,10 @@ component DialogsSection:
   view:
     Page(title="Dialogs"):
       Text(value=`${notes} ${notes == 1 ? "note" : "notes"}`, testId="notes-left")
-      Button(label="Delete a note", press=ask, variant=ButtonVariant.Danger, testId="ask")
-      AlertDialog(id="confirm", title="Delete the note?", message="This can't be undone.", confirmLabel="Delete", confirm=remove, destructive=true)
+      Button(label="Delete a note", press=ask, variant=ButtonVariant.Destructive, testId="ask")
+      AlertDialog(id="confirm", title="Delete the note?", description="This can't be undone.", confirmLabel="Delete", confirm=remove, destructive=true)
       Button(label="Open a panel", press=edit, variant=ButtonVariant.Secondary, testId="open-panel")
-      Dialog(id="rename", title="Rename the note", closed=closed):
-        Text(value="Anything can go in a Dialog.", tone=TextTone.Muted)
+      Dialog(id="rename", title="Rename the note", description="Anything can go in a Dialog.", closed=closed):
         Input(bind=name, label="Note name", testId="note-name")
       Text(value=`Named ${name == "" ? "nothing" : name}, closed ${closes}`, size=TextSize.Small, tone=TextTone.Muted, testId="panel-state")
 
@@ -359,7 +370,7 @@ component EmptySection:
   view:
     Page(title="Empty State"):
       if made == 0:
-        EmptyState(title="No notes yet", message="Notes you write show up here.", icon=IconName.Plus, actionLabel="Write a note", action=make, testId="no-notes")
+        EmptyState(title="No notes yet", description="Notes you write show up here.", icon=IconName.Plus, actionLabel="Write a note", action=make, testId="no-notes")
       else:
         List(label="Notes", testId="written", items=[ListItem(id="first", title="Untitled note")])
         Button(label="Delete the note", press=clear, variant=ButtonVariant.Outline, testId="clear")
@@ -367,10 +378,10 @@ component EmptySection:
 component AlertSection:
   view:
     Page(title="Alert"):
-      Alert(title="A new version is ready", message="Restart to update.", testId="note")
-      Alert(title="Payment received", tone=AlertTone.Success)
-      Alert(title="Your trial ends tomorrow", message="Pick a plan to keep your notes.", tone=AlertTone.Warning)
-      Alert(title="Couldn't save the note", message="Check your connection and try again.", tone=AlertTone.Danger)
+      Alert(title="A new version is ready", description="Restart to update.", testId="note")
+      Alert(title="Payment received", variant=AlertVariant.Success)
+      Alert(title="Your trial ends tomorrow", description="Pick a plan to keep your notes.", variant=AlertVariant.Warning)
+      Alert(title="Couldn't save the note", description="Check your connection and try again.", variant=AlertVariant.Destructive)
 
 component AccordionSection:
   state more = false
@@ -430,6 +441,7 @@ component ToggleSection:
     Page(title="Toggle"):
       row(gap=12):
         Toggle(bind=bold, label="Bold", testId="bold")
+        Toggle(bind=bold, label="Bordered", bordered=true, testId="bold-too")
       ToggleGroup(bind=align, label="Align", testId="align", options=[ToggleOption(value="left", label="Left"), ToggleOption(value="center", label="Centre"), ToggleOption(value="right", label="Right")])
       ToggleGroup(bind=days, label="Days", testId="days", multiple=true, options=[ToggleOption(value="mon", label="Mon"), ToggleOption(value="tue", label="Tue"), ToggleOption(value="wed", label="Wed")])
       Text(value=`Bold ${bold ? "on" : "off"}, align ${align.slice(0, 9).join(" ")}, days ${days.slice(0, 9).join(" ")}`, size=TextSize.Small, tone=TextTone.Muted, testId="toggles-state")
@@ -446,7 +458,7 @@ component PopoverSection:
           Input(bind=width, label="Width", testId="width")
           Button(label="Done", press=done, testId="done")
       Text(value=`Width ${width}`, testId="width-now")
-      HoverCard(label="@lightspeed", title="Lightspeed", message="A design system for web, iOS and macOS.", initials="LS", testId="who")
+      HoverCard(label="@lightspeed", title="Lightspeed", description="A design system for web, iOS and macOS.", initials="LS", testId="who")
       Text(value="The panels float over this text.", tone=TextTone.Muted)
 
 component ContextSection:

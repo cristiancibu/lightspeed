@@ -1,0 +1,85 @@
+// What most controls share. Sizes and shares are those of React Native
+// Reusables: 36px tall, and 40px on a phone or any window under 640px.
+// The ring is an outline, the one mark that a native control takes too.
+style FocusRing:
+  :focus-visible:
+    outline="3px solid ui.ring-soft"
+
+// The same with the edge coloured in, for a box of our own that has an edge.
+style FocusEdge:
+  :focus-visible:
+    outline="3px solid ui.ring-soft"
+    border-color="ui.ring"
+
+// For what sits in a box that would cut a ring off.
+style FocusInside:
+  :focus-visible:
+    outline="2px solid ui.ring"
+    outline-offset="-2px"
+
+style ControlSmall:
+  min-height="calc(ui.control-sm + clamp(0px, calc((640px - 100vw) * 1000), 4px))"
+
+style ControlMedium:
+  min-height="calc(ui.control-md + clamp(0px, calc((640px - 100vw) * 1000), 4px))"
+
+style ControlSquare:
+  width="calc(ui.control-md + clamp(0px, calc((640px - 100vw) * 1000), 4px))"
+  height="calc(ui.control-md + clamp(0px, calc((640px - 100vw) * 1000), 4px))"
+  flex-shrink=0
+
+// The words on a control.
+style ControlText:
+  font-size="0.875rem"
+  line-height=1.42857
+  font-weight=500
+
+// The box of a menu, a popover or another floating panel.
+style FloatingBox:
+  box-sizing="border-box"
+  background-color="ui.popover"
+  color="ui.popover-foreground"
+  border-width=1
+  border-style="solid"
+  border-color="ui.border"
+  border-radius="ui.radius-md"
+  box-shadow="0 4px 6px -1px ui.shadow"
+
+// A row in a floating panel.
+style FloatingRow:
+  appearance="none"
+  display="flex"
+  align-items="center"
+  justify-content="flex-start"
+  gap="ui.space-md"
+  min-height=32
+  padding-left="ui.space-md"
+  padding-right="ui.space-md"
+  border-width=0
+  border-radius="ui.radius-sm"
+  background-color="transparent"
+  color="ui.popover-foreground"
+  :hover:
+    background-color="ui.accent"
+  :active:
+    background-color="ui.accent"
+  :focus-visible:
+    outline="0px solid transparent"
+    background-color="ui.accent"
+
+style FloatingDanger = FloatingRow with:
+  color="ui.destructive"
+  :hover:
+    background-color="ui.destructive-soft"
+  :active:
+    background-color="ui.destructive-soft"
+  :focus-visible:
+    outline="0px solid transparent"
+    background-color="ui.destructive-soft"
+
+// How a floating panel arrives.
+keyframes appear:
+  from opacity=0 scale=0.95
+  to opacity=1 scale=1
+
+type Page = { platform: string }

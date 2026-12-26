@@ -1,40 +1,113 @@
+use { ControlMedium, ControlText, FloatingBox, FloatingDanger, FloatingRow, FocusEdge, Page, appear } from "./base.contract"
 use { Icon, IconName } from "./icon.contract"
+use { PressAway } from "./press-away.contract"
 
 type MenuItem = { value: string, label: string, destructive: bool = false }
 
-style MenuFocus:
-  :focus-visible:
-    outline="2px solid AccentColor"
+style MenuButton = FocusEdge with:
+  appearance="none"
+  display="flex"
+  align-items="center"
+  justify-content="center"
+  gap="ui.space-md"
+  box-sizing="border-box"
+  padding-left="ui.space-xl"
+  padding-right="ui.space-xl"
+  border-width=1
+  border-style="solid"
+  border-color="ui.input"
+  border-radius="ui.radius-md"
+  background-color="ui.field"
+  color="ui.accent-foreground"
+  box-shadow="0 1px 2px 0 ui.shadow"
+  :hover:
+    background-color="ui.field-hover"
+  :active:
+    background-color="ui.field-hover"
 
-// A button that opens the platform's own menu. `select` gets the value of the
-// item pressed. Give `value` to show a checkmark beside the current choice.
-// iOS and macOS draw it; the styles are for the web, where the items keep the
-// browser's button face: iOS refuses items with a face of their own. `id` must be a literal,
-// unique on the page.
+// A button that opens a menu. `select` gets the value of the item pressed. Give
+// `value` to show a checkmark beside the current choice. iOS and macOS show
+// their own menu; the web draws one. `id` must be a literal, unique on the page.
 component Menu(id: string, label: string, items: MenuItem[], select: action(string), value: string = "", testId: string = ""):
+  resource page = exactPage() as shape Page
   view:
-    box(display="block"):
-      button(
-        popovertarget=id, aria-haspopup="menu", testId=testId, appearance="none", display="flex", align-items="center", justify-content="center", gap="ui.space-sm",
-        min-height="ui.control-md", padding-left="ui.inset-md", padding-right="ui.inset-md", border-width=1, border-style="solid", border-color="ui.border",
-        border-radius="ui.radius-control", background-color="transparent", color="ui.on-secondary", style=[MenuFocus]
-      ):
-        text(label, font-size="0.9375rem", font-weight=600)
-        Icon(name=IconName.ChevronDown, size=16)
-      column(
-        id=id, popover="auto", role="menu", aria-label=label, position-area="bottom span-right", margin="ui.space-xs", padding="ui.space-xs", min-width="10rem",
-        background-color="ui.surface", color="ui.text", border-width=1, border-style="solid", border-color="ui.border", border-radius="ui.radius-card"
-      ):
-        for item in items key=item.value:
-          button(press=select(item.value), popovertarget=id, popovertargetaction="hide", role="menuitemradio", aria-checked=(item.value == value), destructive=item.destructive, testId=`${id}-${item.value}`,
-            padding-left="ui.inset-sm", padding-right="ui.inset-sm", padding-top="ui.space-sm", padding-bottom="ui.space-sm"
+    match page.platform:
+      case "web":
+        WebMenu(id=id, label=label, items=items, select=select, value=value, testId=testId)
+      case _:
+        box(display="block"):
+          button(popovertarget=id, aria-haspopup="menu", testId=testId, style=[MenuButton, ControlMedium]):
+            text(label, style=[ControlText])
+            Icon(name=IconName.ChevronDown, size=16)
+          column(
+            id=id, popover="auto", role="menu", aria-label=label, position-area="bottom span-right", margin="ui.space-xs", padding="ui.space-xs", min-width="10rem", style=[FloatingBox]
           ):
-            text(item.label, font-size="0.9375rem", font-weight=(item.value == value ? 700 : 400))
+            for item in items key=item.value:
+              button(press=select(item.value), popovertarget=id, popovertargetaction="hide", role="menuitemradio", aria-checked=(item.value == value), destructive=item.destructive, testId=`${id}-${item.value}`):
+                text(item.label, font-size="0.9375rem")
+
+// The web's menu. Arrow keys move through the rows, and Escape or a press
+// elsewhere closes it.
+component WebMenu(id: string, label: string, items: MenuItem[], select: action(string), value: string, testId: string):
+  state open = false
+  state x = 0
+  state y = 0
+  state at = 0
+  action flip:
+    let spot = frame(`${id}-button`)
+    x = spot.x
+    y = spot.y
+    at = 0
+    open = !open
+  action hide:
+    open = false
+    focus(`${id}-button`)
+  action pick(chosen: string):
+    open = false
+    focus(`${id}-button`)
+    select(chosen)
+  action go(to: number):
+    at = to
+    focus(`${id}-row-${to}`)
+  action key(key: string):
+    if key == "Escape":
+      hide()
+    elif key == "ArrowDown" && open:
+      go((at + 1) % max(items.length, 1))
+    elif key == "ArrowUp" && open:
+      go((at + items.length - 1) % max(items.length, 1))
+    elif key == "Home" && open:
+      go(0)
+    elif key == "End" && open:
+      go(max(items.length - 1, 0))
+  view:
+    column(position="relative", z-index=(open ? 10 : 0), align-self="flex-start", keydown=key):
+      button(id=`${id}-button`, press=flip, aria-expanded=open, testId=testId, style=[MenuButton, ControlMedium]):
+        text(label, style=[ControlText])
+        Icon(name=IconName.ChevronDown, size=16)
+      if open:
+        PressAway(x=x, y=y, close=hide, testId=`${id}-away`)
+        column(role="group", aria-label=label, position="absolute", left=0, top="100%", min-width="9rem", margin-top="ui.space-xs", padding="ui.space-xs", style=[FloatingBox], animation="appear 150ms ease-out"):
+          for item, i in items key=item.value:
+            if item.destructive:
+              button(id=`${id}-row-${i}`, press=pick(item.value), aria-pressed=(item.value == value), testId=`${id}-${item.value}`, style=[FloatingDanger]):
+                MenuText(label=item.label, checked=(item.value == value), checks=(value != ""))
+            else:
+              button(id=`${id}-row-${i}`, press=pick(item.value), aria-pressed=(item.value == value), testId=`${id}-${item.value}`, style=[FloatingRow]):
+                MenuText(label=item.label, checked=(item.value == value), checks=(value != ""))
+
+component MenuText(label: string, checked: bool, checks: bool):
+  view:
+    if checks:
+      row(width=16, height=16, align-items="center", flex-shrink=0, aria-hidden=true):
+        if checked:
+          Icon(name=IconName.Check, size=16)
+    text(label, font-size="0.875rem", line-height=1.42857)
 
 // Menus side by side, as in a desktop app's window. Indent a Menu for each. For
 // the Mac's own menu bar put `-exact-menu` on a button in the app instead.
 component Menubar(label: string, testId: string = ""):
   slot
   view:
-    row(role="group", aria-label=label, testId=testId, align-self="flex-start", flex-wrap="wrap", gap="ui.space-xs", padding="ui.space-xs", border-width=1, border-style="solid", border-color="ui.border", border-radius="ui.radius-card", background-color="ui.surface"):
+    row(role="group", aria-label=label, testId=testId, align-self="flex-start", flex-wrap="wrap", gap="ui.space-xs", padding="ui.space-xs", border-width=1, border-style="solid", border-color="ui.border", border-radius="ui.radius-md", background-color="ui.background", box-shadow="0 1px 2px 0 ui.shadow"):
       children

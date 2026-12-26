@@ -1,0 +1,87 @@
+// The guide for coding agents. `bun docs/agents.ts` writes it into the package,
+// so that it is in every app beside the code it describes. The docs site has it too.
+import { join } from "node:path"
+import { blocks, components, type Page } from "./content.ts"
+import { entry, example, root } from "./source.ts"
+
+const line = (name: string) => {
+  const e = entry(name)
+  if (e.kind === "enum") return `${name}: ${e.values.map(v => `${name}.${v}`).join(" | ")}`
+  const props = e.props.map(p => `${p.name}: ${p.type}${p.fallback ? ` = ${p.fallback}` : ""}`).join(", ")
+  if (e.kind === "record") return `${name}(${props})  // a record`
+  return `${name}(${props})${[e.bind && `bind replaces ${e.bind} and its action`, e.slot && "takes indented content"].filter(Boolean).map((t, i) => `${i ? ", " : "  // "}${t}`).join("")}`
+}
+export const pageText = (p: Page, level = 1) => {
+  const { use, body } = example(p)
+  return `${"#".repeat(level)} ${p.title}
+
+${p.summary}
+
+\`\`\`contract
+${level === 1 ? `${use}\n\n` : ""}${body}
+\`\`\`
+${p.notes ? `\n${p.notes.map(n => `- ${n}`).join("\n")}\n` : ""}
+\`\`\`text
+${p.of.map(line).join("\n")}
+\`\`\`
+`
+}
+
+export const guide = () => `# Lightspeed for coding agents
+
+Components and blocks for Exact apps on web, iOS and macOS. This file is made
+from the source: \`bun run agents\`. Read the rules, then find the component.
+
+## Rules
+
+- Import from the package: \`use { Button, Card } from "@lightspeed/ui"\`.
+- Look here before you draw something yourself. If a block fits, start from it.
+- Pass arguments by name: \`Button(label="Save", press=save)\`. Variants are enums: \`ButtonVariant.Outline\`, not a string.
+- Controls keep no value of their own. Give them your state with \`bind\`: \`Input(bind=email, label="Email")\`.
+- Every control takes a \`label\`. Leave it in: it is also the name for screen readers.
+- Use tokens for colours, corners and gaps: \`background-color="ui.card"\`, \`gap="ui.space-xl"\`. Don't write hex colours, or light and dark versions of your own.
+- A ground and its text go together: \`ui.primary\` with \`ui.primary-foreground\`, and so on.
+- One \`Default\` button to a view. Use \`Outline\`, \`Secondary\` or \`Ghost\` for the rest, and \`Destructive\` only for what can't be undone.
+- \`id\` in Menu, Dialog, AlertDialog and Tabs is written out, and unique on the page.
+- Content you want to hide goes in an \`if\` that you write: a library can't hide what it is given.
+- A size comes from a \`style\` of your own: \`style=[Wide]\`. It takes sizes, not colours.
+- A \`task\`, and so Toast, belongs in the app's root.
+- Don't build switches, menus or alerts for iOS and macOS. Lightspeed shows the platform's own there.
+
+## Coming from shadcn/ui or React Native Reusables
+
+- The names of colours are the same, without the dashes in front: \`--muted-foreground\` is \`ui.muted-foreground\`.
+- Parts are props: \`CardTitle\` and \`CardDescription\` are \`Card(title=…, description=…)\`, and \`SelectItem\` is \`option("Free", value="free")\`.
+- DropdownMenu is \`Menu\`. \`className\` has no counterpart.
+- Spaces: ${["2xs", "xs", "sm", "md", "lg", "xl", "2xl"].map((n, i) => `\`ui.space-${n}\` ${[3, 4, 6, 8, 12, 16, 24][i]}px`).join(", ")}. Corners: \`ui.radius-xs\` 4px to \`ui.radius-xl\` 12px, and \`ui.radius-full\`.
+
+## Theme
+
+Never edit files in \`node_modules/@lightspeed/ui\`, and don't redefine \`ui.\` tokens in \`app.forma\`.
+The app's look is in \`lightspeed.theme.json\`. In the \`lightspeed\` folder:
+
+\`\`\`sh
+bun run theme ../my-app --from theme.css      # any shadcn/ui theme: CSS with :root and .dark
+bun run theme ../my-app --accent "#2563eb" --neutral zinc --radius large --density compact --contrast high
+bun run theme ../my-app --reset
+\`\`\`
+
+It works out hover, focus and see-through shades, and says which pairs are hard to read.
+
+## Check your work
+
+Run \`exact check web\`, \`exact check ios\` and \`exact check macos\`, then \`exact test\`. Find things in tests by \`testId\`.
+
+## Components
+
+${components.map(p => pageText(p, 3)).join("\n")}
+## Blocks
+
+${blocks.map(p => pageText(p, 3)).join("\n")}`
+
+if (import.meta.main) {
+  const file = join(root, "packages/ui/AGENTS.md")
+  if (process.argv.includes("--check")) {
+    if ((await Bun.file(file).text()) !== guide()) throw new Error("packages/ui/AGENTS.md is behind the source. Run `bun run agents`.")
+  } else await Bun.write(file, guide())
+}

@@ -20,24 +20,25 @@ export const components: Page[] = [
   AccordionItem(id="ship", title="When does it ship?", body="Orders leave within two days."),
   AccordionItem(id="return", title="Can I return it?", body="Yes, within 30 days.")
 ])`, notes: ["One item is open at a time. Set `multiple` to let several stay open.", "It shows 50 items at most. For content that isn't text, use Collapsible."] },
-  { slug: "alert", title: "Alert", summary: "A message that stays in the page.", demo: "alert", of: ["Alert", "AlertTone"],
-    view: `Alert(title="Your trial ends tomorrow", message="Pick a plan to keep your notes.", tone=AlertTone.Warning)`,
+  { slug: "alert", title: "Alert", summary: "A message that stays in the page.", demo: "alert", of: ["Alert", "AlertVariant"],
+    view: `Alert(title="Your trial ends tomorrow", description="Pick a plan to keep your notes.", variant=AlertVariant.Warning)`,
     notes: ["Set `live` when the message appears after an action, so that screen readers read it out.", "To ask a question use Alert Dialog. For a message that leaves by itself use Toast."] },
   { slug: "alert-dialog", title: "Alert Dialog", summary: "A yes or no question that must be answered.", demo: "dialogs", of: ["AlertDialog"],
     state: `action ask:
   showModal("delete-note")
 action remove:
   close("delete-note")`,
-    view: `Button(label="Delete the note", press=ask, variant=ButtonVariant.Danger)
-AlertDialog(id="delete-note", title="Delete the note?", message="This can't be undone.", confirmLabel="Delete", confirm=remove, destructive=true)`,
-    notes: ["iOS and macOS show their own alert.", "`id` must be written out and be unique on the page. In a route, the web build needs `\"web_mounted_references\": true` in `app.json`.", "On the web the two buttons keep the browser's look: with one of their own, iOS drops them."] },
+    view: `Button(label="Delete the note", press=ask, variant=ButtonVariant.Destructive)
+AlertDialog(id="delete-note", title="Delete the note?", description="This can't be undone.", confirmLabel="Delete", confirm=remove, destructive=true)`,
+    notes: ["iOS and macOS show their own alert. The web draws one in your theme's look, and a press outside doesn't close it.", "`id` must be written out and be unique on the page. In a route, the web build needs `\"web_mounted_references\": true` in `app.json`."] },
   { slug: "aspect-ratio", title: "Aspect Ratio", summary: "Keeps its content in one shape at any width.", demo: "layout", of: ["AspectRatio"],
     view: `AspectRatio(ratio="16 / 9"):
   Text(value="16 to 9")` },
   { slug: "avatar", title: "Avatar", summary: "A person's picture, or their initials.", demo: "avatar", of: ["Avatar"],
     view: `Avatar(initials="AL", src="https://example.com/ada.png", label="Ada Lovelace")`,
     notes: ["The initials show while the picture loads, and stay if it fails.", "`size` is in rem, so it follows the reader's text size.", "Leave `label` empty when the name is written next to it."] },
-  { slug: "badge", title: "Badge", summary: "A short status label.", demo: "badge", of: ["Badge", "BadgeTone"], view: `Badge(label="Active", tone=BadgeTone.Success)`,
+  { slug: "badge", title: "Badge", summary: "A short status label.", demo: "badge", of: ["Badge", "BadgeVariant"], view: `Badge(label="New")
+Badge(label="Active", variant=BadgeVariant.Success)`,
     notes: ["The words must carry the meaning. Colour only supports it."] },
   { slug: "button", title: "Button", summary: "Runs an action.", demo: "button", of: ["Button", "ButtonVariant", "ButtonSize", "IconButton"],
     state: `state saved = false
@@ -47,9 +48,8 @@ action save:
 Button(label="Cancel", variant=ButtonVariant.Outline)
 IconButton(label="Settings", icon=IconName.Settings)`, notes: ["`IconButton` needs a `label`, which is its name for screen readers."] },
   { slug: "card", title: "Card", summary: "A bordered surface that groups related content.", demo: "card", of: ["Card"],
-    view: `Card():
-  Heading(value="Team plan", level=3)
-  Text(value="Five seats, renews on 1 March.", tone=TextTone.Muted)` },
+    view: `Card(title="Team plan", description="Five seats, renews on 1 March."):
+  Button(label="Manage plan", variant=ButtonVariant.Secondary)`, notes: ["Its parts sit 24px apart. Put things that belong closer together in a `column` with a smaller `gap`.", "Leave `title` and `description` out for a plain surface."] },
   { slug: "checkbox", title: "Checkbox", summary: "A choice that takes effect when a form is sent.", demo: "choices", of: ["Checkbox"],
     state: `state terms = false`, view: `Checkbox(bind=terms, label="Accept the terms")`,
     notes: ["Screen readers say \"pressed\" rather than \"checkbox\": Exact reserves that role for native controls, and iOS has none."] },
@@ -69,16 +69,16 @@ action act(value: string):
     state: `state name = ""
 action edit:
   showModal("rename")`, view: `Button(label="Rename", press=edit)
-Dialog(id="rename", title="Rename the note"):
+Dialog(id="rename", title="Rename the note", description="Only you see this name."):
   Input(bind=name, label="Name")`, notes: ["Open it with `showModal(\"id\")` and close it with `close(\"id\")`. It has a Close button, and Escape or a press outside closes it too.", "`id` must be written out and be unique on the page. In a route, the web build needs `\"web_mounted_references\": true` in `app.json`."] },
   { slug: "empty-state", title: "Empty State", summary: "What to show in place of an empty list.", demo: "empty", of: ["EmptyState"],
     state: `action write:
-  focus("note")`, view: `EmptyState(title="No notes yet", message="Notes you write show up here.", icon=IconName.Plus, actionLabel="Write a note", action=write)` },
+  focus("note")`, view: `EmptyState(title="No notes yet", description="Notes you write show up here.", icon=IconName.Plus, actionLabel="Write a note", action=write)` },
   { slug: "form-field", title: "Form Field", summary: "A title, help and error around a control of your own.", demo: "form", of: ["FormField"],
     view: `FormField(label="Colour", help="Used on your profile."):
   Button(label="Pick a colour", variant=ButtonVariant.Outline)`, notes: ["Input, Textarea and Select already have a title, help and error.", "Give your control its own name: screen readers skip the title here, so they don't read it twice."] },
   { slug: "hover-card", title: "Hover Card", summary: "More about a name, on hover or press.", demo: "popover", of: ["HoverCard"],
-    view: `HoverCard(label="@ada", title="Ada Lovelace", message="Wrote the first program.", initials="AL")`, notes: ["Phones have no hover, so a press opens and closes it."] },
+    view: `HoverCard(label="@ada", title="Ada Lovelace", description="Wrote the first program.", initials="AL")`, notes: ["Phones have no hover, so a press opens and closes it."] },
   { slug: "icon", title: "Icon", summary: "Line icons from Lucide, in the text colour.", demo: "icon", of: ["Icon", "IconName"],
     view: `Icon(name=IconName.Search, label="Search")`, notes: ["Write `name` out, not as a value from data: iOS and macOS settle the shape when the app is built.", "Without a `label` the icon is decoration, and screen readers skip it."] },
   { slug: "input", title: "Input", summary: "One line of text.", demo: "fields", of: ["Input", "InputKind"],
@@ -94,13 +94,13 @@ action open(id: string):
   ListItem(id="trip", title="Trip to Oslo", detail="Edited yesterday", value="3"),
   ListItem(id="shop", title="Shopping")
 ])`, notes: ["It draws every row and has no swipe actions. For long lists, or rows that swipe to delete, use Exact's `list`."] },
-  { slug: "menu", title: "Dropdown Menu", summary: "A button that opens the platform's own menu.", demo: "menus", of: ["Menu", "MenuItem"],
+  { slug: "menu", title: "Dropdown Menu", summary: "A button that opens a menu.", demo: "menus", of: ["Menu", "MenuItem"],
     state: `state by = "name"
 action sort(value: string):
   by = value`, view: `Menu(id="sort", label="Sort by", value=by, select=sort, items=[
   MenuItem(value="name", label="Name"),
   MenuItem(value="date", label="Date")
-])`, notes: ["Give `value` to show a tick beside the current choice.", "`id` must be written out and be unique on the page.", "On the web the items keep the browser's button look: iOS refuses items with one of their own."] },
+])`, notes: ["Give `value` to show a tick beside the current choice.", "`id` must be written out and be unique on the page.", "iOS and macOS show their own menu. The web draws one: arrow keys move through it, and Escape or a press elsewhere closes it."] },
   { slug: "menubar", title: "Menubar", summary: "Menus side by side.", demo: "menubar", of: ["Menubar"],
     state: `state did = ""
 action act(value: string):
@@ -111,9 +111,9 @@ action act(value: string):
     state: `state open = false
 state width = "320"`, view: `Popover(bind=open, label="Size"):
   if open:
-    Input(bind=width, label="Width")`, notes: ["Write the `if` yourself. Exact doesn't let a library hide what you put in it.", "The button or Escape closes it. A press elsewhere doesn't. To close it from inside, set your state to false."] },
+    Input(bind=width, label="Width")`, notes: ["Write the `if` yourself. Exact doesn't let a library hide what you put in it.", "The button, Escape or a press elsewhere closes it. To close it from inside, set your state to false.", "`testId` must be unique on the page: the panel uses it to find its place."] },
   { slug: "progress", title: "Progress", summary: "How far along something is.", demo: "progress", of: ["Progress"], view: `Progress(label="Uploading photos", value=40)`,
-    notes: ["macOS draws the bar in the system's accent colour."] },
+    notes: ["iOS and macOS show their own bar. macOS draws it in the system's accent colour."] },
   { slug: "radio-group", title: "Radio Group", summary: "One choice out of a few.", demo: "choices", of: ["RadioGroup", "RadioOption"],
     state: `state size = "m"`, view: `RadioGroup(bind=size, label="Size", options=[
   RadioOption(value="s", label="Small"),
@@ -122,17 +122,17 @@ state width = "320"`, view: `Popover(bind=open, label="Size"):
   { slug: "select", title: "Select", summary: "One choice from the platform's own picker.", demo: "fields", of: ["Select"],
     state: `state plan = "free"`, view: `Select(bind=plan, label="Plan"):
   option("Free", value="free")
-  option("Team", value="team")`, notes: ["Write each `option` out. macOS refuses a list made with `for` or `if`."] },
+  option("Team", value="team")`, notes: ["Write each `option` out. macOS refuses a list made with `for` or `if`.", "On the web the field has your theme's look, and the open list is the browser's own."] },
   { slug: "separator", title: "Separator", summary: "A line between things.", demo: "layout", of: ["Separator"], view: `Separator()
 Separator(label="or")` },
   { slug: "skeleton", title: "Skeleton", summary: "A grey shape in the place of loading content.", demo: "layout", of: ["Skeleton"], view: `Skeleton()
 Skeleton(round=true)`, notes: ["Screen readers skip it, so also say that something is loading, with a Spinner or a line of text.", "Set `still` for readers who ask for less motion. See Spinner."] },
   { slug: "slider", title: "Slider", summary: "A number between two ends.", demo: "slider", of: ["Slider"], state: `state volume = 50`, view: `Slider(bind=volume, label="Volume", step=5, unit="%")`,
-    notes: ["This is the platform's own control, in its accent colour."] },
+    notes: ["This is the platform's own control. On the web it takes your theme's main colour, and elsewhere the accent colour."] },
   { slug: "spinner", title: "Spinner", summary: "Work of unknown length.", demo: "progress", of: ["Spinner"], view: `Spinner(label="Checking for updates")`,
     notes: ["It turns until you set `still`. To follow Reduce Motion, declare `type Media = { prefersReducedMotion: bool }` and `resource media = exactViewport() as shape Media`, then pass `still=media.prefersReducedMotion`.", "Lightspeed doesn't do that for you, because it stops every `exact test web` in the app with Exact 0.1.0."] },
   { slug: "switch", title: "Switch", summary: "A setting that takes effect at once.", demo: "choices", of: ["Switch"], state: `state wifi = true`, view: `Switch(bind=wifi, label="Wi-Fi", help="Joins known networks.")`,
-    notes: ["iOS and macOS show their own switch, in its accent colour. Browsers other than Safari have none, so on the web Lightspeed draws it in your theme's colours.", "In an app with routes that uses it, `expect text` stops Exact 0.1.0's Chrome runner. Plain `exact test` works."] },
+    notes: ["iOS and macOS show their own switch, in its accent colour. Browsers other than Safari have none, so on the web Lightspeed draws it in your theme's colours.", "In an app with routes, this and the other components that differ by platform stop `expect text` in Exact 0.1.0's Chrome runner. Plain `exact test` works."] },
   { slug: "table", title: "Table", summary: "Facts in rows and columns.", demo: "table", of: ["Table", "TableColumn", "TableRow"],
     view: `Table(label="Seats", columns=[
   TableColumn(key="team", label="Team"),
@@ -147,18 +147,18 @@ Skeleton(round=true)`, notes: ["Screen readers skip it, so also say that somethi
   Text(value=(tab == "day" ? "Today's plan" : "This week's plan"))` },
   { slug: "text", title: "Text and Heading", summary: "Words, in sizes that follow the reader's settings.", demo: "text", of: ["Text", "TextSize", "TextTone", "Heading"],
     view: `Heading(value="Your plan", level=2)
-Text(value="Renews on 1 March.", size=TextSize.Small, tone=TextTone.Muted)`, notes: ["`level` is the place in the page's outline, from 1 to 3."] },
+Text(value="Renews on 1 March.", size=TextSize.Small, tone=TextTone.Muted)`, notes: ["`level` is the place in the page's outline, from 1 to 4. Level 2 has a line under it."] },
   { slug: "textarea", title: "Textarea", summary: "Several lines of text.", demo: "fields", of: ["Textarea"], state: `state notes = ""`, view: `Textarea(bind=notes, label="Notes", rows=3)` },
   { slug: "toast", title: "Toast", summary: "A short message that leaves by itself.", demo: "toast", of: ["Toast"], state: `state message = "Changes saved."
 action dismiss:
   message = ""`, view: `Toast(message=message, dismiss=dismiss)`, notes: ["Put it in the app's root, after the `outlet`: Exact runs its timer only there."] },
-  { slug: "toggle", title: "Toggle", summary: "A button that stays pressed.", demo: "toggle", of: ["Toggle"], state: `state bold = false`, view: `Toggle(bind=bold, label="Bold")`, notes: ["For a setting, use Switch."] },
+  { slug: "toggle", title: "Toggle", summary: "A button that stays pressed.", demo: "toggle", of: ["Toggle"], state: `state bold = false`, view: `Toggle(bind=bold, label="Bold")`, notes: ["For a setting, use Switch.", "Set `bordered` to give it an edge."] },
   { slug: "toggle-group", title: "Toggle Group", summary: "Toggles that belong together.", demo: "toggle", of: ["ToggleGroup", "ToggleOption"], state: `state align = ["left"]`, view: `ToggleGroup(bind=align, label="Align", options=[
   ToggleOption(value="left", label="Left"),
   ToggleOption(value="right", label="Right")
 ])`, notes: ["One at most is pressed. Set `multiple` to allow several.", "It shows 50 options at most."] },
   { slug: "tooltip", title: "Tooltip", summary: "A small info button that explains something.", demo: "menus", of: ["Tooltip"], view: `Tooltip(label="About seats", value="A seat is one person who can sign in.")`,
-    notes: ["A press opens it, because phones have no hover. A mouse also gets the platform's own tip.", "A second press or Escape closes it. A press elsewhere doesn't."] },
+    notes: ["A mouse over it opens it on the web, and a press opens it everywhere, because phones have no hover.", "A second press or Escape closes it."] },
 ]
 
 const send = (args: string) => `action send(${args}):

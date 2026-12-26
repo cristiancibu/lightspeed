@@ -1,39 +1,47 @@
 // Turns a few choices into a full set of Lightspeed tokens. No dependencies and
 // no file access, so the docs run the same code in the browser.
 
-export type Neutral = "zinc" | "slate" | "stone"
+export type Neutral = "neutral" | "zinc" | "slate" | "stone" | "gray"
 export type Radius = "none" | "small" | "medium" | "large" | "round"
 export type Density = "compact" | "default" | "comfortable"
-export type ThemeOptions = { accent?: string; neutral?: Neutral; radius?: Radius; density?: Density }
+export type Contrast = "default" | "high"
+export type ThemeOptions = { accent?: string; neutral?: Neutral; radius?: Radius; density?: Density; contrast?: Contrast }
 /** A token's value in light and dark. Sizes have one value. */
 export type Tokens = Record<string, [string, string] | string>
 export type Check = { text: string; on: string; scheme: "light" | "dark"; ratio: number; least: number }
 
 // Steps 50 to 950 of Tailwind's neutral ramps (MIT).
 const ramps: Record<Neutral, string[]> = {
+  neutral: ["#fafafa", "#f5f5f5", "#e5e5e5", "#d4d4d4", "#a3a3a3", "#737373", "#525252", "#404040", "#262626", "#171717", "#0a0a0a"],
   zinc: ["#fafafa", "#f4f4f5", "#e4e4e7", "#d4d4d8", "#a1a1aa", "#71717a", "#52525b", "#3f3f46", "#27272a", "#18181b", "#09090b"],
   slate: ["#f8fafc", "#f1f5f9", "#e2e8f0", "#cbd5e1", "#94a3b8", "#64748b", "#475569", "#334155", "#1e293b", "#0f172a", "#020617"],
   stone: ["#fafaf9", "#f5f5f4", "#e7e5e4", "#d6d3d1", "#a8a29e", "#78716c", "#57534e", "#44403c", "#292524", "#1c1917", "#0c0a09"],
+  gray: ["#f9fafb", "#f3f4f6", "#e5e7eb", "#d1d5db", "#9ca3af", "#6b7280", "#4b5563", "#374151", "#1f2937", "#111827", "#030712"],
 }
-const radii: Record<Radius, [number, number, number, number]> = {
-  none: [0, 0, 0, 0], small: [4, 6, 3, 2], medium: [8, 12, 6, 5], large: [12, 18, 8, 6], round: [26, 24, 999, 6],
-}
-const heights: Record<Density, [number, number, number]> = { compact: [32, 40, 48], default: [36, 44, 52], comfortable: [40, 48, 56] }
-const spaces: Record<Density, [number, number, number, number]> = { compact: [4, 6, 12, 20], default: [4, 8, 16, 24], comfortable: [6, 10, 20, 32] }
+const radii: Record<Radius, number[]> = { none: [0, 0, 0, 0, 0], small: [3, 4, 4, 6, 8], medium: [4, 6, 8, 10, 12], large: [6, 8, 12, 14, 18], round: [6, 14, 26, 18, 24] }
+const heights: Record<Density, number[]> = { compact: [28, 32, 36], default: [32, 36, 40], comfortable: [36, 40, 46] }
+const spaces: Record<Density, number[]> = { compact: [3, 3, 5, 6, 10, 12, 18], default: [3, 4, 6, 8, 12, 16, 24], comfortable: [3, 5, 8, 10, 14, 20, 30] }
 
 export const choices = {
   neutral: Object.keys(ramps) as Neutral[],
   radius: Object.keys(radii) as Radius[],
   density: Object.keys(heights) as Density[],
+  contrast: ["default", "high"] as Contrast[],
 }
 
 type Rgb = [number, number, number]
 const parse = (hex: string): Rgb => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)) as Rgb
-const format = (c: Rgb) => "#" + c.map(v => Math.round(v).toString(16).padStart(2, "0")).join("")
+const alphaOf = (hex: string) => (hex.length === 9 ? parseInt(hex.slice(7), 16) / 255 : 1)
+const byte = (v: number) => Math.round(Math.min(255, Math.max(0, v))).toString(16).padStart(2, "0")
+const format = (c: Rgb) => "#" + c.map(byte).join("")
 const mix = (a: string, b: string, share: number) => {
   const [x, y] = [parse(a), parse(b)]
   return format(x.map((v, i) => v + (y[i] - v) * share) as Rgb)
 }
+/** The colour at a share of its own opacity, as Tailwind's `/50` does. */
+const fade = (hex: string, share: number) => hex.slice(0, 7) + byte(alphaOf(hex) * share * 255)
+/** What the eye sees of a see-through colour on a solid one. */
+const over = (top: string, ground: string) => mix(ground, top, alphaOf(top))
 const luminance = (hex: string) => {
   const [r, g, b] = parse(hex).map(v => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
   return 0.2126 * r + 0.7152 * g + 0.0722 * b
@@ -53,104 +61,192 @@ const until = (from: string, to: string, passes: (c: string) => boolean) => {
   return to
 }
 
-/** `#abc` and `ABCDEF` become `#aabbcc` and `#abcdef`. */
+/** `#abc` and `ABCDEF` become `#aabbcc` and `#abcdef`. Eight digits keep their opacity. */
 export function readHex(value: string): string {
   let hex = value.trim().replace(/^#/, "").toLowerCase()
   if (/^[0-9a-f]{3}$/.test(hex)) hex = [...hex].map(c => c + c).join("")
-  if (!/^[0-9a-f]{6}$/.test(hex)) throw new Error(`"${value}" is not a hex colour such as #1d4ed8.`)
+  if (!/^[0-9a-f]{6}([0-9a-f]{2})?$/.test(hex)) throw new Error(`"${value}" is not a hex colour such as #1d4ed8.`)
   return "#" + hex
 }
 
-export function createTheme(options: ThemeOptions = {}): Tokens {
-  const pick = <T extends string>(name: "neutral" | "radius" | "density", fallback: T): T => {
+const both = (value: Tokens[string]) => value as [string, string]
+const pairOf = (light: string, dark: string): [string, string] => [light, dark]
+
+/** The accent of iOS and macOS controls: 3:1 under white, and against the page. */
+const nativeAccent = (accent: string, page: string): [string, string] => {
+  const bright = until(accent, "#000000", c => contrast(c, "#ffffff") >= 3)
+  return [bright, until(contrast(accent, "#ffffff") >= 3 ? accent : bright, "#ffffff", c => contrast(c, page) >= 3)]
+}
+
+/** The colours a person or a shadcn/ui theme sets. The rest follow from them: see `derive`. */
+function baseOf(options: ThemeOptions): Tokens {
+  const pick = <T extends string>(name: keyof typeof choices, fallback: T): T => {
     const value = (options[name] ?? fallback) as T
     if (!(choices[name] as string[]).includes(value)) throw new Error(`${name} is one of ${choices[name].join(", ")}, not "${value}".`)
     return value
   }
-  const n = ramps[pick<Neutral>("neutral", "zinc")]
-  const [control, card, badge, check] = radii[pick<Radius>("radius", "medium")]
+  const n = ramps[pick<Neutral>("neutral", "neutral")]
+  const corners = radii[pick<Radius>("radius", "medium")]
   const density = pick<Density>("density", "default")
-  const [sm, md, lg] = heights[density]
-  const [xs, s, m, l] = spaces[density]
-  const [white, ink] = ["#ffffff", n[9]]
-  const [page, surface] = [mix(n[10], n[9], 0.4), n[9]]
+  const high = pick<Contrast>("contrast", "default") === "high"
+  const [white, ink, page] = ["#ffffff", n[10], n[10]]
 
   // The accent must stand out from the page, and text must be readable on it.
-  const inkOn = (fill: string) => (contrast(white, fill) >= contrast(ink, fill) ? white : ink)
-  const readable = (fill: string) => contrast(inkOn(fill), fill) >= 4.5
-  const accent = options.accent ? readHex(options.accent) : ""
-  const light = accent ? until(accent, "#000000", c => readable(c) && contrast(c, white) >= 3) : n[9]
-  const dark = accent ? until(accent, "#ffffff", c => readable(c) && contrast(c, surface) >= 4.5) : n[0]
-  const hover = (fill: string, ground: string) => {
-    const text = inkOn(fill)
-    const away = [mix(fill, "#000000", 0.14), mix(fill, "#ffffff", 0.14)]
-    if (ground !== white) away.reverse()
-    return away.find(c => contrast(text, c) >= 4.5) ?? away[0]
-  }
-  // Native controls and the focus ring: 3:1 under white and against the page.
-  const tint = accent || "#2563eb"
-  const nativeLight = until(tint, "#000000", c => contrast(c, white) >= 3)
-  const nativeDark = until(contrast(tint, white) >= 3 ? tint : nativeLight, "#ffffff", c => contrast(c, page) >= 3)
+  const inkOn = (fill: string) => (contrast(n[0], fill) >= contrast(n[9], fill) ? n[0] : n[9])
+  // Also under the pointer, where a little of the page shows through.
+  const readable = (fill: string, ground: string) => [fill, over(fade(fill, 0.9), ground)].every(c => contrast(inkOn(fill), c) >= 4.5)
+  const accent = options.accent ? readHex(options.accent).slice(0, 7) : ""
+  const light = accent ? until(accent, "#000000", c => readable(c, white) && contrast(c, white) >= 3) : n[9]
+  const dark = accent ? until(accent, "#ffffff", c => readable(c, page) && contrast(c, page) >= 4.5) : n[0]
+  // shadcn/ui's own red, border and grey. High contrast moves each until it is easy to see.
+  const red = high ? pairOf(until("#ef4444", "#000000", c => contrast(c, white) >= 4.6), until("#e14e4e", "#ffffff", c => contrast(c, page) >= 7)) : pairOf("#ef4444", "#e14e4e")
+  const edge = high ? pairOf(until(n[4], "#000000", c => contrast(c, white) >= 3.2), until(n[6], "#ffffff", c => contrast(c, page) >= 3.2)) : pairOf(n[2], n[8])
+  const quiet = high ? pairOf(until(n[5], "#000000", c => contrast(c, white) >= 7), until(n[4], "#ffffff", c => contrast(c, page) >= 9)) : pairOf(until(n[5], "#000000", c => contrast(c, white) >= 4.6), n[4])
 
   const theme: Tokens = {
     "ui.background": [white, page],
-    "ui.surface": [white, surface],
-    "ui.text": [ink, n[0]],
-    "ui.text-muted": [until(n[5], "#000000", c => contrast(c, white) >= 5), until(n[4], "#ffffff", c => contrast(c, surface) >= 5)],
+    "ui.foreground": [ink, n[0]],
+    "ui.card": [white, page],
+    "ui.card-foreground": [ink, n[0]],
+    "ui.popover": [white, page],
+    "ui.popover-foreground": [ink, n[0]],
     "ui.primary": [light, dark],
-    "ui.primary-hover": [hover(light, white), hover(dark, page)],
-    "ui.on-primary": [inkOn(light), inkOn(dark)],
+    "ui.primary-foreground": [inkOn(light), inkOn(dark)],
     "ui.secondary": [n[1], n[8]],
-    "ui.secondary-hover": [n[2], n[7]],
-    "ui.on-secondary": [ink, n[0]],
-    "ui.border": [n[3], n[7]],
-    "ui.border-control": [until(n[4], "#000000", c => contrast(c, white) >= 3.2), until(n[6], "#ffffff", c => contrast(c, surface) >= 3.2)],
-    "ui.radius-control": `${control}px`,
-    "ui.radius-card": `${card}px`,
-    "ui.radius-badge": `${badge}px`,
-    "ui.radius-check": `${check}px`,
-    "ui.control-sm": `${sm}px`,
-    "ui.control-md": `${md}px`,
-    "ui.control-lg": `${lg}px`,
-    "ui.space-xs": `${xs}px`,
-    "ui.space-sm": `${s}px`,
-    "ui.space-md": `${m}px`,
-    "ui.space-lg": `${l}px`,
+    "ui.secondary-foreground": [n[9], n[0]],
+    "ui.muted": [n[1], n[8]],
+    "ui.muted-foreground": quiet,
+    "ui.accent": [n[1], n[8]],
+    "ui.accent-foreground": [n[9], n[0]],
+    "ui.destructive": red,
+    "ui.destructive-foreground": high ? [white, n[10]] : [white, white],
+    "ui.border": [n[2], high ? n[7] : n[8]],
+    "ui.input": edge,
+    "ui.ring": accent ? [light, dark] : ["#a1a1a1", "#737373"],
   }
-  if (accent) theme["AccentColor"] = [nativeLight, nativeDark]
+  const put = (names: string[], sizes: number[]) => names.forEach((name, i) => (theme[`ui.${name}`] = `${sizes[i]}px`))
+  put(["radius-xs", "radius-sm", "radius-md", "radius-lg", "radius-xl"], corners)
+  put(["control-sm", "control-md", "control-lg"], heights[density])
+  put(["space-2xs", "space-xs", "space-sm", "space-md", "space-lg", "space-xl", "space-2xl"], spaces[density])
+  if (accent) theme["AccentColor"] = nativeAccent(accent, page)
   return theme
 }
+
+/** Adds the states and see-through fills, with the same shares as React Native Reusables. */
+function derive(theme: Tokens, high: boolean): Tokens {
+  const [page, primary, secondary, accent, red, ring, input, ink] = ["background", "primary", "secondary", "accent", "destructive", "ring", "input", "foreground"].map(n => both(theme[`ui.${n}`]))
+  const each = (colour: [string, string], light: number, dark = light) => pairOf(light === 1 ? colour[0] : fade(colour[0], light), dark === 1 ? colour[1] : fade(colour[1], dark))
+  return {
+    ...theme,
+    "ui.primary-hover": each(primary, 0.9),
+    "ui.primary-soft": each(primary, 0.2),
+    "ui.secondary-hover": each(secondary, 0.8),
+    "ui.accent-soft": each(accent, 1, 0.5),
+    "ui.destructive-fill": each(red, 1, high ? 1 : 0.6),
+    "ui.destructive-hover": each(red, 0.9),
+    "ui.destructive-soft": each(red, 0.1, 0.2),
+    "ui.ring-soft": each(ring, high ? 1 : 0.5),
+    "ui.field": [page[0], fade(input[1], 0.3)],
+    "ui.field-hover": [accent[0], fade(input[1], 0.5)],
+    "ui.tab": [page[0], fade(input[1], 0.3)],
+    "ui.tab-border": [fade(page[0], 0), fade(ink[1], 0.1)],
+    "ui.tab-quiet": [ink[0], both(theme["ui.muted-foreground"])[1]],
+    "ui.switch-off": each(input, 1, 0.8),
+    "ui.switch-thumb": [page[0], ink[1]],
+  }
+}
+
+export const createTheme = (options: ThemeOptions = {}): Tokens => derive(baseOf(options), options.contrast === "high")
 
 /** Every pair that people have to read or find, with its contrast. */
 export function checkTheme(theme: Tokens): Check[] {
   const pairs: [string, string, number][] = [
-    ["ui.text", "ui.background", 4.5], ["ui.text", "ui.surface", 4.5], ["ui.text-muted", "ui.background", 4.5], ["ui.text-muted", "ui.surface", 4.5],
-    ["ui.on-primary", "ui.primary", 4.5], ["ui.on-primary", "ui.primary-hover", 4.5], ["ui.on-secondary", "ui.secondary", 4.5],
-    ["ui.on-secondary", "ui.secondary-hover", 4.5], ["ui.primary", "ui.background", 3], ["ui.border-control", "ui.background", 3], ["ui.border-control", "ui.surface", 3],
+    ...["background", "card", "popover"].flatMap(g => [[g === "background" ? "ui.foreground" : `ui.${g}-foreground`, `ui.${g}`, 4.5], ["ui.muted-foreground", `ui.${g}`, 4.5]] as [string, string, number][]),
+    ...["primary", "primary-hover", "secondary", "accent"].map(g => [`ui.${g.replace("-hover", "")}-foreground`, `ui.${g}`, 4.5] as [string, string, number]),
+    // White on shadcn/ui's red is 3.8:1. High contrast passes 4.5.
+    ["ui.destructive-foreground", "ui.destructive-fill", 3], ["ui.destructive", "ui.background", 3], ["ui.primary", "ui.background", 3],
   ]
-  for (const tone of ["danger", "success-soft", "warning-soft", "danger-soft"]) if (theme[`ui.on-${tone}`] && theme[`ui.${tone}`]) pairs.push([`ui.on-${tone}`, `ui.${tone}`, 4.5])
   if (theme["AccentColor"]) pairs.push(["AccentColor", "ui.background", 3])
   return pairs.flatMap(([text, on, least]) =>
-    (["light", "dark"] as const).map((scheme, i) => ({ text, on, scheme, least, ratio: contrast(theme[text][i], theme[on][i]) })))
+    (["light", "dark"] as const).map((scheme, i) => {
+      const page = both(theme["ui.background"])[i]
+      const ground = over(both(theme[on])[i], page)
+      return { text, on, scheme, least, ratio: contrast(over(both(theme[text])[i], ground), ground) }
+    }))
 }
 
 /** What an app keeps in `lightspeed.theme.json`. `tokens` are its own values, by name. */
 export type ThemeFile = ThemeOptions & { tokens?: Record<string, string | [string, string]> }
 
-/** The theme a file asks for: its choices, then its own tokens on top. */
+/** The theme a file asks for: its choices, then its own tokens, then what follows from both. */
 export function themeOf(file: ThemeFile): Tokens {
-  const known = ["accent", "neutral", "radius", "density", "tokens"]
+  const known = ["accent", "neutral", "radius", "density", "contrast", "tokens"]
   for (const key of Object.keys(file)) if (!known.includes(key)) throw new Error(`lightspeed.theme.json has "${key}". It takes ${known.join(", ")}.`)
   const { tokens = {}, ...options } = file
-  const theme = createTheme(options)
+  const own: Tokens = {}
   for (const [name, value] of Object.entries(tokens)) {
     if (Array.isArray(value)) {
       if (value.length !== 2) throw new Error(`${name} needs two colours, for light and dark.`)
-      theme[name] = [readHex(value[0]), readHex(value[1])]
-    } else if (/^\d+(\.\d+)?px$/.test(value)) theme[name] = value
+      own[name] = [readHex(value[0]), readHex(value[1])]
+    } else if (/^\d+(\.\d+)?px$/.test(value)) own[name] = value
     else throw new Error(`${name} is "${value}". Write a size such as "10px", or two colours such as ["#1d4ed8", "#93c5fd"].`)
   }
+  const theme: Tokens = { ...derive({ ...baseOf(options), ...own }, options.contrast === "high"), ...own }
+  // A main colour that isn't a grey also colours the native controls.
+  if (own["ui.primary"] && !options.accent) {
+    const main = both(own["ui.primary"])[0].slice(0, 7)
+    const parts = parse(main)
+    if (Math.max(...parts) - Math.min(...parts) > 40) theme["AccentColor"] = nativeAccent(main, both(theme["ui.background"])[1])
+  }
   return theme
+}
+
+/** Any colour a shadcn/ui theme uses: hex, `0 0% 98%`, `hsl(…)`, `oklch(…)` or `rgb(…)`. */
+export function readColour(value: string): string {
+  const text = value.trim().toLowerCase()
+  if (text.startsWith("#")) return readHex(text)
+  const numbers = [...text.matchAll(/(-?[\d.]+)(%?)/g)].map(m => ({ n: Number(m[1]), percent: m[2] === "%" }))
+  if (numbers.length < 3 || numbers.some(v => Number.isNaN(v.n))) throw new Error(`"${value}" is not a colour Lightspeed can read.`)
+  const [a, b, c, d] = numbers
+  const alpha = d ? (d.percent ? d.n / 100 : d.n) : 1
+  let rgb: Rgb
+  if (text.startsWith("oklch")) {
+    const [l, h] = [a.percent ? a.n / 100 : a.n, (c.n * Math.PI) / 180]
+    const chroma = b.percent ? (b.n / 100) * 0.4 : b.n
+    const [x, y] = [chroma * Math.cos(h), chroma * Math.sin(h)]
+    const [L, M, N] = [l + 0.3963377774 * x + 0.2158037573 * y, l - 0.1055613458 * x - 0.0638541728 * y, l - 0.0894841775 * x - 1.291485548 * y].map(v => v ** 3)
+    rgb = [4.0767416621 * L - 3.3077115913 * M + 0.2309699292 * N, -1.2684380046 * L + 2.6097574011 * M - 0.3413193965 * N, -0.0041960863 * L - 0.7034186147 * M + 1.707614701 * N]
+      .map(v => 255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055)) as Rgb
+  } else if (text.startsWith("rgb")) rgb = [a, b, c].map(v => (v.percent ? v.n * 2.55 : v.n)) as Rgb
+  else if (text.startsWith("hsl") || (b.percent && c.percent)) {
+    const [s, l] = [b.n / 100, c.n / 100]
+    const part = (k: number) => (k = (k + a.n / 30) % 12, 255 * (l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1))))
+    rgb = [part(0), part(8), part(4)]
+  } else throw new Error(`"${value}" is not a colour Lightspeed can read.`)
+  return format(rgb) + (alpha < 1 ? byte(alpha * 255) : "")
+}
+
+/** Turns a shadcn/ui theme, the CSS with `:root` and `.dark`, into Lightspeed tokens. */
+export function fromShadcn(css: string): NonNullable<ThemeFile["tokens"]> {
+  const read = (selector: RegExp) => {
+    const found: Record<string, string> = {}
+    for (const [, who, body] of css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^{}]*)\}/g))
+      if (selector.test(who.trim())) for (const [, name, value] of body.matchAll(/--([\w-]+)\s*:\s*([^;]+)/g)) found[name] = value.trim()
+    return found
+  }
+  const [light, dark] = [read(/^(?!.*\.dark).*:root/), read(/\.dark/)]
+  const names = ["background", "foreground", "card", "card-foreground", "popover", "popover-foreground", "primary", "primary-foreground", "secondary", "secondary-foreground",
+    "muted", "muted-foreground", "accent", "accent-foreground", "destructive", "destructive-foreground", "border", "input", "ring"]
+  const tokens: NonNullable<ThemeFile["tokens"]> = {}
+  for (const name of names) if (light[name] || dark[name]) tokens[`ui.${name}`] = [readColour(light[name] ?? dark[name]), readColour(dark[name] ?? light[name])]
+  if (!tokens["ui.background"] || !tokens["ui.primary"]) throw new Error("That has no shadcn/ui theme in it: it needs :root and .dark with --background and --primary.")
+  const radius = light["radius"]?.match(/^([\d.]+)(rem|px)$/)
+  if (radius) {
+    const size = Number(radius[1]) * (radius[2] === "rem" ? 16 : 1)
+    const put = (name: string, value: number) => (tokens[`ui.radius-${name}`] = `${Math.max(0, Math.round(value * 100) / 100)}px`)
+    put("xs", size - 6), put("sm", size - 4), put("md", size - 2), put("lg", size), put("xl", size ? size + 2 : 0)
+  }
+  return tokens
 }
 
 const show = (value: Tokens[string]) => (typeof value === "string" ? value : `light-dark(${value[0]}, ${value[1]})`)

@@ -1,8 +1,5 @@
+use { ControlText, FocusInside } from "./base.contract"
 use { Icon, IconName } from "./icon.contract"
-
-style ToastFocus:
-  :focus-visible:
-    outline="2px solid AccentColor"
 
 // A short message at the bottom of the screen, for a result that needs no
 // answer. Put one after the `outlet` in your app's root: Exact keeps timers
@@ -15,13 +12,13 @@ component Toast(message: string, dismiss: action(), dismissLabel: string = "Dism
   task hide when message != "" key=message
     after(6000, leave)
   view:
-    column(position="absolute", left=0, right=0, bottom=0, align-items="center", padding="ui.space-md", pointer-events="none"):
+    column(position="absolute", left=0, right=0, bottom=0, align-items="center", padding="ui.space-xl", pointer-events="none"):
       row(
-        align-items="center", gap="ui.space-sm", max-width="30rem", padding-left="ui.space-md", padding-right="ui.space-xs",
-        border-radius="ui.radius-card", background-color="ui.primary", color="ui.on-primary",
+        align-items="center", gap="ui.space-md", max-width="30rem", padding-left="ui.space-xl", padding-right="ui.space-xs",
+        border-width=1, border-style="solid", border-color="ui.border", border-radius="ui.radius-md", background-color="ui.popover", color="ui.popover-foreground", box-shadow="0 10px 15px -3px ui.shadow",
         opacity=(message == "" ? 0 : 1), transition="opacity 160ms ease-out", pointer-events=(message == "" ? "none" : "auto")
       ):
-        text(message, role="status", aria-live="polite", testId=testId, min-width=0, font-size="0.9375rem", line-height=1.5)
+        text(message, role="status", aria-live="polite", testId=testId, min-width=0, style=[ControlText])
         if message != "":
-          button(press=dismiss, aria-label=dismissLabel, testId=`${testId}-dismiss`, appearance="none", display="flex", align-items="center", justify-content="center", width=44, height=44, background-color="transparent", color="ui.on-primary", border-radius="ui.radius-control", style=[ToastFocus]):
+          button(press=dismiss, aria-label=dismissLabel, testId=`${testId}-dismiss`, appearance="none", display="flex", align-items="center", justify-content="center", width=44, height=44, border-width=0, background-color="ui.clear", color="ui.muted-foreground", border-radius="ui.radius-md", style=[FocusInside]):
             Icon(name=IconName.Close, size=16)

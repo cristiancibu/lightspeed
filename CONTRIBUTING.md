@@ -11,6 +11,7 @@ You need [Exact](https://github.com/expo/exact) built from source, with `EXACT_R
 
 ```sh
 bun run check        # checks web, iOS and macOS, and runs the tests
+bun run agents       # writes packages/ui/AGENTS.md again, after a change to a component or its page
 bun run docs:check   # compiles every example in the docs
 bun run docs:build   # builds docs/dist
 bun run docs:serve   # shows it at http://127.0.0.1:4321/lightspeed/
@@ -19,7 +20,7 @@ bun run docs:serve   # shows it at http://127.0.0.1:4321/lightspeed/
 Run `bun run sync` after editing the library while `exact dev` is running. It copies the library into the gallery,
 because Exact's web build refuses sources outside the app's folder.
 
-Exact's Chrome runner can't check everything, so many tests fail or are unknown with `exact test web`, and since `Switch` asks for the platform, every `expect text` is.
+Exact's Chrome runner can't check everything, so many tests fail or are unknown with `exact test web`, and since `Switch` and others ask for the platform, every `expect text` is.
 They all pass with `exact test`, except the menu test, which runs in Chrome only.
 
 The docs are plain HTML that `docs/build.ts` writes, with no framework. Their props come from the source. `bun run docs:publish` replaces the live site, and is for maintainers.
@@ -28,8 +29,10 @@ The docs are plain HTML that `docs/build.ts` writes, with no framework. Their pr
 
 - Library spacing, corners and colours are tokens, not literals.
 - `:hover`, `:active` and `:focus-visible` colours are fixed at build time, so each variant is its own branch.
+- A native control takes a focus outline and no other state. A `box-shadow`, `border-color` or `:hover` on one is refused.
+- `position="fixed"` and `focusout` don't exist on every host. `PressAway` covers the window instead, from a measured place.
 - `Icon` takes a literal `name`: iOS and macOS settle its shapes at build time.
-- To ask which platform a component runs on, use `exactPage()` as `Switch` does. It costs an app with routes `expect text` in `exact test web`: Exact 0.1.0's runner stops there. So use it only where nothing else works.
+- To ask which platform a component runs on, use `exactPage()` as `Switch` does. iOS and macOS still check the web's branch, so it can't hold what they refuse, such as `position="fixed"`. It also costs an app with routes `expect text` in `exact test web`: Exact 0.1.0's runner stops there.
 - A library cannot give its own drawing `role="checkbox"` or `role="radio"`.
 - A `label` holds one title and one control, as plain elements. A component cannot pass its slot on to another.
 - `Input` writes its `type` out: without routes, the web build refuses one that changes.

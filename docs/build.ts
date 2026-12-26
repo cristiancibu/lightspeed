@@ -7,9 +7,11 @@ import { close, createIndex } from "pagefind"
 import { choices } from "../packages/ui/theme/theme.ts"
 import { blocks, components, type Page } from "./content.ts"
 import { entry, example, root } from "./source.ts"
+import { guide as agents, pageText } from "./agents.ts"
 
 const base = (process.env.BASE ?? "/lightspeed").replace(/\/$/, "")
 const dist = join(import.meta.dir, "dist")
+const site = `https://cristiancibu.github.io${base}`
 const escape = (s: string) => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!)
 /** Text with `code` in it. */
 const prose = (s: string) => escape(s).replace(/`([^`]+)`/g, "<code>$1</code>")
@@ -106,13 +108,13 @@ bun run sync ../my-app`
 
 const home = `<main id="main">
 <section class="hero"><img class="bolt" src="${href("assets/lightspeed-bolt-white.svg")}" alt=""><div><h1>One set of components for web, iOS and macOS</h1>
-<p>Lightspeed is a design system for Exact, Expo's new framework. It looks like your brand, and uses each platform's own switches, menus and alerts.</p>
+<p>Lightspeed is a design system for Exact, Expo's new framework. It has the look of React Native Reusables, and uses each platform's own switches, menus and alerts.</p>
 <p class="go"><a class="button" href="${href("installation")}">Get started</a><a class="button quiet" href="${href("components/accordion")}">See the components</a></p></div></section>
 <section class="show"><div><h2>Real components, running here</h2><p>This sign-in form is the same Contract code that runs on an iPhone and a Mac. Press Continue with the fields empty to see it check them.</p>${code(`SignInForm(
   submit=signIn, forgot=forgot,
   signUp=signUp, social=social
 )`)}</div>${demo("sign-in", "Sign in form", 680)}</section>
-<section class="facts"><div><h2>${components.length} components</h2><p>From buttons and fields to tables, tabs and menus, in light and dark.</p></div><div><h2>${blocks.length} blocks</h2><p>Sign in, sign up, reset a password, verify an email, and the account menu.</p></div><div><h2>Your look</h2><p>Choose an accent, corners and density. <a href="${href("customization")}">Try it</a> and copy the command.</p></div></section></main>`
+<section class="facts"><div><h2>${components.length} components</h2><p>From buttons and fields to tables, tabs and menus, in light and dark.</p></div><div><h2>${blocks.length} blocks</h2><p>Sign in, sign up, reset a password, verify an email, and the account menu.</p></div><div><h2>Your look</h2><p>Paste a shadcn/ui theme, or choose an accent, corners and density. <a href="${href("customization")}">Try it</a> and copy the command.</p></div></section></main>`
 
 const installation = `<h1>Installation</h1><p class="lead">Lightspeed runs in apps made with Exact. It isn't on npm yet, so you copy it into your app.</p>
 <h2 id="need">What you need</h2><ul><li>An <a href="https://github.com/expo/exact">Exact</a> app. Its folder has an <code>app.contract</code>.</li><li><a href="https://bun.sh">Bun</a>.</li></ul>
@@ -127,24 +129,28 @@ component App:
     main:
       Heading(value=\`Pressed \${count} times\`)
       Button(label="Press me", press=add)`)}
+<h2 id="agents">Working with an agent</h2><p>The copy in your app has a file for coding agents, <code>node_modules/@lightspeed/ui/AGENTS.md</code>: the rules, and every component with an example and its props. Add a line to your project's <code>AGENTS.md</code> or <code>CLAUDE.md</code>:</p>${code("Before writing UI, read node_modules/@lightspeed/ui/AGENTS.md.", true)}<p>On the web the same text is at <a href="${href("llms-full.txt")}">llms-full.txt</a>, with a list of pages at <a href="${href("llms.txt")}">llms.txt</a>. Each component's page is also there as Markdown: add <code>.md</code> to its address.</p>
 <h2 id="next">Next</h2><p>Give it <a href="${href("customization")}">your own look</a>, or start from a <a href="${href("blocks/sign-in-form")}">block</a>.</p>`
 
-const radios = (name: "neutral" | "radius" | "density", title: string, start: string) =>
+const radios = (name: "neutral" | "radius" | "density" | "contrast", title: string, start: string) =>
   `<fieldset><legend>${title}</legend>${choices[name].map(v => `<label><input type="radio" name="${name}" value="${v}"${v === start ? " checked" : ""}><span>${v[0].toUpperCase()}${v.slice(1)}</span></label>`).join("")}</fieldset>`
-const customization = `<h1>Customization</h1><p class="lead">Make a few choices, and Lightspeed works out every colour and size from them. It keeps text readable in light and dark.</p>
+const customization = `<h1>Customization</h1><p class="lead">Lightspeed looks like React Native Reusables and uses the same theme names as shadcn/ui. Make a few choices, or paste a theme you already have.</p>
 <form id="builder" class="builder"><div class="picks"><label class="hex">Accent<span><input type="color" id="swatch" value="#2563eb" aria-label="Pick the accent"><input id="accent" value="#2563eb" spellcheck="false" autocomplete="off" aria-describedby="wrong"></span></label><p id="wrong" role="alert"></p>
-${radios("neutral", "Greys", "zinc")}${radios("radius", "Corners", "medium")}${radios("density", "Density", "default")}</div>
+${radios("neutral", "Greys", "neutral")}${radios("radius", "Corners", "medium")}${radios("density", "Density", "default")}${radios("contrast", "Contrast", "default")}
+<label class="hex">Or paste a shadcn/ui theme<textarea id="paste" rows="4" spellcheck="false" placeholder=":root { --background: … } .dark { … }" aria-describedby="wrong-theme"></textarea></label><p id="wrong-theme" role="alert"></p></div>
 <div id="preview" class="preview" aria-label="Preview" role="group"></div></form>
 <p id="ratio" role="status"></p>
 <h2 id="apply">Apply it</h2><p>Run this in the <code>lightspeed</code> folder, with the path to your app:</p><div id="command">${code("bun run theme ../my-app --accent #2563eb", true)}</div>
 <p>Your choices are kept in the app's <code>lightspeed.theme.json</code>, so <code>bun run sync ../my-app</code> puts them back each time. Commit that file. <code>--reset</code> goes back to Lightspeed's own look.</p>
+<h2 id="shadcn">Use a shadcn/ui theme</h2><p>Copy any theme written for shadcn/ui, from its own site or from a theme editor, and save it as a file. It is the CSS with <code>:root</code> and <code>.dark</code>, in <code>oklch</code>, <code>hsl</code> or hex.</p>${code("bun run theme ../my-app --from theme.css", true)}<p>Lightspeed reads its colours and corners, and works out hover, focus and see-through shades from them. If part of the theme is hard to read, the command says so and uses it anyway.</p>
+<h2 id="contrast">Contrast</h2><p>The standard look keeps the thin, light borders of React Native Reusables. White on its red is 3.8 to 1, which is under the 4.5 that WCAG asks for small text. <code>--contrast high</code> makes edges, greys and reds pass.</p>
 <h2 id="tokens">Change a single value</h2><p>Add <code>tokens</code> to <code>lightspeed.theme.json</code>, then run <code>bun run theme ../my-app</code>. A size is one value. A colour is two, for light and dark.</p>
 ${code(`{
   "accent": "#2563eb",
   "radius": "large",
   "tokens": {
-    "ui.radius-card": "20px",
-    "ui.danger": ["#be123c", "#fb7185"]
+    "ui.radius-xl": "20px",
+    "ui.destructive": ["#be123c", "#fb7185"]
   }
 }`, true)}<p>The command stops if a change makes text hard to read, and says which pair is at fault. The names are in the table below.</p>
 <p>Don't redefine <code>ui.</code> tokens in your <code>app.forma</code>. It builds for release, but Exact 0.1.0's web preview stops with "corrupt table". Tokens of your own are fine there.</p>
@@ -157,8 +163,8 @@ component App:
     main:
       Button(label="Continue", style=[Wide])`)}
 <h2 id="scheme">Light and dark</h2><p>Lightspeed follows the system. To let people choose, call <code>setScheme("light")</code>, <code>setScheme("dark")</code> or <code>setScheme("system")</code> in an action.</p>
-<h2 id="font">Typeface</h2><p>Components use the font around them. Set <code>font-family</code> on your app's root.</p>
-<h2 id="all">Every token</h2>TOKENS`
+<h2 id="font">Typeface</h2><p>Components use the font around them. Set <code>font-family</code> on your app's root. The demos here use <a href="https://vercel.com/font">Geist</a> on the web, as React Native Reusables does, and the system font on iOS and macOS.</p>
+<h2 id="all">Every token</h2><p>Each name with <code>-foreground</code> is the text on the one before it. The states and see-through shades follow from the main colours, so you rarely set them.</p>TOKENS`
 
 const guide = `<h1>Good to know</h1><p class="lead">What Exact asks of an app that uses Lightspeed, and what isn't finished.</p>
 <h2 id="status">Status</h2><p>Everything here is experimental. It is tested on the web, on an iPhone simulator and on macOS, but no app has shipped with it. Exact is at version 0.1.0 and still changes.</p>
@@ -172,7 +178,7 @@ const guide = `<h1>Good to know</h1><p class="lead">What Exact asks of an app th
 <h2 id="timers">Timers</h2><p>A <code>task</code> must be in the app's root, not in a route's screen. That goes for Toast and for the countdown of the verify email form.</p>
 <h2 id="testing">Testing</h2><p>Give a component a <code>testId</code> to find it with <code>exact test</code>. Rows and options add their own id to it, such as <code>notes-trip</code>. Exact's Chrome runner can't use a picker or a slider yet, or read names, focus or <code>disabled</code>. Plain <code>exact test</code> can.</p>
 <h2 id="check">Check, then run</h2><p><code>exact check</code> doesn't find everything. An app can pass it on macOS and then refuse to start, so also run it on each platform.</p>
-<h2 id="from">Coming from React Native Reusables</h2><p>Lightspeed has the same components and account blocks, written for Exact. Dropdown Menu is <code>Menu</code> here, and a component's parts are props or records, not components of their own.</p>`
+<h2 id="from">Coming from React Native Reusables</h2><p>Lightspeed has the same components, account blocks, look and theme names, written for Exact. Dropdown Menu is <code>Menu</code> here, and a component's parts are props or records, not components of their own.</p>`
 
 // Everything is built in a folder of its own first, so a failed build leaves the last site alone.
 const work = mkdtempSync(join(tmpdir(), "lightspeed-site-"))
@@ -196,8 +202,21 @@ for (const p of components) write(`components/${p.slug}.html`, frame(`components
 for (const p of blocks) write(`blocks/${p.slug}.html`, frame(`blocks/${p.slug}`, p.title, p.summary, pageOf(p, true)))
 write("404.html", frame("404", "Not found", "There is no page here.", `<h1>Not found</h1><p class="lead">There is no page here.</p>`))
 write(".nojekyll", "")
+// The same pages for agents: plain text beside each page, one list of them, and one file with it all.
+for (const [folder, list] of [["components", components], ["blocks", blocks]] as const) for (const p of list) write(`${folder}/${p.slug}.md`, pageText(p))
+write("llms-full.txt", agents())
+write("llms.txt", `# Lightspeed
+
+> A design system for Exact, Expo's framework: components and blocks for web, iOS and macOS, with the look of React Native Reusables and the theme names of shadcn/ui.
+
+- [Everything in one file](${site}/llms-full.txt): rules, theming, and every component with an example and its props
+
+${([["Components", "components", components], ["Blocks", "blocks", blocks]] as const).map(([title, folder, list]) => `## ${title}\n\n${list.map(p => `- [${p.title}](${site}/${folder}/${p.slug}.md): ${p.summary}`).join("\n")}`).join("\n\n")}
+`)
 for (const name of ["logo-black", "logo-white", "bolt-black", "bolt-white"]) cpSync(join(root, `assets/lightspeed-${name}.svg`), join(out, `assets/lightspeed-${name}.svg`))
 cpSync(join(import.meta.dir, "style.css"), join(out, "style.css"))
+cpSync(join(import.meta.dir, "geist.woff2"), join(out, "assets/geist.woff2"))
+cpSync(join(import.meta.dir, "geist-LICENSE.txt"), join(out, "assets/geist-LICENSE.txt"))
 const client = await Bun.build({ entrypoints: [join(import.meta.dir, "site.ts")], minify: true })
 write("site.js", await client.outputs[0].text())
 
@@ -205,7 +224,7 @@ write("site.js", await client.outputs[0].text())
 await Bun.$`${join(root, "scripts/sync.sh")}`.quiet()
 const app = join(work, "gallery")
 mkdirSync(app)
-for (const name of ["app.json", "package.json", "node_modules"]) cpSync(join(root, "apps/gallery", name), join(app, name), { recursive: true })
+for (const name of ["app.json", "package.json", "node_modules", "assets"]) cpSync(join(root, "apps/gallery", name), join(app, name), { recursive: true })
 const place = `${base}/demo`
 const source = (await Bun.file(join(root, "apps/gallery/app.contract")).text())
   .replace(/"(\/[a-z-]*)" render/g, (_, r) => `"${place}${r === "/" ? "" : r}" render`)
@@ -214,6 +233,12 @@ writeFileSync(join(app, "app.contract"), source)
 const built = await Bun.$`exact build web --release --out ${join(work, "demo")}`.cwd(app).quiet().nothrow()
 if (built.exitCode) throw new Error(`The gallery didn't build:\n${built.stdout}${built.stderr}`)
 cpSync(join(work, "demo", place), join(out, "demo"), { recursive: true })
+// Exact writes the address of a font from the top of the server, without the site's folder.
+cpSync(join(work, "demo/assets"), join(out, "demo/assets"), { recursive: true })
+for (const file of new Bun.Glob("**/*.html").scanSync(join(out, "demo"))) {
+  const page = join(out, "demo", file)
+  writeFileSync(page, (await Bun.file(page).text()).replace(/(["(])\/assets\//g, `$1${place}/assets/`))
+}
 // `/demo/button` is served from button.html without a slash at the end, which the gallery's router needs.
 for (const name of readdirSync(join(out, "demo"))) {
   const page = join(out, "demo", name, "index.html")
@@ -239,6 +264,8 @@ for (const page of pages)
     const file = link.slice(base.length + 1)
     if (!link.startsWith(`${base}/`) || !(file === "" || existsSync(join(out, file)) || existsSync(join(out, `${file}.html`)))) throw new Error(`${page} links to ${link}, which isn't there.`)
   }
+for (const [, font] of (await Bun.file(join(out, "demo/button.html")).text()).matchAll(/url\("([^"]+\.woff2)"\)/g))
+  if (!font.startsWith(`${base}/`) || !existsSync(join(out, font.slice(base.length + 1)))) throw new Error(`The demos link to ${font}, which isn't there.`)
 rmSync(dist, { recursive: true, force: true })
 cpSync(out, dist, { recursive: true })
 console.log(`Built ${pages.length} pages into docs/dist, for ${base || "/"}.`)

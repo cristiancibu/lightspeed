@@ -1,32 +1,124 @@
-use { Heading } from "./typography.contract"
+use { FocusRing, Page } from "./base.contract"
+use { Button, ButtonSize, ButtonVariant } from "./button.contract"
+use { Icon, IconName } from "./icon.contract"
 
-style DialogFocus:
-  :focus-visible:
-    outline="2px solid AccentColor"
+// On the web a dialog fills the window. The cover inside it dims the page and
+// takes presses: no other host can paint a `::backdrop`.
+style WebDialog:
+  width="100vw"
+  height="100vh"
+  max-width="none"
+  max-height="none"
+  margin=0
+  padding=0
+  border-width=0
+  background-color="ui.clear"
 
-// A yes or no question. iOS and macOS show their own alert; the styles are for
-// the web. Open it with `showModal("the id")`. Cancel and Escape close it
-// without calling `confirm`. `id` must be a literal, unique on the page.
-// It sets no background, and its buttons keep the platform's face: with either,
-// iOS stops showing its own alert or loses the buttons.
-component AlertDialog(id: string, title: string, message: string, confirmLabel: string, confirm: action(), cancelLabel: string = "Cancel", destructive: bool = false):
+style WebCover:
+  appearance="none"
+  position="absolute"
+  inset=0
+  border-width=0
+  border-radius=0
+  background-color="ui.overlay"
+  animation="dim 200ms ease-out"
+
+style WebPanel:
+  z-index=1
+  position="relative"
+  box-sizing="border-box"
+  width="calc(100% - 32px)"
+  max-width="32rem"
+  max-height="calc(100% - 32px)"
+  gap="ui.space-xl"
+  padding="ui.space-2xl"
+  background-color="ui.background"
+  color="ui.foreground"
+  border-width=1
+  border-style="solid"
+  border-color="ui.border"
+  border-radius="ui.radius-lg"
+  box-shadow="0 10px 15px -3px ui.shadow"
+  animation="arrive 200ms ease-out"
+
+keyframes dim:
+  from opacity=0
+  to opacity=1
+
+keyframes arrive:
+  from opacity=0 scale=0.95
+  to opacity=1 scale=1
+
+component PanelTitle(title: string, description: string):
   view:
-    dialog(id=id, role="alertdialog", box-sizing="border-box", width="calc(100% - 32px)", max-width="24rem", padding="ui.space-lg", border-radius="ui.radius-card", border-width=1, border-style="solid", border-color="ui.border"):
-      text(title, font-size="1.125rem", line-height=1.4, font-weight=700, padding-bottom="ui.space-xs")
-      text(message, font-size="1rem", line-height=1.5, padding-bottom="ui.space-md")
-      button(cancelLabel, commandfor=id, command="close", testId=`${id}-cancel`, padding="ui.space-sm", font-size="0.9375rem")
-      button(confirmLabel, press=confirm, commandfor=id, command="close", destructive=destructive, testId=`${id}-confirm`, padding="ui.space-sm", font-size="0.9375rem")
+    column(gap="ui.space-md", padding-right="ui.space-2xl"):
+      h2(title, margin=0, font-size="1.125rem", line-height=1, font-weight=600, color="ui.foreground")
+      if description != "":
+        text(description, font-size="0.875rem", line-height=1.42857, color="ui.muted-foreground")
+
+// A yes or no question. iOS and macOS show their own alert; the web draws one.
+// Open it with `showModal("the id")`. Cancel and Escape close it without calling
+// `confirm`. `id` must be a literal, unique on the page.
+// The native one sets no background, and its buttons keep the platform's face:
+// with either, iOS stops showing its own alert or loses the buttons.
+component AlertDialog(id: string, title: string, description: string, confirmLabel: string, confirm: action(), cancelLabel: string = "Cancel", destructive: bool = false):
+  resource page = exactPage() as shape Page
+  action cancel:
+    close(id)
+  action accept:
+    close(id)
+    confirm()
+  view:
+    match page.platform:
+      case "web":
+        dialog(id=id, aria-label=title, aria-description=description, style=[WebDialog]):
+          column(width="100%", height="100%", position="relative", align-items="center", justify-content="center"):
+            box(aria-hidden=true, position="absolute", inset=0, background-color="ui.overlay", animation="dim 200ms ease-out")
+            column(style=[WebPanel]):
+              PanelTitle(title=title, description=description)
+              row(flex-wrap="wrap-reverse", justify-content="flex-end", gap="ui.space-md"):
+                Button(label=cancelLabel, press=cancel, variant=ButtonVariant.Outline, testId=`${id}-cancel`, style=[DialogButton])
+                if destructive:
+                  Button(label=confirmLabel, press=accept, variant=ButtonVariant.Destructive, testId=`${id}-confirm`, style=[DialogButton])
+                else:
+                  Button(label=confirmLabel, press=accept, testId=`${id}-confirm`, style=[DialogButton])
+      case _:
+        dialog(id=id, role="alertdialog"):
+          text(title)
+          text(description)
+          button(cancelLabel, commandfor=id, command="close", testId=`${id}-cancel`)
+          button(confirmLabel, press=confirm, commandfor=id, command="close", destructive=destructive, testId=`${id}-confirm`)
+
+// Side by side where they fit, and one above the other on a phone.
+style DialogButton:
+  flex-basis="clamp(0px, calc((640px - 100vw) * 1000), 100%)"
 
 // A panel over the page for content of your own. Open it with
 // `showModal("the id")` and close it with `close("the id")`. It has a close
-// button, and Escape or a press outside closes it too. iOS shows a sheet, so the
+// button, and Escape or a press outside closes it too. Put your buttons last, in
+// a `row` with `justify-content="flex-end"`. iOS shows a sheet, so there the
 // background is on the box inside: one on the dialog would replace the sheet.
-component Dialog(id: string, title: string, closeLabel: string = "Close", closed: action() = noop):
+component Dialog(id: string, title: string, description: string = "", closeLabel: string = "Close", closed: action() = noop):
   slot
+  resource page = exactPage() as shape Page
+  action hide:
+    close(id)
   view:
-    dialog(id=id, aria-label=title, closedby="any", close=closed, testId=id, box-sizing="border-box", width="100%", max-width="31rem", padding="ui.space-sm", border-width=0, background-color="transparent"):
-      column(gap="ui.space-md", box-sizing="border-box", padding="ui.space-lg", border-radius="ui.radius-card", background-color="ui.surface", color="ui.text"):
-        Heading(value=title, level=2)
-        children
-        button(commandfor=id, command="close", testId=`${id}-close`, appearance="none", min-height="ui.control-md", border-radius="ui.radius-control", background-color="ui.secondary", color="ui.on-secondary", style=[DialogFocus]):
-          text(closeLabel, font-size="0.9375rem", font-weight=600)
+    match page.platform:
+      case "web":
+        dialog(id=id, aria-label=title, close=closed, testId=id, style=[WebDialog]):
+          column(width="100%", height="100%", position="relative", align-items="center", justify-content="center"):
+            column(style=[WebPanel], overflow-y="auto"):
+              PanelTitle(title=title, description=description)
+              children
+              button(press=hide, aria-label=closeLabel, testId=`${id}-close`, appearance="none", position="absolute", top=16, right=16, display="flex", align-items="center", justify-content="center", width=24, height=24, border-width=0, border-radius="ui.radius-xs", background-color="ui.clear", color="ui.muted-foreground", style=[FocusRing]):
+                Icon(name=IconName.Close, size=16)
+            // Last, so that the first field gets the focus. The panel is above it.
+            button(press=hide, aria-hidden=true, tabindex=-1, aria-label=closeLabel, testId=`${id}-cover`, style=[WebCover])
+      case _:
+        dialog(id=id, aria-label=title, closedby="any", close=closed, testId=id, box-sizing="border-box", width="100%", max-width="31rem", padding="ui.space-md", border-width=0, background-color="transparent"):
+          column(gap="ui.space-xl", box-sizing="border-box", padding="ui.space-2xl", border-radius="ui.radius-xl", background-color="ui.background", color="ui.foreground"):
+            PanelTitle(title=title, description=description)
+            children
+            button(commandfor=id, command="close", testId=`${id}-close`, appearance="none", min-height=44, border-width=0, border-radius="ui.radius-md", background-color="ui.secondary", color="ui.secondary-foreground", style=[FocusRing]):
+              text(closeLabel, font-size="0.9375rem", font-weight=500)

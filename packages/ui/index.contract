@@ -1,7 +1,7 @@
 // The public surface of @lightspeed/ui.
-use { Alert, AlertTone } from "./components/alert.contract"
+use { Alert, AlertVariant } from "./components/alert.contract"
 use { Avatar } from "./components/avatar.contract"
-use { Badge, BadgeTone } from "./components/badge.contract"
+use { Badge, BadgeVariant } from "./components/badge.contract"
 use { Button, ButtonVariant, ButtonSize, IconButton } from "./components/button.contract"
 use { Card } from "./components/card.contract"
 use { Accordion, AccordionItem, Collapsible } from "./components/collapsible.contract"

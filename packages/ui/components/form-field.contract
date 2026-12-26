@@ -2,37 +2,39 @@
 style FieldStack:
   display="flex"
   flex-direction="column"
-  gap="ui.space-xs"
+  gap="ui.space-sm"
 
-// The box of a field: Input, Textarea and Select.
+// The box of a field: Input, Textarea and Select. Text is 16px up to a tablet's
+// width, because Safari on iPhone zooms in on anything smaller.
 style FieldBox(invalid: bool, disabled: bool):
   box-sizing="border-box"
   width="100%"
-  font-size="1rem"
-  color="ui.text"
-  background-color="ui.surface"
+  font-size="clamp(0.875rem, calc((768px - 100vw) * 1000), 1rem)"
+  color="ui.foreground"
+  background-color="ui.field"
   border-width=1
   border-style="solid"
-  border-color=(invalid ? "ui.border-danger" : "ui.border-control")
-  border-radius="ui.radius-control"
+  border-color=(invalid ? "ui.destructive" : "ui.input")
+  border-radius="ui.radius-md"
+  box-shadow="0 1px 2px 0 ui.shadow"
   opacity=(disabled ? 0.5 : 1)
   :focus-visible:
-    outline="2px solid AccentColor"
+    outline="3px solid ui.ring-soft"
 
 // Labels hold plain elements only, so a control writes its title with this
 // style instead of calling FieldTitle.
 style TitleText:
   font-size="0.875rem"
-  line-height=1.5
-  font-weight=600
-  color="ui.text"
+  line-height=1.42857
+  font-weight=500
+  color="ui.foreground"
 
 // For a control of your own. Give the control inside its own `aria-label`:
 // the title here is hidden from screen readers, which would otherwise read it twice.
 component FormField(label: string, help: string = "", error: string = "", testId: string = "", style: sizing?):
   slot
   view:
-    column(gap="ui.space-xs", style=[style]):
+    column(gap="ui.space-sm", style=[style]):
       FieldTitle(value=label)
       children
       FieldNote(help=help, error=error, testId=testId)
@@ -45,10 +47,11 @@ component FieldTitle(value: string):
 // change of its text, and can miss a region that has only just appeared.
 component FieldNote(help: string, error: string, testId: string):
   view:
-    column:
+    // An empty note takes no room: it gives back the gap above it.
+    column(margin-top=(help == "" && error == "" ? "calc(0px - ui.space-sm)" : "0px")):
       if help != "" && error == "":
-        text(help, font-size="0.875rem", line-height=1.5, color="ui.text-muted")
+        text(help, font-size="0.875rem", line-height=1.5, color="ui.muted-foreground")
       text(
         error, role="alert", aria-live="assertive", testId=(testId == "" ? "" : `${testId}-error`),
-        font-size="0.875rem", line-height=1.5, height=(error == "" ? 0 : "auto"), overflow="hidden", color="ui.text-danger"
+        font-size="0.875rem", line-height=1.5, height=(error == "" ? 0 : "auto"), overflow="hidden", color="ui.destructive"
       )

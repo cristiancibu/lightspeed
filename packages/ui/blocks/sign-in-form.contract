@@ -1,14 +1,14 @@
-use { Alert, AlertTone } from "../components/alert.contract"
-use { Button, ButtonSize, ButtonVariant } from "../components/button.contract"
+use { Alert, AlertVariant } from "../components/alert.contract"
+use { Button } from "../components/button.contract"
 use { Input, InputKind } from "../components/input.contract"
 use { Separator } from "../components/layout.contract"
-use { AuthCard, AuthSwitch, emailProblem } from "./auth-card.contract"
+use { AuthCard, AuthSwitch, SmallLink, emailProblem } from "./auth-card.contract"
 use { SocialConnections } from "./social-connections.contract"
 
 // Email and password. The block keeps what is typed and checks it; `submit`
 // gets the trimmed email and the password once both are filled in. Set `busy`
 // while your server answers, and `error` when it says no.
-component SignInForm(submit: action(string, string), forgot: action(), signUp: action(), social: action(string), title: string = "Sign in", message: string = "Welcome back. Sign in to continue.", busy: bool = false, error: string = "", testId: string = "sign-in", style: sizing?):
+component SignInForm(submit: action(string, string), forgot: action(), signUp: action(), social: action(string), title: string = "Sign in to your app", description: string = "Welcome back! Please sign in to continue", busy: bool = false, error: string = "", testId: string = "sign-in", style: sizing?):
   state email = ""
   state password = ""
   state emailError = ""
@@ -25,14 +25,14 @@ component SignInForm(submit: action(string, string), forgot: action(), signUp: a
     elif !busy:
       submit(email.trim(), password)
   view:
-    AuthCard(title=title, message=message, testId=testId, style=style):
+    AuthCard(title=title, description=description, testId=testId, style=style):
       if error != "":
-        Alert(title=error, tone=AlertTone.Danger, live=true, testId=`${testId}-problem`)
+        Alert(title=error, variant=AlertVariant.Destructive, live=true, testId=`${testId}-problem`)
       Input(bind=email, id="sign-in-email", label="Email", kind=InputKind.Email, autocomplete="email", placeholder="m@example.com", error=emailError, submit=next, testId=`${testId}-email`)
-      column(gap="ui.space-xs"):
+      column(position="relative"):
         Input(bind=password, id="sign-in-password", label="Password", kind=InputKind.Password, autocomplete="current-password", error=passwordError, submit=send, testId=`${testId}-password`)
-        row(justify-content="flex-end"):
-          Button(label="Forgot your password?", press=forgot, variant=ButtonVariant.Link, size=ButtonSize.Small, testId=`${testId}-forgot`)
+        row(position="absolute", top="-2px", right=0):
+          SmallLink(label="Forgot your password?", press=forgot, testId=`${testId}-forgot`)
       Button(label=(busy ? "Signing in…" : "Continue"), press=send, disabled=busy, testId=`${testId}-submit`)
       AuthSwitch(question="Don't have an account?", label="Sign up", press=signUp, testId=`${testId}-sign-up`)
       Separator(label="or")

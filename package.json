@@ -5,6 +5,7 @@
     "sync": "./scripts/sync.sh",
     "check": "./scripts/check.sh",
     "theme": "bun packages/ui/theme/cli.ts",
+    "agents": "bun docs/agents.ts",
     "docs:build": "bun docs/build.ts",
     "docs:serve": "bun docs/serve.ts",
     "docs:check": "bun docs/check.ts",

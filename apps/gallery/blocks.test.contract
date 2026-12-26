@@ -63,7 +63,7 @@ test "another code can be sent after the wait":
   tap "verify-resend"
   expect disabled "verify-resend"
   clock +1000
-  expect name "verify-resend" == "Send another code in 29s"
+  expect name "verify-resend" == "Didn't receive the code? Resend (29)"
   clock +29000
   expect enabled "verify-resend"
   type "verify-code" "424242"

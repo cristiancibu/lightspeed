@@ -1,13 +1,15 @@
+use { Page } from "./base.contract"
 use { FieldStack, TitleText, FieldNote } from "./form-field.contract"
 
 // The platform's own slider, with its value beside the title.
 component Slider(label: string, value: number, change: action(number), min: number = 0, max: number = 100, step: number = 1, unit: string = "", help: string = "", disabled: bool = false, testId: string = "", style: sizing?):
   bind value = change
+  resource page = exactPage() as shape Page
   view:
-    column(gap="ui.space-xs", style=[style]):
+    column(gap="ui.space-sm", style=[style]):
       label(style=[FieldStack]):
-        row(aria-hidden=true, justify-content="space-between", gap="ui.space-sm"):
+        row(aria-hidden=true, justify-content="space-between", gap="ui.space-md"):
           text(label, style=[TitleText])
-          text(`${value}${unit}`, font-size="0.875rem", line-height=1.5, color="ui.text-muted")
-        input(type="range", min=min, max=max, step=step, value=value, input=change, disabled=disabled, testId=testId, aria-label=label, aria-description=help, width="100%", min-height=44)
+          text(`${value}${unit}`, font-size="0.875rem", line-height=1.42857, color="ui.muted-foreground")
+        input(type="range", min=min, max=max, step=step, value=value, input=change, disabled=disabled, testId=testId, aria-label=label, aria-description=help, width="100%", min-height=44, accent-color=(page.platform == "web" ? "ui.primary" : "AccentColor"))
       FieldNote(help=help, error="", testId=testId)

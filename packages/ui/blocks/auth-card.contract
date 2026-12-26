@@ -1,25 +1,29 @@
-use { Heading, Text, TextTone } from "../components/typography.contract"
+use { CardHeader } from "../components/card.contract"
+use { FocusRing } from "../components/base.contract"
 
 // The frame of the sign-in blocks: a card with a title and a line under it.
-component AuthCard(title: string, message: string, testId: string = "", style: sizing?):
+component AuthCard(title: string, description: string, testId: string = "", style: sizing?):
   slot
   view:
-    column(testId=testId, style=[style], box-sizing="border-box", width="100%", max-width="26rem", align-self="center", gap="ui.space-lg", padding="ui.space-lg", border-width=1, border-style="solid", border-color="ui.border", border-radius="ui.radius-card", background-color="ui.surface", color="ui.text"):
-      column(gap="ui.space-xs"):
-        Heading(value=title, level=2)
-        Text(value=message, tone=TextTone.Muted)
+    column(testId=testId, style=[style], box-sizing="border-box", width="100%", max-width="24rem", align-self="center", gap="ui.space-2xl", padding="ui.space-2xl", border-width=1, border-style="solid", border-color="ui.border", border-radius="ui.radius-xl", background-color="ui.card", color="ui.card-foreground", box-shadow="0 1px 2px 0 ui.shadow"):
+      CardHeader(title=title, description=description, large=true)
       children
 
 // A question and the link-like button that answers it.
 component AuthSwitch(question: string, label: string, press: action(), testId: string):
   view:
     row(align-items="center", justify-content="center", flex-wrap="wrap", column-gap="ui.space-xs"):
-      text(question, font-size="0.875rem", line-height=1.5, color="ui.text-muted")
-      button(label, press=press, testId=testId, appearance="none", min-height="ui.control-md", background-color="transparent", color="ui.text", font-size="0.875rem", font-weight=600, text-decoration-line="underline", border-radius="ui.radius-control", style=[AuthFocus])
+      text(question, font-size="0.875rem", line-height=1.42857, color="ui.card-foreground")
+      SmallLink(label=label, press=press, underline=true, testId=testId)
 
-style AuthFocus:
-  :focus-visible:
-    outline="2px solid AccentColor"
+// Small words that act as a button. A box around them makes them easier to press.
+component SmallLink(label: string, press: action(), underline: bool = false, disabled: bool = false, small: bool = false, testId: string = ""):
+  state over = false
+  action hover(on: bool):
+    over = on
+  view:
+    button(press=press, hover=hover, disabled=disabled, testId=testId, appearance="none", min-height=24, border-width=0, border-radius="ui.radius-xs", background-color="ui.clear", color="ui.card-foreground", style=[FocusRing]):
+      text(label, font-size=(small ? "0.75rem" : "0.875rem"), line-height=1.42857, font-variant-numeric="tabular-nums", text-decoration-line=(underline || over ? "underline" : "none"))
 
 fn emailProblem(email: string) -> string = email.trim() == "" ? "Enter your email address." : email.trim().includes("@") ? "" : "Enter an email address with an @ sign."
 fn characters(n: number) -> string = `${n} ${n == 1 ? "character" : "characters"}`

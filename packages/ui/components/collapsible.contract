@@ -1,19 +1,19 @@
+use { ControlText, FocusRing } from "./base.contract"
 use { Icon, IconName } from "./icon.contract"
 
 type AccordionItem = { id: string, title: string, body: string }
 
-style FoldHeader:
+style FoldHeader = FocusRing with:
   appearance="none"
   display="flex"
   align-items="center"
   justify-content="space-between"
-  gap="ui.space-md"
-  min-height="ui.control-md"
+  gap="ui.space-xl"
+  min-height=52
   background-color="transparent"
-  color="ui.text"
-  border-radius="ui.radius-control"
-  :focus-visible:
-    outline="2px solid AccentColor"
+  color="ui.foreground"
+  border-width=0
+  border-radius="ui.radius-md"
 
 // A title that opens and closes the content under it. Indent the content inside
 // an `if` on the state you bind: Exact lets no library hide what it is given.
@@ -24,9 +24,8 @@ component Collapsible(title: string, open: bool, change: action(bool), testId: s
     change(!open)
   view:
     column(style=[style]):
-      button(press=flip, aria-expanded=open, testId=testId, style=[FoldHeader]):
-        FoldTitle(title=title, open=open)
-      column(gap="ui.space-sm", testId=`${testId}-body`):
+      FoldButton(title=title, open=open, press=flip, testId=testId)
+      column(gap="ui.space-md", testId=`${testId}-body`):
         children
 
 // Titles that each open their own text. One is open at a time unless `multiple`.
@@ -38,17 +37,25 @@ component Accordion(items: AccordionItem[], multiple: bool = false, start: strin
     shown = now.includes(id) ? now.filter(x => x != id) : multiple ? now.concat([id]).slice(0, 50) : [id]
   view:
     column(testId=testId, style=[style]):
-      for item in items.slice(0, 50) key=item.id:
-        column(border-bottom-width=1, border-bottom-style="solid", border-bottom-color="ui.border"):
-          button(press=flip(item.id), aria-expanded=shown.slice(0, 50).includes(item.id), testId=`${testId}-${item.id}`, style=[FoldHeader]):
-            FoldTitle(title=item.title, open=shown.slice(0, 50).includes(item.id))
+      for item, i in items.slice(0, 50) key=item.id:
+        column(border-bottom-width=(i == items.length - 1 ? 0 : 1), border-bottom-style="solid", border-bottom-color="ui.border"):
+          FoldButton(title=item.title, open=shown.slice(0, 50).includes(item.id), press=flip(item.id), testId=`${testId}-${item.id}`)
           if shown.slice(0, 50).includes(item.id):
-            text(item.body, testId=`${testId}-${item.id}-body`, padding-bottom="ui.space-md", font-size="0.9375rem", line-height=1.5, color="ui.text-muted")
+            text(item.body, testId=`${testId}-${item.id}-body`, padding-bottom="ui.space-xl", font-size="0.875rem", line-height=1.42857, color="ui.foreground", animation="unfold 200ms ease-out")
 
-component FoldTitle(title: string, open: bool):
+keyframes unfold:
+  from opacity=0 translate="0px -4px"
+  to opacity=1 translate="0px 0px"
+
+component FoldButton(title: string, open: bool, press: action(), testId: string):
+  state over = false
+  action hover(on: bool):
+    over = on
   view:
-    text(title, flex=1, min-width=0, text-align="left", font-size="1rem", line-height=1.4, font-weight=600)
-    if open:
-      Icon(name=IconName.ChevronUp, size=16)
-    else:
-      Icon(name=IconName.ChevronDown, size=16)
+    button(press=press, hover=hover, aria-expanded=open, testId=testId, style=[FoldHeader]):
+      text(title, flex=1, min-width=0, text-align="left", style=[ControlText], text-decoration-line=(over ? "underline" : "none"))
+      row(color="ui.muted-foreground"):
+        if open:
+          Icon(name=IconName.ChevronUp, size=16)
+        else:
+          Icon(name=IconName.ChevronDown, size=16)

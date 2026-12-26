@@ -1,108 +1,113 @@
+use { ControlSquare, ControlText, FocusEdge } from "./base.contract"
 use { Icon, IconName } from "./icon.contract"
 
 // A branded button. `disabled` blocks the press and fades the button.
-enum ButtonVariant = Primary | Secondary | Outline | Danger | Ghost | Link
+enum ButtonVariant = Default | Destructive | Outline | Secondary | Ghost | Link
 enum ButtonSize = Small | Medium | Large
 
-style ButtonBase:
+style ButtonBase = FocusEdge with:
   appearance="none"
   display="flex"
   align-items="center"
   justify-content="center"
-  border-radius="ui.radius-control"
+  box-sizing="border-box"
+  gap="ui.space-md"
+  border-radius="ui.radius-md"
   border-width=1
   border-style="solid"
-  :focus-visible:
-    outline="2px solid AccentColor"
+  border-color="ui.clear"
+  transition="background-color 150ms ease-out"
 
-style ButtonPrimary = ButtonBase with:
+style ButtonDefault = ButtonBase with:
   background-color="ui.primary"
-  border-color="ui.primary"
-  color="ui.on-primary"
+  color="ui.primary-foreground"
+  box-shadow="0 1px 2px 0 ui.shadow"
   :hover:
     background-color="ui.primary-hover"
   :active:
     background-color="ui.primary-hover"
+
+style ButtonDestructive = ButtonBase with:
+  background-color="ui.destructive-fill"
+  color="ui.destructive-foreground"
+  box-shadow="0 1px 2px 0 ui.shadow"
+  :hover:
+    background-color="ui.destructive-hover"
+  :active:
+    background-color="ui.destructive-hover"
+
+style ButtonOutline = ButtonBase with:
+  background-color="ui.field"
+  border-color="ui.input"
+  color="ui.accent-foreground"
+  box-shadow="0 1px 2px 0 ui.shadow"
+  :hover:
+    background-color="ui.field-hover"
+  :active:
+    background-color="ui.field-hover"
 
 style ButtonSecondary = ButtonBase with:
   background-color="ui.secondary"
-  border-color="ui.secondary"
-  color="ui.on-secondary"
+  color="ui.secondary-foreground"
+  box-shadow="0 1px 2px 0 ui.shadow"
   :hover:
     background-color="ui.secondary-hover"
   :active:
     background-color="ui.secondary-hover"
-
-style ButtonOutline = ButtonBase with:
-  background-color="transparent"
-  border-color="ui.border"
-  color="ui.on-secondary"
-  :hover:
-    background-color="ui.secondary"
-  :active:
-    background-color="ui.secondary"
-
-style ButtonDanger = ButtonBase with:
-  background-color="ui.danger"
-  border-color="ui.danger"
-  color="ui.on-danger"
-  :hover:
-    background-color="ui.danger-hover"
-  :active:
-    background-color="ui.danger-hover"
 
 style ButtonGhost = ButtonBase with:
-  background-color="transparent"
-  border-color="transparent"
-  color="ui.on-secondary"
+  background-color="ui.clear"
+  color="ui.accent-foreground"
   :hover:
-    background-color="ui.secondary"
+    background-color="ui.accent-soft"
   :active:
-    background-color="ui.secondary"
+    background-color="ui.accent-soft"
 
 style ButtonLink = ButtonBase with:
-  background-color="transparent"
-  border-color="transparent"
-  color="ui.text"
+  background-color="ui.clear"
+  color="ui.primary"
 
 style ButtonMetrics(size: ButtonSize):
-  min-height=(size == ButtonSize.Small ? "ui.control-sm" : size == ButtonSize.Medium ? "ui.control-md" : "ui.control-lg")
-  padding-left=(size == ButtonSize.Small ? "ui.inset-sm" : size == ButtonSize.Medium ? "ui.inset-md" : "ui.inset-lg")
-  padding-right=(size == ButtonSize.Small ? "ui.inset-sm" : size == ButtonSize.Medium ? "ui.inset-md" : "ui.inset-lg")
+  min-height=(size == ButtonSize.Small ? "calc(ui.control-sm + clamp(0px, calc((640px - 100vw) * 1000), 4px))" : size == ButtonSize.Medium ? "calc(ui.control-md + clamp(0px, calc((640px - 100vw) * 1000), 4px))" : "calc(ui.control-lg + clamp(0px, calc((640px - 100vw) * 1000), 4px))")
+  padding-left=(size == ButtonSize.Small ? "ui.space-lg" : size == ButtonSize.Medium ? "ui.space-xl" : "ui.space-2xl")
+  padding-right=(size == ButtonSize.Small ? "ui.space-lg" : size == ButtonSize.Medium ? "ui.space-xl" : "ui.space-2xl")
 
 // Each variant is its own branch: a host applies `:hover` by itself, so the
 // state's colours must be fixed at build time. These are `if`s because a `match`
 // here fails with "derive owner is outside its lexical scope" once
 // routes share it. The column takes the caller's size.
-component Button(label: string, press: action() = noop, variant: ButtonVariant = ButtonVariant.Primary, size: ButtonSize = ButtonSize.Medium, disabled: bool = false, testId: string = "", style: sizing?):
+component Button(label: string, press: action() = noop, variant: ButtonVariant = ButtonVariant.Default, size: ButtonSize = ButtonSize.Medium, disabled: bool = false, testId: string = "", style: sizing?):
+  state over = false
+  action hover(on: bool):
+    over = on
   view:
     column(style=[style]):
-      if variant == ButtonVariant.Primary:
-        button(press=press, disabled=disabled, testId=testId, style=[ButtonPrimary, ButtonMetrics(size)]):
-          ButtonLabel(label=label, size=size)
-      elif variant == ButtonVariant.Secondary:
-        button(press=press, disabled=disabled, testId=testId, style=[ButtonSecondary, ButtonMetrics(size)]):
-          ButtonLabel(label=label, size=size)
+      if variant == ButtonVariant.Default:
+        button(press=press, disabled=disabled, testId=testId, style=[ButtonDefault, ButtonMetrics(size)]):
+          text(label, style=[ControlText])
+      elif variant == ButtonVariant.Destructive:
+        button(press=press, disabled=disabled, testId=testId, style=[ButtonDestructive, ButtonMetrics(size)]):
+          text(label, style=[ControlText])
       elif variant == ButtonVariant.Outline:
         button(press=press, disabled=disabled, testId=testId, style=[ButtonOutline, ButtonMetrics(size)]):
-          ButtonLabel(label=label, size=size)
-      elif variant == ButtonVariant.Danger:
-        button(press=press, disabled=disabled, testId=testId, style=[ButtonDanger, ButtonMetrics(size)]):
-          ButtonLabel(label=label, size=size)
+          text(label, style=[ControlText])
+      elif variant == ButtonVariant.Secondary:
+        button(press=press, disabled=disabled, testId=testId, style=[ButtonSecondary, ButtonMetrics(size)]):
+          text(label, style=[ControlText])
       elif variant == ButtonVariant.Ghost:
         button(press=press, disabled=disabled, testId=testId, style=[ButtonGhost, ButtonMetrics(size)]):
-          ButtonLabel(label=label, size=size)
+          text(label, style=[ControlText])
       else:
-        button(press=press, disabled=disabled, testId=testId, style=[ButtonLink, ButtonMetrics(size)]):
-          ButtonLabel(label=label, size=size, underline=true)
-
-component ButtonLabel(label: string, size: ButtonSize, underline: bool = false):
-  view:
-    text(label, font-size=(size == ButtonSize.Small ? "0.875rem" : size == ButtonSize.Medium ? "0.9375rem" : "1.0625rem"), font-weight=600, text-decoration-line=(underline ? "underline" : "none"))
+        button(press=press, hover=hover, disabled=disabled, testId=testId, style=[ButtonLink, ButtonMetrics(size)]):
+          text(label, style=[ControlText], text-decoration-line=(over ? "underline" : "none"))
 
 // A square button that shows an icon. `label` is its name for screen readers.
 // Pass `icon` as a literal.
 component IconButton(label: string, icon: IconName, press: action() = noop, bordered: bool = false, disabled: bool = false, testId: string = ""):
   view:
-    button(press=press, disabled=disabled, aria-label=label, title=label, testId=testId, style=[ButtonGhost], width="ui.control-md", height="ui.control-md", flex-shrink=0, border-color=(bordered ? "ui.border" : "transparent")):
-      Icon(name=icon, size=20)
+    if bordered:
+      button(press=press, disabled=disabled, aria-label=label, title=label, testId=testId, style=[ButtonOutline, ControlSquare]):
+        Icon(name=icon, size=16)
+    else:
+      button(press=press, disabled=disabled, aria-label=label, title=label, testId=testId, style=[ButtonGhost, ControlSquare]):
+        Icon(name=icon, size=16)

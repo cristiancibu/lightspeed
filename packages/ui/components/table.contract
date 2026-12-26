@@ -2,10 +2,10 @@ type TableColumn = { key: string, label: string, numeric: bool = false }
 type TableRow = { id: string, cells: string[] }
 
 style TableCell(numeric: bool):
-  padding-left="ui.inset-md"
-  padding-right="ui.inset-md"
-  padding-top="ui.space-sm"
-  padding-bottom="ui.space-sm"
+  padding-left="ui.space-lg"
+  padding-right="ui.space-lg"
+  padding-top="ui.space-md"
+  padding-bottom="ui.space-md"
   text-align=(numeric ? "right" : "left")
 
 // A real table. `cells` follow the order of `columns`, and the first cell names
@@ -14,8 +14,8 @@ style TableCell(numeric: bool):
 component Table(label: string, columns: TableColumn[], rows: TableRow[], testId: string = "", style: sizing?):
   view:
     column(
-      style=[style], box-sizing="border-box", background-color="ui.surface", color="ui.text",
-      border-radius="ui.radius-card", border-width=1, border-style="solid", border-color="ui.border"
+      style=[style], box-sizing="border-box", background-color="ui.card", color="ui.card-foreground",
+      border-radius="ui.radius-lg", border-width=1, border-style="solid", border-color="ui.border"
     ):
       column(overflow-x="auto"):
         table(aria-label=label, testId=testId, width="100%"):
@@ -23,7 +23,7 @@ component Table(label: string, columns: TableColumn[], rows: TableRow[], testId:
             tr:
               for column in columns key=column.key:
                 th(scope="col", style=[TableCell(column.numeric)]):
-                  text(column.label, font-size="0.875rem", line-height=1.4, font-weight=600, color="ui.text-muted")
+                  text(column.label, font-size="0.875rem", line-height=1.42857, font-weight=500, color="ui.foreground")
           tbody:
             for line in rows key=line.id:
               tr:
@@ -31,11 +31,11 @@ component Table(label: string, columns: TableColumn[], rows: TableRow[], testId:
                   if i == 0:
                     th(scope="row", position="relative", style=[TableCell(column.numeric)]):
                       TableRule()
-                      text((match line.cells.at(i) { case some(x) => x, case none => "" }), font-size="0.9375rem", line-height=1.4, font-weight=500)
+                      text((match line.cells.at(i) { case some(x) => x, case none => "" }), font-size="0.875rem", line-height=1.42857, font-weight=500)
                   else:
                     td(position="relative", style=[TableCell(column.numeric)]):
                       TableRule()
-                      text((match line.cells.at(i) { case some(x) => x, case none => "" }), font-size="0.9375rem", line-height=1.4, font-variant-numeric="tabular-nums")
+                      text((match line.cells.at(i) { case some(x) => x, case none => "" }), font-size="0.875rem", line-height=1.42857, font-variant-numeric="tabular-nums")
 
 // The line above a cell. iOS and macOS keep a 2px gap between cells and take no
 // `border-spacing`, so the line reaches across it.

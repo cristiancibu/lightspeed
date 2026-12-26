@@ -55,8 +55,25 @@ Run `sync` again after `bun install` in the app, which removes the copy.
 bun run theme ../my-app --accent "#2563eb" --radius large --density comfortable
 ```
 
-Every colour and size follows from these choices, and text stays readable in light and dark. Try them in the
+Already have a [shadcn/ui](https://ui.shadcn.com) theme? Use it as it is, since the names are the same:
+
+```sh
+bun run theme ../my-app --from theme.css
+```
+
+Hover, focus and see-through shades follow from your choices, in light and dark. Try both in the
 [theme builder](https://cristiancibu.github.io/lightspeed/customization), which writes the command for you.
+
+## Made for agents
+
+Your copy comes with [AGENTS.md](packages/ui/AGENTS.md): the rules, and every component with an example and its props,
+made from the source. Point your agent to it with one line in your project's `AGENTS.md` or `CLAUDE.md`:
+
+```text
+Before writing UI, read node_modules/@lightspeed/ui/AGENTS.md.
+```
+
+The docs have an [llms.txt](https://cristiancibu.github.io/lightspeed/llms.txt) too, and each page as Markdown.
 
 ## What's in it
 
@@ -64,24 +81,24 @@ Every colour and size follows from these choices, and text stays readable in lig
 
 **Blocks:** [Sign in form](https://cristiancibu.github.io/lightspeed/blocks/sign-in-form) · [Sign up form](https://cristiancibu.github.io/lightspeed/blocks/sign-up-form) · [Verify email form](https://cristiancibu.github.io/lightspeed/blocks/verify-email-form) · [Forgot password form](https://cristiancibu.github.io/lightspeed/blocks/forgot-password-form) · [Reset password form](https://cristiancibu.github.io/lightspeed/blocks/reset-password-form) · [Social connections](https://cristiancibu.github.io/lightspeed/blocks/social-connections) · [User menu](https://cristiancibu.github.io/lightspeed/blocks/user-menu)
 
-The selection follows [React Native Reusables](https://github.com/founded-labs/react-native-reusables). The code is
-written for Exact.
+The selection and the look follow [React Native Reusables](https://github.com/founded-labs/react-native-reusables). The
+code is written for Exact.
 
 <details>
 <summary><b>Known limits</b></summary>
 
 - `Checkbox` and `RadioGroup` options are toggle buttons, so screen readers say "pressed" or "selected", not "checkbox" or "radio button". Arrow keys do not move between radio options; Tab does.
-- On the web, menu items and the buttons of `AlertDialog` keep the browser's button face. With a face of their own, iOS refuses the menu items and drops the alert's buttons.
 - `Collapsible` and `Popover` need an `if` around their content: Exact lets no library hide what it is given.
 - `ContextMenu` opens on a right click or from its button. iOS reports a long press for route links only.
-- `Popover`, `HoverCard`, `UserMenu` and `Tooltip` are drawn by the library, and a press elsewhere does not close them.
-- `Tooltip` opens on a press, because phones have no hover. A mouse also gets the platform's hover tip. The bubble closes on a second press or Escape, not on a press elsewhere.
+- `Tooltip` opens on a press as well as on hover, because phones have no hover.
+- On the web, the open list of a `Select` is the browser's own.
+- White text on the standard red is 3.8:1, and field borders are faint, as in React Native Reusables. `--contrast high` raises both.
 - Plain `exact test` refuses a menu opened by a button with its own background or an icon, so the menu test runs in Chrome only: `exact test web menu.test.contract`.
-- `Slider`, the `Select` menu, and `Switch` on iOS and macOS are the platform's own, and take its accent colour. So does `Progress` on macOS.
+- On iOS and macOS, `Slider`, `Switch`, `Progress`, menus and alerts are the platform's own, and take the accent colour where they have one.
 - `List` draws every row, and has no swipe actions. For long lists, or rows that swipe to delete, use Exact's `list`.
 - On iOS, screen readers get a `Table` as a named group of texts, without rows and columns.
 - Exact's Chrome runner cannot operate a picker or slider, or check names, focus or `disabled`, so some tests fail or are unknown there. They all pass with plain `exact test`.
-- In an app with routes that uses `Switch`, `expect text` stops Exact 0.1.0's Chrome runner. Plain `exact test` works.
+- In an app with routes, components that differ by platform, such as `Switch` and `Menu`, stop `expect text` in Exact 0.1.0's Chrome runner. Plain `exact test` works.
 
 Type sizes are in `rem`, so text follows the reader's text-size setting.
 
@@ -99,5 +116,5 @@ Lightspeed is free. If it helps you, you can support its development on Ko-fi.
 
 ## Licence
 
-The code is under the [MIT licence](LICENSE), so you can use it in any app, including commercial ones. The icons have
-[their own notices](packages/ui/THIRD_PARTY.md). The Lightspeed name and logos are [not covered by it](assets/README.md).
+The code is under the [MIT licence](LICENSE), so you can use it in any app, including commercial ones. The icons and
+the design it follows have [their own notices](packages/ui/THIRD_PARTY.md). The Lightspeed name and logos are [not covered by it](assets/README.md).

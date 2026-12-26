@@ -1,31 +1,41 @@
 use { Avatar } from "../components/avatar.contract"
+use { ControlText, FloatingBox, FocusInside, FocusRing, appear } from "../components/base.contract"
+use { ButtonMetrics, ButtonOutline, ButtonSize } from "../components/button.contract"
+use { PressAway } from "../components/press-away.contract"
 use { Icon, IconName } from "../components/icon.contract"
 
-style UserMenuRow:
+style UserMenuAdd = FocusInside with:
   appearance="none"
   display="flex"
   align-items="center"
-  gap="ui.space-sm"
-  min-height="ui.control-md"
-  padding-left="ui.inset-sm"
-  padding-right="ui.inset-sm"
-  border-radius="ui.radius-control"
-  background-color="transparent"
-  color="ui.text"
+  justify-content="flex-start"
+  gap="ui.space-lg"
+  min-height=56
+  padding-left="ui.space-lg"
+  padding-right="ui.space-lg"
+  border-width=0
+  border-radius="ui.radius-md"
+  background-color="ui.clear"
+  color="ui.popover-foreground"
   :hover:
-    background-color="ui.secondary"
+    background-color="ui.accent-soft"
   :active:
-    background-color="ui.secondary"
-  :focus-visible:
-    outline="2px solid AccentColor"
+    background-color="ui.accent-soft"
 
 // A picture that opens a panel about the person who is signed in. The panel
 // lines up with the end of the picture, for the corner of a page. Set `start`
-// when the picture sits on the left. `addAccount` shows a third row.
+// when the picture sits on the left. `addAccount` shows a row for that.
 component UserMenu(name: string, detail: string, initials: string, manage: action(), signOut: action(), src: string = "", addAccount: bool = false, add: action() = noop, start: bool = false, testId: string = "user-menu"):
   state open = false
+  state x = 0
+  state y = 0
   action flip:
+    let spot = frame(`${testId}-box`)
+    x = spot.x
+    y = spot.y
     open = !open
+  action hide:
+    open = false
   action key(key: string):
     if key == "Escape":
       open = false
@@ -39,30 +49,30 @@ component UserMenu(name: string, detail: string, initials: string, manage: actio
     open = false
     signOut()
   view:
-    column(position="relative", z-index=(open ? 10 : 0), align-self=(start ? "flex-start" : "flex-end"), keydown=key):
-      button(press=flip, aria-label=`Account: ${name}`, aria-expanded=open, testId=testId, appearance="none", display="flex", align-items="center", justify-content="center", min-width="ui.control-md", min-height="ui.control-md", background-color="transparent", border-radius="ui.radius-round", style=[UserMenuFocus]):
-        Avatar(initials=initials, src=src, size=2.25)
+    column(id=`${testId}-box`, position="relative", z-index=(open ? 10 : 0), align-self=(start ? "flex-start" : "flex-end"), keydown=key):
+      button(press=flip, aria-label=`Account: ${name}`, aria-expanded=open, testId=testId, appearance="none", display="flex", align-items="center", justify-content="center", border-width=0, background-color="ui.clear", border-radius="ui.radius-full", style=[FocusRing]):
+        Avatar(initials=initials, src=src)
       if open:
+        PressAway(x=x, y=y, close=hide, testId=`${testId}-away`)
         column(
-          role="group", aria-label="Account", testId=`${testId}-panel`, position="absolute", top="100%", left=(start ? "0px" : "auto"), right=(start ? "auto" : "0px"), width="17rem", box-sizing="border-box",
-          padding="ui.space-xs", border-width=1, border-style="solid", border-color="ui.border", border-radius="ui.radius-card", background-color="ui.surface", color="ui.text"
+          role="group", aria-label="Account", testId=`${testId}-panel`, style=[FloatingBox], position="absolute", top="100%", left=(start ? "0px" : "auto"), right=(start ? "auto" : "0px"), width="20rem", margin-top="ui.space-xs", animation="appear 150ms ease-out"
         ):
-          row(align-items="center", gap="ui.space-sm", padding="ui.space-sm", border-bottom-width=1, border-bottom-style="solid", border-bottom-color="ui.border"):
-            Avatar(initials=initials, src=src)
-            column(flex=1, min-width=0):
-              text(name, testId=`${testId}-name`, font-size="0.9375rem", line-height=1.4, font-weight=600)
-              text(detail, font-size="0.875rem", line-height=1.4, color="ui.text-muted")
-          button(press=goManage, testId=`${testId}-manage`, style=[UserMenuRow]):
-            Icon(name=IconName.Settings, size=18)
-            text("Manage account", font-size="0.9375rem")
+          column(gap="ui.space-lg", padding="ui.space-lg", border-bottom-width=(addAccount ? 1 : 0), border-bottom-style="solid", border-bottom-color="ui.border"):
+            row(align-items="center", gap="ui.space-lg"):
+              Avatar(initials=initials, src=src, size=2.5)
+              column(flex=1, min-width=0):
+                text(name, testId=`${testId}-name`, font-size="1rem", line-height=1.25, font-weight=500)
+                text(detail, font-size="0.875rem", line-height=1.2, color="ui.muted-foreground")
+            row(gap="ui.space-lg"):
+              button(press=goManage, testId=`${testId}-manage`, flex-grow=1, style=[ButtonOutline, ButtonMetrics(ButtonSize.Small)]):
+                Icon(name=IconName.Settings, size=16)
+                text("Manage Account", style=[ControlText])
+              button(press=goOut, testId=`${testId}-sign-out`, flex-grow=1, style=[ButtonOutline, ButtonMetrics(ButtonSize.Small)]):
+                Icon(name=IconName.LogOut, size=16)
+                text("Sign Out", style=[ControlText])
           if addAccount:
-            button(press=goAdd, testId=`${testId}-add`, style=[UserMenuRow]):
-              Icon(name=IconName.Plus, size=18)
-              text("Add account", font-size="0.9375rem")
-          button(press=goOut, testId=`${testId}-sign-out`, style=[UserMenuRow]):
-            Icon(name=IconName.LogOut, size=18)
-            text("Sign out", font-size="0.9375rem")
-
-style UserMenuFocus:
-  :focus-visible:
-    outline="2px solid AccentColor"
+            button(press=goAdd, testId=`${testId}-add`, style=[UserMenuAdd]):
+              row(width=40, align-items="center", justify-content="center"):
+                row(width=28, height=28, box-sizing="border-box", align-items="center", justify-content="center", border-width=1, border-style="dashed", border-color="ui.border", border-radius="ui.radius-full", background-color="ui.accent-soft"):
+                  Icon(name=IconName.Plus, size=20)
+              text("Add account", style=[ControlText])

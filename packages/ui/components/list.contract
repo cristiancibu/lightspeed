@@ -5,24 +5,25 @@ type ListItem = { id: string, title: string, detail: string = "", value: string 
 style ListRow:
   display="flex"
   align-items="center"
-  gap="ui.space-md"
-  min-height=52
+  gap="ui.space-xl"
+  min-height=48
   box-sizing="border-box"
-  padding-left="ui.inset-md"
-  padding-right="ui.inset-md"
-  padding-top="ui.space-sm"
-  padding-bottom="ui.space-sm"
+  padding-left="ui.space-xl"
+  padding-right="ui.space-xl"
+  padding-top="ui.space-md"
+  padding-bottom="ui.space-md"
 
 style ListPress = ListRow with:
   appearance="none"
   background-color="transparent"
-  color="ui.text"
+  color="ui.foreground"
+  border-width=0
   :hover:
-    background-color="ui.secondary"
+    background-color="ui.accent-soft"
   :active:
-    background-color="ui.secondary"
+    background-color="ui.accent-soft"
   :focus-visible:
-    outline="2px solid AccentColor"
+    outline="2px solid ui.ring"
     outline-offset="-2px"
 
 // Rows of one kind. `value` sits at the end of a row. With `pressable`, each row
@@ -32,9 +33,9 @@ component List(label: string, items: ListItem[], pressable: bool = false, select
   view:
     column(
       style=[style], box-sizing="border-box",
-      background-color="ui.surface", color="ui.text", border-radius="ui.radius-card", border-width=1, border-style="solid", border-color="ui.border"
+      background-color="ui.card", color="ui.card-foreground", box-shadow="0 1px 2px 0 ui.shadow", border-radius="ui.radius-lg", border-width=1, border-style="solid", border-color="ui.border"
     ):
-      column(role="list", aria-label=label, testId=testId, overflow="hidden", border-radius="ui.radius-card"):
+      column(role="list", aria-label=label, testId=testId, overflow="hidden", border-radius="ui.radius-lg"):
         for item, i in items key=item.id:
           column(role="listitem", border-top-width=(i == 0 ? 0 : 1), border-top-style="solid", border-top-color="ui.border"):
             if pressable:
@@ -48,8 +49,8 @@ component List(label: string, items: ListItem[], pressable: bool = false, select
 component ListText(title: string, detail: string, value: string):
   view:
     column(flex=1, min-width=0, align-items="flex-start"):
-      text(title, font-size="1rem", line-height=1.4, text-align="left")
+      text(title, font-size="0.875rem", line-height=1.42857, font-weight=500, text-align="left")
       if detail != "":
-        text(detail, font-size="0.875rem", line-height=1.4, text-align="left", color="ui.text-muted")
+        text(detail, font-size="0.875rem", line-height=1.42857, text-align="left", color="ui.muted-foreground")
     if value != "":
-      text(value, font-size="0.9375rem", line-height=1.4, color="ui.text-muted")
+      text(value, font-size="0.875rem", line-height=1.42857, color="ui.muted-foreground")

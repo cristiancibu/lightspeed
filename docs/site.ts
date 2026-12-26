@@ -1,5 +1,5 @@
 // The site's own script: copy buttons, the search, and the theme builder.
-import { checkTheme, createTheme, readHex, type ThemeOptions, type Tokens } from "../packages/ui/theme/theme.ts"
+import { checkTheme, fromShadcn, readHex, themeOf, type ThemeFile, type Tokens } from "../packages/ui/theme/theme.ts"
 
 for (const button of document.querySelectorAll<HTMLButtonElement>(".copy"))
   button.onclick = async () => {
@@ -115,13 +115,26 @@ const builder = document.querySelector<HTMLFormElement>("#builder")
 if (builder) {
   const get = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
   const [accent, color, wrong] = [get<HTMLInputElement>("accent"), get<HTMLInputElement>("swatch"), get("wrong")]
-  const panel = (scheme: 0 | 1) => `<div class="panel" data-scheme="${scheme}"><strong>${scheme ? "Dark" : "Light"}</strong><span class="field">m@example.com</span><span class="main">Continue</span><span class="other">Cancel</span><small>Renews on 1 March</small></div>`
+  const [paste, wrongTheme] = [get<HTMLTextAreaElement>("paste"), get("wrong-theme")]
+  const panel = (scheme: 0 | 1) => `<div class="panel" data-scheme="${scheme}"><strong>${scheme ? "Dark" : "Light"}</strong><span class="field">m@example.com</span><span class="main">Continue</span><span class="other">Cancel</span><span class="danger">Delete</span><small>Renews on 1 March</small></div>`
   get("preview").innerHTML = panel(0) + panel(1)
   const draw = () => {
     const picked = Object.fromEntries(new FormData(builder)) as Record<string, string>
-    const options: ThemeOptions = { neutral: picked.neutral as never, radius: picked.radius as never, density: picked.density as never }
-    try {
-      options.accent = readHex(accent.value)
+    const options: ThemeFile = { neutral: picked.neutral as never, radius: picked.radius as never, density: picked.density as never, contrast: picked.contrast as never }
+    const css = paste.value.trim()
+    // A pasted theme brings its own colours and corners.
+    wrongTheme.textContent = ""
+    if (css) {
+      try {
+        options.tokens = fromShadcn(css)
+      } catch (error) {
+        wrongTheme.textContent = (error as Error).message
+        return
+      }
+    }
+    for (const el of builder.querySelectorAll<HTMLInputElement>("#accent, #swatch, [name=neutral], [name=radius]")) el.disabled = !!css
+    if (!css) try {
+      options.accent = accent.value.trim() ? readHex(accent.value) : undefined
       wrong.textContent = ""
       accent.removeAttribute("aria-invalid")
     } catch (error) {
@@ -129,16 +142,17 @@ if (builder) {
       accent.setAttribute("aria-invalid", "true")
       return
     }
-    color.value = options.accent
-    const theme: Tokens = createTheme(options)
+    if (options.accent) color.value = options.accent
+    const theme: Tokens = themeOf(options)
     for (const el of document.querySelectorAll<HTMLElement>(".panel"))
       for (const [name, value] of Object.entries(theme)) el.style.setProperty(`--${name.replace(".", "-")}`, typeof value === "string" ? value : value[Number(el.dataset.scheme)])
     const checks = checkTheme(theme)
     const text = Math.min(...checks.filter(c => c.least === 4.5).map(c => c.ratio))
-    const moved = [theme["ui.primary"][0], theme["ui.primary"][1]].some(c => c !== options.accent)
-    get("ratio").textContent = `The lowest text contrast is ${text.toFixed(1)} to 1, and 4.5 is the least for reading.${moved ? " The accent is shifted where text on it would be hard to read." : ""}`
-    const extra = ([["neutral", "zinc"], ["radius", "medium"], ["density", "default"]] as const).filter(([k, d]) => options[k] !== d).map(([k]) => ` --${k} ${options[k]}`).join("")
-    get("command").querySelector("code")!.textContent = `bun run theme ../my-app --accent "${options.accent}"${extra}`
+    const moved = !!options.accent && [theme["ui.primary"][0], theme["ui.primary"][1]].some(c => c !== options.accent)
+    get("ratio").textContent = `The lowest text contrast is ${text.toFixed(1)} to 1, and 4.5 is the least for reading.${text < 4.5 ? " This theme is hard to read in places." : ""}${moved ? " The accent is shifted where text on it would be hard to read." : ""}`
+    const defaults = { neutral: "neutral", radius: "medium", density: "default", contrast: "default" } as const
+    const extra = (Object.keys(defaults) as (keyof typeof defaults)[]).filter(k => options[k] && options[k] !== defaults[k]).map(k => ` --${k} ${options[k]}`).join("")
+    get("command").querySelector("code")!.textContent = `bun run theme ../my-app${css ? " --from theme.css" : options.accent ? ` --accent "${options.accent}"` : ""}${extra}`
   }
   color.oninput = () => {
     accent.value = color.value

@@ -1,11 +1,27 @@
+use { ControlMedium, FocusRing, Page } from "./base.contract"
 use { Icon, IconName } from "./icon.contract"
 use { FieldNote } from "./form-field.contract"
 
-style CheckFocus:
-  :focus-visible:
-    outline="2px solid AccentColor"
+// A choice with its box or dot in front: Checkbox and RadioGroup.
+style ChoiceRow = FocusRing with:
+  appearance="none"
+  display="flex"
+  flex-direction="row"
+  align-items="center"
+  justify-content="flex-start"
+  gap="ui.space-lg"
+  min-height="calc(24px + clamp(0px, calc((640px - 100vw) * 1000), 16px))"
+  border-width=0
+  border-radius="ui.radius-xs"
+  background-color="ui.clear"
+  text-align="start"
 
-type Page = { platform: string }
+style ChoiceText:
+  min-width=0
+  font-size="0.875rem"
+  line-height=1.42857
+  font-weight=500
+  color="ui.foreground"
 
 // A setting that takes effect at once. iOS and macOS show their own switch, and
 // ignore or spoil any styling of it. Chrome and Firefox have none and would show
@@ -20,22 +36,22 @@ component Switch(label: string, checked: bool, change: action(bool), help: strin
       match page.platform:
         case "web":
           row(position="relative"):
-            label(display="flex", flex-direction="row", flex=1, align-items="center", justify-content="space-between", gap="ui.space-md", min-height="ui.control-md"):
-              text(label, min-width=0, font-size="1rem", line-height=1.5, color="ui.text", opacity=(disabled ? 0.5 : 1))
+            label(display="flex", flex-direction="row", flex=1, align-items="center", justify-content="space-between", gap="ui.space-xl", style=[ControlMedium]):
+              text(label, style=[ChoiceText], opacity=(disabled ? 0.5 : 1))
               input(
                 type="checkbox", switch, checked=checked, change=change, disabled=disabled, testId=testId, aria-label=label, aria-description=help,
-                appearance="none", margin=0, width=36, height=20, flex-shrink=0, box-sizing="border-box", border-width=1, border-style="solid", border-radius="ui.radius-round",
-                border-color=(checked ? "ui.primary" : "ui.border-control"), background-color=(checked ? "ui.primary" : "ui.border"),
-                opacity=(disabled ? 0.5 : 1), transition="background-color 150ms ease-out", style=[CheckFocus]
+                appearance="none", margin=0, width=32, height=18, flex-shrink=0, box-sizing="border-box", border-width=1, border-style="solid", border-color="ui.clear", border-radius="ui.radius-full",
+                background-color=(checked ? "ui.primary" : "ui.switch-off"), box-shadow="0 1px 2px 0 ui.shadow",
+                opacity=(disabled ? 0.5 : 1), transition="background-color 150ms ease-out", style=[FocusRing]
               )
-            row(aria-hidden=true, position="absolute", top=0, bottom=0, right=2, width=32, align-items="center", pointer-events="none"):
+            row(aria-hidden=true, position="absolute", top=0, bottom=0, right=1, width=30, align-items="center", pointer-events="none"):
               row(
-                width=16, height=16, border-radius="ui.radius-round", background-color=(checked ? "ui.on-primary" : "ui.switch-thumb"),
-                translate=(checked ? "16px 0px" : "0px 0px"), transition="translate 150ms ease-out, background-color 150ms ease-out"
+                width=16, height=16, border-radius="ui.radius-full", background-color=(checked ? "ui.primary-foreground" : "ui.switch-thumb"),
+                translate=(checked ? "14px 0px" : "0px 0px"), transition="translate 150ms ease-out, background-color 150ms ease-out"
               )
         case _:
-          label(display="flex", flex-direction="row", align-items="center", justify-content="space-between", gap="ui.space-md", min-height="ui.control-md"):
-            text(label, min-width=0, font-size="1rem", line-height=1.5, color="ui.text", opacity=(disabled ? 0.5 : 1))
+          label(display="flex", flex-direction="row", align-items="center", justify-content="space-between", gap="ui.space-xl", style=[ControlMedium]):
+            text(label, style=[ChoiceText], opacity=(disabled ? 0.5 : 1))
             input(type="checkbox", switch, checked=checked, change=change, disabled=disabled, testId=testId, aria-label=label, aria-description=help, flex-shrink=0, min-width=54)
       FieldNote(help=help, error="", testId="")
 
@@ -47,18 +63,17 @@ component Checkbox(label: string, checked: bool, change: action(bool), help: str
   action flip:
     change(!checked)
   view:
-    column(style=[style]):
+    column(gap="ui.space-xs", style=[style]):
       button(
         aria-pressed=checked, aria-label=label, aria-description=(error == "" ? help : error), press=flip, disabled=disabled, testId=testId,
-        appearance="none", display="flex", flex-direction="row", align-items="center", justify-content="flex-start", gap="ui.space-sm",
-        min-height="ui.control-md", border-radius="ui.radius-control", text-align="start", style=[CheckFocus]
+        style=[ChoiceRow]
       ):
         row(
-          aria-hidden=true, width=20, height=20, flex-shrink=0, box-sizing="border-box", align-items="center", justify-content="center",
-          border-width=1, border-style="solid", border-radius="ui.radius-check",
-          border-color=(checked ? "ui.primary" : "ui.border-control"), background-color=(checked ? "ui.primary" : "ui.surface"), color="ui.on-primary"
+          aria-hidden=true, width=16, height=16, flex-shrink=0, box-sizing="border-box", align-items="center", justify-content="center",
+          border-width=1, border-style="solid", border-radius="ui.radius-xs",
+          border-color=(checked ? "ui.primary" : "ui.input"), background-color=(checked ? "ui.primary" : "ui.field"), color="ui.primary-foreground", box-shadow="0 1px 2px 0 ui.shadow"
         ):
           if checked:
-            Icon(name=IconName.Check, size=16)
-        text(label, aria-hidden=true, min-width=0, font-size="1rem", line-height=1.5, color="ui.text")
+            Icon(name=IconName.Check, size=12)
+        text(label, aria-hidden=true, style=[ChoiceText])
       FieldNote(help=help, error=error, testId=testId)

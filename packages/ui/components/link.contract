@@ -1,9 +1,7 @@
-style LinkFocus:
-  :focus-visible:
-    outline="2px solid AccentColor"
+use { ControlMedium, FocusRing } from "./base.contract"
 
 // A link on its own line, to a route or a web address.
 component Link(label: string, href: string, testId: string = ""):
   view:
-    link(href=href, testId=testId, display="flex", align-items="center", align-self="flex-start", min-height="ui.control-md", color="ui.text", border-radius="ui.radius-control", style=[LinkFocus]):
-      text(label, font-size="1rem", text-decoration-line="underline")
+    link(href=href, testId=testId, display="flex", align-items="center", align-self="flex-start", color="ui.primary", border-radius="ui.radius-md", style=[ControlMedium, FocusRing]):
+      text(label, font-size="0.875rem", line-height=1.42857, font-weight=500, text-decoration-line="underline")

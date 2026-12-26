@@ -19,7 +19,7 @@ test "the home page names the library":
 
 test "badges show their words":
   at "/badge"
-  expect text "badge-neutral" == "Neutral"
+  expect text "badge-neutral" == "Default"
 
 test "a button inside a card presses":
   at "/card"

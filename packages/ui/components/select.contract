@@ -1,14 +1,27 @@
+use { ControlMedium, Page } from "./base.contract"
 use { FieldBox, FieldStack, TitleText, FieldNote } from "./form-field.contract"
+use { Icon, IconName } from "./icon.contract"
 
 // The platform's own picker. Indent an `option` for each choice. macOS needs
 // them written out: it refuses a list built with `for` or `if`.
 component Select(label: string, value: string, change: action(string), help: string = "", error: string = "", disabled: bool = false, testId: string = "", style: sizing?):
   bind value = change
   slot
+  resource page = exactPage() as shape Page
   view:
-    column(gap="ui.space-xs", style=[style]):
-      label(style=[FieldStack]):
-        text(label, style=[TitleText])
-        select(value=value, change=change, disabled=disabled, testId=testId, aria-label=label, aria-description=(error == "" ? help : error), aria-invalid=(error != ""), style=[FieldBox(error != "", disabled)], min-height="ui.control-md", padding-left="ui.inset-sm", padding-right="ui.inset-sm"):
-          children
+    column(gap="ui.space-sm", style=[style]):
+      match page.platform:
+        case "web":
+          column(position="relative"):
+            label(style=[FieldStack]):
+              text(label, style=[TitleText])
+              select(value=value, change=change, disabled=disabled, testId=testId, aria-label=label, aria-description=(error == "" ? help : error), aria-invalid=(error != ""), appearance="none", style=[FieldBox(error != "", disabled), ControlMedium], padding-left="ui.space-lg", padding-right="ui.space-2xl"):
+                children
+            row(aria-hidden=true, position="absolute", bottom=0, right=12, align-items="center", pointer-events="none", color="ui.muted-foreground", style=[ControlMedium]):
+              Icon(name=IconName.ChevronDown, size=16)
+        case _:
+          label(style=[FieldStack]):
+            text(label, style=[TitleText])
+            select(value=value, change=change, disabled=disabled, testId=testId, aria-label=label, aria-description=(error == "" ? help : error), aria-invalid=(error != ""), style=[FieldBox(error != "", disabled), ControlMedium], padding-left="ui.space-lg", padding-right="ui.space-lg"):
+              children
       FieldNote(help=help, error=error, testId=testId)

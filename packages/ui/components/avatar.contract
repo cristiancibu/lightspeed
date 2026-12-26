@@ -2,13 +2,13 @@
 // under the picture, so they also show while it loads or when it fails. `size`
 // is in rem and follows the reader's text size. An empty `label` makes it
 // decoration, for when the name is written beside it.
-component Avatar(initials: string, src: string = "", label: string = "", size: number = 2.5, testId: string = ""):
+component Avatar(initials: string, src: string = "", label: string = "", size: number = 2, testId: string = ""):
   view:
     box(
       aria-label=label, aria-hidden=(label == ""), testId=testId, position="relative", overflow="hidden", flex-shrink=0,
       display="flex", align-items="center", justify-content="center", width=`${size}rem`, height=`${size}rem`,
-      border-radius="ui.radius-round", background-color="ui.secondary", color="ui.on-secondary"
+      border-radius="ui.radius-full", background-color="ui.muted", color="ui.foreground"
     ):
-      text(initials, aria-hidden=true, font-size=`${size * 0.4}rem`, line-height=1, font-weight=600)
+      text(initials, aria-hidden=true, font-size=`${size * 0.4}rem`, line-height=1, font-weight=500)
       if src != "":
         image(src, alt="", position="absolute", inset=0, width="100%", height="100%", object-fit="cover")

@@ -4,6 +4,7 @@ set -eu
 root=$(cd "$(dirname "$0")/.." && pwd)
 "$root/scripts/sync.sh"
 bun test "$root/packages/ui/theme"
+bun "$root/docs/agents.ts" --check
 cd "$root/apps/gallery"
 for host in web ios macos; do exact check "$host"; done
 exact test
