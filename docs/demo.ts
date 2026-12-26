@@ -1,0 +1,43 @@
+// Makes one Exact app of every example in the docs, with a page for each. The
+// code shown under a demo is the code that runs in it.
+import { blocks, components, type Page } from "./content.ts"
+import { example, indent } from "./source.ts"
+
+const name = (slug: string) => slug.replace(/-/g, "")
+const pascal = (slug: string) => slug.replace(/(^|-)(\w)/g, (_, __, c) => c.toUpperCase())
+/** The example in the middle of its page. */
+const stage = (p: Page) =>
+  `column(min-height="100vh", box-sizing="border-box", padding="40px 20px", align-items="center", justify-content="center"):
+  column(${p.width ? `width="100%", max-width=${p.width}` : `max-width="100%", align-items="center"`}, gap=16):
+${indent(p.view, 4)}`
+
+/** The app's source, with its routes under `place`. */
+export function demoApp(place: string) {
+  const pages = [...components, ...blocks]
+  const inRoot = pages.filter(p => p.root)
+  return `use { ${[...new Set(pages.flatMap(p => example(p).used))].sort().join(", ")} } from "@lightspeed/ui"
+
+font "Geist":
+  400 = "assets/Geist-Regular.ttf"
+  500 = "assets/Geist-Medium.ttf"
+  600 = "assets/Geist-SemiBold.ttf"
+  800 = "assets/Geist-UltraBlack.ttf"
+
+routes nav:
+  home "${place}" render=build Nothing:
+${pages.map(p => `    ${name(p.slug)} "${place}/${p.slug}" render=build ${p.root ? "Nothing" : `${pascal(p.slug)}Demo`}`).join("\n")}
+  notfound render=build Nothing
+
+component App:
+${inRoot.map(p => indent(p.state ?? "", 2)).join("\n")}
+  view:
+    main(navigationKey=\`\${top(nav).id}\`, width="100%", min-height="100%", color="ui.foreground", font-family="Geist, sans-serif"):
+      outlet
+${inRoot.map(p => `      if top(nav).name == "${name(p.slug)}":\n${indent(stage(p), 8)}`).join("\n")}
+
+component Nothing:
+  view:
+    box()
+
+${pages.filter(p => !p.root).map(p => `component ${pascal(p.slug)}Demo:\n${p.state ? indent(p.state, 2) + "\n" : ""}  view:\n${indent(stage(p), 4)}\n`).join("\n")}`
+}

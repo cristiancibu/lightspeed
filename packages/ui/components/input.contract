@@ -23,7 +23,7 @@ component Input(label: string, value: string, edit: action(string), submit: acti
             autocomplete=autocomplete,
             value=value, input=edit, submit=submit, placeholder=placeholder, disabled=disabled, id=id, testId=testId,
             aria-label=label, aria-description=(error == "" ? help : error), aria-invalid=(error != ""),
-            appearance="none", style=[FieldBox(error != "", disabled), PlaceholderText, ControlMedium, FocusEdge], padding-left="ui.space-lg", padding-right="ui.space-lg"
+            appearance="none", font-family="inherit", style=[FieldBox(error != "", disabled), PlaceholderText, ControlMedium, FocusEdge], padding-left="ui.space-lg", padding-right="ui.space-lg"
           )
       else:
         label(style=[FieldStack]):
@@ -35,7 +35,7 @@ component Input(label: string, value: string, edit: action(string), submit: acti
             autocomplete=autocomplete,
             value=value, input=edit, submit=submit, placeholder=placeholder, disabled=disabled, id=id, testId=testId,
             aria-label=label, aria-description=(error == "" ? help : error), aria-invalid=(error != ""),
-            appearance="none", style=[FieldBox(error != "", disabled), PlaceholderText, ControlMedium, FocusEdge], padding-left="ui.space-lg", padding-right="ui.space-lg"
+            appearance="none", font-family="inherit", style=[FieldBox(error != "", disabled), PlaceholderText, ControlMedium, FocusEdge], padding-left="ui.space-lg", padding-right="ui.space-lg"
           )
       FieldNote(help=help, error=error, testId=testId)
 
@@ -49,6 +49,6 @@ component Textarea(label: string, value: string, edit: action(string), rows: num
         textarea(
           value=value, input=edit, placeholder=placeholder, disabled=disabled, id=id, testId=testId,
           aria-label=label, aria-description=(error == "" ? help : error), aria-invalid=(error != ""),
-          appearance="none", style=[FieldBox(error != "", disabled), PlaceholderText, FocusEdge], height=`${rows * 1.5 + 1.125}rem`, min-height=64, line-height=1.42857, padding-left="ui.space-lg", padding-right="ui.space-lg", padding-top="ui.space-md", padding-bottom="ui.space-md"
+          appearance="none", font-family="inherit", style=[FieldBox(error != "", disabled), PlaceholderText, FocusEdge], height=`${rows * 1.5 + 1.125}rem`, min-height=64, line-height=1.42857, padding-left="ui.space-lg", padding-right="ui.space-lg", padding-top="ui.space-md", padding-bottom="ui.space-md"
         )
       FieldNote(help=help, error=error, testId=testId)

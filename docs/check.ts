@@ -30,7 +30,7 @@ const run = async (page: (typeof pages)[number]) => {
     const out = await Bun.$`exact check ${host}`.cwd(dir).quiet().nothrow()
     if (out.exitCode) {
       failed = true
-      console.error(`${page.slug} on ${host}:\n${out.stdout.toString().split("\n").filter(l => /^  \S/.test(l)).slice(0, 4).join("\n")}`)
+      console.error(`${page.slug} on ${host}:\n${`${out.stdout}${out.stderr}`.split("\n").filter(l => /^  \S/.test(l)).slice(0, 4).join("\n")}`)
     }
   }
 }

@@ -12,6 +12,30 @@ for (const button of document.querySelectorAll<HTMLButtonElement>(".copy"))
     setTimeout(() => (button.textContent = "Copy"), 1600)
   }
 
+// Each demo can be seen at a phone's width and in the other colour scheme.
+const dark = matchMedia("(prefers-color-scheme: dark)")
+for (const figure of document.querySelectorAll<HTMLElement>("figure.demo")) {
+  const view = figure.querySelector("iframe")!
+  const [phone, scheme, restart] = figure.querySelectorAll<HTMLButtonElement>(".bar button")
+  let other = false
+  const paint = () => {
+    scheme.textContent = dark.matches ? "Light" : "Dark"
+    const page = view.contentDocument?.documentElement
+    if (page) page.style.colorScheme = other ? (dark.matches ? "light" : "dark") : ""
+  }
+  phone.onclick = () => phone.setAttribute("aria-pressed", String(figure.classList.toggle("phone")))
+  scheme.onclick = () => {
+    other = !other
+    scheme.setAttribute("aria-pressed", String(other))
+    paint()
+  }
+  restart.onclick = () => view.contentWindow!.location.reload()
+  view.addEventListener("load", paint)
+  dark.addEventListener("change", paint)
+  paint()
+  figure.querySelector<HTMLElement>(".bar")!.hidden = false
+}
+
 const side = document.querySelector<HTMLDetailsElement>(".side")
 if (side && matchMedia("(max-width: 860px)").matches) side.open = false
 side?.querySelector("[aria-current]")?.scrollIntoView({ block: "center" })

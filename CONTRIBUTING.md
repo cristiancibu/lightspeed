@@ -1,8 +1,8 @@
 # Contributing
 
 - `packages/ui`: the library. Tokens are in `ui.forma`, the theme generator in `theme/`.
-- `apps/gallery`: shows every component and holds the tests. The docs run it for their demos.
-- `docs`: the documentation site.
+- `apps/gallery`: shows every component and holds the tests. 
+- `docs`: the documentation site. The example on each page in `content.ts` is also its live demo: `demo.ts` makes one app of them all.
 
 You need [Exact](https://github.com/expo/exact) built from source, with `EXACT_ROOT` set to its folder, and
 [Bun](https://bun.sh). Run `bun install` once: the docs use [Pagefind](https://pagefind.app) for their search.

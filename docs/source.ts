@@ -47,7 +47,7 @@ export function entry(name: string): Entry {
   throw new Error(`The library has no ${name}.`)
 }
 
-const indent = (code: string, by: number) => code.split("\n").map(l => (l ? " ".repeat(by) + l : l)).join("\n")
+export const indent = (code: string, by: number) => code.split("\n").map(l => (l ? " ".repeat(by) + l : l)).join("\n")
 /** An example as it reads in an app: its import, then a component's body. */
 export function example(page: { state?: string; view: string }) {
   const used = exported.filter(n => new RegExp(`\\b${n}\\b[(.]`).test(page.view)).sort()

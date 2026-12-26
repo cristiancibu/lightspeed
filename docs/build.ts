@@ -1,11 +1,12 @@
-// Builds the documentation site into docs/dist: plain HTML, with the gallery
-// inside it for the live demos. BASE is the folder it is served from.
+// Builds the documentation site into docs/dist: plain HTML, with an
+// app of the examples inside it for the live demos. BASE is the folder it is served from.
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { close, createIndex } from "pagefind"
 import { choices } from "../packages/ui/theme/theme.ts"
 import { blocks, components, type Page } from "./content.ts"
+import { demoApp } from "./demo.ts"
 import { entry, example, root } from "./source.ts"
 import { guide as agents, pageText } from "./agents.ts"
 
@@ -81,8 +82,8 @@ const steps = (path: string) => {
   return at < 0 ? "" : `<nav class="steps" aria-label="Next and previous">${link(order[at - 1], "previous")}${link(order[at + 1], "next")}</nav>`
 }
 
-const demo = (route: string, title: string, height = 440) =>
-  `<iframe class="demo" src="${href(`demo/${route}`)}" title="${escape(title)}, running" height="${height}"></iframe>`
+const demo = (p: Page) =>
+  `<figure class="demo" data-pagefind-ignore><div class="bar" hidden><button type="button" data-do="phone" aria-pressed="false">Phone width</button><button type="button" data-do="scheme" aria-pressed="false">Other scheme</button><button type="button" data-do="restart">Restart</button></div><iframe src="${href(`demo/${p.slug}`)}" title="${escape(p.title)}, running" height="${p.height ?? 320}"></iframe></figure>`
 
 const propsTable = (name: string) => {
   const e = entry(name)
@@ -93,10 +94,10 @@ const propsTable = (name: string) => {
   return `<h3 id="${name}">${name}</h3>${extra ? `<p>${extra}</p>` : ""}${rows.length ? `<div class="wide" tabindex="0" role="region" aria-label="${name}"><table><thead data-pagefind-ignore><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>` : ""}`
 }
 
-const pageOf = (p: Page, tall: boolean) => {
+const pageOf = (p: Page) => {
   const { use, body } = example(p)
   return `<h1>${escape(p.title)}</h1><p class="lead">${prose(p.summary)}</p>
-${p.demo ? demo(p.demo, p.title, tall ? 640 : 380) : ""}
+${demo(p)}
 <h2 id="use" data-pagefind-ignore>Use</h2>${code(`${use}\n\n${body}`)}
 ${p.notes ? `<h2 id="notes" data-pagefind-ignore>Good to know</h2><ul>${p.notes.map(n => `<li>${prose(n)}</li>`).join("")}</ul>` : ""}
 <h2 id="props" data-pagefind-ignore>Props</h2>${p.of.map(propsTable).join("")}`
@@ -113,7 +114,7 @@ const home = `<main id="main">
 <section class="show"><div><h2>Real components, running here</h2><p>This sign-in form is the same Contract code that runs on an iPhone and a Mac. Press Continue with the fields empty to see it check them.</p>${code(`SignInForm(
   submit=signIn, forgot=forgot,
   signUp=signUp, social=social
-)`)}</div>${demo("sign-in", "Sign in form", 680)}</section>
+)`)}</div>${demo(blocks[0])}</section>
 <section class="facts"><div><h2>${components.length} components</h2><p>From buttons and fields to tables, tabs and menus, in light and dark.</p></div><div><h2>${blocks.length} blocks</h2><p>Sign in, sign up, reset a password, verify an email, and the account menu.</p></div><div><h2>Your look</h2><p>Paste a shadcn/ui theme, or choose an accent, corners and density. <a href="${href("customization")}">Try it</a> and copy the command.</p></div></section></main>`
 
 const installation = `<h1>Installation</h1><p class="lead">Lightspeed runs in apps made with Exact. It isn't on npm yet, so you copy it into your app.</p>
@@ -198,8 +199,8 @@ write("index.html", frame("", "Lightspeed", "A design system for Exact: componen
 write("installation.html", frame("installation", "Installation", "How to add Lightspeed to an Exact app.", installation))
 write("customization.html", frame("customization", "Customization", "Choose an accent, corners and density, and copy the command.", customization.replace("TOKENS", tokenTable)))
 write("guide.html", frame("guide", "Good to know", "What Exact asks of an app that uses Lightspeed.", guide))
-for (const p of components) write(`components/${p.slug}.html`, frame(`components/${p.slug}`, p.title, p.summary, pageOf(p, false)))
-for (const p of blocks) write(`blocks/${p.slug}.html`, frame(`blocks/${p.slug}`, p.title, p.summary, pageOf(p, true)))
+for (const p of components) write(`components/${p.slug}.html`, frame(`components/${p.slug}`, p.title, p.summary, pageOf(p)))
+for (const p of blocks) write(`blocks/${p.slug}.html`, frame(`blocks/${p.slug}`, p.title, p.summary, pageOf(p)))
 write("404.html", frame("404", "Not found", "There is no page here.", `<h1>Not found</h1><p class="lead">There is no page here.</p>`))
 write(".nojekyll", "")
 // The same pages for agents: plain text beside each page, one list of them, and one file with it all.
@@ -221,26 +222,25 @@ cpSync(join(import.meta.dir, "geist-LICENSE.txt"), join(out, "assets/geist-LICEN
 const client = await Bun.build({ entrypoints: [join(import.meta.dir, "site.ts")], minify: true })
 write("site.js", await client.outputs[0].text())
 
-// The gallery, with the site's folder in its routes: Exact has no setting for one.
+// The demos, with the site's folder in their routes: Exact has no setting for one.
 await Bun.$`${join(root, "scripts/sync.sh")}`.quiet()
-const app = join(work, "gallery")
+const app = join(work, "demos")
 mkdirSync(app)
 for (const name of ["app.json", "package.json", "node_modules", "assets"]) cpSync(join(root, "apps/gallery", name), join(app, name), { recursive: true })
 const place = `${base}/demo`
-const source = (await Bun.file(join(root, "apps/gallery/app.contract")).text())
-  .replace(/"(\/[a-z-]*)" render/g, (_, r) => `"${place}${r === "/" ? "" : r}" render`)
-  .replace(/href="(\/[a-z-]+)"/g, `href="${place}$1"`)
-writeFileSync(join(app, "app.contract"), source)
+writeFileSync(join(app, "app.contract"), demoApp(place))
 const built = await Bun.$`exact build web --release --out ${join(work, "demo")}`.cwd(app).quiet().nothrow()
-if (built.exitCode) throw new Error(`The gallery didn't build:\n${built.stdout}${built.stderr}`)
+if (built.exitCode) throw new Error(`The demos didn't build:\n${built.stdout}${built.stderr}`)
 cpSync(join(work, "demo", place), join(out, "demo"), { recursive: true })
+// A field of dots behind each demo.
+const ground = "<style>body{background:radial-gradient(closest-side,light-dark(#fff,#0a0a0a) 72%,transparent) 50% 50%/min(100%,680px) 100% no-repeat,radial-gradient(light-dark(#d4d4d4,#333) 1px,transparent 1px) 50% 50%/20px 20px light-dark(#fff,#0a0a0a)!important}</style>"
 // Exact writes the address of a font from the top of the server, without the site's folder.
 cpSync(join(work, "demo/assets"), join(out, "demo/assets"), { recursive: true })
 for (const file of new Bun.Glob("**/*.html").scanSync(join(out, "demo"))) {
   const page = join(out, "demo", file)
-  writeFileSync(page, (await Bun.file(page).text()).replace(/(["(])\/assets\//g, `$1${place}/assets/`))
+  writeFileSync(page, (await Bun.file(page).text()).replace(/(["(])\/assets\//g, `$1${place}/assets/`).replace("</head>", `${ground}</head>`))
 }
-// `/demo/button` is served from button.html without a slash at the end, which the gallery's router needs.
+// `/demo/button` is served from button.html without a slash at the end, which the app's router needs.
 for (const name of readdirSync(join(out, "demo"))) {
   const page = join(out, "demo", name, "index.html")
   if (existsSync(page)) {

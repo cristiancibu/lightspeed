@@ -50,9 +50,10 @@ Run `exact check web`, `exact check ios` and `exact check macos`, then `exact te
 Titles that each open their own text.
 
 ```contract
-Accordion(start="ship", items=[
-  AccordionItem(id="ship", title="When does it ship?", body="Orders leave within two days."),
-  AccordionItem(id="return", title="Can I return it?", body="Yes, within 30 days.")
+Accordion(start="speed", items=[
+  AccordionItem(id="speed", title="How fast is light?", body="About 300,000 kilometres a second: seven times round the Earth."),
+  AccordionItem(id="sun", title="How old is sunlight?", body="A little over eight minutes when it reaches you."),
+  AccordionItem(id="ship", title="Can a ship go that fast?", body="No. Anything with mass would need endless energy.")
 ])
 ```
 
@@ -69,7 +70,9 @@ AccordionItem(id: string, title: string, body: string)  // a record
 A message that stays in the page.
 
 ```contract
-Alert(title="Your trial ends tomorrow", description="Pick a plan to keep your notes.", variant=AlertVariant.Warning)
+Alert(title="Launch moved to 09:40", description="Boarding starts an hour before.")
+Alert(title="Strong winds", description="Keep your helmet on.", variant=AlertVariant.Warning)
+Alert(title="Lost contact with the probe", variant=AlertVariant.Destructive)
 ```
 
 - Set `live` when the message appears after an action, so that screen readers read it out.
@@ -85,13 +88,16 @@ AlertVariant: AlertVariant.Default | AlertVariant.Success | AlertVariant.Warning
 A yes or no question that must be answered.
 
 ```contract
+state status = "Ready for launch"
 action ask:
-  showModal("delete-note")
-action remove:
-  close("delete-note")
+  showModal("abort-launch")
+action abort:
+  close("abort-launch")
+  status = "Launch aborted"
 view:
-  Button(label="Delete the note", press=ask, variant=ButtonVariant.Destructive)
-  AlertDialog(id="delete-note", title="Delete the note?", description="This can't be undone.", confirmLabel="Delete", confirm=remove, destructive=true)
+  Button(label="Abort launch", press=ask, variant=ButtonVariant.Destructive)
+  Text(value=status, size=TextSize.Small, tone=TextTone.Muted)
+  AlertDialog(id="abort-launch", title="Abort the launch?", description="The next window is in 26 months.", confirmLabel="Abort", confirm=abort, destructive=true)
 ```
 
 - iOS and macOS show their own alert. The web draws one in your theme's look, and a press outside doesn't close it.
@@ -106,8 +112,16 @@ AlertDialog(id: string, title: string, description: string, confirmLabel: string
 Keeps its content in one shape at any width.
 
 ```contract
-AspectRatio(ratio="16 / 9"):
-  Text(value="16 to 9")
+state shape = "wide"
+view:
+  Tabs(bind=shape, id="shape", label="Shape", tabs=[
+    TabOption(value="wide", label="16 / 9"),
+    TabOption(value="photo", label="4 / 3"),
+    TabOption(value="square", label="1 / 1")
+  ]):
+    AspectRatio(ratio=(shape == "wide" ? "16 / 9" : shape == "photo" ? "4 / 3" : "1 / 1")):
+      column(flex=1, align-items="center", justify-content="center"):
+        Text(value=shape, tone=TextTone.Muted)
 ```
 
 ```text
@@ -119,7 +133,10 @@ AspectRatio(ratio: string = "16 / 9", testId: string = "", style: sizing?)  // t
 A person's picture, or their initials.
 
 ```contract
-Avatar(initials="AL", src="https://example.com/ada.png", label="Ada Lovelace")
+row(gap=12, align-items="center"):
+  Avatar(initials="EX", src="https://github.com/expo.png", label="Expo")
+  Avatar(initials="AL", label="Ada Lovelace")
+  Avatar(initials="GH", label="Grace Hopper", size=3)
 ```
 
 - The initials show while the picture loads, and stay if it fails.
@@ -135,8 +152,13 @@ Avatar(initials: string, src: string = "", label: string = "", size: number = 2,
 A short status label.
 
 ```contract
-Badge(label="New")
-Badge(label="Active", variant=BadgeVariant.Success)
+row(gap=8, flex-wrap="wrap", justify-content="center"):
+  Badge(label="New")
+  Badge(label="Boarding", variant=BadgeVariant.Secondary)
+  Badge(label="Gate 4", variant=BadgeVariant.Outline)
+  Badge(label="In orbit", variant=BadgeVariant.Success)
+  Badge(label="Delayed", variant=BadgeVariant.Warning)
+  Badge(label="Cancelled", variant=BadgeVariant.Destructive)
 ```
 
 - The words must carry the meaning. Colour only supports it.
@@ -151,13 +173,19 @@ BadgeVariant: BadgeVariant.Default | BadgeVariant.Secondary | BadgeVariant.Destr
 Runs an action.
 
 ```contract
-state saved = false
-action save:
-  saved = true
+state launches = 0
+action launch:
+  launches = launches + 1
+action hold:
+  launches = max(0, launches - 1)
+action reset:
+  launches = 0
 view:
-  Button(label="Save", press=save)
-  Button(label="Cancel", variant=ButtonVariant.Outline)
-  IconButton(label="Settings", icon=IconName.Settings)
+  row(gap=8, flex-wrap="wrap", justify-content="center"):
+    Button(label="Launch", press=launch)
+    Button(label="Hold", variant=ButtonVariant.Outline, press=hold)
+    IconButton(label="Clear the count", icon=IconName.Close, press=reset)
+  Text(value=`Launches: ${launches}`, size=TextSize.Small, tone=TextTone.Muted)
 ```
 
 - `IconButton` needs a `label`, which is its name for screen readers.
@@ -174,8 +202,10 @@ IconButton(label: string, icon: IconName, press: action() = noop, bordered: bool
 A bordered surface that groups related content.
 
 ```contract
-Card(title="Team plan", description="Five seats, renews on 1 March."):
-  Button(label="Manage plan", variant=ButtonVariant.Secondary)
+Card(title="Mars, one way", description="Seven months, window seat."):
+  column(gap=8):
+    Button(label="Book the seat")
+    Button(label="Compare planets", variant=ButtonVariant.Outline)
 ```
 
 - Its parts sit 24px apart. Put things that belong closer together in a `column` with a smaller `gap`.
@@ -190,9 +220,13 @@ Card(title: string = "", description: string = "", testId: string = "", style: s
 A choice that takes effect when a form is sent.
 
 ```contract
-state terms = false
+state terms = true
+state window = false
+state pets = false
 view:
-  Checkbox(bind=terms, label="Accept the terms")
+  Checkbox(bind=terms, label="Accept the flight rules", help="You can read them again on board.")
+  Checkbox(bind=window, label="I'd like a window seat")
+  Checkbox(bind=pets, label="Travel with a pet", disabled=true)
 ```
 
 - Screen readers say "pressed" rather than "checkbox": Exact reserves that role for native controls, and iOS has none.
@@ -206,11 +240,13 @@ Checkbox(label: string, checked: bool, change: action(bool), help: string = "", 
 A title that opens and closes the content under it.
 
 ```contract
-state more = false
+state open = true
 view:
-  Collapsible(bind=more, title="Advanced settings"):
-    if more:
-      Text(value="Anything can go here.")
+  Collapsible(bind=open, title="Jupiter's largest moons"):
+    if open:
+      column(gap=8):
+        for moon in ["Ganymede", "Callisto", "Io", "Europa"] key=moon:
+          Text(value=moon, tone=TextTone.Muted)
 ```
 
 - Write the `if` yourself. Exact doesn't let a library hide what you put in it.
@@ -224,15 +260,17 @@ Collapsible(title: string, open: bool, change: action(bool), testId: string = "c
 Actions for the thing it holds.
 
 ```contract
-state chosen = ""
+state done = "Right-click the name"
 action act(value: string):
-  chosen = value
+  done = value
 view:
-  ContextMenu(label="Note actions", select=act, items=[
-    MenuItem(value="rename", label="Rename"),
-    MenuItem(value="delete", label="Delete", destructive=true)
+  ContextMenu(label="Photo actions", select=act, items=[
+    MenuItem(value="Shared", label="Share"),
+    MenuItem(value="Renamed", label="Rename"),
+    MenuItem(value="Deleted", label="Delete", destructive=true)
   ]):
-    Text(value="Trip to Oslo")
+    Text(value="Saturn, from the window")
+  Text(value=done, size=TextSize.Small, tone=TextTone.Muted)
 ```
 
 - It opens on a right click, and from the button beside it.
@@ -248,13 +286,14 @@ MenuItem(value: string, label: string, destructive: bool = false)  // a record
 A panel over the page. On iOS it is a sheet.
 
 ```contract
-state name = ""
+state ship = "Swift"
 action edit:
-  showModal("rename")
+  showModal("rename-ship")
 view:
-  Button(label="Rename", press=edit)
-  Dialog(id="rename", title="Rename the note", description="Only you see this name."):
-    Input(bind=name, label="Name")
+  Heading(value=ship, level=3)
+  Button(label="Rename the ship", variant=ButtonVariant.Outline, press=edit)
+  Dialog(id="rename-ship", title="Rename the ship", description="The crew sees the new name at once."):
+    Input(bind=ship, label="Name")
 ```
 
 - Open it with `showModal("id")` and close it with `close("id")`. It has a Close button, and Escape or a press outside closes it too.
@@ -269,10 +308,14 @@ Dialog(id: string, title: string, description: string = "", closeLabel: string =
 What to show in place of an empty list.
 
 ```contract
-action write:
-  focus("note")
+state signals = 0
+action listen:
+  signals = 1
 view:
-  EmptyState(title="No notes yet", description="Notes you write show up here.", icon=IconName.Plus, actionLabel="Write a note", action=write)
+  if signals == 0:
+    EmptyState(title="No signals yet", description="Point the dish at the sky and listen.", icon=IconName.Search, actionLabel="Listen", action=listen)
+  else:
+    Alert(title="Signal received", description="It says hello.", variant=AlertVariant.Success)
 ```
 
 ```text
@@ -284,8 +327,17 @@ EmptyState(title: string, description: string = "", icon: IconName = IconName.In
 A title, help and error around a control of your own.
 
 ```contract
-FormField(label="Colour", help="Used on your profile."):
-  Button(label="Pick a colour", variant=ButtonVariant.Outline)
+state crew = 2
+action fewer:
+  crew = crew - 1
+action more:
+  crew = crew + 1
+view:
+  FormField(label="Crew", help="A capsule holds four."):
+    row(gap=12, align-items="center"):
+      IconButton(label="One fewer", icon=IconName.Minus, bordered=true, disabled=(crew == 1), press=fewer)
+      Text(value=`${crew}`, strong=true)
+      IconButton(label="One more", icon=IconName.Plus, bordered=true, disabled=(crew == 4), press=more)
 ```
 
 - Input, Textarea and Select already have a title, help and error.
@@ -300,7 +352,7 @@ FormField(label: string, help: string = "", error: string = "", testId: string =
 More about a name, on hover or press.
 
 ```contract
-HoverCard(label="@ada", title="Ada Lovelace", description="Wrote the first program.", initials="AL")
+HoverCard(label="@ada", title="Ada Lovelace", description="Wrote the first program, a century before the first computer.", initials="AL")
 ```
 
 - Phones have no hover, so a press opens and closes it.
@@ -314,7 +366,12 @@ HoverCard(label: string, title: string, description: string = "", initials: stri
 Line icons from Lucide, in the text colour.
 
 ```contract
-Icon(name=IconName.Search, label="Search")
+row(gap=24, flex-wrap="wrap", justify-content="center"):
+  Icon(name=IconName.Search, label="Search")
+  Icon(name=IconName.Star, label="Favourite")
+  Icon(name=IconName.Mail, label="Messages")
+  Icon(name=IconName.Moon, label="Night")
+  Icon(name=IconName.Settings, label="Settings")
 ```
 
 - Write `name` out, not as a value from data: iOS and macOS settle the shape when the app is built.
@@ -332,7 +389,7 @@ One line of text.
 ```contract
 state email = ""
 view:
-  Input(bind=email, label="Email", kind=InputKind.Email, autocomplete="email", help="We only use it to sign you in.")
+  Input(bind=email, label="Email", kind=InputKind.Email, autocomplete="email", placeholder="ada@example.com", help="We send your boarding pass here.")
 ```
 
 - `kind` picks the keyboard. `autocomplete` takes HTML's names.
@@ -348,7 +405,19 @@ InputKind: InputKind.Plain | InputKind.Email | InputKind.Password | InputKind.Se
 The title of a control of your own.
 
 ```contract
-Label(value="Volume")
+state suit = "Orange"
+action pick(colour: string):
+  suit = colour
+view:
+  Label(value="Suit colour", id="suit-colour")
+  row(role="group", aria-labelledby="suit-colour", gap=10):
+    for colour in ["Orange", "Green", "Blue"] key=colour:
+      button(
+        press=pick(colour), aria-label=colour, aria-pressed=(colour == suit), appearance="none",
+        width=32, height=32, border-radius=16, opacity=(colour == suit ? 1 : 0.35),
+        background-color=(colour == "Orange" ? "#ff5a36" : colour == "Green" ? "#1f9d61" : "#3b6cf6")
+      )
+  Text(value=suit, size=TextSize.Small, tone=TextTone.Muted)
 ```
 
 - Lightspeed's fields have their titles built in.
@@ -374,14 +443,16 @@ Link(label: string, href: string, testId: string = "")
 Rows of one kind.
 
 ```contract
-state opened = ""
+state trip = ""
 action open(id: string):
-  opened = id
+  trip = id
 view:
-  List(label="Notes", pressable=true, select=open, items=[
-    ListItem(id="trip", title="Trip to Oslo", detail="Edited yesterday", value="3"),
-    ListItem(id="shop", title="Shopping")
+  List(label="Trips", pressable=true, select=open, items=[
+    ListItem(id="Moon", title="Moon", detail="Three days", value="2 seats"),
+    ListItem(id="Mars", title="Mars", detail="Seven months", value="5 seats"),
+    ListItem(id="Titan", title="Titan", detail="Seven years")
   ])
+  Text(value=(trip == "" ? "Pick a trip" : `You picked ${trip}`), size=TextSize.Small, tone=TextTone.Muted)
 ```
 
 - It draws every row and has no swipe actions. For long lists, or rows that swipe to delete, use Exact's `list`.
@@ -396,14 +467,16 @@ ListItem(id: string, title: string, detail: string = "", value: string = "")  //
 A button that opens a menu.
 
 ```contract
-state by = "name"
+state by = "distance"
 action sort(value: string):
   by = value
 view:
-  Menu(id="sort", label="Sort by", value=by, select=sort, items=[
-    MenuItem(value="name", label="Name"),
-    MenuItem(value="date", label="Date")
+  Menu(id="sort-planets", label="Sort by", value=by, select=sort, items=[
+    MenuItem(value="distance", label="Distance"),
+    MenuItem(value="size", label="Size"),
+    MenuItem(value="moons", label="Moons")
   ])
+  Text(value=`Planets by ${by}`, size=TextSize.Small, tone=TextTone.Muted)
 ```
 
 - Give `value` to show a tick beside the current choice.
@@ -420,13 +493,14 @@ MenuItem(value: string, label: string, destructive: bool = false)  // a record
 Menus side by side.
 
 ```contract
-state did = ""
+state did = "Nothing done yet"
 action act(value: string):
   did = value
 view:
-  Menubar(label="Document"):
-    Menu(id="file", label="File", select=act, items=[MenuItem(value="new", label="New")])
-    Menu(id="edit", label="Edit", select=act, items=[MenuItem(value="undo", label="Undo")])
+  Menubar(label="Flight plan"):
+    Menu(id="plan-file", label="File", select=act, items=[MenuItem(value="New plan", label="New plan"), MenuItem(value="Saved", label="Save")])
+    Menu(id="plan-edit", label="Edit", select=act, items=[MenuItem(value="Undone", label="Undo"), MenuItem(value="Cleared", label="Clear", destructive=true)])
+  Text(value=did, size=TextSize.Small, tone=TextTone.Muted)
 ```
 
 - This one sits in the page. For the Mac's own menu bar, put Exact's `-exact-menu` on a button.
@@ -441,11 +515,12 @@ A panel under a button, for anything.
 
 ```contract
 state open = false
-state width = "320"
+state width = "40"
 view:
-  Popover(bind=open, label="Size"):
+  Popover(bind=open, label="Porthole size"):
     if open:
-      Input(bind=width, label="Width")
+      Input(bind=width, label="Width", help="In centimetres.")
+  Text(value=`${width} cm wide`, size=TextSize.Small, tone=TextTone.Muted)
 ```
 
 - Write the `if` yourself. Exact doesn't let a library hide what you put in it.
@@ -461,7 +536,12 @@ Popover(label: string, open: bool, change: action(bool), testId: string = "popov
 How far along something is.
 
 ```contract
-Progress(label="Uploading photos", value=40)
+state fuel = 40
+action fill:
+  fuel = fuel == 100 ? 0 : fuel + 20
+view:
+  Progress(label="Fuel", value=fuel)
+  Button(label=(fuel == 100 ? "Empty the tank" : "Add fuel"), variant=ButtonVariant.Outline, press=fill)
 ```
 
 - iOS and macOS show their own bar. macOS draws it in the system's accent colour.
@@ -475,11 +555,12 @@ Progress(label: string, value: number, max: number = 100, testId: string = "", s
 One choice out of a few.
 
 ```contract
-state size = "m"
+state seat = "window"
 view:
-  RadioGroup(bind=size, label="Size", options=[
-    RadioOption(value="s", label="Small"),
-    RadioOption(value="m", label="Medium")
+  RadioGroup(bind=seat, label="Seat", options=[
+    RadioOption(value="window", label="Window"),
+    RadioOption(value="aisle", label="Aisle"),
+    RadioOption(value="wing", label="On the wing")
   ])
 ```
 
@@ -496,11 +577,13 @@ RadioOption(value: string, label: string)  // a record
 One choice from a list.
 
 ```contract
-state plan = "free"
+state place = ""
 view:
-  Select(bind=plan, id="plan", label="Plan", options=[
-    SelectOption(value="free", label="Free"),
-    SelectOption(value="team", label="Team")
+  Select(bind=place, id="place", label="Destination", placeholder="Where to?", options=[
+    SelectOption(value="moon", label="Moon"),
+    SelectOption(value="mars", label="Mars"),
+    SelectOption(value="europa", label="Europa"),
+    SelectOption(value="titan", label="Titan")
   ])
 ```
 
@@ -518,8 +601,17 @@ SelectOption(value: string, label: string)  // a record
 A line between things.
 
 ```contract
+column(gap=4):
+  Text(value="Lightspeed", strong=true)
+  Text(value="One set of components, three platforms.", size=TextSize.Small, tone=TextTone.Muted)
 Separator()
-Separator(label="or")
+row(gap=16, align-items="center"):
+  Text(value="Web", size=TextSize.Small)
+  Separator(vertical=true)
+  Text(value="iOS", size=TextSize.Small)
+  Separator(vertical=true)
+  Text(value="macOS", size=TextSize.Small)
+Separator(label="or all of them")
 ```
 
 ```text
@@ -531,8 +623,25 @@ Separator(vertical: bool = false, label: string = "")
 A grey shape in the place of loading content.
 
 ```contract
-Skeleton()
-Skeleton(round=true)
+state landed = false
+action toggle:
+  landed = !landed
+view:
+  if landed:
+    row(gap=16, align-items="center"):
+      Avatar(initials="AL", size=3)
+      column(gap=4):
+        Text(value="Ada Lovelace", strong=true)
+        Text(value="Back from orbit", size=TextSize.Small, tone=TextTone.Muted)
+  else:
+    row(gap=16, align-items="center"):
+      box(display="grid", width=48, height=48):
+        Skeleton(round=true)
+      column(flex=1, gap=8):
+        Skeleton()
+        box(width="70%"):
+          Skeleton()
+  Button(label=(landed ? "Load again" : "Finish loading"), variant=ButtonVariant.Outline, press=toggle)
 ```
 
 - Screen readers skip it, so also say that something is loading, with a Spinner or a line of text.
@@ -547,9 +656,9 @@ Skeleton(round: bool = false, still: bool = false, testId: string = "", style: s
 A number between two ends.
 
 ```contract
-state volume = 50
+state thrust = 60
 view:
-  Slider(bind=volume, label="Volume", step=5, unit="%")
+  Slider(bind=thrust, label="Thrust", step=5, unit="%")
 ```
 
 - This is the platform's own control. On the web it takes your theme's main colour, and elsewhere the accent colour.
@@ -563,7 +672,7 @@ Slider(label: string, value: number, change: action(number), min: number = 0, ma
 Work of unknown length.
 
 ```contract
-Spinner(label="Checking for updates")
+Spinner(label="Aligning the dish")
 ```
 
 - It turns until you set `still`. To follow Reduce Motion, declare `type Media = { prefersReducedMotion: bool }` and `resource media = exactViewport() as shape Media`, then pass `still=media.prefersReducedMotion`.
@@ -578,9 +687,11 @@ Spinner(label: string, still: bool = false, testId: string = "")
 A setting that takes effect at once.
 
 ```contract
-state wifi = true
+state airplane = true
+state gravity = false
 view:
-  Switch(bind=wifi, label="Wi-Fi", help="Joins known networks.")
+  Switch(bind=airplane, label="Airplane mode", help="Also works in rockets.")
+  Switch(bind=gravity, label="Artificial gravity")
 ```
 
 - iOS and macOS show their own switch, in its accent colour. Browsers other than Safari have none, so on the web Lightspeed draws it in your theme's colours.
@@ -595,11 +706,14 @@ Switch(label: string, checked: bool, change: action(bool), help: string = "", di
 Facts in rows and columns.
 
 ```contract
-Table(label="Seats", columns=[
-  TableColumn(key="team", label="Team"),
-  TableColumn(key="seats", label="Seats", numeric=true)
+Table(label="Planets", columns=[
+  TableColumn(key="planet", label="Planet"),
+  TableColumn(key="moons", label="Moons", numeric=true),
+  TableColumn(key="day", label="Day", numeric=true)
 ], rows=[
-  TableRow(id="design", cells=["Design", "5"])
+  TableRow(id="earth", cells=["Earth", "1", "24 h"]),
+  TableRow(id="mars", cells=["Mars", "2", "25 h"]),
+  TableRow(id="jupiter", cells=["Jupiter", "95", "10 h"])
 ])
 ```
 
@@ -618,13 +732,13 @@ TableRow(id: string, cells: string[])  // a record
 Views that share one place.
 
 ```contract
-state tab = "day"
+state tab = "crew"
 view:
-  Tabs(bind=tab, id="range", label="Range", tabs=[
-    TabOption(value="day", label="Day"),
-    TabOption(value="week", label="Week")
+  Tabs(bind=tab, id="flight", label="Flight", tabs=[
+    TabOption(value="crew", label="Crew"),
+    TabOption(value="cargo", label="Cargo")
   ]):
-    Text(value=(tab == "day" ? "Today's plan" : "This week's plan"))
+    Card(title=(tab == "crew" ? "Two on board" : "Forty kilos"), description=(tab == "crew" ? "Ada flies, Grace navigates." : "Mostly snacks."))
 ```
 
 ```text
@@ -637,8 +751,9 @@ TabOption(value: string, label: string)  // a record
 Words, in sizes that follow the reader's settings.
 
 ```contract
-Heading(value="Your plan", level=2)
-Text(value="Renews on 1 March.", size=TextSize.Small, tone=TextTone.Muted)
+Heading(value="Seat 4A", level=2)
+Text(value="Your seat faces the Earth for most of the flight.")
+Text(value="Boards at 08:40.", size=TextSize.Small, tone=TextTone.Muted)
 ```
 
 - `level` is the place in the page's outline, from 1 to 4. Level 2 has a line under it.
@@ -655,9 +770,9 @@ Heading(value: string, level: number = 2, testId: string = "")
 Several lines of text.
 
 ```contract
-state notes = ""
+state log = ""
 view:
-  Textarea(bind=notes, label="Notes", rows=3)
+  Textarea(bind=log, label="Captain's log", placeholder="Quiet day. Saw a comet.", rows=4)
 ```
 
 ```text
@@ -669,10 +784,13 @@ Textarea(label: string, value: string, edit: action(string), rows: number = 2, p
 A short message that leaves by itself.
 
 ```contract
-state message = "Changes saved."
+state message = ""
+action save:
+  message = "Course saved."
 action dismiss:
   message = ""
 view:
+  Button(label="Save the course", variant=ButtonVariant.Outline, press=save)
   Toast(message=message, dismiss=dismiss)
 ```
 
@@ -687,9 +805,12 @@ Toast(message: string, dismiss: action(), dismissLabel: string = "Dismiss", test
 A button that stays pressed.
 
 ```contract
-state bold = false
+state lights = true
+state music = false
 view:
-  Toggle(bind=bold, label="Bold")
+  row(gap=8):
+    Toggle(bind=lights, label="Lights", bordered=true)
+    Toggle(bind=music, label="Music", bordered=true)
 ```
 
 - For a setting, use Switch.
@@ -704,11 +825,13 @@ Toggle(label: string, pressed: bool, change: action(bool), bordered: bool = fals
 Toggles that belong together.
 
 ```contract
-state align = ["left"]
+state days = ["mon", "wed"]
 view:
-  ToggleGroup(bind=align, label="Align", options=[
-    ToggleOption(value="left", label="Left"),
-    ToggleOption(value="right", label="Right")
+  ToggleGroup(bind=days, label="Days", multiple=true, options=[
+    ToggleOption(value="mon", label="Mon"),
+    ToggleOption(value="tue", label="Tue"),
+    ToggleOption(value="wed", label="Wed"),
+    ToggleOption(value="thu", label="Thu")
   ])
 ```
 
@@ -725,7 +848,9 @@ ToggleOption(value: string, label: string)  // a record
 A small info button that explains something.
 
 ```contract
-Tooltip(label="About seats", value="A seat is one person who can sign in.")
+row(gap=6, align-items="center"):
+  Text(value="4 light-years")
+  Tooltip(label="About light-years", value="How far light goes in a year.")
 ```
 
 - A mouse over it opens it on the web, and a press opens it everywhere, because phones have no hover.
@@ -878,7 +1003,8 @@ action manage:
 action signOut:
   said = "Signed out"
 view:
-  UserMenu(name="Ada Lovelace", detail="ada@example.com", initials="AL", manage=manage, signOut=signOut)
+  row(justify-content="flex-end"):
+    UserMenu(name="Ada Lovelace", detail="ada@example.com", initials="AL", manage=manage, signOut=signOut)
 ```
 
 - The panel lines up with the end of the picture, for the corner of a page. Set `start` when it sits on the left.
