@@ -4,13 +4,18 @@
 import { blocks, components, type Page } from "./content.ts"
 import { indent, example, exported } from "./source.ts"
 import { pascal } from "./demo.ts"
-import { choices, type Radius } from "../packages/ui/theme/theme.ts"
+import { choices, createTheme, type Neutral, type Radius, type Tokens } from "../packages/ui/theme/theme.ts"
 
 /** Timers run only in an app's root, so these two can't be added and removed. */
 export const parts = [...components, ...blocks].filter(p => !p.root)
 const start = ["card", "input", "switch", "badge", "tabs"]
 const round: Record<Radius, number> = { none: 0, small: 4, medium: 8, large: 12, round: 18 }
 const grey = { neutral: "#737373", zinc: "#71717a", slate: "#64748b", stone: "#78716c", gray: "#6b7280" }
+/** The page, a fill and the text of a set of greys, in light and in dark. */
+const sample = (neutral: Neutral) => {
+  const theme: Tokens = createTheme({ neutral })
+  return ["light", "dark"].map((scheme, i) => ["background", "muted", "foreground"].map((name, j) => `${scheme}${["Page", "Fill", "Ink"][j]}="${theme[`ui.${name}`][i]}"`).join(", ")).join(", ")
+}
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1)
 
 const own = `use { AlertVariant, Button, ButtonVariant, Collapsible, ColorPicker, EmptyState, Heading, Icon, IconButton, IconName, Input, InputKind, Switch, TabOption, Tabs, Text, TextSize, TextTone, Textarea, ToggleGroup, ToggleOption }`
@@ -41,15 +46,15 @@ fn titleOf(slug: string) -> string = match componentParts().concat(blockParts())
 
 component App:
   state side = "theme"
-  state shown: string[] = [${start.map(s => `"${s}"`).join(", ")}]
-  state tinted = true
-  state accent = "#2563eb"
-  state greys = "neutral"
-  state corners = "medium"
-  state density = ["default"]
-  state strong = false
-  state pasting = false
-  state pasted = ""
+  state shown: string[100] = [${start.map(s => `"${s}"`).join(", ")}] persist
+  state tinted = true persist
+  state accent = "#2563eb" persist
+  state greys = "neutral" persist
+  state corners = "medium" persist
+  state density: string[1] = ["default"] persist
+  state strong = false persist
+  state pasting = false persist
+  state pasted = "" persist
   state find = ""
   resource window = exactViewport() as shape Window
   derive wide = window.width >= 640
@@ -71,9 +76,13 @@ component App:
       let rest = now.filter(s => s != slug)
       shown = rest.slice(0, to).concat([slug]).concat(rest.slice(to))
   action setDensity(values: string[]):
-    density = values.isEmpty() ? density : values
+    density = values.isEmpty() ? density : values.slice(0, 1)
   action pickGrey(value: string):
     greys = value
+  // Exact's docs have no accent on their buttons. One can be added again.
+  action pickExact:
+    greys = "exact"
+    tinted = false
   action pickCorners(value: string):
     corners = value
   view:
@@ -86,12 +95,15 @@ component App:
             if side == "theme":
               column(gap=20, padding-top=8):
                 if pasted == "" || !pasting:
+                  Choice(label="Colours"):
+                    Look(label="Lightspeed", ${sample("neutral")}, on=(greys != "exact"), pick=pickGrey(greys == "exact" ? "neutral" : greys), testId="look-lightspeed")
+                    Look(label="Exact docs", ${sample("exact")}, on=(greys == "exact"), pick=pickExact, testId="look-exact")
                   column(gap=12):
                     Switch(bind=tinted, label="Accent colour", testId="tinted")
                     if tinted:
                       ColorPicker(bind=accent, label="Accent", testId="accent", swatches=["#2563eb", "#7c3aed", "#db2777", "#dc2626", "#ea580c", "#16a34a", "#0d9488", "#0891b2"])
                   Choice(label="Greys"):
-${choices.neutral.map(v => `                    Dot(label="${cap(v)}", colour="${grey[v]}", on=(greys == "${v}"), pick=pickGrey("${v}"), testId="greys-${v}")`).join("\n")}
+${(Object.keys(grey) as (keyof typeof grey)[]).map(v => `                    Dot(label="${cap(v)}", colour="${grey[v]}", on=(greys == "${v}"), pick=pickGrey("${v}"), testId="greys-${v}")`).join("\n")}
                   Choice(label="Corners"):
 ${choices.radius.map(v => `                    Corner(label="${cap(v)}", size=${round[v]}, on=(corners == "${v}"), pick=pickCorners("${v}"), testId="corners-${v}")`).join("\n")}
                 column(gap=8):
@@ -189,6 +201,25 @@ style ChoiceFace(on: bool):
   background-color=(on ? "ui.accent" : "ui.field")
   :focus-visible:
     outline="3px solid ui.ring-soft"
+
+// A set of colours, as it is in light and in dark.
+component Look(label: string, lightPage: string, lightFill: string, lightInk: string, darkPage: string, darkFill: string, darkInk: string, on: bool, pick: action(), testId: string):
+  view:
+    button(press=pick, aria-label=label, aria-pressed=on, testId=testId, appearance="none", display="flex", flex-direction="column", align-items="stretch", gap=8, flex=1, min-width=0, padding=5, padding-bottom=8, border-width=1, border-style="solid", border-color=(on ? "ui.primary" : "ui.input"), border-radius="ui.radius-md", background-color=(on ? "ui.accent" : "ui.field"), color="ui.foreground", class=LookFace):
+      row(aria-hidden=true, height=44, border-radius="ui.radius-xs", overflow="hidden", border-width=1, border-style="solid", border-color="ui.border"):
+        Half(page=lightPage, fill=lightFill, ink=lightInk)
+        Half(page=darkPage, fill=darkFill, ink=darkInk)
+      text(label, font-size="0.75rem", font-weight=500, text-align="center")
+
+style LookFace:
+  :focus-visible:
+    outline="3px solid ui.ring-soft"
+
+component Half(page: string, fill: string, ink: string):
+  view:
+    column(flex=1, gap=5, padding=8, box-sizing="border-box", justify-content="center", background-color=page):
+      box(width="60%", height=4, border-radius=2, background-color=ink)
+      box(width="100%", height=12, border-radius=3, background-color=fill)
 
 component Dot(label: string, colour: string, on: bool, pick: action(), testId: string):
   view:

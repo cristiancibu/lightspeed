@@ -1,7 +1,7 @@
 // Turns a few choices into a full set of Lightspeed tokens. No dependencies and
 // no file access, so the docs run the same code in the browser.
 
-export type Neutral = "neutral" | "zinc" | "slate" | "stone" | "gray"
+export type Neutral = "neutral" | "zinc" | "slate" | "stone" | "gray" | "exact"
 export type Radius = "none" | "small" | "medium" | "large" | "round"
 export type Density = "compact" | "default" | "comfortable"
 export type Contrast = "default" | "high"
@@ -11,13 +11,23 @@ export type Tokens = Record<string, [string, string] | string>
 export type Check = { text: string; on: string; scheme: "light" | "dark"; ratio: number; least: number }
 
 // Steps 50 to 950 of Tailwind's neutral ramps (MIT).
-const ramps: Record<Neutral, string[]> = {
+const tailwind = {
   neutral: ["#fafafa", "#f5f5f5", "#e5e5e5", "#d4d4d4", "#a3a3a3", "#737373", "#525252", "#404040", "#262626", "#171717", "#0a0a0a"],
   zinc: ["#fafafa", "#f4f4f5", "#e4e4e7", "#d4d4d8", "#a1a1aa", "#71717a", "#52525b", "#3f3f46", "#27272a", "#18181b", "#09090b"],
   slate: ["#f8fafc", "#f1f5f9", "#e2e8f0", "#cbd5e1", "#94a3b8", "#64748b", "#475569", "#334155", "#1e293b", "#0f172a", "#020617"],
   stone: ["#fafaf9", "#f5f5f4", "#e7e5e4", "#d6d3d1", "#a8a29e", "#78716c", "#57534e", "#44403c", "#292524", "#1c1917", "#0c0a09"],
   gray: ["#f9fafb", "#f3f4f6", "#e5e7eb", "#d1d5db", "#9ca3af", "#6b7280", "#4b5563", "#374151", "#1f2937", "#111827", "#030712"],
 }
+type Ramp = { light: string[]; dark: string[]; edge: [string, string] }
+const ramps = {
+  ...Object.fromEntries(Object.entries(tailwind).map(([name, n]) => [name, { light: n, dark: n, edge: [n[2], n[8]] }])),
+  // The colours of Exact's own docs, exact.expo.dev. Its light and dark greys are two sets, and its dark borders are lighter than its fills.
+  exact: {
+    light: ["#f9f9fb", "#f0f0f3", "#d9d9e0", "#c7c8d1", "#8b8d98", "#60646c", "#60646c", "#60646c", "#2e3135", "#1c2024", "#1c2024"],
+    dark: ["#edeef0", "#edeef0", "#b0b4ba", "#b0b4ba", "#b0b4ba", "#777b84", "#696e77", "#474c54", "#272a2d", "#18191b", "#18191b"],
+    edge: ["#d9d9e0", "#363a3f"],
+  },
+} as Record<Neutral, Ramp>
 const radii: Record<Radius, number[]> = { none: [0, 0, 0, 0, 0], small: [3, 4, 4, 6, 8], medium: [4, 6, 8, 10, 12], large: [6, 8, 12, 14, 18], round: [6, 14, 26, 18, 24] }
 const heights: Record<Density, number[]> = { compact: [28, 32, 36], default: [32, 36, 40], comfortable: [36, 40, 46] }
 const spaces: Record<Density, number[]> = { compact: [3, 3, 5, 6, 10, 12, 18], default: [3, 4, 6, 8, 12, 16, 24], comfortable: [3, 5, 8, 10, 14, 20, 30] }
@@ -85,42 +95,42 @@ function baseOf(options: ThemeOptions): Tokens {
     if (!(choices[name] as string[]).includes(value)) throw new Error(`${name} is one of ${choices[name].join(", ")}, not "${value}".`)
     return value
   }
-  const n = ramps[pick<Neutral>("neutral", "neutral")]
+  const { light: n, dark: d, edge: line } = ramps[pick<Neutral>("neutral", "neutral")]
   const corners = radii[pick<Radius>("radius", "medium")]
   const density = pick<Density>("density", "default")
   const high = pick<Contrast>("contrast", "default") === "high"
-  const [white, ink, page] = ["#ffffff", n[10], n[10]]
+  const [white, ink, page] = ["#ffffff", n[10], d[10]]
 
   // The accent must stand out from the page, and text must be readable on it.
-  const inkOn = (fill: string) => (contrast(n[0], fill) >= contrast(n[9], fill) ? n[0] : n[9])
+  const inkOn = (fill: string, r: string[]) => (contrast(r[0], fill) >= contrast(r[9], fill) ? r[0] : r[9])
   // Also under the pointer, where a little of the page shows through.
-  const readable = (fill: string, ground: string) => [fill, over(fade(fill, 0.9), ground)].every(c => contrast(inkOn(fill), c) >= 4.5)
+  const readable = (fill: string, ground: string, r: string[]) => [fill, over(fade(fill, 0.9), ground)].every(c => contrast(inkOn(fill, r), c) >= 4.5)
   const accent = options.accent ? readHex(options.accent).slice(0, 7) : ""
-  const light = accent ? until(accent, "#000000", c => readable(c, white) && contrast(c, white) >= 3) : n[9]
-  const dark = accent ? until(accent, "#ffffff", c => readable(c, page) && contrast(c, page) >= 4.5) : n[0]
+  const light = accent ? until(accent, "#000000", c => readable(c, white, n) && contrast(c, white) >= 3) : n[9]
+  const dark = accent ? until(accent, "#ffffff", c => readable(c, page, d) && contrast(c, page) >= 4.5) : d[0]
   // shadcn/ui's own red, border and grey. High contrast moves each until it is easy to see.
   const red = high ? pairOf(until("#ef4444", "#000000", c => contrast(c, white) >= 4.6), until("#e14e4e", "#ffffff", c => contrast(c, page) >= 7)) : pairOf("#ef4444", "#e14e4e")
-  const edge = high ? pairOf(until(n[4], "#000000", c => contrast(c, white) >= 3.2), until(n[6], "#ffffff", c => contrast(c, page) >= 3.2)) : pairOf(n[2], n[8])
-  const quiet = high ? pairOf(until(n[5], "#000000", c => contrast(c, white) >= 7), until(n[4], "#ffffff", c => contrast(c, page) >= 9)) : pairOf(until(n[5], "#000000", c => contrast(c, white) >= 4.6), n[4])
+  const edge = high ? pairOf(until(n[4], "#000000", c => contrast(c, white) >= 3.2), until(d[6], "#ffffff", c => contrast(c, page) >= 3.2)) : pairOf(...line)
+  const quiet = high ? pairOf(until(n[5], "#000000", c => contrast(c, white) >= 7), until(d[4], "#ffffff", c => contrast(c, page) >= 9)) : pairOf(until(n[5], "#000000", c => contrast(c, white) >= 4.6), d[4])
 
   const theme: Tokens = {
     "ui.background": [white, page],
-    "ui.foreground": [ink, n[0]],
+    "ui.foreground": [ink, d[0]],
     "ui.card": [white, page],
-    "ui.card-foreground": [ink, n[0]],
+    "ui.card-foreground": [ink, d[0]],
     "ui.popover": [white, page],
-    "ui.popover-foreground": [ink, n[0]],
+    "ui.popover-foreground": [ink, d[0]],
     "ui.primary": [light, dark],
-    "ui.primary-foreground": [inkOn(light), inkOn(dark)],
-    "ui.secondary": [n[1], n[8]],
-    "ui.secondary-foreground": [n[9], n[0]],
-    "ui.muted": [n[1], n[8]],
+    "ui.primary-foreground": [inkOn(light, n), inkOn(dark, d)],
+    "ui.secondary": [n[1], d[8]],
+    "ui.secondary-foreground": [n[9], d[0]],
+    "ui.muted": [n[1], d[8]],
     "ui.muted-foreground": quiet,
-    "ui.accent": [n[1], n[8]],
-    "ui.accent-foreground": [n[9], n[0]],
+    "ui.accent": [n[1], d[8]],
+    "ui.accent-foreground": [n[9], d[0]],
     "ui.destructive": red,
-    "ui.destructive-foreground": high ? [white, n[10]] : [white, white],
-    "ui.border": [n[2], high ? n[7] : n[8]],
+    "ui.destructive-foreground": high ? [white, d[10]] : [white, white],
+    "ui.border": [line[0], high ? d[7] : line[1]],
     "ui.input": edge,
     "ui.ring": accent ? [light, dark] : ["#a1a1a1", "#737373"],
   }

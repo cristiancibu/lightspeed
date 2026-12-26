@@ -14,6 +14,7 @@ style FoldHeader = FocusRing with:
   color="ui.foreground"
   border-width=0
   border-radius="ui.radius-md"
+  cursor="pointer"
 
 // A title that opens and closes the content under it. Indent the content inside
 // an `if` on the state you bind: Exact lets no library hide what it is given.

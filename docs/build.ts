@@ -23,8 +23,8 @@ const code = (text: string, plain = false) => `<div class="code" data-pagefind-i
 
 const groups: [string, { path: string; title: string }[]][] = [
   ["Start", [{ path: "installation", title: "Installation" }, { path: "customization", title: "Customization" }, { path: "guide", title: "Good to know" }]],
-  ["Components", components.map(p => ({ path: `components/${p.slug}`, title: p.title }))],
   ["Blocks", blocks.map(p => ({ path: `blocks/${p.slug}`, title: p.title }))],
+  ["Components", components.map(p => ({ path: `components/${p.slug}`, title: p.title }))],
 ]
 const order = groups.flatMap(([, links]) => links)
 
@@ -110,7 +110,7 @@ const steps = (path: string) => {
 }
 
 const demo = (p: { slug: string; title: string; height?: number }, full = false) =>
-  `<figure class="demo${full ? " builder" : ""}" data-pagefind-ignore><div class="bar" hidden><button type="button" data-do="phone" aria-pressed="false">Phone width</button><button type="button" data-do="scheme" aria-pressed="false">Other scheme</button>${full ? '<button type="button" data-do="full" aria-pressed="false">Full window</button>' : ""}<button type="button" data-do="restart">Restart</button></div><iframe src="${href(`demo/${p.slug}`)}" title="${escape(p.title)}, running" height="${p.height ?? 320}"></iframe></figure>`
+  `<figure class="demo${full ? " builder" : ""}" data-pagefind-ignore><div class="bar" hidden><button type="button" data-do="phone" aria-pressed="false">Phone width</button><button type="button" data-do="scheme" aria-pressed="false">Other scheme</button>${full ? '<button type="button" data-do="full" aria-pressed="false">Full window</button>' : ""}<button type="button" data-do="restart">${full ? "Start over" : "Restart"}</button></div><iframe src="${href(`demo/${p.slug}`)}" title="${escape(p.title)}, running" height="${p.height ?? 320}"></iframe></figure>`
 
 const propsTable = (name: string) => {
   const e = entry(name)
@@ -162,7 +162,7 @@ component App:
 
 /** What the builder needs to write out the code of a view. */
 const recipes = Object.fromEntries(parts.map(p => [p.slug, { name: `${pascal(p.slug)}Example`, used: example(p).used, state: p.state, view: p.view }]))
-const customization = `<h1>Customization</h1><p class="lead">Make Lightspeed yours. Choose a colour, corners and density, add the components you want, and watch them change. Then copy the theme and the code.</p>
+const customization = `<h1>Customization</h1><p class="lead">Make Lightspeed yours. Choose a colour, corners and density, add the components you want, and watch them change. Then copy the theme and the code. Your work is kept in this browser.</p>
 ${demo({ slug: "builder", title: "Theme builder", height: 760 }, true)}
 <p id="wrong" role="alert"></p><p id="ratio" role="status"></p>
 <script type="application/json" id="recipes">${JSON.stringify(recipes).replace(/</g, "\\u003c")}</script>
@@ -170,6 +170,7 @@ ${demo({ slug: "builder", title: "Theme builder", height: 760 }, true)}
 <p>Your choices are kept in the app's <code>lightspeed.theme.json</code>, so <code>bun run sync ../my-app</code> puts them back each time. Commit that file. <code>--reset</code> goes back to Lightspeed's own look.</p>
 <h2 id="view">Take the view</h2><p>This is the view you built, ready for an <code>app.contract</code>. Each component is an example to change.</p><div id="code">${code("// Add a component in the builder to see its code here.")}</div>
 <h2 id="shadcn">Use a shadcn/ui theme</h2><p>Lightspeed's colours have the names that shadcn/ui gives them, so its themes work here. Copy any theme written for shadcn/ui, from its own site or from a theme editor, and save it as a file. It is the CSS with <code>:root</code> and <code>.dark</code>, in <code>oklch</code>, <code>hsl</code> or hex.</p>${code("bun run theme ../my-app --from theme.css", true)}<p>Lightspeed reads its colours and corners, and works out hover, focus and see-through shades from them. If part of the theme is hard to read, the command says so and uses it anyway.</p>
+<h2 id="exact">Exact's own colours</h2><p><code>--neutral exact</code> uses the greys of <a href="https://exact.expo.dev/docs">Exact's docs</a>, in light and in dark. Add <code>--accent</code> if you want colour on the main buttons.</p>${code("bun run theme ../my-app --neutral exact", true)}
 <h2 id="contrast">Contrast</h2><p>The standard look has thin, light borders. White on its red is 3.8 to 1, which is under the 4.5 that WCAG asks for small text. <code>--contrast high</code> makes edges, greys and reds pass.</p>
 <h2 id="tokens">Change a single value</h2><p>Add <code>tokens</code> to <code>lightspeed.theme.json</code>, then run <code>bun run theme ../my-app</code>. A size is one value. A colour is two, for light and dark.</p>
 ${code(`{
@@ -255,6 +256,9 @@ const make = async (name: string, source: string, prepare = async (_library: str
   mkdirSync(app)
   cpSync(join(import.meta.dir, "fonts/demo"), join(app, "assets"), { recursive: true }) // Exact takes only TTF, and compresses it.
   for (const part of ["app.json", "package.json", "node_modules"]) cpSync(join(root, "apps/gallery", part), join(app, part), { recursive: true })
+  // What an app remembers is kept under its id.
+  const about = join(app, "app.json")
+  writeFileSync(about, (await Bun.file(about).text()).replace("dev.lightspeed.gallery", `dev.lightspeed.${name}`))
   await prepare(join(app, "node_modules/@lightspeed/ui"))
   writeFileSync(join(app, "app.contract"), source)
   const built = await Bun.$`exact build web --release --out ${join(work, name)}`.cwd(app).quiet().nothrow()

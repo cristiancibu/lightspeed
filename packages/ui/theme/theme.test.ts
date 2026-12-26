@@ -22,6 +22,15 @@ test("the default and every choice pass too", () => {
     expect(checkTheme(createTheme({ neutral, radius, density })).filter(c => c.ratio < c.least)).toEqual([])
 })
 
+test("the exact choice has the colours of Exact's docs", () => {
+  const theme = createTheme({ neutral: "exact" })
+  expect(theme["ui.background"]).toEqual(["#ffffff", "#18191b"])
+  expect(theme["ui.foreground"]).toEqual(["#1c2024", "#edeef0"])
+  expect(theme["ui.muted"]).toEqual(["#f0f0f3", "#272a2d"])
+  expect(theme["ui.muted-foreground"]).toEqual(["#60646c", "#b0b4ba"])
+  expect(theme["ui.border"]).toEqual(["#d9d9e0", "#363a3f"])
+})
+
 test("wrong choices say what is allowed", () => {
   expect(() => readHex("blue")).toThrow("not a hex colour")
   expect(readHex("1AF")).toBe("#11aaff")

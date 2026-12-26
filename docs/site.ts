@@ -73,7 +73,11 @@ for (const figure of document.querySelectorAll<HTMLElement>("figure.demo")) {
     scheme.setAttribute("aria-pressed", String(other))
     tone()
   }
-  restart.onclick = () => view.contentWindow!.location.reload()
+  restart.onclick = () => {
+    // The builder keeps its choices. Starting over forgets them.
+    if (full) for (const key of Object.keys(localStorage)) if (key.startsWith("exact:persist:") && key.includes(":dev.lightspeed.builder:")) localStorage.removeItem(key)
+    view.contentWindow!.location.reload()
+  }
   view.addEventListener("load", tone)
   schemeListeners.push(tone)
   if (full) {
@@ -125,6 +129,7 @@ if (hero) {
 // The pointer is a lamp held a little above the page. It follows the mouse on a spring, and each piece of glass turns its
 // rim to face it: the closer to overhead the lamp is, the dimmer the turn, so the light swings round and never jumps.
 const HEIGHT = 140 // How far above the page the lamp is, in pixels.
+const PACE = 2400 // The fastest the lamp's goal moves, in pixels a second. Slower than this, the goal is the mouse itself.
 const still = matchMedia("(prefers-reduced-motion: reduce)")
 const panes = [...bar.querySelectorAll<HTMLElement>(".glass")]
 let mouse: { x: number; y: number } | undefined
@@ -135,14 +140,20 @@ const rest = () => {
   return { x: box.x + box.width / 2 - 700 * Math.cos(sway + 0.44), y: box.y + box.height / 2 - 700 * Math.sin(sway + 0.44) }
 }
 const lamp = { ...rest(), vx: 0, vy: 0 }
+// What the lamp heads for. A mouse that is shaken wildly leaves it behind, so the light stays calm and then catches up.
+const goal = { ...rest() }
 let frame = 0
 let before = 0
 const shine = (now: number) => {
   const step = Math.min(32, now - before) / 1000
   before = now
   const to = mouse ?? rest()
-  lamp.vx += ((to.x - lamp.x) * 130 - lamp.vx * 18) * step
-  lamp.vy += ((to.y - lamp.y) * 130 - lamp.vy * 18) * step
+  const [gx, gy] = [to.x - goal.x, to.y - goal.y]
+  const share = !mouse ? 1 : Math.min(1, (PACE * step) / (Math.hypot(gx, gy) || 1))
+  goal.x += gx * share
+  goal.y += gy * share
+  lamp.vx += ((goal.x - lamp.x) * 130 - lamp.vx * 18) * step
+  lamp.vy += ((goal.y - lamp.y) * 130 - lamp.vy * 18) * step
   lamp.x += lamp.vx * step
   lamp.y += lamp.vy * step
   const boxes = panes.map(pane => pane.getBoundingClientRect())
@@ -168,7 +179,9 @@ const follows = (page: EventTarget, corner: () => { x: number; y: number }) =>
     const { pointerType, clientX, clientY } = event as PointerEvent
     if (pointerType !== "mouse") return
     const { x, y } = corner()
-    mouse = { x: x + clientX, y: y + clientY }
+    const now = { x: x + clientX, y: y + clientY }
+    if (!mouse) Object.assign(goal, now)
+    mouse = now
     light()
   }, { passive: true })
 follows(window, () => ({ x: 0, y: 0 }))
