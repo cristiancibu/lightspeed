@@ -1,0 +1,104 @@
+// Eight screens as you would find them in real apps, made of Lightspeed. The
+// docs' home page runs them. The people, shops and stories are made up.
+use { Link, Heading, Text, TextTone, Toast } from "@lightspeed/ui"
+use { Assistant, Turn, answerTo, topicOf } from "./assistant.contract"
+use { Care } from "./care.contract"
+use { Examples } from "./examples.contract"
+use { News } from "./news.contract"
+use { Nutrition } from "./nutrition.contract"
+use { Orders } from "./orders.contract"
+use { Screen } from "./parts.contract"
+use { SignIn } from "./sign-in.contract"
+use { Subscriptions } from "./subscriptions.contract"
+
+// Inter, by Rasmus Andersson (SIL Open Font License 1.1: see assets).
+font "Inter":
+  400 = "assets/Inter-Regular.ttf"
+  500 = "assets/Inter-Medium.ttf"
+  600 = "assets/Inter-SemiBold.ttf"
+  800 = "assets/Inter-ExtraBold.ttf"
+
+routes nav:
+  home "/" render=build Index:
+    examples "/examples" render=build Examples
+    assistant "/assistant" render=build Assistant
+    orders "/orders" render=build Orders
+    news "/news" render=build News
+    nutrition "/nutrition" render=build Nutrition
+    subscriptions "/subscriptions" render=build Subscriptions
+    care "/care" render=build Care
+    signin "/sign-in" render=build SignIn
+  notfound render=build Index
+
+type Host = { platform: string }
+type Window = { width: number, height: number }
+
+// Exact runs timers only outside of routes, so what needs one is here: the
+// message at the bottom, the assistant's answers and the wait for a new code.
+component App:
+  resource page = exactPage() as shape Host
+  resource window = exactViewport() as shape Window
+  derive wide = window.width >= 720
+  derive full = window.width >= 1000
+  state message = ""
+  state wait = 0
+  state turns: Turn[60] = []
+  state thinking = ""
+  state shown = 0
+  derive length = match turns.at(-1) { case some(t) => t.mine ? 0 : t.body.length, case none => 0 }
+  task countdown when wait > 0:
+    every(1000, tick)
+  task think when thinking != "":
+    after(1500, answer)
+  task write when shown < length:
+    every(32, more)
+  provide:
+    wide = wide
+    full = full
+    say = say
+    wait = wait
+    startWait = startWait
+    turns = turns
+    thinking = thinking
+    shown = shown
+    ask = ask
+    startOver = startOver
+  action say(text: string):
+    message = text
+  action dismiss:
+    message = ""
+  action tick:
+    wait = max(0, wait - 1)
+  action startWait:
+    wait = 30
+  action ask(question: string):
+    if question.trim() != "" && thinking == "":
+      turns = turns.concat([Turn(id=`t${turns.length}`, mine=true, body=question.trim(), topic="")]).slice(0, 60)
+      thinking = topicOf(question)
+  action answer:
+    shown = 0
+    turns = turns.concat([Turn(id=`t${turns.length}`, mine=false, body=answerTo(thinking), topic=thinking)]).slice(0, 60)
+    thinking = ""
+  action more:
+    shown = shown + 4
+  action startOver:
+    turns = []
+    thinking = ""
+  view:
+    main(viewport-fit="cover", navigationKey=`${top(nav).id}`, width="100%", height="100%", background-color="ui.background", color="ui.foreground", font-family=(page.platform == "web" ? "Inter, sans-serif" : "system-ui")):
+      outlet
+      Toast(message=message, dismiss=dismiss)
+
+component Index:
+  view:
+    Screen(title="Lightspeed", level=1):
+      Text(value="Screens from real apps, made of one set of components.", tone=TextTone.Muted)
+      nav(aria-label="Screens", display="flex", flex-direction="column"):
+        Link(label="Examples", href="/examples", testId="nav-examples")
+        Link(label="AI assistant", href="/assistant", testId="nav-assistant")
+        Link(label="Orders", href="/orders", testId="nav-orders")
+        Link(label="News", href="/news", testId="nav-news")
+        Link(label="Nutrition", href="/nutrition", testId="nav-nutrition")
+        Link(label="Subscriptions", href="/subscriptions", testId="nav-subscriptions")
+        Link(label="Family care", href="/care", testId="nav-care")
+        Link(label="Sign in", href="/sign-in", testId="nav-sign-in")

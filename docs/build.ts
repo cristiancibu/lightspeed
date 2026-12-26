@@ -8,6 +8,7 @@ import { cardOf, drawCards, peek, peekOf, size, type Card } from "./cards.ts"
 import { blocks, components, type Page } from "./content.ts"
 import { builderApp, marked, parts, unmark } from "./builder.ts"
 import { demoApp, pascal } from "./demo.ts"
+import { scenes, works } from "./works.ts"
 import { escape, paint } from "./paint.ts"
 import { entry, example, root } from "./source.ts"
 import { guide as agents, pageText, told } from "./agents.ts"
@@ -25,6 +26,8 @@ const small = {
   restart: icon('<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>'),
   full: icon('<path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/>'),
   web: icon('<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/>'),
+  pause: icon('<path d="M9 5v14M15 5v14"/>'),
+  play: icon('<path d="M7 4.5v15l12-7.5z"/>'),
   down: icon('<path d="m6 9 6 6 6-6"/>'),
   flask: icon('<path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2M6.453 15h11.094M8.5 2h7"/>'),
 }
@@ -159,8 +162,8 @@ const steps = (path: string) => {
 
 // Where a demo runs. Native ones are to come.
 const platform = `<div class="platform"><button type="button" data-do="platform" aria-haspopup="menu" aria-expanded="false" aria-label="Platform: Web">${small.web}<span><b>Platform</b> Web</span>${small.down}</button><div role="menu" aria-label="Platform" hidden><button type="button" role="menuitemradio" aria-checked="true" tabindex="-1">${small.web}<span>Web</span>${small.check}</button><button type="button" role="menuitemradio" aria-checked="false" aria-disabled="true" tabindex="-1">${small.phone}<span>Native</span><em>Soon</em></button></div></div>`
-const demo = (p: { slug: string; title: string; height?: number }, full = false) =>
-  `<figure class="demo${full ? " builder" : ""}" data-pagefind-ignore><div class="bar" inert><button type="button" data-do="phone" aria-pressed="false">${small.phone}<span>Phone width</span></button><button type="button" data-do="scheme" aria-pressed="false">${sun}${moon}<span>Other scheme</span></button>${full ? `<button type="button" data-do="full" aria-pressed="false">${small.full}<span>Full window</span></button>` : ""}${platform}<button type="button" data-do="restart">${small.restart}<span>${full ? "Start over" : "Restart"}</span></button></div><iframe src="${href(`demo/${p.slug}`)}" title="${escape(p.title)}, running" height="${p.height ?? 320}"></iframe></figure>`
+const demo = (p: { slug: string; title: string; height?: number }, full = false, extra = full ? "class=\"demo builder\"" : "class=\"demo\"") =>
+  `<figure ${extra} data-pagefind-ignore><div class="bar" inert><button type="button" data-do="phone" aria-pressed="false">${small.phone}<span>Phone width</span></button><button type="button" data-do="scheme" aria-pressed="false">${sun}${moon}<span>Other scheme</span></button>${full ? `<button type="button" data-do="full" aria-pressed="false">${small.full}<span>Full window</span></button>` : ""}${platform}<button type="button" data-do="restart">${small.restart}<span>${p.slug === "builder" ? "Start over" : "Restart"}</span></button></div><iframe src="${href(`demo/${p.slug}`)}" title="${escape(p.title)}, running" height="${p.height ?? 320}"></iframe></figure>`
 
 const propsTable = (name: string) => {
   const e = entry(name)
@@ -189,13 +192,19 @@ cd lightspeed
 bun run sync ../my-app`
 
 const home = `<main id="main">
-<section class="hero"><img class="bolt" src="${href("assets/lightspeed-bolt-white.svg")}" alt=""><div><h1>One set of components for web, iOS and macOS</h1>
+<section class="hero"><img class="bolt" src="${href("assets/lightspeed-bolt-white.svg")}" alt=""><div class="pitch"><h1>One set of components for web, iOS and macOS</h1>
 <p>Lightspeed is a design system for Exact, Expo's new framework. It uses each platform's own switches, menus and alerts, and its look was inspired by React Native Reusables.</p>
-<p class="go"><a class="button" href="${href("installation")}">Get started</a><a class="button quiet" href="${href("components/accordion")}">See the components</a></p></div></section>
-<section class="show"><div><h2>Real components, running here</h2><p>This sign-in form is the same Contract code that runs on an iPhone and a Mac. Press Continue with the fields empty to see it check them.</p>${code(`SignInForm(
+<p class="go"><a class="button" href="${href("installation")}">Get started</a><a class="button quiet" href="${href("components/accordion")}">See the components</a></p></div>
+<div class="handset"><div class="case"><p class="top" aria-hidden="true"><b>9:41</b><i></i><b>5G</b></p><div class="screen"><iframe src="${href(`demo/app-${scenes[0].work}`)}" title="The components in five apps, one after another"></iframe><div class="cover"><i class="finger"></i></div></div></div>
+<div class="acts"><button type="button" class="play" hidden>${small.pause}${small.play}<span>Pause</span></button>${scenes.map(s => `<button type="button">${s.title}</button>`).join("")}</div></div></section>
+<section class="works"><h2>Whole screens, ready to use</h2>
+<div class="tabs" role="tablist" aria-label="Screens">${works.map((w, i) => `<button type="button" role="tab" id="work-${w.slug}" aria-controls="work" aria-selected="${!i}"${i ? ' tabindex="-1"' : ""} data-work="${w.slug}" data-text="${escape(w.text)}"${w.height ? ` data-height="${w.height}"` : ""}>${w.title}</button>`).join("")}</div>
+<div class="about"><p>${works[0].text}</p><a href="https://github.com/cristiancibu/lightspeed/blob/main/apps/showcase/${works[0].slug}.contract">Read its code</a></div>
+${demo({ slug: `app-${works[0].slug}`, title: works[0].title, height: 900 }, true, 'class="demo" id="work" role="tabpanel" aria-labelledby="work-examples"').replace("<iframe ", '<iframe loading="lazy" ')}</section>
+<section class="show"><div><h2>Few lines, on every platform</h2><p>The sign-in form in the phone is this block. The same Contract code runs in a browser, on an iPhone and on a Mac, and checks the fields for you.</p></div>${code(`SignInForm(
   submit=signIn, forgot=forgot,
   signUp=signUp, social=social
-)`)}</div>${demo(blocks[0])}</section>
+)`)}</section>
 <section class="facts"><div><h2>${components.length} components</h2><p>From buttons and fields to tables, tabs and menus, in light and dark.</p></div><div><h2>${blocks.length} blocks</h2><p>Sign in, sign up, reset a password, verify an email, and the account menu.</p></div><div><h2>Your look</h2><p>Paste a shadcn/ui theme, or choose an accent, corners and density. <a href="${href("customization")}">Try it</a> and copy the command.</p></div></section></main>`
 
 const installation = `<h1>Installation</h1><p class="lead">Lightspeed runs in apps made with Exact. It isn't on npm yet, so you copy it into your app.</p>
@@ -271,7 +280,7 @@ cd lightspeed
 bun install
 export EXACT_ROOT=/path/to/exact
 bun run check`, true)}<p>If <code>bun run check</code> passes before you change anything, you are ready.</p>
-<h2 id="where">Where things are</h2><div class="wide"><table><thead><tr><th scope="col">Folder</th><th scope="col">What it holds</th></tr></thead><tbody><tr><th scope="row"><code>packages/ui</code></th><td>The library. Tokens are in <code>ui.forma</code>, and the theme generator is in <code>theme/</code>.</td></tr><tr><th scope="row"><code>apps/gallery</code></th><td>An app that shows every component, and the tests.</td></tr><tr><th scope="row"><code>docs</code></th><td>This site. The example on each page is in <code>content.ts</code>, and is also the live demo.</td></tr></tbody></table></div>
+<h2 id="where">Where things are</h2><div class="wide"><table><thead><tr><th scope="col">Folder</th><th scope="col">What it holds</th></tr></thead><tbody><tr><th scope="row"><code>packages/ui</code></th><td>The library. Tokens are in <code>ui.forma</code>, and the theme generator is in <code>theme/</code>.</td></tr><tr><th scope="row"><code>apps/gallery</code></th><td>An app that shows every component, and the tests.</td></tr><tr><th scope="row"><code>apps/showcase</code></th><td>Whole screens, as in real apps. The home page runs them.</td></tr><tr><th scope="row"><code>docs</code></th><td>This site. The example on each page is in <code>content.ts</code>, and is also the live demo.</td></tr></tbody></table></div>
 <h2 id="component">Add or change a component</h2><ol><li>Write it in <code>packages/ui/components</code>, and export it from <code>index.contract</code>.</li><li>Show it in <code>apps/gallery/app.contract</code>, and add a test beside it.</li><li>Give it a page in <code>docs/content.ts</code>: one sentence on what it is, one on where it fits, and an example.</li><li>Run <code>bun run agents</code>, which writes the file that coding agents read.</li></ol>
 <h2 id="rules">What every component follows</h2><ul><li>It works on the web, iOS and macOS, in light and dark.</li><li>Colours, corners and spacing are tokens, so that themes reach them.</li><li>It uses the platform's own control where there is a good one.</li><li>It has a name for screen readers, and works with a keyboard on the web.</li><li>It is written for Exact alone, with no React Native code.</li></ul><p>Exact's compiler has rules of its own. <a href="${repo}/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a> lists the ones we ran into, and saves you finding them again.</p>
 <h2 id="send">Before you send it</h2>${code(`bun run check        # web, iOS and macOS, and the tests
@@ -335,8 +344,11 @@ write("site.js", await client.outputs[0].text())
 // The demos, with the site's folder in their routes: Exact has no setting for one.
 await Bun.$`${join(root, "scripts/sync.sh")}`.quiet()
 const place = `${base}/demo`
+mkdirSync(join(root, "docs/.cache"), { recursive: true })
+const exactAt = Bun.which("exact")
+const exactIs = exactAt ? `${exactAt} ${Bun.file(exactAt).size} ${Bun.file(exactAt).lastModified} ${process.env.EXACT_ROOT}` : ""
 /** Builds an Exact app from its source. `prepare` can change its copy of the library first. */
-const make = async (name: string, source: string, prepare = async (_library: string) => {}) => {
+const make = async (name: string, source: string, prepare = async (_library: string) => {}, more = "") => {
   const app = join(work, `${name}-app`)
   mkdirSync(app)
   cpSync(join(import.meta.dir, "fonts/demo"), join(app, "assets"), { recursive: true }) // Exact takes only TTF, and compresses it.
@@ -344,14 +356,23 @@ const make = async (name: string, source: string, prepare = async (_library: str
   // What an app remembers is kept under its id.
   const about = join(app, "app.json")
   writeFileSync(about, (await Bun.file(about).text()).replace("dev.lightspeed.gallery", `dev.lightspeed.${name}`))
+  // The other files of an app that has more than one.
+  if (more) for (const file of ["*.contract", "assets/*.jpg"].flatMap(files => [...new Bun.Glob(files).scanSync(more)])) if (!file.endsWith(".test.contract")) cpSync(join(more, file), join(app, file))
   await prepare(join(app, "node_modules/@lightspeed/ui"))
   writeFileSync(join(app, "app.contract"), source)
+  // An app that hasn't changed since the last time isn't built again.
+  const sum = new Bun.CryptoHasher("sha256").update(exactIs)
+  for (const file of [...new Bun.Glob("**/*").scanSync(app)].sort()) sum.update(file).update(await Bun.file(join(app, file)).arrayBuffer())
+  const kept = join(root, "docs/.cache", `${name}-${sum.digest("hex").slice(0, 16)}`)
+  if (existsSync(kept)) return kept
   const built = await Bun.$`exact build web --release --out ${join(work, name)}`.cwd(app).quiet().nothrow()
   if (built.exitCode) throw new Error(`The ${name} app didn't build:\n${built.stdout}${built.stderr}`)
-  return join(work, name)
+  for (const old of new Bun.Glob(`${name}-*`).scanSync({ cwd: join(root, "docs/.cache"), onlyFiles: false })) rmSync(join(root, "docs/.cache", old), { recursive: true })
+  cpSync(join(work, name), kept, { recursive: true })
+  return kept
 }
 let found: ReturnType<typeof marked>["found"] = []
-const [demos, builder] = await Promise.all([
+const [demos, builder, showcase] = await Promise.all([
   make("demo", demoApp(place)),
   make("builder", builderApp(), async library => {
     const forma = join(library, "ui.forma")
@@ -359,18 +380,19 @@ const [demos, builder] = await Promise.all([
     found = theme.found
     writeFileSync(forma, theme.text)
   }),
+  make("showcase", (await Bun.file(join(root, "apps/showcase/app.contract")).text()).replace(/^(    \w+|  home) "\/([\w-]*)" render/gm, (_, name: string, path: string) => `${name} "${place}/app-${path || "index"}" render`).replace(/href="\/([\w-]+)"/g, `href="${place}/app-$1"`), undefined, join(root, "apps/showcase")),
 ])
-cpSync(join(demos, place), join(out, "demo"), { recursive: true })
+for (const app of [demos, showcase]) cpSync(join(app, place), join(out, "demo"), { recursive: true })
 // A field of dots behind each demo.
 const ground = "<style>body{background:radial-gradient(closest-side,light-dark(#fff,#0a0a0a) 72%,transparent) 50% 50%/min(100%,680px) 100% no-repeat,radial-gradient(light-dark(#d4d4d4,#333) 1px,transparent 1px) 50% 50%/20px 20px light-dark(#fff,#0a0a0a)!important}</style>"
 // Exact writes the address of a font from the top of the server, without the site's folder.
 cpSync(join(demos, "assets"), join(out, "demo/assets"), { recursive: true })
-cpSync(join(builder, "assets"), join(out, "demo/assets"), { recursive: true })
+for (const app of [builder, showcase]) cpSync(join(app, "assets"), join(out, "demo/assets"), { recursive: true })
 const sheet = `<link rel="stylesheet" href="${href("fonts.css")}">`
 const fonts = (html: string) => html.replace(/(["(])\/assets\//g, `$1${place}/assets/`)
 for (const file of new Bun.Glob("**/*.html").scanSync(join(out, "demo"))) {
   const page = join(out, "demo", file)
-  writeFileSync(page, fonts(await Bun.file(page).text()).replace("</head>", `${sheet}${ground}</head>`))
+  writeFileSync(page, fonts(await Bun.file(page).text()).replace("</head>", `${sheet}${file.startsWith("app-") ? "" : ground}</head>`))
 }
 // `/demo/button` is served from button.html without a slash at the end, which the app's router needs.
 for (const name of readdirSync(join(out, "demo"))) {

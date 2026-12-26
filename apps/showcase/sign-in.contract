@@ -1,0 +1,64 @@
+// Every way in, joined up: sign in, sign up, a new password and the code by
+// email. Nothing is sent anywhere.
+use { Avatar, Button, ButtonVariant, ForgotPasswordForm, ResetPasswordForm, SignInForm, SignUpForm, Text, TextTone, VerifyEmailForm } from "@lightspeed/ui"
+use { arrive } from "./parts.contract"
+
+component SignIn:
+  inject:
+    wide: bool
+    wait: number
+    startWait: action
+    say: action(string)
+  state step = "in"
+  state email = ""
+  state busy = false
+  action enter(address: string, password: string):
+    email = address
+    step = "done"
+  action join(address: string, password: string):
+    email = address
+    step = "verify"
+    startWait()
+  action social(name: string):
+    email = "ada@example.com"
+    step = "done"
+  action toIn:
+    step = "in"
+  action toUp:
+    step = "up"
+  action toForgot:
+    step = "forgot"
+  action recover(address: string):
+    email = address
+    step = "reset"
+    say("Use any code. This is a demo.")
+  action renew(code: string, password: string):
+    step = "done"
+  action check(code: string):
+    step = "done"
+  view:
+    column(navigationScroll="page", position="absolute", inset=0, background-color="ui.background"):
+      scroll(id="page", flex=1, min-height=0):
+        row(min-height="100%", align-items="stretch"):
+          column(flex=1, min-width=0, box-sizing="border-box", padding="calc(28px + var(--exact-safe-area-inset-top)) 20px 28px", align-items="center", justify-content="center"):
+            column(width="100%", max-width="25rem", animation="arrive 260ms ease-out"):
+              if step == "in":
+                SignInForm(submit=enter, forgot=toForgot, signUp=toUp, social=social, title="Good to see you", description="Sign in to carry on where you left off.")
+              elif step == "up":
+                SignUpForm(submit=join, signIn=toIn, social=social)
+              elif step == "forgot":
+                ForgotPasswordForm(submit=recover)
+              elif step == "reset":
+                ResetPasswordForm(submit=renew)
+              elif step == "verify":
+                VerifyEmailForm(email=email, submit=check, resend=startWait, cancel=toUp, wait=wait)
+              else:
+                column(testId="welcome", align-items="center", gap=16, padding="24px 0"):
+                  Avatar(initials=email.slice(0, 1).toUpperCase(), size=4)
+                  column(align-items="center", gap=4):
+                    text("You're in", role="heading", aria-level=2, font-size="1.5rem", line-height=1.3, font-weight=600, letter-spacing="-0.03em")
+                    Text(value=email, tone=TextTone.Muted, testId="who")
+                  Button(label="Sign out", press=toIn, variant=ButtonVariant.Outline, testId="sign-out")
+          if wide:
+            column(flex=1, min-width=0, position="relative", overflow="hidden"):
+              image("assets/train.jpg", alt="", position="absolute", inset=0, width="100%", height="100%", object-fit="cover")

@@ -2,6 +2,7 @@
 import { player, type Kind, type Player } from "./logo.ts"
 import { checkTheme, fromShadcn, themeOf, type ThemeFile, type Tokens } from "../packages/ui/theme/theme.ts"
 import { paint } from "./paint.ts"
+import { home } from "./home.ts"
 
 /** Changes the words of a button and leaves its icon. */
 const label = (button: Element, text: string) => (button.querySelector("span")!.textContent = text)
@@ -668,3 +669,5 @@ ${inset(p.view, 6)}`).join("\n\n")}`
   frame.addEventListener("load", watch)
   if (frame.contentDocument?.readyState === "complete") watch()
 }
+
+if (document.querySelector(".handset")) home({ isDark, onScheme: listener => schemeListeners.push(listener), still })

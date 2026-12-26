@@ -1,0 +1,87 @@
+// What you pay for every month, what you don't use, and a way out in two
+// presses. The apps in it are made up.
+use { Alert, AlertVariant, Badge, BadgeVariant, Button, ButtonSize, ButtonVariant, Select, SelectOption, Switch, Text, TextSize, TextTone } from "@lightspeed/ui"
+use { Panel, Screen, Stat, Title, arrive } from "./parts.contract"
+
+type Plan = { id: string, name: string, letter: string, kind: string, cents: number, next: string, day: number, used: string, idle: bool, ended: bool }
+
+fn money(cents: number) -> string = formatNumber(cents / 100, "currency", "USD")
+fn total(plans: Plan[]) -> number = sum(plans.filter(p => !p.ended).map(p => p.cents))
+
+component Subscriptions:
+  inject:
+    wide: bool
+    say: action(string)
+  state plans: Plan[40] = [
+    Plan(id="reel", name="Reelbox", letter="R", kind="Films", cents=1599, next="3 January", day=3, used="Not opened since August", idle=true, ended=false),
+    Plan(id="stretch", name="Stretch Club", letter="S", kind="Fitness", cents=2900, next="6 January", day=6, used="One class in three months", idle=true, ended=false),
+    Plan(id="tonic", name="Tonic Radio", letter="T", kind="Music", cents=1099, next="9 January", day=9, used="Used every day", idle=false, ended=false),
+    Plan(id="shelf", name="Cloudshelf", letter="C", kind="Storage", cents=299, next="14 January", day=14, used="38 of 50 GB full", idle=false, ended=false),
+    Plan(id="paper", name="The Morning Paper", letter="M", kind="News", cents=1200, next="21 January", day=21, used="Read four times a week", idle=false, ended=false)
+  ]
+  state asking = ""
+  state order = "date"
+  state yearly = false
+  derive now = total(plans)
+  derive saved = sum(plans.filter(p => p.ended).map(p => p.cents))
+  derive times = yearly ? 12 : 1
+  derive active = sortBy(plans.filter(p => !p.ended), p => order == "price" ? 0 - p.cents : p.day)
+  action ask(id: string):
+    asking = asking == id ? "" : id
+  action end(id: string):
+    plans = plans.map(p => p.id == id ? p with { ended: true } : p)
+    asking = ""
+    say("Cancelled. You keep it until the paid month is over.")
+  action back(id: string):
+    plans = plans.map(p => p.id == id ? p with { ended: false } : p)
+  view:
+    Screen(title="Subscriptions"):
+      row(flex-wrap="wrap", gap=12):
+        Stat(label=(yearly ? "You pay a year" : "You pay a month"), value=money(now * times), detail=`${active.length} ${active.length == 1 ? "subscription" : "subscriptions"}`, testId="total")
+        Stat(label=(yearly ? "Saved a year" : "Saved a month"), value=money(saved * times), detail=(saved == 0 ? "Nothing cancelled yet" : "Well done"), testId="saved")
+      row(flex-direction=(wide ? "row" : "column"), align-items=(wide ? "flex-start" : "stretch"), gap=20):
+        column(flex=(wide ? 3 : 0), flex-basis=(wide ? "0px" : "auto"), min-width=0, gap=20):
+          Panel(label="Renewing soon", testId="plans"):
+            Title(value=(order == "price" ? "Most expensive first" : "Renewing soon"))
+            for plan in active.slice(0, 40) key=plan.id:
+              PlanRow(plan=plan, wide=wide, times=times, asking=(asking == plan.id), ask=ask, end=end)
+        column(flex=(wide ? 2 : 0), flex-basis=(wide ? "0px" : "auto"), min-width=0, gap=20):
+          if plans.filter(p => p.idle && !p.ended).length > 0:
+            Alert(title=`You don't use ${plans.filter(p => p.idle && !p.ended).length} of these`, description=`Without ${plans.filter(p => p.idle && !p.ended).length == 1 ? "it" : "them"} you'd keep ${money(sum(plans.filter(p => p.idle && !p.ended).map(p => p.cents)) * 12)} a year.`, variant=AlertVariant.Warning, testId="idle")
+          else:
+            Alert(title="You use all of these", description="Nothing here is worth cancelling.", variant=AlertVariant.Success)
+          Panel(label="View"):
+            Select(bind=order, id="plan-order", label="Sort by", testId="order", options=[SelectOption(value="date", label="Next payment"), SelectOption(value="price", label="Price")])
+            Switch(bind=yearly, label="Show a whole year", testId="yearly")
+          if saved > 0:
+            Panel(label="Cancelled", testId="ended"):
+              Title(value="Cancelled")
+              for plan in plans.filter(p => p.ended).slice(0, 40) key=plan.id:
+                row(align-items="center", gap=10, animation="arrive 260ms ease-out"):
+                  column(flex=1, min-width=0):
+                    text(plan.name, font-size="0.875rem", font-weight=500, line-height=1.4)
+                    text(`Yours until ${plan.next}`, font-size="0.8125rem", line-height=1.4, color="ui.muted-foreground")
+                  Button(label="Undo", press=back(plan.id), variant=ButtonVariant.Ghost, size=ButtonSize.Small, testId=`undo-${plan.id}`)
+
+component PlanRow(plan: Plan, wide: bool, times: number, asking: bool, ask: action(string), end: action(string)):
+  view:
+    column(gap=12, padding-top=14, border-top-width=1, border-top-style="solid", border-top-color="ui.border", testId=`plan-${plan.id}`):
+      row(align-items="center", gap=12):
+        row(aria-hidden=true, width="2.375rem", height="2.375rem", flex-shrink=0, align-items="center", justify-content="center", border-radius="ui.radius-lg", background-color="ui.muted"):
+          text(plan.letter, font-size="1rem", font-weight=600)
+        column(flex=1, min-width=0, gap=1):
+          row(align-items="center", gap=8, flex-wrap="wrap"):
+            text(plan.name, font-size="0.9375rem", font-weight=500, line-height=1.4)
+            if plan.idle:
+              Badge(label="Not used", variant=BadgeVariant.Warning)
+          text((wide ? `${plan.kind}, ${plan.next}` : `${money(plan.cents * times)}, ${plan.next}`), font-size="0.8125rem", line-height=1.4, color="ui.muted-foreground")
+        if wide:
+          text(money(plan.cents * times), font-size="0.9375rem", font-weight=500)
+        Button(label=(asking ? "Close" : "Cancel"), press=ask(plan.id), variant=ButtonVariant.Outline, size=ButtonSize.Small, testId=`cancel-${plan.id}`)
+      if asking:
+        column(gap=12, padding=14, border-radius="ui.radius-lg", background-color="ui.muted", animation="arrive 200ms ease-out"):
+          column(gap=2):
+            text(`${plan.used}.`, font-size="0.875rem", font-weight=500, line-height=1.45)
+            text(`It stays yours until ${plan.next}. You keep ${money(plan.cents * 12)} a year.`, font-size="0.875rem", line-height=1.45)
+          row:
+            Button(label=`Cancel ${plan.name}`, press=end(plan.id), variant=ButtonVariant.Destructive, size=ButtonSize.Small, testId=`end-${plan.id}`)

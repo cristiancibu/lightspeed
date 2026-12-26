@@ -4,7 +4,8 @@ New here? Start with the [Contributing page](https://cristiancibu.github.io/ligh
 and how to send a change. This file holds the details.
 
 - `packages/ui`: the library. Tokens are in `ui.forma`, the theme generator in `theme/`.
-- `apps/gallery`: shows every component and holds the tests. 
+- `apps/gallery`: shows every component and holds the tests.
+- `apps/showcase`: whole screens, as in real apps. The home page runs them: `works.ts` in `docs` lists its tabs and the scenes in the phone.
 - `docs`: the documentation site. The example on each page in `content.ts` is also its live demo: `demo.ts` makes one app of them all. The theme builder on the Customization page is an Exact app too, from `builder.ts`.
 
 You need [Exact](https://github.com/expo/exact) built from source, with `EXACT_ROOT` set to its folder, and

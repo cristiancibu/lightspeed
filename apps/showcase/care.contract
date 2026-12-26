@@ -1,0 +1,80 @@
+// A family that shares the care of a parent: who does what, what is still
+// open, and what has happened today.
+use { Avatar, Badge, BadgeVariant, Button, ButtonSize, ButtonVariant, Checkbox, EmptyState, IconName, Input, Progress, Select, SelectOption, TabOption, Tabs, Text, TextSize, TextTone } from "@lightspeed/ui"
+use { Panel, Person, Screen, Title, arrive } from "./parts.contract"
+
+type Job = { id: string, title: string, detail: string, day: string, who: string, done: bool }
+type Event = { id: string, who: string, text: string, time: string }
+
+fn initialsOf(who: string) -> string = who == "You" ? "YO" : who == "Nadia" ? "NA" : who == "Sam" ? "SA" : "PE"
+
+component Care:
+  inject:
+    wide: bool
+    say: action(string)
+  state jobs: Job[60] = [
+    Job(id="j1", title="Morning tablets", detail="With breakfast", day="today", who="Nadia", done=true),
+    Job(id="j2", title="Drive to the eye doctor", detail="14:30, Dr. Okafor", day="today", who="", done=false),
+    Job(id="j3", title="Pick up the prescription", detail="The pharmacy closes at 18:00", day="today", who="Sam", done=false),
+    Job(id="j4", title="Call in the evening", detail="After eight", day="today", who="You", done=false),
+    Job(id="j5", title="Bring the shopping", detail="The list is on the fridge", day="tomorrow", who="", done=false),
+    Job(id="j6", title="Change the bed", detail="", day="tomorrow", who="Peter", done=false)
+  ]
+  state events: Event[60] = [Event(id="e2", who="Nadia", text="gave the morning tablets", time="08:05"), Event(id="e1", who="Sam", text="wrote: slept well, in a good mood", time="07:40")]
+  state day = "today"
+  state title = ""
+  state who = ""
+  derive listed = jobs.filter(j => j.day == day)
+  derive done = listed.filter(j => j.done).length
+  action tell(who: string, text: string):
+    events = [Event(id=`e${events.length + 1}`, who=who, text=text, time="11:20")].concat(events).slice(0, 60)
+  action take(job: Job):
+    tell("You", `took on: ${job.title.toLowerCase()}`)
+    jobs = jobs.map(j => j.id == job.id ? j with { who: "You" } : j)
+    say("Thank you. The others can see it.")
+  action tick(job: Job, on: bool):
+    if on:
+      tell("You", `ticked off: ${job.title.toLowerCase()}`)
+    jobs = jobs.map(j => j.id == job.id ? j with { done: on } : j)
+  action add:
+    if title.trim() != "":
+      jobs = jobs.concat([Job(id=`j${jobs.length + 1}`, title=title.trim(), detail="", day=day, who=(who == "open" ? "" : who), done=false)]).slice(0, 60)
+      tell("You", `added: ${title.trim().toLowerCase()}`)
+      title = ""
+      who = ""
+  view:
+    Screen(title="Caring for Rosa"):
+      row(flex-direction=(wide ? "row" : "column"), align-items=(wide ? "flex-start" : "stretch"), gap=20):
+        column(flex=(wide ? 3 : 0), flex-basis=(wide ? "0px" : "auto"), min-width=0, gap=20):
+          Tabs(bind=day, id="care-day", label="Day", tabs=[TabOption(value="today", label="Today"), TabOption(value="tomorrow", label="Tomorrow")]):
+            Panel(label="Tasks", testId="tasks"):
+              column(gap=9):
+                Title(value=(done == listed.length ? "All done" : `${done} of ${listed.length} done`))
+                Progress(label="Done", value=done, max=max(1, listed.length))
+              for job in listed.slice(0, 60) key=job.id:
+                JobRow(job=job, take=take, tick=tick)
+        column(flex=(wide ? 2 : 0), flex-basis=(wide ? "0px" : "auto"), min-width=0, gap=20):
+          Panel(label="Add a task"):
+            Title(value="Add a task")
+            Input(bind=title, label="What", placeholder="Water the plants", submit=add, testId="new-title")
+            Select(bind=who, id="care-who", label="Who", placeholder="Whoever can", testId="new-who", options=[SelectOption(value="open", label="Whoever can"), SelectOption(value="You", label="You"), SelectOption(value="Nadia", label="Nadia"), SelectOption(value="Sam", label="Sam"), SelectOption(value="Peter", label="Peter")])
+            Button(label="Add", press=add, disabled=(title.trim() == ""), testId="new-add")
+          Panel(label="What happened"):
+            Title(value="What happened")
+            for event in events.slice(0, 5) key=event.id:
+              row(animation="arrive 260ms ease-out"):
+                Person(initials=initialsOf(event.who), name=`${event.who} ${event.text}`, detail=event.time)
+
+component JobRow(job: Job, take: action(Job), tick: action(Job, bool)):
+  action change(on: bool):
+    tick(job, on)
+  view:
+    row(align-items="center", gap=12, padding-top=14, border-top-width=1, border-top-style="solid", border-top-color="ui.border", animation="arrive 260ms ease-out"):
+      column(flex=1, min-width=0):
+        Checkbox(label=job.title, help=job.detail, checked=job.done, change=change, testId=`tick-${job.id}`)
+      if job.who == "":
+        Button(label="I'll do it", press=take(job), size=ButtonSize.Small, testId=`take-${job.id}`)
+      else:
+        row(align-items="center", gap=8):
+          text(job.who, font-size="0.8125rem", color="ui.muted-foreground")
+          Avatar(initials=initialsOf(job.who), size=1.75)

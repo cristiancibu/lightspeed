@@ -1,0 +1,7 @@
+{
+  "name": "showcase",
+  "private": true,
+  "dependencies": {
+    "@lightspeed/ui": "file:../../packages/ui"
+  }
+}

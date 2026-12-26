@@ -1,0 +1,318 @@
+// Every component at work, each in a small piece of an app.
+use { Accordion, AccordionItem, Alert, AlertDialog, AlertVariant, AspectRatio, Avatar, Badge, BadgeVariant, Button, ButtonSize, ButtonVariant, Card, Checkbox, Collapsible, ColorPicker, ContextMenu, Dialog, EmptyState, FormField, Heading, HoverCard, Icon, IconButton, IconName, IconPicker, Input, InputKind, Label, Link, List, ListItem, Menu, Menubar, MenuItem, Popover, Progress, RadioGroup, RadioOption, Reveal, Select, SelectOption, Separator, Skeleton, Slider, SocialConnections, Spinner, Switch, TabOption, Table, TableColumn, TableRow, Tabs, Text, TextSize, TextTone, Textarea, Toggle, ToggleGroup, ToggleOption, Tooltip, UserMenu } from "@lightspeed/ui"
+use { Panel, Screen, Side, Title, arrive } from "./parts.contract"
+
+type Guest = { id: string, email: string, role: string }
+
+fn money(cents: number) -> string = formatNumber(cents / 100, "currency", "USD")
+
+component Examples:
+  view:
+    Screen(title="Examples"):
+      row(flex-wrap="wrap", align-items="flex-start", gap=16):
+        column(flex="1 1 17rem", min-width=0, gap=16):
+          Invite()
+          Bill()
+          Reviews()
+          Questions()
+        column(flex="1 1 17rem", min-width=0, gap=16):
+          Ticket()
+          Upload()
+          Sound()
+          Welcome()
+        column(flex="1 1 17rem", min-width=0, gap=16):
+          Editor()
+          Invoices()
+          Danger()
+          Files()
+        column(flex="1 1 17rem", min-width=0, gap=16):
+          Profile()
+          Tag()
+          Trip()
+          Finder()
+
+component Invite:
+  inject:
+    say: action(string)
+  state email = ""
+  state role = "edit"
+  state wrong = ""
+  state guests: Guest[20] = [Guest(id="g1", email="nadia@example.com", role="Can edit")]
+  action send:
+    if email.includes("@"):
+      guests = guests.concat([Guest(id=`g${guests.length + 1}`, email=email.trim(), role=(role == "edit" ? "Can edit" : "Can view"))]).slice(0, 20)
+      say(`Invited ${email.trim()}.`)
+      email = ""
+      wrong = ""
+    else:
+      wrong = "Enter an email address with an @ sign."
+  view:
+    Panel(label="Invite people", testId="invite"):
+      Title(value="Invite people", detail="They get a link by email.")
+      Input(bind=email, label="Email", kind=InputKind.Email, placeholder="sam@example.com", error=wrong, submit=send, testId="invite-email")
+      Select(bind=role, id="invite-role", label="Access", testId="invite-role", options=[SelectOption(value="edit", label="Can edit"), SelectOption(value="view", label="Can view")])
+      Button(label="Invite", press=send, testId="invite-send")
+      for guest in guests.slice(0, 20) key=guest.id:
+        row(align-items="center", gap=10, animation="arrive 220ms ease-out"):
+          Avatar(initials=guest.email.slice(0, 2).toUpperCase())
+          text(guest.email, flex=1, min-width=0, font-size="0.875rem", overflow="hidden", text-overflow="ellipsis", white-space="nowrap")
+          Side():
+            Badge(label=guest.role, variant=BadgeVariant.Secondary)
+
+component Bill:
+  state people = 3
+  state tip: string[1] = ["15"]
+  state amount = 8400
+  derive rate = tip.join("") == "10" ? 10 : tip.join("") == "20" ? 20 : 15
+  derive each = round(amount * (100 + rate) / 100 / people)
+  action fewer:
+    people = max(1, people - 1)
+  action more:
+    people = min(12, people + 1)
+  action choose(values: string[]):
+    tip = values.isEmpty() ? tip : values.slice(0, 1)
+  action set(value: number):
+    amount = value * 100
+  view:
+    Panel(label="Split the bill", testId="bill"):
+      row(align-items="baseline", justify-content="space-between", gap=8):
+        Title(value="Split the bill")
+        text(money(each), testId="each", font-size="1.5rem", font-weight=600, letter-spacing="-0.03em")
+      Slider(label="Bill", value=amount / 100, change=set, min=10, max=300, unit=" $", testId="amount")
+      FormField(label="People"):
+        row(gap=12, align-items="center"):
+          IconButton(label="One fewer", icon=IconName.Minus, bordered=true, disabled=(people == 1), press=fewer, testId="fewer")
+          Text(value=`${people}`, strong=true, testId="people")
+          IconButton(label="One more", icon=IconName.Plus, bordered=true, press=more, testId="more")
+      FormField(label="Tip"):
+        ToggleGroup(label="Tip", values=tip, change=choose, testId="tip", options=[ToggleOption(value="10", label="10%"), ToggleOption(value="15", label="15%"), ToggleOption(value="20", label="20%")])
+
+component Reviews:
+  state ready = false
+  action load:
+    ready = !ready
+  view:
+    Panel(label="Reviews", testId="reviews"):
+      row(align-items="center", justify-content="space-between", gap=8):
+        Title(value="Reviews")
+        Button(label=(ready ? "Load again" : "Load"), press=load, variant=ButtonVariant.Outline, size=ButtonSize.Small, testId="reviews-load")
+      if ready:
+        Reveal():
+          row(gap=10, align-items="center"):
+            Avatar(initials="IM")
+            column(flex=1, min-width=0, gap=2):
+              row(gap=2, aria-label="Five stars"):
+                for star in range(5) key=star:
+                  Icon(name=IconName.Star, size=14)
+              text("Fits in one hand. Finally.", font-size="0.875rem", line-height=1.45)
+      else:
+        row(gap=10, align-items="center"):
+          Skeleton(round=true, style=[Face])
+          column(flex=1, gap=8):
+            Skeleton(style=[Short])
+            Skeleton(style=[Long])
+
+style Face:
+  width=32
+  height=32
+style Short:
+  width="45%"
+  height=12
+style Long:
+  width="90%"
+  height=12
+
+component Questions:
+  view:
+    Panel(label="Questions"):
+      Title(value="Questions")
+      Accordion(start="trial", items=[
+        AccordionItem(id="trial", title="Is there a trial?", body="Yes, 14 days, and you don't need a card."),
+        AccordionItem(id="team", title="Can I add my team later?", body="At any time. You pay from the day they join."),
+        AccordionItem(id="leave", title="What if I leave?", body="Take everything with you as one file.")
+      ])
+
+component Ticket:
+  state seat = "window"
+  state quiet = false
+  state booked = false
+  action book:
+    booked = !booked
+  view:
+    Card(title="Night train to Lisbon", description="Friday, 22:40, one bed.", testId="ticket"):
+      RadioGroup(bind=seat, label="Bed", testId="seat", options=[RadioOption(value="window", label="Lower, by the window"), RadioOption(value="top", label="Upper"), RadioOption(value="own", label="A cabin of my own")])
+      Checkbox(bind=quiet, label="Quiet carriage", help="No calls after nine.", testId="quiet")
+      Separator()
+      row(align-items="center", justify-content="space-between", gap=8):
+        text((seat == "own" ? "$148.00" : seat == "top" ? "$59.00" : "$74.00"), testId="fare", font-size="1.25rem", font-weight=600, letter-spacing="-0.02em")
+        Button(label=(booked ? "Booked" : "Book"), variant=(booked ? ButtonVariant.Secondary : ButtonVariant.Default), press=book, testId="book")
+
+component Upload:
+  state part = 35
+  action more:
+    part = part >= 100 ? 0 : min(100, part + 25)
+  view:
+    Panel(label="Upload", testId="upload"):
+      row(align-items="center", gap=10):
+        if part < 100:
+          Spinner(label="Uploading 24 photos")
+        else:
+          Icon(name=IconName.CircleCheck, size=16)
+          text("All 24 photos are safe", font-size="0.875rem", line-height=1.45)
+      Progress(label="Upload", value=part)
+      Button(label=(part < 100 ? "Speed it up" : "Start again"), press=more, variant=ButtonVariant.Outline, size=ButtonSize.Small, testId="upload-more")
+
+component Sound:
+  state on = true
+  state volume = 60
+  state night = false
+  view:
+    Panel(label="Sound", testId="sound"):
+      Switch(bind=on, label="Sound", testId="sound-on")
+      Slider(bind=volume, label="Volume", unit="%", disabled=!on, testId="volume")
+      Switch(bind=night, label="Quiet at night", help=(night ? "From 22:00 to 07:00." : "Never quiet."), testId="night")
+
+component Welcome:
+  state said = ""
+  action pick(name: string):
+    said = `${name.slice(0, 1).toUpperCase()}${name.slice(1)} it is.`
+  view:
+    Panel(label="Welcome"):
+      Heading(value="Come aboard", level=3)
+      SocialConnections(select=pick)
+      if said != "":
+        Text(value=said, size=TextSize.Small, tone=TextTone.Muted, testId="social-said")
+
+component Editor:
+  state body = "Bring the blue rope, two lamps and something warm to drink."
+  state bold = false
+  state italic = false
+  state size = "16"
+  state open = false
+  derive words = body.trim() == "" ? 0 : body.trim().split(" ").length
+  action act(value: string):
+    if value == "clear":
+      body = ""
+    elif value == "list":
+      body = "Rope, lamps, tea"
+    else:
+      bold = false
+      italic = false
+  view:
+    Panel(label="Note", testId="editor"):
+      Menubar(label="Note"):
+        Menu(id="note-file", label="File", select=act, items=[MenuItem(value="list", label="Make it short"), MenuItem(value="clear", label="Clear", destructive=true)])
+        Menu(id="note-format", label="Format", select=act, items=[MenuItem(value="plain", label="Plain text")])
+      row(gap=6, align-items="center"):
+        Toggle(bind=bold, label="Bold", bordered=true, testId="bold")
+        Toggle(bind=italic, label="Italic", bordered=true, testId="italic")
+        Popover(bind=open, label="Size", testId="note-size"):
+          if open:
+            Slider(label="Text size", value=(size == "20" ? 20 : size == "18" ? 18 : size == "14" ? 14 : 16), change=resize, min=14, max=20, step=2, unit=" px", testId="note-size-slider")
+      Textarea(bind=body, label="Note", rows=3, testId="note")
+      text((body == "" ? "Nothing yet" : body), testId="note-look", font-size=(size == "20" ? "1.25rem" : size == "18" ? "1.125rem" : size == "14" ? "0.875rem" : "1rem"), line-height=1.5, font-weight=(bold ? 600 : 400), font-style=(italic ? "italic" : "normal"))
+      Text(value=`${words} ${words == 1 ? "word" : "words"}`, size=TextSize.Small, tone=TextTone.Muted, testId="words-count")
+  action resize(value: number):
+    size = value == 20 ? "20" : value == 18 ? "18" : value == 14 ? "14" : "16"
+
+component Invoices:
+  state tab = "all"
+  view:
+    Panel(label="Invoices", testId="invoices"):
+      Tabs(bind=tab, id="invoice-tabs", label="Invoices", tabs=[TabOption(value="all", label="All"), TabOption(value="open", label="Open"), TabOption(value="paid", label="Paid")]):
+        Table(label="Invoices", columns=[TableColumn(key="no", label="No."), TableColumn(key="state", label="Status"), TableColumn(key="sum", label="Amount", numeric=true)], rows=rows(tab))
+
+fn rows(tab: string) -> TableRow[] = tab == "open" ? [TableRow(id="31", cells=["031", "Open", "$420.00"])] : tab == "paid" ? [TableRow(id="30", cells=["030", "Paid", "$180.00"]), TableRow(id="29", cells=["029", "Paid", "$96.00"])] : [TableRow(id="31", cells=["031", "Open", "$420.00"]), TableRow(id="30", cells=["030", "Paid", "$180.00"]), TableRow(id="29", cells=["029", "Paid", "$96.00"])]
+
+component Danger:
+  state gone = false
+  action ask:
+    showModal("example-delete")
+  action remove:
+    close("example-delete")
+    gone = true
+  action back:
+    gone = false
+  view:
+    column(gap=16):
+      if gone:
+        Alert(title="Project deleted", description="You have 30 days to change your mind.", variant=AlertVariant.Success, live=true)
+        Button(label="Bring it back", press=back, variant=ButtonVariant.Outline, testId="bring-back")
+      else:
+        Alert(title="Nobody else has access", description="If you delete it, it's gone for you too.", variant=AlertVariant.Warning)
+        Button(label="Delete project", press=ask, variant=ButtonVariant.Destructive, testId="delete-project")
+      AlertDialog(id="example-delete", title="Delete the project?", description="You can bring it back for 30 days.", confirmLabel="Delete", confirm=remove, destructive=true)
+
+component Files:
+  state did = "Right-click a file, or hold it."
+  action act(value: string):
+    did = value
+  view:
+    Panel(label="Files"):
+      ContextMenu(label="Photo actions", select=act, items=[MenuItem(value="A link is on its way.", label="Share"), MenuItem(value="What should it be called?", label="Rename"), MenuItem(value="Moved to the bin.", label="Delete", destructive=true)]):
+        AspectRatio(ratio="16 / 9"):
+          image("assets/seeds.jpg", alt="Seedlings in a row", width="100%", height="100%", object-fit="cover")
+      Text(value=did, size=TextSize.Small, tone=TextTone.Muted, testId="files-did")
+
+component Profile:
+  inject:
+    say: action(string)
+  state name = "Ada Lovelace"
+  action edit:
+    showModal("example-name")
+  action leave:
+    say("You'd be signed out now.")
+  view:
+    Panel(label="Account", testId="profile"):
+      row(align-items="center", gap=10):
+        column(flex=1, min-width=0):
+          text(name, testId="profile-name", font-size="0.9375rem", font-weight=600, line-height=1.4)
+          HoverCard(label="@ada", title="Ada Lovelace", description="Wrote the first program, a century before the first computer.", initials="AL")
+        UserMenu(name=name, detail="ada@example.com", initials="AL", manage=edit, signOut=leave)
+      Button(label="Change the name", press=edit, variant=ButtonVariant.Outline, size=ButtonSize.Small, testId="change-name")
+      Dialog(id="example-name", title="Change the name", description="Your team sees it at once."):
+        Input(bind=name, label="Name", testId="new-name")
+
+component Tag:
+  state name = "Urgent"
+  state colour = "#7c3aed"
+  state icon = IconName.Star
+  view:
+    Panel(label="A label of your own", testId="tag"):
+      row(align-items="center", justify-content="space-between", gap=8):
+        Title(value="A label of your own")
+        row(align-items="center", gap=6, padding="4px 10px", border-radius="ui.radius-full", border-width=1, border-style="solid", border-color="ui.border"):
+          box(aria-hidden=true, width=8, height=8, border-radius=4, background-color=colour)
+          Icon(name=icon, size=14)
+          text((name == "" ? "Label" : name), testId="tag-look", font-size="0.8125rem", font-weight=600)
+      Input(bind=name, label="Name", testId="tag-name")
+      ColorPicker(bind=colour, label="Colour", swatches=["#7c3aed", "#2563eb", "#16a34a", "#ea580c", "#dc2626"], testId="tag-colour")
+      IconPicker(bind=icon, label="Icon", testId="tag-icon")
+
+component Trip:
+  state place = "Porto"
+  state more = false
+  action choose(id: string):
+    place = id
+  view:
+    Panel(label="Next stop", testId="trip"):
+      row(align-items="center", justify-content="space-between", gap=8):
+        Title(value="Next stop")
+        Tooltip(label="Why these?", value="They're on your line.")
+      List(label="Places", pressable=true, select=choose, testId="places", items=[ListItem(id="Porto", title="Porto", detail="2 h 50", value="$32"), ListItem(id="Faro", title="Faro", detail="3 h 05", value="$28"), ListItem(id="Évora", title="Évora", detail="1 h 30", value="$14")])
+      Text(value=`${place} is next.`, size=TextSize.Small, tone=TextTone.Muted, testId="place")
+      Collapsible(bind=more, title="Good to know"):
+        if more:
+          Text(value="Bikes travel free after ten.", size=TextSize.Small)
+
+component Finder:
+  state words = ""
+  action clear:
+    words = ""
+  view:
+    Panel(label="Find a guide", testId="finder"):
+      Input(bind=words, label="Find a guide", kind=InputKind.Search, placeholder="Try “theme”", testId="find")
+      if words.trim() == "" || "theme colours dark".includes(words.trim().toLowerCase()):
+        Link(label="Make the theme yours", href="https://cristiancibu.github.io/lightspeed/customization")
+      else:
+        EmptyState(title="No guide for that", description="Try fewer letters.", icon=IconName.Search, actionLabel="Clear", action=clear)

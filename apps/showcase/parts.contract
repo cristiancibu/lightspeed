@@ -1,0 +1,79 @@
+// What the screens share.
+use { Avatar } from "@lightspeed/ui"
+
+// A screen with its title above and its content in a scroller. iOS shows the
+// title in its own navigation bar.
+component Screen(title: string, level: number = 1, gap: number = 20):
+  slot
+  view:
+    column(navigationScroll="page", position="absolute", inset=0, background-color="ui.background", padding-right="var(--exact-safe-area-inset-right)", padding-bottom="var(--exact-safe-area-inset-bottom)", padding-left="var(--exact-safe-area-inset-left)"):
+      Bar(title=title, level=level)
+      scroll(id="page", flex=1, min-height=0):
+        column(testId="content", gap=gap, box-sizing="border-box", width="100%", max-width="80rem", margin-left="auto", margin-right="auto", padding="20px 20px 28px"):
+          children
+
+component Bar(title: string, level: number = 1):
+  view:
+    header(padding-top="calc(14px + var(--exact-safe-area-inset-top))", padding-right=20, padding-bottom=14, padding-left=20, border-bottom-width=1, border-bottom-style="solid", border-bottom-color="ui.border"):
+      text(title, role="heading", aria-level=level, font-size="1.125rem", line-height=1.4, font-weight=600, letter-spacing="-0.02em", testId="title")
+
+// A bordered surface with less room inside than a Card has.
+component Panel(label: string = "", testId: string = "", gap: number = 14):
+  slot
+  view:
+    column(role="group", aria-label=label, testId=testId, box-sizing="border-box", gap=gap, padding=18, background-color="ui.card", color="ui.card-foreground", border-width=1, border-style="solid", border-color="ui.border", border-radius="ui.radius-xl"):
+      children
+
+component Title(value: string, detail: string = ""):
+  view:
+    column(gap=3):
+      text(value, role="heading", aria-level=2, font-size="1rem", line-height=1.4, font-weight=600, letter-spacing="-0.01em")
+      if detail != "":
+        text(detail, font-size="0.875rem", line-height=1.45, color="ui.muted-foreground")
+
+// One number and what it counts.
+component Stat(label: string, value: string, detail: string = "", testId: string = ""):
+  view:
+    column(flex="1 1 8.5rem", min-width=0, box-sizing="border-box", gap=4, padding="14px 16px", background-color="ui.card", border-width=1, border-style="solid", border-color="ui.border", border-radius="ui.radius-xl"):
+      text(label, font-size="0.8125rem", line-height=1.4, color="ui.muted-foreground")
+      text(value, testId=testId, font-size="1.625rem", line-height=1.25, font-weight=600, letter-spacing="-0.03em", white-space="nowrap")
+      if detail != "":
+        text(detail, font-size="0.8125rem", line-height=1.4, color="ui.muted-foreground")
+
+// Seven days as bars. A press on one shows its own number.
+type Day = { id: string, label: string, height: number, text: string }
+
+component Week(label: string, days: Day[], picked: string, pick: action(string)):
+  view:
+    row(role="group", aria-label=label, align-items="flex-end", gap=2):
+      for day in days.slice(0, 7) key=day.id:
+        button(press=pick(day.id), aria-label=`${day.label}: ${day.text}`, title=day.text, aria-pressed=(day.id == picked), testId=`day-${day.id}`, appearance="none", flex=1, min-width=0, display="flex", flex-direction="column", align-items="stretch", justify-content="flex-end", gap=8, height=132, padding=0, border-width=0, border-radius="ui.radius-sm", background-color="ui.clear", color=(day.id == picked ? "ui.foreground" : "ui.muted-foreground"), cursor="pointer", class=DayFace):
+          box(aria-hidden=true, height=max(3, day.height), border-radius="4px 4px 0 0", background-color=(day.id == picked ? "ui.primary" : "ui.primary-soft"))
+          text(day.label, font-size="0.75rem", line-height=1.3, text-align="center", font-weight=(day.id == picked ? 600 : 400))
+
+style DayFace:
+  :hover:
+    background-color="ui.accent-soft"
+  :focus-visible:
+    outline="2px solid ui.ring"
+
+// Holds a badge in the middle of a row, where it would sit at the top.
+component Side:
+  slot
+  view:
+    column(justify-content="center", flex-shrink=0):
+      children
+
+// A person beside a line or two of text.
+component Person(initials: string, name: string, detail: string = ""):
+  view:
+    row(align-items="center", gap=10, flex=1, min-width=0):
+      Avatar(initials=initials)
+      column(flex=1, min-width=0, gap=1):
+        text(name, font-size="0.875rem", line-height=1.4, font-weight=500)
+        if detail != "":
+          text(detail, font-size="0.8125rem", line-height=1.4, color="ui.muted-foreground")
+
+keyframes arrive:
+  from opacity=0.01 translate="0px 8px"
+  to opacity=1 translate="0px 0px"

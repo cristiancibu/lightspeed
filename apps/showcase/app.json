@@ -1,0 +1,13 @@
+{
+  "name": "Lightspeed Showcase",
+  "app": {
+    "id": "dev.lightspeed.showcase",
+    "name": "Lightspeed Showcase"
+  },
+  "host": {
+    "ios": {
+      "minimumOS": "17.0"
+    }
+  },
+  "web_mounted_references": true
+}

@@ -1,0 +1,113 @@
+// A food diary that doesn't judge: no red numbers, no streaks to lose, and
+// one line without numbers counts as well.
+use { Badge, BadgeVariant, Button, ButtonSize, ButtonVariant, Checkbox, IconButton, IconName, Input, Progress, Text, TextSize, TextTone, ToggleGroup, ToggleOption } from "@lightspeed/ui"
+use { Day, Panel, Screen, Side, Title, Week, arrive } from "./parts.contract"
+
+type Meal = { id: string, name: string, time: string, protein: number, fibre: number }
+
+fn past(id: string) -> number = id == "sun" ? 71 : id == "mon" ? 84 : id == "tue" ? 58 : id == "wed" ? 77 : id == "thu" ? 0 : id == "fri" ? 66 : 0
+fn dayName(id: string) -> string = id == "sun" ? "Sunday" : id == "mon" ? "Monday" : id == "tue" ? "Tuesday" : id == "wed" ? "Wednesday" : id == "thu" ? "Thursday" : id == "fri" ? "Friday" : "Today"
+
+component Nutrition:
+  inject:
+    wide: bool
+    say: action(string)
+  state meals: Meal[40] = [Meal(id="m1", name="Yoghurt with berries", time="07:50", protein=18, fibre=4), Meal(id="m2", name="Eggs on rye toast", time="10:30", protein=20, fibre=5)]
+  state count = 2
+  state words = ""
+  state water = 3
+  state feeling: string[1] = ["fine"]
+  state dose = false
+  state day = "sat"
+  derive protein = sum(meals.map(m => m.protein))
+  derive fibre = sum(meals.map(m => m.fibre))
+  derive mood = feeling.join("")
+  action log(name: string, protein: number, fibre: number):
+    meals = meals.concat([Meal(id=`m${count + 1}`, name=name, time="13:05", protein=protein, fibre=fibre)]).slice(0, 40)
+    count = count + 1
+  action soup:
+    log("Lentil soup", 16, 9)
+  action salmon:
+    log("Salmon and potatoes", 31, 4)
+  action shake:
+    log("Small protein shake", 22, 1)
+  action write:
+    if words.trim() != "":
+      log(words.trim(), 0, 0)
+      words = ""
+      say("Logged. No numbers needed.")
+  action remove(id: string):
+    meals = meals.filter(m => m.id != id)
+  action drink:
+    water = water + 1
+  action undrink:
+    water = max(0, water - 1)
+  action feel(values: string[]):
+    feeling = values.isEmpty() ? feeling : values.slice(0, 1)
+  action pick(id: string):
+    day = id
+  view:
+    Screen(title="Today, gently"):
+      row(flex-direction=(wide ? "row" : "column"), align-items=(wide ? "flex-start" : "stretch"), gap=20):
+        column(flex=(wide ? 1 : 0), flex-basis=(wide ? "0px" : "auto"), min-width=0, gap=20):
+          Panel(label="So far today", testId="so-far", gap=16):
+            column(gap=2):
+              row(align-items="baseline", gap=6):
+                text(`${protein} g`, testId="protein", font-size="2.25rem", line-height=1.1, font-weight=600, letter-spacing="-0.04em")
+                text("protein", font-size="0.9375rem", color="ui.muted-foreground")
+              Text(value=(protein >= 80 ? "That's plenty for today." : `About ${80 - protein} g more would be nice. Tomorrow is fine too.`), size=TextSize.Small, tone=TextTone.Muted, testId="kind-words")
+            Progress(label="Protein", value=min(80, protein), max=80)
+            Measure(label="Fibre", value=`${fibre} g`, part=min(25, fibre), whole=25)
+            row(align-items="center", gap=10):
+              column(flex=1, min-width=0):
+                Measure(label="Water", value=`${water} ${water == 1 ? "glass" : "glasses"}`, part=min(8, water), whole=8)
+              IconButton(label="One glass less", icon=IconName.Minus, bordered=true, press=undrink, disabled=(water == 0), testId="water-less")
+              IconButton(label="One glass more", icon=IconName.Plus, bordered=true, press=drink, testId="water-more")
+          Panel(label="How do you feel?"):
+            Title(value="How do you feel?")
+            ToggleGroup(label="Feeling", values=feeling, change=feel, testId="feeling", options=[ToggleOption(value="fine", label="Fine"), ToggleOption(value="queasy", label="Queasy"), ToggleOption(value="tired", label="Tired")])
+            Text(value=(mood == "queasy" ? "Small and plain is enough today. We'll suggest lighter meals." : mood == "tired" ? "Then let's keep it easy: things you can eat without cooking." : "Good to hear."), size=TextSize.Small, tone=TextTone.Muted, testId="feeling-words")
+        column(flex=(wide ? 1 : 0), flex-basis=(wide ? "0px" : "auto"), min-width=0, gap=20):
+          Panel(label="What did you eat?", testId="log"):
+            Title(value="What did you eat?")
+            row(gap=8, flex-wrap="wrap"):
+              if mood == "fine":
+                Button(label="Salmon and potatoes", variant=ButtonVariant.Outline, size=ButtonSize.Small, press=salmon, testId="log-salmon")
+              Button(label="Lentil soup", variant=ButtonVariant.Outline, size=ButtonSize.Small, press=soup, testId="log-soup")
+              Button(label="Small shake", variant=ButtonVariant.Outline, size=ButtonSize.Small, press=shake, testId="log-shake")
+            row(align-items="flex-end", gap=8):
+              Input(bind=words, label="In your own words", placeholder="Half a sandwich", submit=write, testId="words", style=[Grow])
+              Button(label="Log it", press=write, disabled=(words.trim() == ""), testId="log-words")
+            for meal in meals.slice(0, 40) key=meal.id:
+              row(align-items="center", gap=10, padding-top=10, border-top-width=1, border-top-style="solid", border-top-color="ui.border", animation="arrive 260ms ease-out"):
+                text(meal.time, font-size="0.8125rem", color="ui.muted-foreground", width="2.75rem")
+                text(meal.name, flex=1, min-width=0, font-size="0.875rem", line-height=1.4, font-weight=500)
+                if meal.protein > 0:
+                  Side():
+                    Badge(label=`${meal.protein} g`, variant=BadgeVariant.Secondary)
+                IconButton(label=`Remove ${meal.name}`, icon=IconName.Close, press=remove(meal.id), testId=`remove-${meal.id}`)
+        column(flex=(wide ? 1 : 0), flex-basis=(wide ? "0px" : "auto"), min-width=0, gap=20):
+          Panel(label="Your week"):
+            row(align-items="flex-end", justify-content="space-between", gap=12):
+              Title(value="Your week", detail=dayName(day))
+              text((day == "sat" ? `${protein} g` : day == "thu" ? "A day off" : `${past(day)} g`), testId="week-value", font-size="1.25rem", line-height=1.3, font-weight=600, letter-spacing="-0.02em")
+            Week(label="Protein by day", picked=day, pick=pick, days=[
+              Day(id="sun", label="Sun", height=past("sun"), text="71 g"),
+              Day(id="mon", label="Mon", height=past("mon"), text="84 g"),
+              Day(id="tue", label="Tue", height=past("tue"), text="58 g"),
+              Day(id="wed", label="Wed", height=past("wed"), text="77 g"),
+              Day(id="thu", label="Thu", height=0, text="a day off"),
+              Day(id="fri", label="Fri", height=past("fri"), text="66 g"),
+              Day(id="sat", label="Sat", height=min(100, protein), text=`${protein} g`)
+            ])
+          Panel(label="Weekly dose"):
+            Title(value="Weekly dose", detail="Saturdays, as your doctor set it.")
+            Checkbox(bind=dose, label=(dose ? "Taken today" : "Taken"), testId="dose")
+
+style Grow:
+  flex=1
+  min-width=0
+
+component Measure(label: string, value: string, part: number, whole: number):
+  view:
+    Progress(label=`${label}: ${value}`, value=part, max=whole)

@@ -5,3 +5,4 @@ dist/
 *.plan
 .DS_Store
 .exact-build-*.json
+docs/.cache/

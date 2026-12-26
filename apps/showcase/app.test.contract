@@ -1,0 +1,93 @@
+test "a question gets an answer, its sources and a draft to send":
+  at "/assistant"
+  tap "ask-boiler"
+  expect tree has "thinking"
+  clock +1600
+  clock +4000
+  expect tree has "reply"
+  tap "reply-send"
+  expect text "toast" == "Sent to Mara."
+  expect tree has "reply-sent"
+
+test "a question of your own is answered honestly":
+  at "/assistant"
+  type "question" "What is the weather?"
+  tap "send"
+  clock +1600
+  clock +4000
+  expect text "t1" == "This assistant is a demo, so it knows only three things: the boiler, the lease and the offers for Mill Lane. Ask me about one of those."
+
+test "a message becomes an order, and the numbers follow":
+  at "/orders"
+  expect text "to-pack" == "2"
+  tap "accept-n1"
+  expect text "to-pack" == "3"
+  expect text "today" == "$192.00"
+  expect text "takings" == "$192.00"
+  tap "advance-1043"
+  expect text "to-pack" == "2"
+  expect text "to-post" == "2"
+  tap "day-tue"
+  expect text "takings" == "$96.00"
+
+test "a story opens, and can be saved for later":
+  at "/news"
+  tap "save-train"
+  tap "read-train"
+  expect tree has "story"
+  tap "back"
+  expect tree has "lead"
+
+test "meals add up, and one without numbers counts too":
+  at "/nutrition"
+  expect text "protein" == "38 g"
+  tap "log-soup"
+  expect text "protein" == "54 g"
+  type "words" "Half a sandwich"
+  tap "log-words"
+  expect text "protein" == "54 g"
+  expect tree has "remove-m4"
+  tap "remove-m3"
+  expect text "protein" == "38 g"
+
+test "a cancelled subscription is money saved, and can come back":
+  at "/subscriptions"
+  expect text "total" == "$70.97"
+  tap "cancel-reel"
+  tap "end-reel"
+  expect text "total" == "$54.98"
+  expect text "saved" == "$15.99"
+  tap "undo-reel"
+  expect text "total" == "$70.97"
+
+test "someone takes an open task, and a new one is added":
+  at "/care"
+  tap "take-j2"
+  expect tree missing "take-j2"
+  type "new-title" "Water the plants"
+  tap "new-add"
+  expect tree has "tick-j7"
+
+test "sign in leads on, and sign up asks for the code":
+  at "/sign-in"
+  type "sign-in-email" "ada@example.com"
+  type "sign-in-password" "open sesame"
+  tap "sign-in-submit"
+  expect text "who" == "ada@example.com"
+  tap "sign-out"
+  tap "sign-in-sign-up"
+  type "sign-up-email" "ada@example.com"
+  type "sign-up-password" "long enough"
+  tap "sign-up-submit"
+  expect tree has "verify"
+
+test "the examples answer":
+  at "/examples"
+  expect text "each" == "$32.20"
+  tap "more"
+  expect text "each" == "$24.15"
+  tap "invite-send"
+  expect text "invite-email-error" == "Enter an email address with an @ sign."
+  type "invite-email" "sam@example.com"
+  tap "invite-send"
+  expect text "toast" == "Invited sam@example.com."

@@ -1,0 +1,141 @@
+// An assistant for people who let homes. It shows where each answer comes
+// from, and writes messages that you send yourself.
+use { Badge, BadgeVariant, Button, ButtonSize, ButtonVariant, Input, List, ListItem, Spinner, Table, TableColumn, TableRow, Text, TextSize, TextTone, Textarea } from "@lightspeed/ui"
+use { Bar, Panel, Title, arrive } from "./parts.contract"
+
+type Turn = { id: string, mine: bool, body: string, topic: string }
+type Fact = { name: string, value: string }
+
+fn topicOf(question: string) -> string = question.toLowerCase().includes("boiler") || question.toLowerCase().includes("mara") || question.toLowerCase().includes("water") ? "boiler" : question.toLowerCase().includes("lease") || question.toLowerCase().includes("rent") ? "lease" : question.toLowerCase().includes("offer") || question.toLowerCase().includes("mill") ? "offers" : "other"
+
+fn answerTo(topic: string) -> string = topic == "boiler" ? "Mara wrote at 08:12: the boiler at Harbour Street 14 shows E119 and there is no hot water. The lease makes the heating your job (1), and the boiler is under warranty until June (2). Here is a reply for you to check." : topic == "lease" ? "The lease at Harbour Street 14 ends on 30 April. If you want to change the rent, you have to tell Mara by 31 January (1)." : topic == "offers" ? "The second offer for Mill Lane 3 is $6,000 lower, but the buyer has no home to sell and can move in March. The first one waits for two other sales (1)." : "This assistant is a demo, so it knows only three things: the boiler, the lease and the offers for Mill Lane. Ask me about one of those."
+
+fn factsOf(home: string) -> Fact[] = home == "mill" ? [Fact(name="For sale", value="$418,000"), Fact(name="Offers", value="2"), Fact(name="Viewings", value="9"), Fact(name="Listed", value="3 weeks ago")] : home == "quay" ? [Fact(name="Tenant", value="None yet"), Fact(name="Rent", value="$1,150"), Fact(name="Viewings", value="Thursday, 3"), Fact(name="Free from", value="1 February")] : [Fact(name="Tenant", value="Mara Lindqvist"), Fact(name="Rent", value="$1,480, paid"), Fact(name="Lease ends", value="30 April"), Fact(name="Boiler", value="Under warranty")]
+
+fn nameOf(home: string) -> string = home == "mill" ? "Mill Lane 3" : home == "quay" ? "Quayside 21" : "Harbour Street 14"
+
+component Assistant:
+  inject:
+    wide: bool
+    full: bool
+    say: action(string)
+    turns: Turn[]
+    thinking: string
+    shown: number
+    ask: action(string)
+    startOver: action
+  state draft = ""
+  state home = "harbour"
+  action send:
+    ask(draft)
+    draft = ""
+  action choose(id: string):
+    home = id
+  view:
+    column(navigationScroll="thread", position="absolute", inset=0, background-color="ui.background", padding-right="var(--exact-safe-area-inset-right)", padding-bottom="var(--exact-safe-area-inset-bottom)", padding-left="var(--exact-safe-area-inset-left)"):
+      Bar(title="Letting assistant")
+      row(flex=1, min-height=0):
+        if wide:
+          column(width="15rem", flex-shrink=0, box-sizing="border-box", padding="16px 12px", gap=12, border-right-width=1, border-right-style="solid", border-right-color="ui.border"):
+            Button(label="New chat", variant=ButtonVariant.Outline, press=startOver, testId="new-chat")
+            List(label="Homes", pressable=true, select=choose, testId="homes", items=[ListItem(id="harbour", title="Harbour Street 14", detail="No hot water"), ListItem(id="mill", title="Mill Lane 3", detail="Two offers"), ListItem(id="quay", title="Quayside 21", detail="Viewing on Thursday")])
+        column(flex=1, min-width=0):
+          scroll(id="thread", testId="thread", flex=1, min-height=0):
+            column(box-sizing="border-box", width="100%", max-width="42.5rem", margin-left="auto", margin-right="auto", padding="22px 18px", gap=18):
+              column(gap=4):
+                text("Good morning. One tenant is waiting for you.", role="heading", aria-level=2, font-size="1.375rem", line-height=1.3, font-weight=600, letter-spacing="-0.025em")
+                Text(value="I've read the leases, papers and messages of your three homes.", tone=TextTone.Muted)
+              if turns.isEmpty():
+                column(gap=8, align-items="flex-start"):
+                  Suggestion(label="Answer Mara about the boiler", ask=ask, testId="ask-boiler")
+                  Suggestion(label="When does the lease end?", ask=ask, testId="ask-lease")
+                  Suggestion(label="Compare the offers for Mill Lane", ask=ask, testId="ask-offers")
+              for turn, i in turns.slice(0, 60) key=turn.id:
+                if turn.mine:
+                  row(justify-content="flex-end", animation="arrive 220ms ease-out"):
+                    text(turn.body, testId=turn.id, max-width="85%", padding="9px 14px", border-radius=18, background-color="ui.primary", color="ui.primary-foreground", font-size="0.9375rem", line-height=1.45)
+                else:
+                  Answer(turn=turn, shown=(i == turns.length - 1 ? shown : 9999), say=say)
+              if thinking != "":
+                row(testId="thinking", animation="arrive 220ms ease-out"):
+                  Spinner(label=(thinking == "offers" ? "Reading two offers" : thinking == "other" ? "Looking" : "Reading the lease and three messages"))
+          row(align-items="flex-end", gap=8, box-sizing="border-box", width="100%", max-width="42.5rem", margin-left="auto", margin-right="auto", padding="10px 18px 16px"):
+            Input(bind=draft, label="Ask about a home", placeholder="The boiler, the lease, the offers…", submit=send, testId="question", style=[Grow])
+            Button(label="Send", press=send, disabled=(draft.trim() == "" || thinking != ""), testId="send")
+        if full:
+          column(width="17rem", flex-shrink=0, box-sizing="border-box", padding=18, gap=16, border-left-width=1, border-left-style="solid", border-left-color="ui.border"):
+            Title(value=nameOf(home))
+            column(gap=10):
+              for fact in factsOf(home) key=fact.name:
+                row(justify-content="space-between", gap=12):
+                  text(fact.name, font-size="0.875rem", color="ui.muted-foreground")
+                  text(fact.value, font-size="0.875rem", font-weight=500, text-align="right")
+
+style Grow:
+  flex=1
+  min-width=0
+
+component Suggestion(label: string, ask: action(string), testId: string):
+  action go:
+    ask(label)
+  view:
+    Button(label=label, variant=ButtonVariant.Outline, press=go, testId=testId)
+
+component Answer(turn: Turn, shown: number, say: action(string)):
+  derive written = shown >= turn.body.length
+  view:
+    column(gap=12, animation="arrive 220ms ease-out"):
+      text(turn.body.slice(0, shown), testId=turn.id, font-size="0.9375rem", line-height=1.6)
+      if written && turn.topic == "boiler":
+        Sources(first="1  Lease, section 8", second="2  Boiler warranty")
+        Reply(say=say)
+      if written && turn.topic == "lease":
+        Sources(first="1  Lease, section 3", second="")
+        Reminder(say=say)
+      if written && turn.topic == "offers":
+        Table(label="Offers for Mill Lane 3", columns=[TableColumn(key="who", label="Buyer"), TableColumn(key="price", label="Price", numeric=true), TableColumn(key="when", label="Can move")], rows=[TableRow(id="a", cells=["Osei", "$415,000", "Not known"]), TableRow(id="b", cells=["Brandt", "$409,000", "In March"])])
+        Sources(first="1  Both offers, 12 January", second="")
+
+component Sources(first: string, second: string):
+  view:
+    row(gap=6, flex-wrap="wrap", animation="arrive 260ms ease-out"):
+      Badge(label=first, variant=BadgeVariant.Outline)
+      if second != "":
+        Badge(label=second, variant=BadgeVariant.Outline)
+
+component Reply(say: action(string)):
+  state body = "Hi Mara, sorry about the cold start to your day. An engineer can come between 14:00 and 16:00. Will you be home? If not, I'll let them in."
+  state editing = false
+  state sent = false
+  action edit:
+    editing = !editing
+  action send:
+    editing = false
+    sent = true
+    say("Sent to Mara.")
+  view:
+    column(animation="arrive 300ms ease-out"):
+      Panel(label="Reply to Mara", testId="reply"):
+        row(align-items="center", justify-content="space-between", gap=8):
+          text("To Mara Lindqvist", font-size="0.875rem", font-weight=600)
+          if sent:
+            Badge(label="Sent", variant=BadgeVariant.Success, testId="reply-sent")
+          else:
+            Badge(label="Draft", variant=BadgeVariant.Secondary)
+        if editing:
+          Textarea(bind=body, label="Message", rows=4, testId="reply-body")
+        else:
+          text(body, font-size="0.9375rem", line-height=1.55)
+        if !sent:
+          row(gap=8):
+            Button(label="Send to Mara", press=send, size=ButtonSize.Small, testId="reply-send")
+            Button(label=(editing ? "Done" : "Edit"), press=edit, variant=ButtonVariant.Outline, size=ButtonSize.Small, testId="reply-edit")
+
+component Reminder(say: action(string)):
+  state on = false
+  action set:
+    on = true
+    say("I'll remind you on 15 January.")
+  view:
+    row:
+      Button(label=(on ? "Reminder set" : "Remind me on 15 January"), press=set, disabled=on, variant=ButtonVariant.Outline, size=ButtonSize.Small, testId="remind")

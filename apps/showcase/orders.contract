@@ -1,0 +1,112 @@
+// The morning of a one-person pottery: messages that turn into orders, what to
+// pack next, and how the week goes.
+use { Badge, BadgeVariant, Button, ButtonSize, ButtonVariant, EmptyState, IconName, Text, TextSize, TextTone, ToggleGroup, ToggleOption } from "@lightspeed/ui"
+use { Day, Panel, Person, Screen, Side, Stat, Title, Week, arrive } from "./parts.contract"
+
+type Order = { id: string, who: string, initials: string, what: string, cents: number, stage: string }
+type Note = { id: string, who: string, initials: string, body: string, what: string, cents: number }
+
+fn money(cents: number) -> string = formatNumber(cents / 100, "currency", "USD")
+fn past(id: string) -> number = id == "mon" ? 14200 : id == "tue" ? 9600 : id == "wed" ? 21800 : id == "thu" ? 17400 : id == "fri" ? 26200 : 0
+fn dayName(id: string) -> string = id == "mon" ? "Monday" : id == "tue" ? "Tuesday" : id == "wed" ? "Wednesday" : id == "thu" ? "Thursday" : id == "fri" ? "Friday" : "Today"
+
+component Orders:
+  inject:
+    wide: bool
+    say: action(string)
+  state orders: Order[60] = [
+    Order(id="1042", who="Ines Duarte", initials="ID", what="Two mugs, sea green", cents=5600, stage="new"),
+    Order(id="1041", who="Tom Achterberg", initials="TA", what="Serving bowl, large", cents=7400, stage="new"),
+    Order(id="1040", who="Priya Nair", initials="PN", what="Six small plates", cents=9600, stage="packed"),
+    Order(id="1039", who="Lena Vogt", initials="LV", what="Teapot, speckled", cents=8800, stage="sent")
+  ]
+  state notes: Note[20] = [
+    Note(id="n1", who="Jonas Weil", initials="JW", body="Hey! Could I get the blue vase from your story? The tall one. Can pay today.", what="Tall vase, blue", cents=6200),
+    Note(id="n2", who="Amara Cole", initials="AC", body="Hi, 4 of the espresso cups please, same as last time :)", what="Four espresso cups", cents=7200),
+    Note(id="n3", who="Bea Santos", initials="BS", body="Do you still have the spoon rest? I'd love two.", what="Two spoon rests", cents=3000)
+  ]
+  state today = 13000
+  state day = "sat"
+  state filter: string[1] = ["all"]
+  derive kind = filter.join("")
+  derive listed = orders.filter(o => kind == "all" || kind == "" || o.stage == kind)
+  action accept(note: Note):
+    orders = [Order(id=`${1040 + orders.length - 1}`, who=note.who, initials=note.initials, what=note.what, cents=note.cents, stage="new")].concat(orders).slice(0, 60)
+    today = today + note.cents
+    notes = notes.filter(n => n.id != note.id)
+    say(`${note.what}: added to your orders.`)
+  action skip(id: string):
+    notes = notes.filter(n => n.id != id)
+  action advance(id: string):
+    orders = orders.map(o => o.id == id ? o with { stage: o.stage == "new" ? "packed" : "sent" } : o)
+  action pick(id: string):
+    day = id
+  action choose(values: string[]):
+    filter = values.isEmpty() ? ["all"] : values.slice(0, 1)
+  view:
+    Screen(title="Orders"):
+      row(flex-wrap="wrap", gap=12):
+        Stat(label="To pack", value=`${orders.filter(o => o.stage == "new").length}`, testId="to-pack")
+        Stat(label="To post", value=`${orders.filter(o => o.stage == "packed").length}`, testId="to-post")
+        Stat(label="Today", value=money(today), testId="today")
+      if wide:
+        row(align-items="flex-start", gap=20):
+          column(flex=3, min-width=0, gap=20):
+            OrderList(listed=listed, filter=filter, choose=choose, advance=advance)
+            Takings(today=today, day=day, pick=pick)
+          column(flex=2, min-width=0, gap=20):
+            Inbox(notes=notes, accept=accept, skip=skip)
+      else:
+        Inbox(notes=notes, accept=accept, skip=skip)
+        OrderList(listed=listed, filter=filter, choose=choose, advance=advance)
+        Takings(today=today, day=day, pick=pick)
+
+component Inbox(notes: Note[], accept: action(Note), skip: action(string)):
+  view:
+    Panel(label="From your messages", testId="inbox"):
+      Title(value="From your messages", detail="Orders we found in your chats.")
+      if notes.isEmpty():
+        EmptyState(title="All read", description="New messages show up here.", icon=IconName.Mail)
+      for note in notes.slice(0, 20) key=note.id:
+        column(gap=10, padding-top=14, border-top-width=1, border-top-style="solid", border-top-color="ui.border", animation="arrive 220ms ease-out"):
+          Person(initials=note.initials, name=note.who, detail=note.body)
+          row(align-items="center", justify-content="space-between", gap=10, padding="8px 8px 8px 12px", border-radius="ui.radius-md", background-color="ui.muted"):
+            column(flex=1, min-width=0):
+              text(note.what, font-size="0.875rem", line-height=1.4, font-weight=500)
+              text(money(note.cents), font-size="0.8125rem", line-height=1.4, color="ui.muted-foreground")
+            Button(label="Skip", press=skip(note.id), variant=ButtonVariant.Ghost, size=ButtonSize.Small, testId=`skip-${note.id}`)
+            Button(label="Add order", press=accept(note), size=ButtonSize.Small, testId=`accept-${note.id}`)
+
+component OrderList(listed: Order[], filter: string[], choose: action(string[]), advance: action(string)):
+  view:
+    Panel(label="Orders", testId="orders"):
+      Title(value="What to do next")
+      ToggleGroup(label="Show", values=filter, change=choose, testId="filter", options=[ToggleOption(value="all", label="All"), ToggleOption(value="new", label="To pack"), ToggleOption(value="packed", label="To post"), ToggleOption(value="sent", label="Sent")])
+      if listed.isEmpty():
+        EmptyState(title="Nothing here", description="Enjoy it while it lasts.", icon=IconName.CircleCheck)
+      for order in listed.slice(0, 60) key=order.id:
+        row(align-items="center", gap=10, padding-top=12, border-top-width=1, border-top-style="solid", border-top-color="ui.border", testId=`order-${order.id}`, animation="arrive 260ms ease-out"):
+          Person(initials=order.initials, name=order.what, detail=`${order.who}, ${money(order.cents)}`)
+          if order.stage == "new":
+            Button(label="Pack", press=advance(order.id), variant=ButtonVariant.Outline, size=ButtonSize.Small, testId=`advance-${order.id}`)
+          elif order.stage == "packed":
+            Button(label="Post", press=advance(order.id), variant=ButtonVariant.Outline, size=ButtonSize.Small, testId=`advance-${order.id}`)
+          else:
+            Side():
+              Badge(label="Sent", variant=BadgeVariant.Success)
+
+component Takings(today: number, day: string, pick: action(string)):
+  derive cents = day == "sat" ? today : past(day)
+  view:
+    Panel(label="This week"):
+      row(align-items="flex-end", justify-content="space-between", gap=12):
+        Title(value="This week", detail=dayName(day))
+        text(money(cents), testId="takings", font-size="1.25rem", line-height=1.3, font-weight=600, letter-spacing="-0.02em")
+      Week(label="Takings by day", picked=day, pick=pick, days=[
+        Day(id="mon", label="Mon", height=past("mon") / 300, text=money(past("mon"))),
+        Day(id="tue", label="Tue", height=past("tue") / 300, text=money(past("tue"))),
+        Day(id="wed", label="Wed", height=past("wed") / 300, text=money(past("wed"))),
+        Day(id="thu", label="Thu", height=past("thu") / 300, text=money(past("thu"))),
+        Day(id="fri", label="Fri", height=past("fri") / 300, text=money(past("fri"))),
+        Day(id="sat", label="Sat", height=today / 300, text=money(today))
+      ])
