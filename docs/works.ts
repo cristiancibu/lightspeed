@@ -57,13 +57,10 @@ action send:
   sent = true`,
     view: `Card(title="How was the trip?"):
   if sent:
-    Alert(
-      title="Thank you",
-      variant=AlertVariant.Success)
+    Alert(title="Thank you")
   else:
     RadioGroup(
-      bind=score, label="Your trip",
-      options=[
+      bind=score, label="Your trip", options=[
         RadioOption(value="good", label="Good"),
         RadioOption(value="late", label="Late"),
         RadioOption(value="bad", label="Bad")])

@@ -365,6 +365,10 @@ function carousel({ isDark, onScheme, still }: Page) {
       if (!view.contentDocument?.body) return
       tone()
       if (i === 1) wear(look)
+      // Less room around an example than on its own page.
+      const sheet = view.contentDocument.createElement("style")
+      sheet.textContent = "main>*{padding-block:16px!important}"
+      view.contentDocument.head.append(sheet)
       // Whoever uses an example keeps it.
       view.contentWindow!.addEventListener("pointerdown", stop)
       view.contentWindow!.addEventListener("keydown", stop)
