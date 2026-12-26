@@ -152,6 +152,7 @@ function derive(theme: Tokens, high: boolean): Tokens {
     "ui.primary-soft": each(primary, 0.2),
     "ui.secondary-hover": each(secondary, 0.8),
     "ui.accent-soft": each(accent, 1, 0.5),
+    "ui.accent-faint": each(accent, 0.5),
     "ui.destructive-fill": each(red, 1, high ? 1 : 0.6),
     "ui.destructive-hover": each(red, 0.9),
     "ui.destructive-soft": each(red, 0.1, 0.2),

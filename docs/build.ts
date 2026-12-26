@@ -44,8 +44,9 @@ const carry = `<script>try{const{lamp:l}=JSON.parse(sessionStorage.getItem("ligh
 // Puts the sidebar's list back where the last page left it, before anything is drawn.
 const stay = `<script>try{document.querySelector(".side details").scrollTop=sessionStorage.getItem("lightspeed-list")||0}catch{}</script>`
 // The page change, in browsers that have one between pages. style.css draws it; these say when the old page goes and the new one comes.
+// On a busy computer the new parts can miss their turn: then the page just changes.
 const turn = `<style>@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
-<script>{const c=document.documentElement.classList;addEventListener("pageswap",e=>{const v=e.viewTransition;if(v){c.add("leaving");for(const p of[v.ready,v.finished])p.catch(()=>{})}});addEventListener("pagereveal",e=>{c.remove("leaving");if(e.viewTransition){c.add("coming");e.viewTransition.ready.catch(()=>{});e.viewTransition.finished.catch(()=>{}).then(()=>c.remove("coming"))}})}</script>
+<script>{const c=document.documentElement.classList;addEventListener("pageswap",e=>{const v=e.viewTransition;if(v){c.add("leaving");for(const p of[v.ready,v.finished])p.catch(()=>{})}});addEventListener("pagereveal",e=>{c.remove("leaving");if(e.viewTransition){c.add("coming");const v=e.viewTransition;v.ready.then(()=>{if(!document.getAnimations().some(a=>a.animationName==="cross"))v.skipTransition()}).catch(()=>{});e.viewTransition.finished.catch(()=>{}).then(()=>c.remove("coming"))}})}</script>
 `
 // The home page has none. It still has to take part, or Chrome logs an error on the way there.
 const noTurn = `<style>@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}::view-transition{display:none}</style>
@@ -204,7 +205,8 @@ component App:
       Button(label="Continue", style=[Wide])`)}
 <h2 id="scheme">Light and dark</h2><p>Lightspeed follows the system. To let people choose, call <code>setScheme("light")</code>, <code>setScheme("dark")</code> or <code>setScheme("system")</code> in an action.</p>
 <h2 id="font">Typeface</h2><p>Components use the font around them. Set <code>font-family</code> on your app's root. The demos here use <a href="https://rsms.me/inter/">Inter</a>, as Exact's own site does.</p>
-<h2 id="all">Every token</h2><p>Each name with <code>-foreground</code> is the text on the one before it. The states and see-through shades follow from the main colours, so you rarely set them. The standard look was inspired by <a href="https://reactnativereusables.com">React Native Reusables</a>.</p>TOKENS`
+<h2 id="all">Every token</h2><p>A token is a named value that components share, such as a colour, a corner or a size. A button's background isn't written as black: it is <code>ui.primary</code>, and <code>ui.primary</code> has one value for light and one for dark. Change that token once, and every button, switch and checkbox that uses it changes too.</p>
+<p>The choices in the builder above set these tokens for you. This is the full list, for when you want to <a href="#tokens">change a single one</a>.</p><p>Each name with <code>-foreground</code> is the text on the one before it. The states and see-through shades follow from the main colours, so you rarely set them. The standard look was inspired by <a href="https://reactnativereusables.com">React Native Reusables</a>.</p>TOKENS`
 
 const guide = `<h1>Good to know</h1><p class="lead">What Exact asks of an app that uses Lightspeed, and what isn't finished.</p>
 <h2 id="status">Status</h2><p>Everything here is experimental. It is tested on the web, on an iPhone simulator and on macOS, but no app has shipped with it. Exact is at version 0.1.0 and still changes.</p>
