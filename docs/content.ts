@@ -311,7 +311,74 @@ else:
       Skeleton()
       box(width="70%"):
         Skeleton()
-Button(label=(landed ? "Load again" : "Finish loading"), variant=ButtonVariant.Outline, press=toggle)`, notes: ["Screen readers skip it, so also say that something is loading, with a Spinner or a line of text.", "Put what has loaded in a `Reveal`, so that it fades in rather than snaps into place. Your app decides when to swap the two.", "Set `still` on both for readers who ask for less motion. See Spinner."] },
+Button(label=(landed ? "Load again" : "Finish loading"), variant=ButtonVariant.Outline, press=toggle)`, notes: ["Screen readers skip it, so also say that something is loading, with a Spinner or a line of text.", "Put what has loaded in a `Reveal`, so that it fades in rather than snaps into place. Your app decides when to swap the two.", "Set `still` on both for readers who ask for less motion. See Spinner."],
+    more: [
+      { slug: "skeleton-fade", title: "With and without Reveal", width: 420, height: 260, text: "The same content arrives twice. On the left it snaps into place. On the right it is in a `Reveal`, and fades in.",
+        state: `state landed = false
+action toggle:
+  landed = !landed`,
+        view: `row(gap=24):
+  column(flex=1, gap=8, height=88):
+    Text(value="On its own", size=TextSize.Small, tone=TextTone.Muted)
+    if landed:
+      column(gap=4):
+        Text(value="Ada Lovelace", strong=true)
+        Text(value="Back from orbit", size=TextSize.Small)
+    else:
+      Skeleton()
+      Skeleton()
+  column(flex=1, gap=8, height=88):
+    Text(value="In a Reveal", size=TextSize.Small, tone=TextTone.Muted)
+    if landed:
+      Reveal():
+        column(gap=4):
+          Text(value="Ada Lovelace", strong=true)
+          Text(value="Back from orbit", size=TextSize.Small)
+    else:
+      Skeleton()
+      Skeleton()
+Button(label=(landed ? "Load again" : "Finish loading"), variant=ButtonVariant.Outline, press=toggle)` },
+      { slug: "skeleton-card", title: "A card", width: 380, height: 360, text: "Give the skeletons the size of what is coming, so that nothing below them moves.",
+        state: `state landed = false
+action toggle:
+  landed = !landed`,
+        view: `Card():
+  if landed:
+    Reveal():
+      column(gap=16, height=128):
+        Heading(value="Europa Clipper", level=3)
+        Text(value="On its way to a moon of Jupiter with an ocean under its ice.", size=TextSize.Small, tone=TextTone.Muted)
+        Badge(label="In flight")
+  else:
+    column(gap=16, height=128):
+      box(width="60%"):
+        Skeleton()
+      column(gap=8):
+        Skeleton()
+        box(width="80%"):
+          Skeleton()
+Button(label=(landed ? "Load again" : "Finish loading"), variant=ButtonVariant.Outline, press=toggle)` },
+      { slug: "skeleton-list", title: "A list", width: 380, height: 400, text: "One `Reveal` around the whole list brings all its rows in together.",
+        state: `state landed = false
+action toggle:
+  landed = !landed`,
+        view: `if landed:
+  Reveal():
+    List(label="Crew", items=[
+      ListItem(id="ada", title="Ada", detail="Commander"),
+      ListItem(id="mae", title="Mae", detail="Pilot"),
+      ListItem(id="yuri", title="Yuri", detail="Engineer")
+    ])
+else:
+  column(gap=24, padding=16):
+    for name in ["ada", "mae", "yuri"] key=name:
+      column(gap=8):
+        box(width="35%"):
+          Skeleton()
+        box(width="55%"):
+          Skeleton()
+Button(label=(landed ? "Load again" : "Finish loading"), variant=ButtonVariant.Outline, press=toggle)` },
+    ] },
   { slug: "slider", title: "Slider", summary: "A number between two ends.", use: "It suits values that people set by feel, such as volume or brightness.", width: 320, height: 240, of: ["Slider"],
     state: `state thrust = 60`,
     view: `Slider(bind=thrust, label="Thrust", step=5, unit="%")`,

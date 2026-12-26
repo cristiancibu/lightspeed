@@ -3,15 +3,21 @@ import { player, type Kind, type Player } from "./logo.ts"
 import { checkTheme, fromShadcn, themeOf, type ThemeFile, type Tokens } from "../packages/ui/theme/theme.ts"
 import { paint } from "./paint.ts"
 
+/** Changes the words of a button and leaves its icon. */
+const label = (button: Element, text: string) => (button.querySelector("span")!.textContent = text)
 for (const button of document.querySelectorAll<HTMLButtonElement>(".copy"))
   button.onclick = async () => {
     try {
       await navigator.clipboard.writeText(button.parentElement!.querySelector("code")!.textContent!)
-      button.textContent = "Copied"
+      button.classList.add("done")
+      label(button, "Copied")
     } catch {
-      button.textContent = "Select it to copy"
+      label(button, "Select it to copy")
     }
-    setTimeout(() => (button.textContent = "Copy"), 1600)
+    setTimeout(() => {
+      button.classList.remove("done")
+      label(button, "Copy")
+    }, 1600)
   }
 
 const said = document.querySelector<HTMLElement>(".said")!
@@ -69,7 +75,7 @@ for (const figure of document.querySelectorAll<HTMLElement>("figure.demo")) {
   const [phone, scheme, restart, full] = ["phone", "scheme", "restart", "full"].map(name => figure.querySelector<HTMLButtonElement>(`[data-do=${name}]`)!)
   let other = false
   const tone = () => {
-    scheme.textContent = isDark() ? "Light" : "Dark"
+    label(scheme, isDark() ? "Light" : "Dark")
     const page = view.contentDocument?.documentElement
     if (page) page.style.colorScheme = isDark() !== other ? "dark" : "light"
   }
@@ -92,7 +98,7 @@ for (const figure of document.querySelectorAll<HTMLElement>("figure.demo")) {
       figure.classList.toggle("full", on)
       root.classList.toggle("held", on)
       full.setAttribute("aria-pressed", String(on))
-      full.textContent = on ? "Close" : "Full window"
+      label(full, on ? "Close" : "Full window")
     }
     full.onclick = () => fill(!figure.classList.contains("full"))
     const leave = (event: KeyboardEvent) => {
@@ -100,6 +106,39 @@ for (const figure of document.querySelectorAll<HTMLElement>("figure.demo")) {
     }
     addEventListener("keydown", leave)
   }
+  // The choice of platform. There is one for now, so it only opens and closes.
+  const place = figure.querySelector<HTMLElement>(".platform")!
+  const [chooser, choices] = [place.querySelector("button")!, place.querySelector<HTMLElement>("[role=menu]")!]
+  const items = [...choices.querySelectorAll("button")]
+  const reveal = (on: boolean) => {
+    choices.hidden = !on
+    chooser.setAttribute("aria-expanded", String(on))
+    if (on) items[0].focus({ preventScroll: true })
+  }
+  chooser.onclick = () => reveal(choices.hidden)
+  for (const item of items) item.onclick = () => {
+    if (item.getAttribute("aria-disabled") === "true") return
+    reveal(false)
+    chooser.focus()
+  }
+  place.onkeydown = event => {
+    if (choices.hidden) return
+    if (event.key === "Escape") {
+      event.preventDefault()
+      reveal(false)
+      chooser.focus()
+    } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault()
+      items[(items.indexOf(document.activeElement as HTMLButtonElement) + 1) % items.length].focus()
+    }
+  }
+  place.addEventListener("focusout", event => {
+    if (event.relatedTarget && !place.contains(event.relatedTarget as Node)) reveal(false)
+  })
+  addEventListener("pointerdown", event => {
+    if (!place.contains(event.target as Node)) reveal(false)
+  })
+  addEventListener("blur", () => reveal(false)) // A press inside a demo.
   // A dialog belongs over the whole page, not over its demo's box. While one is open, the frame covers the window, see-through,
   // and the demo in it stays exactly where it was.
   if (!full) {
@@ -158,6 +197,30 @@ if (side) {
       sessionStorage.setItem("lightspeed-list", String(menu.scrollTop))
     } catch {}
   })
+  // The sidebar folds to a rail and stays so, on the next page and the next visit. The page's head sets it before anything is drawn.
+  const fold = side.querySelector<HTMLButtonElement>(".fold")!
+  const slim = (on: boolean) => {
+    root.classList.toggle("slim", on)
+    const text = on ? "Expand the sidebar" : "Collapse the sidebar"
+    fold.setAttribute("aria-expanded", String(!on))
+    fold.setAttribute("aria-label", text)
+    fold.title = text
+  }
+  const keep = (on: boolean) => {
+    slim(on)
+    try {
+      if (on) localStorage.setItem("lightspeed-side", "closed")
+      else localStorage.removeItem("lightspeed-side")
+    } catch {}
+    dispatchEvent(new Event("resize")) // "On this page" may have come or gone.
+  }
+  slim(root.classList.contains("slim"))
+  fold.onclick = () => keep(!root.classList.contains("slim"))
+  for (const button of side.querySelectorAll<HTMLButtonElement>(".rail button")) button.onclick = () => {
+    keep(false)
+    menu.scrollTop = document.getElementById(button.dataset.list!)!.offsetTop - 10
+    fold.focus({ preventScroll: true })
+  }
   const shade = () => side.classList.toggle("moved", menu.scrollTop > 2)
   menu.addEventListener("scroll", shade, { passive: true })
   shade()
@@ -473,10 +536,13 @@ addEventListener("keydown", shortcut)
     await played
     busy = false
   }
+  // There is no room for it on the rail, which shows only the bolt.
+  const folded = () => root.classList.contains("slim") && !!side && innerWidth > 860
+  if (folded()) root.classList.remove("arriving")
   if (root.classList.contains("arriving")) enter()
   setInterval(() => {
     // Not while nobody looks, or while someone searches.
-    if (busy || document.hidden || calm.matches || bar.classList.contains("open") || Date.now() - last() < EVERY) return
+    if (busy || document.hidden || calm.matches || folded() || bar.classList.contains("open") || Date.now() - last() < EVERY) return
     enter()
   }, 1000)
 }

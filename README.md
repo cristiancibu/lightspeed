@@ -111,7 +111,8 @@ Lightspeed is free. If it helps you, you can support its development on Ko-fi.
 
 ## Contributing
 
-[CONTRIBUTING.md](CONTRIBUTING.md) explains how the project is laid out, how to test it, and the rules Exact sets.
+The [Contributing page](https://cristiancibu.github.io/lightspeed/contributing) shows how to report a bug, set up the project and
+send a change. [CONTRIBUTING.md](CONTRIBUTING.md) explains how the project is laid out, how to test it, and the rules Exact sets.
 
 ## Licence
 

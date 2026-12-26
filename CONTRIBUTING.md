@@ -1,5 +1,8 @@
 # Contributing
 
+New here? Start with the [Contributing page](https://cristiancibu.github.io/lightspeed/contributing): ways to help, how to set up,
+and how to send a change. This file holds the details.
+
 - `packages/ui`: the library. Tokens are in `ui.forma`, the theme generator in `theme/`.
 - `apps/gallery`: shows every component and holds the tests. 
 - `docs`: the documentation site. The example on each page in `content.ts` is also its live demo: `demo.ts` makes one app of them all. The theme builder on the Customization page is an Exact app too, from `builder.ts`.
@@ -31,7 +34,6 @@ The docs are plain HTML that `docs/build.ts` writes, with no framework. Their pr
 - `:hover`, `:active` and `:focus-visible` colours are fixed at build time, so each variant is its own branch.
 - A native control takes a focus outline and no other state. A `box-shadow`, `border-color` or `:hover` on one is refused.
 - `position="fixed"` and `focusout` don't exist on every host. `PressAway` covers the window instead, from a measured place.
-- `Icon` takes a literal `name`: iOS and macOS settle its shapes at build time.
 - To ask which platform a component runs on, use `exactPage()` as `Switch` does. iOS and macOS still check the web's branch, so it can't hold what they refuse, such as `position="fixed"`. It also costs an app with routes `expect text` in `exact test web`: Exact 0.1.0's runner stops there.
 - A library cannot give its own drawing `role="checkbox"` or `role="radio"`.
 - A `label` holds one title and one control, as plain elements. A component cannot pass its slot on to another.

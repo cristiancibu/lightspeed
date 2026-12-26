@@ -15,28 +15,51 @@ import { guide as agents, pageText, told } from "./agents.ts"
 const base = (process.env.BASE ?? "/lightspeed").replace(/\/$/, "")
 const dist = join(import.meta.dir, "dist")
 const site = `https://cristiancibu.github.io${base}`
+const icon = (inside: string) => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${inside}</svg>`
+// Lucide's icons for the buttons of a demo and of code.
+const [sun, moon] = ['<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>', '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>'].map(icon)
+const small = {
+  copy: icon('<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>'),
+  check: icon('<path d="M20 6 9 17l-5-5"/>'),
+  phone: icon('<rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/>'),
+  restart: icon('<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>'),
+  full: icon('<path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/>'),
+  web: icon('<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/>'),
+  down: icon('<path d="m6 9 6 6 6-6"/>'),
+  flask: icon('<path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2M6.453 15h11.094M8.5 2h7"/>'),
+}
 /** Text with `code` in it. */
 const prose = (s: string) => escape(s).replace(/`([^`]+)`/g, "<code>$1</code>")
 const href = (path: string) => `${base}/${path}`
 
-const code = (text: string, plain = false) => `<div class="code" data-pagefind-ignore><button type="button" class="copy">Copy</button><pre tabindex="0"><code>${plain ? escape(text) : paint(text)}</code></pre></div>`
+const code = (text: string, plain = false) => `<div class="code" data-pagefind-ignore><button type="button" class="copy">${small.copy}${small.check}<span>Copy</span></button><pre tabindex="0"><code>${plain ? escape(text) : paint(text)}</code></pre></div>`
 
 const groups: [string, { path: string; title: string }[]][] = [
-  ["Start", [{ path: "installation", title: "Installation" }, { path: "customization", title: "Customization" }, { path: "guide", title: "Good to know" }]],
+  ["Start", [{ path: "installation", title: "Installation" }, { path: "customization", title: "Customization" }, { path: "guide", title: "Good to know" }, { path: "contributing", title: "Contributing" }]],
   ["Blocks", blocks.map(p => ({ path: `blocks/${p.slug}`, title: p.title }))],
   ["Components", components.map(p => ({ path: `components/${p.slug}`, title: p.title }))],
 ]
 const order = groups.flatMap(([, links]) => links)
 
-// Lucide's rocket, component, blocks, search, sun, moon and github.
-const icon = (inside: string) => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${inside}</svg>`
+// Lucide's rocket, component and blocks.
 const icons: Record<string, string> = {
   Start: icon('<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>'),
   Components: icon('<path d="M15.536 11.293a1 1 0 0 0 0 1.414l2.376 2.377a1 1 0 0 0 1.414 0l2.377-2.377a1 1 0 0 0 0-1.414l-2.377-2.377a1 1 0 0 0-1.414 0z"/><path d="M2.297 11.293a1 1 0 0 0 0 1.414l2.377 2.377a1 1 0 0 0 1.414 0l2.377-2.377a1 1 0 0 0 0-1.414L6.088 8.916a1 1 0 0 0-1.414 0z"/><path d="M8.916 17.912a1 1 0 0 0 0 1.415l2.377 2.376a1 1 0 0 0 1.414 0l2.377-2.376a1 1 0 0 0 0-1.415l-2.377-2.376a1 1 0 0 0-1.414 0z"/><path d="M8.916 4.674a1 1 0 0 0 0 1.414l2.377 2.376a1 1 0 0 0 1.414 0l2.377-2.376a1 1 0 0 0 0-1.414l-2.377-2.377a1 1 0 0 0-1.414 0z"/>'),
   Blocks: icon('<rect width="7" height="7" x="14" y="3" rx="1"/><path d="M10 21V8a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5a1 1 0 0 0-1-1H3"/>'),
 }
+// Lucide's download, palette, lightbulb and git-pull-request, for the pages to start with.
+const special: Record<string, string> = {
+  installation: icon('<path d="M12 15V3M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5"/>'),
+  customization: icon('<path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><path d="M13.5 6.5h.01M17.5 10.5h.01M6.5 12.5h.01M8.5 7.5h.01"/>'),
+  guide: icon('<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5M9 18h6M10 22h4"/>'),
+  contributing: icon('<circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7M6 9v12"/>'),
+}
 const nav = (path: string) => groups.map(([title, links]) =>
-  `<section><h2>${icons[title]}${title}</h2>${links.map(l => `<a href="${href(l.path)}"${l.path === path ? ' aria-current="page"' : ""}>${escape(l.title)}</a>`).join("")}</section>`).join("")
+  `<section><h2 id="list-${title.toLowerCase()}">${icons[title]}${title}</h2>${links.map(l => `<a href="${href(l.path)}"${l.path === path ? ' aria-current="page"' : ""}>${special[l.path] ?? ""}${escape(l.title)}</a>`).join("")}</section>`).join("")
+
+// Folds the sidebar to a rail, which has a button for each group of pages.
+const fold = `<button type="button" class="fold" aria-expanded="true" aria-controls="pages" aria-label="Collapse the sidebar" title="Collapse the sidebar"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path class="pane" d="M9 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4z"/><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg></button>`
+const rail = (path: string) => `<div class="rail">${groups.map(([title]) => `<button type="button" data-list="list-${title.toLowerCase()}" title="${title}" aria-label="Show ${title}"${groupOf(path) === title ? ' class="on"' : ""}>${icons[title]}</button>`).join("")}</div>`
 
 // The logo makes its entrance on the first page of a visit and on a reload, not on every page. Until site.ts starts it, the logo waits unseen.
 const arrive = `<script>try{if((!sessionStorage.getItem("lightspeed-logo")||performance.getEntriesByType("navigation")[0].type==="reload")&&!document.hidden&&!matchMedia("(prefers-reduced-motion:reduce)").matches)document.documentElement.classList.add("arriving")}catch{}</script>`
@@ -59,15 +82,16 @@ const noTurn = `<style>@media(prefers-reduced-motion:no-preference){@view-transi
 <script>addEventListener("pageswap",e=>{const v=e.viewTransition;if(v){for(const p of[v.ready,v.finished])p.catch(()=>{});v.skipTransition()}})</script>
 `
 // Three pieces of glass that float over the page.
-const controls = `<div class="float"><button type="button" class="glass scheme" role="switch" aria-checked="false" aria-label="Dark theme"><i></i>${icon('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>')}${icon('<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>')}</button><a class="glass round" href="https://github.com/cristiancibu/lightspeed" aria-label="Lightspeed on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.09 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.24 2.75.12 3.04.74.81 1.18 1.83 1.18 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.2.67.79.56A11.5 11.5 0 0 0 12 .5Z"/></svg></a><div class="find" role="search"><div class="glass search"><label>${icon('<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>')}<span>Search the docs</span><input type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false" enterkeyhint="go" aria-controls="results" aria-keyshortcuts="Meta+K Control+K /"><kbd></kbd></label><button type="button" class="shut" tabindex="-1">Close</button><div class="results" id="results"><p role="status"></p><ul></ul></div></div></div></div>${carry}`
+const controls = `<div class="float"><button type="button" class="glass scheme" role="switch" aria-checked="false" aria-label="Dark theme"><i></i>${sun}${moon}</button><a class="glass round" href="https://github.com/cristiancibu/lightspeed" aria-label="Lightspeed on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.09 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.24 2.75.12 3.04.74.81 1.18 1.83 1.18 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.2.67.79.56A11.5 11.5 0 0 0 12 .5Z"/></svg></a><div class="find" role="search"><div class="glass search"><label>${icon('<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>')}<span>Search the docs</span><input type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false" enterkeyhint="go" aria-controls="results" aria-keyshortcuts="Meta+K Control+K /"><kbd></kbd></label><button type="button" class="shut" tabindex="-1">Close</button><div class="results" id="results"><p role="status"></p><ul></ul></div></div></div></div>${carry}`
 
 // Every heading with an id gets a # that copies its link, and a place in "On this page".
 const heading = /<h([23]) id="([^"]+)"([^>]*)>(.*?)<\/h\1>/g
 const hash = (id: string, name: string) => `<a class="hash" href="#${id}" aria-label="Copy the link to ${name}"></a>`
 const linked = (main: string) => main.replace(heading, (_, level, id, rest, text) => `<h${level} id="${id}"${rest}>${text}${hash(id, text)}</h${level}>`)
+const early = `<div class="early" role="note">${small.flask}<strong>Exact is still early</strong><p>Lightspeed is ready to try. Exact, the framework under it, is at 0.1.0 and changes often, so expect a few rough edges.</p><a href="${href("guide")}#status">What to expect</a></div>`
 const contents = (main: string) => {
   const found = [...main.matchAll(heading)]
-  return found.length ? `<nav class="toc" aria-labelledby="toc"><h2 id="toc">${icon('<path d="M16 6H3M16 12H3M16 18H3M21 6h.01M21 12h.01M21 18h.01"/>')}On this page</h2><ul>${found.map(([, level, id, , text]) => `<li${level === "3" ? ' class="sub"' : ""}><a href="#${id}">${text}</a>${hash(id, text)}</li>`).join("")}</ul></nav>` : ""
+  return found.length ? `<nav class="toc" aria-labelledby="toc"><h2 id="toc">${icon('<path d="M16 6H3M16 12H3M16 18H3M21 6h.01M21 12h.01M21 18h.01"/>')}On this page</h2><ul>${found.map(([, level, id, , text]) => `<li${level === "3" ? ' class="sub"' : ""}><a href="#${id}">${text}</a>${hash(id, text)}</li>`).join("")}</ul>${early}</nav>` : ""
 }
 
 // Other words people search for.
@@ -77,7 +101,7 @@ const words: Record<string, string> = {
   menu: "dropdown", progress: "loading bar", "radio-group": "option", select: "picker dropdown combobox", separator: "divider", skeleton: "loading placeholder", spinner: "loading loader activity indicator",
   switch: "toggle", table: "data grid", tabs: "segmented control", text: "typography heading title", textarea: "multiline", toast: "notification snackbar", tooltip: "hint help",
   "sign-in-form": "login log in auth authentication", "sign-up-form": "register create account auth", "verify-email-form": "otp code auth", "forgot-password-form": "auth", "reset-password-form": "auth",
-  "social-connections": "oauth apple google github", "user-menu": "account profile log out logout", customization: "theme theming dark mode color colors colour colours font tokens", installation: "install setup get started",
+  "social-connections": "oauth apple google github", "user-menu": "account profile log out logout", contributing: "contribute contribution github pull request issue bug help", customization: "theme theming dark mode color colors colour colours font tokens", installation: "install setup get started",
 }
 const groupOf = (path: string) => groups.find(([, links]) => links.some(l => l.path === path))?.[0]
 /** What the search knows about a page besides its text: its group and those words. */
@@ -110,12 +134,12 @@ const frame = (path: string, title: string, summary: string, main: string, kind 
 <meta name="description" content="${escape(summary.replace(/`/g, ""))}">
 <link rel="icon" type="image/svg+xml" href="${href("assets/lightspeed-bolt-black.svg")}" media="(prefers-color-scheme: light)">
 <link rel="icon" type="image/svg+xml" href="${href("assets/lightspeed-bolt-white.svg")}" media="(prefers-color-scheme: dark)">
-${share(path, title, summary)}${about(path)}<script>try{var s=localStorage.getItem("lightspeed-scheme")}catch{}document.documentElement.dataset.scheme=s||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")</script>
+${share(path, title, summary)}${about(path)}<script>try{var s=localStorage.getItem("lightspeed-scheme")}catch{}document.documentElement.dataset.scheme=s||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");try{if(localStorage.getItem("lightspeed-side")==="closed")document.documentElement.classList.add("slim")}catch{}</script>
 <link rel="stylesheet" href="${href("fonts.css")}"><link rel="stylesheet" href="${href("style.css")}">
 ${kind === "home" ? noTurn : turn}</head>
 <body class="${kind}">
 <a class="skip" href="#main">Skip to the content</a>
-${kind === "home" ? `${logo}${controls}${main}${footer}` : `<div class="shell"><div class="side"><div class="brand">${logo}</div><details open><summary>Menu</summary><nav aria-label="Pages">${nav(path)}</nav></details></div>${stay}
+${kind === "home" ? `${logo}${controls}${main}${footer}` : `<div class="shell"><div class="side"><div class="brand">${logo}</div>${fold}${rail(path)}<details open id="pages"><summary>Menu</summary><nav aria-label="Pages">${nav(path)}</nav></details></div>${stay}
 <div class="page"><div class="middle">${controls}<main id="main"${groupOf(path) ? " data-pagefind-body" : ""}>${titled(path, linked(main))}${steps(path)}</main>${footer}</div>${contents(main)}</div></div><div class="veil"></div><div class="veil haze"></div>`}
 <p class="glass said" role="status"></p>
 <script type="module" src="${href("site.js")}"></script>
@@ -131,8 +155,10 @@ const steps = (path: string) => {
   return at < 0 ? "" : `<nav class="steps" aria-label="Next and previous">${link(order[at - 1], "previous")}${link(order[at + 1], "next")}</nav>`
 }
 
+// Where a demo runs. Native ones are to come.
+const platform = `<div class="platform"><button type="button" data-do="platform" aria-haspopup="menu" aria-expanded="false" aria-label="Platform: Web">${small.web}<span><b>Platform</b> Web</span>${small.down}</button><div role="menu" aria-label="Platform" hidden><button type="button" role="menuitemradio" aria-checked="true" tabindex="-1">${small.web}<span>Web</span>${small.check}</button><button type="button" role="menuitemradio" aria-checked="false" aria-disabled="true" tabindex="-1">${small.phone}<span>Native</span><em>Soon</em></button></div></div>`
 const demo = (p: { slug: string; title: string; height?: number }, full = false) =>
-  `<figure class="demo${full ? " builder" : ""}" data-pagefind-ignore><div class="bar" inert><button type="button" data-do="phone" aria-pressed="false">Phone width</button><button type="button" data-do="scheme" aria-pressed="false">Other scheme</button>${full ? '<button type="button" data-do="full" aria-pressed="false">Full window</button>' : ""}<button type="button" data-do="restart">${full ? "Start over" : "Restart"}</button></div><iframe src="${href(`demo/${p.slug}`)}" title="${escape(p.title)}, running" height="${p.height ?? 320}"></iframe></figure>`
+  `<figure class="demo${full ? " builder" : ""}" data-pagefind-ignore><div class="bar" inert><button type="button" data-do="phone" aria-pressed="false">${small.phone}<span>Phone width</span></button><button type="button" data-do="scheme" aria-pressed="false">${sun}${moon}<span>Other scheme</span></button>${full ? `<button type="button" data-do="full" aria-pressed="false">${small.full}<span>Full window</span></button>` : ""}${platform}<button type="button" data-do="restart">${small.restart}<span>${full ? "Start over" : "Restart"}</span></button></div><iframe src="${href(`demo/${p.slug}`)}" title="${escape(p.title)}, running" height="${p.height ?? 320}"></iframe></figure>`
 
 const propsTable = (name: string) => {
   const e = entry(name)
@@ -235,6 +261,24 @@ const guide = `<h1>Good to know</h1><p class="lead">What Exact asks of an app th
 <h2 id="check">Check, then run</h2><p><code>exact check</code> doesn't find everything. An app can pass it on macOS and then refuse to start, so also run it on each platform.</p>
 <h2 id="from">Coming from React Native Reusables</h2><p>Lightspeed has the same components, account blocks, look and theme names, written for Exact. Dropdown Menu is <code>Menu</code> here, and a component's parts are props or records, not components of their own.</p>`
 
+const repo = "https://github.com/cristiancibu/lightspeed"
+const contributing = `<h1>Contributing</h1><p class="lead">Lightspeed is open source, and help is welcome: a bug report, a clearer sentence, a fix or a whole component.</p>
+<h2 id="ways">Ways to help</h2><ul><li><strong>Report a bug.</strong> <a href="${repo}/issues/new">Open an issue</a> with the platform, what you did, what you expected and what happened. A few lines of Contract that show it help most.</li><li><strong>Suggest something.</strong> Open an issue before you build a new component or change how one looks, so that no work is wasted.</li><li><strong>Improve the docs.</strong> Every page here comes from the repository. Small fixes can go straight to a pull request.</li><li><strong>Try it on a real device.</strong> It is tested on an iPhone simulator, and not yet on a phone.</li></ul>
+<h2 id="setup">Set it up</h2><p>You need <a href="https://bun.sh">Bun</a>, and <a href="https://github.com/expo/exact">Exact</a> built from source. Checking for iOS and macOS needs a Mac. Fork the repository, then:</p>${code(`git clone https://github.com/YOUR-NAME/lightspeed.git
+cd lightspeed
+bun install
+export EXACT_ROOT=/path/to/exact
+bun run check`, true)}<p>If <code>bun run check</code> passes before you change anything, you are ready.</p>
+<h2 id="where">Where things are</h2><div class="wide"><table><thead><tr><th scope="col">Folder</th><th scope="col">What it holds</th></tr></thead><tbody><tr><th scope="row"><code>packages/ui</code></th><td>The library. Tokens are in <code>ui.forma</code>, and the theme generator is in <code>theme/</code>.</td></tr><tr><th scope="row"><code>apps/gallery</code></th><td>An app that shows every component, and the tests.</td></tr><tr><th scope="row"><code>docs</code></th><td>This site. The example on each page is in <code>content.ts</code>, and is also the live demo.</td></tr></tbody></table></div>
+<h2 id="component">Add or change a component</h2><ol><li>Write it in <code>packages/ui/components</code>, and export it from <code>index.contract</code>.</li><li>Show it in <code>apps/gallery/app.contract</code>, and add a test beside it.</li><li>Give it a page in <code>docs/content.ts</code>: one sentence on what it is, one on where it fits, and an example.</li><li>Run <code>bun run agents</code>, which writes the file that coding agents read.</li></ol>
+<h2 id="rules">What every component follows</h2><ul><li>It works on the web, iOS and macOS, in light and dark.</li><li>Colours, corners and spacing are tokens, so that themes reach them.</li><li>It uses the platform's own control where there is a good one.</li><li>It has a name for screen readers, and works with a keyboard on the web.</li><li>It is written for Exact alone, with no React Native code.</li></ul><p>Exact's compiler has rules of its own. <a href="${repo}/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a> lists the ones we ran into, and saves you finding them again.</p>
+<h2 id="send">Before you send it</h2>${code(`bun run check        # web, iOS and macOS, and the tests
+bun run docs:check   # every example in the docs
+bun run docs:build   # this site
+bun run docs:serve   # shows it on your computer`, true)}<p>Then open a pull request. Say what changed and why, and add a picture if it changes how something looks. Keep it to one subject: small ones are read sooner.</p>
+<h2 id="agents">Working with an agent</h2><p>That is welcome too. Point it at <code>CONTRIBUTING.md</code> and <code>packages/ui/AGENTS.md</code> first, and read and run what it wrote before you send it.</p>
+<h2 id="support">Another way to help</h2><p>You can also <a href="https://ko-fi.com/cristiancibu">support the project on Ko-fi</a>. Contributions are under the <a href="${repo}/blob/main/LICENSE">MIT licence</a>, like the rest of the code.</p>`
+
 // Everything is built in a folder of its own first, so a failed build leaves the last site alone.
 const work = mkdtempSync(join(tmpdir(), "lightspeed-site-"))
 process.on("exit", () => rmSync(work, { recursive: true, force: true }))
@@ -253,6 +297,7 @@ write("index.html", frame("", "Lightspeed", "A design system for Exact: componen
 write("installation.html", frame("installation", "Installation", "How to add Lightspeed to an Exact app.", installation))
 write("customization.html", frame("customization", "Customization", "Build your own theme on real components, then copy it into your app.", customization.replace("TOKENS", tokenTable)))
 write("guide.html", frame("guide", "Good to know", "What Exact asks of an app that uses Lightspeed.", guide))
+write("contributing.html", frame("contributing", "Contributing", "How to report a bug, set up the project and send a change to Lightspeed.", contributing))
 for (const p of components) write(`components/${p.slug}.html`, frame(`components/${p.slug}`, p.title, told(p), pageOf(p)))
 for (const p of blocks) write(`blocks/${p.slug}.html`, frame(`blocks/${p.slug}`, p.title, told(p), pageOf(p)))
 write("404.html", frame("404", "Not found", "There is no page here.", `<h1>Not found</h1><p class="lead">There is no page here.</p>`))
