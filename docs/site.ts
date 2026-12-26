@@ -195,7 +195,32 @@ const side = document.querySelector<HTMLElement>(".side")
 if (side) {
   const menu = side.querySelector("details")!
   const narrow = matchMedia("(max-width: 860px)")
-  const fit = () => (menu.open = !narrow.matches)
+  // On a phone the menu comes down over the page, and goes back up before it closes.
+  const drop = (on: boolean) => {
+    clearTimeout(going)
+    if (on) {
+      root.style.setProperty("--head", `${side.getBoundingClientRect().bottom}px`)
+      menu.open = true
+      void menu.offsetHeight
+    } else going = window.setTimeout(() => (menu.open = !narrow.matches), still.matches ? 0 : 300)
+    side.classList.toggle("shown", on)
+    root.classList.toggle("held", on)
+  }
+  let going = 0
+  menu.querySelector("summary")!.addEventListener("click", event => {
+    event.preventDefault()
+    drop(!side.classList.contains("shown"))
+  })
+  menu.querySelector("nav")!.addEventListener("click", event => {
+    if (narrow.matches && (event.target as Element).closest("a")) drop(false)
+  })
+  addEventListener("keydown", event => {
+    if (event.key === "Escape" && side.classList.contains("shown")) drop(false)
+  })
+  const fit = () => {
+    if (side.classList.contains("shown")) drop(false)
+    menu.open = !narrow.matches
+  }
   narrow.addEventListener("change", fit)
   fit()
   const here = side.querySelector<HTMLElement>("[aria-current]")

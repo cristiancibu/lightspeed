@@ -18,6 +18,8 @@ export function home({ isDark, onScheme, still }: Page) {
   phone({ isDark, onScheme, still })
   screens()
   carousel({ isDark, onScheme, still })
+  glide(document.querySelector<HTMLElement>(".acts")!)
+  glide(document.querySelector<HTMLElement>(".tabs")!)
   // The mark lights when it can be seen, once.
   const bolt = document.querySelector(".bolt")!
   const wake = new IntersectionObserver(([entry]) => {
@@ -26,6 +28,27 @@ export function home({ isDark, onScheme, still }: Page) {
     bolt.classList.add("on")
   }, { threshold: 0.3 })
   wake.observe(document.querySelector(".case")!)
+}
+
+/** Puts what is chosen in a row of buttons on a piece of its own, which slides to the next choice. */
+function glide(row: HTMLElement) {
+  const glider = document.createElement("span")
+  glider.className = "glider"
+  row.append(glider)
+  const move = () => {
+    const on = row.querySelector<HTMLElement>("[aria-current],[aria-selected=true]")
+    if (!on) return
+    const first = !row.classList.contains("glides")
+    if (first) glider.style.transition = "none"
+    glider.style.width = `${on.offsetWidth}px`
+    glider.style.height = `${on.offsetHeight}px`
+    row.classList.add("glides")
+    glider.style.translate = `${on.offsetLeft}px ${on.offsetTop}px`
+    if (first) requestAnimationFrame(() => (glider.style.transition = ""))
+  }
+  new MutationObserver(move).observe(row, { subtree: true, attributes: true, attributeFilter: ["aria-current", "aria-selected"] })
+  const size = new ResizeObserver(move)
+  for (const button of row.querySelectorAll("button")) size.observe(button)
 }
 
 const find = (page: Document, id: string) => page.querySelector<HTMLElement>(`[data-testid="${id}"]`)
@@ -243,6 +266,7 @@ function carousel({ isDark, onScheme, still }: Page) {
   const [says, sides] = [".says", ".stage"].map(part => [...box.querySelectorAll<HTMLElement>(`${part} .turn`)])
   const views = [...box.querySelectorAll("iframe")]
   let now = 0
+  let since = 0 // When this slide came.
   let playing = !still.matches
 
   const mark = () => {
@@ -255,17 +279,14 @@ function carousel({ isDark, onScheme, still }: Page) {
   }
   const show = (at: number) => {
     if (at === now) return
-    for (const turns of [says, sides]) turns.forEach((turn, i) => turn.classList.toggle("gone", i === now))
     now = at
+    since = performance.now()
     bars.forEach((bar, i) => {
       bar.classList.toggle("past", i < at)
       if (i === at) bar.setAttribute("aria-current", "true")
       else bar.removeAttribute("aria-current")
     })
     for (const turns of [says, sides]) turns.forEach((turn, i) => (turn.inert = i !== at))
-    box.classList.remove("crossing")
-    void box.offsetWidth
-    box.classList.add("crossing")
   }
   bars.forEach((bar, i) => {
     bar.onclick = () => show(i)
@@ -283,10 +304,18 @@ function carousel({ isDark, onScheme, still }: Page) {
   let near = false
   let over = false
   const hold = () => box.classList.toggle("wait", !near || over || document.hidden)
+  // Its time starts when it is in full view, or fills the window where it can't be. Each arrival gets the whole of it.
   new IntersectionObserver(([entry]) => {
-    near = entry.isIntersecting
+    const seen = entry.intersectionRatio >= 0.9 || entry.intersectionRect.height >= innerHeight * 0.8
+    if (seen && !near) {
+      const fill = bars[now].querySelector("i")!
+      fill.style.animation = "none"
+      void fill.offsetWidth
+      fill.style.animation = ""
+    }
+    near = seen
     hold()
-  }, { threshold: 0.35 }).observe(box.querySelector(".stage")!)
+  }, { threshold: Array.from({ length: 21 }, (_, i) => i / 20) }).observe(box.querySelector(".stage")!)
   document.addEventListener("visibilitychange", hold)
   const stage = box.querySelector<HTMLElement>(".stage")!
   stage.addEventListener("pointerenter", event => {
@@ -321,7 +350,11 @@ function carousel({ isDark, onScheme, still }: Page) {
     wear(i)
     stop()
   }))
-  setInterval(() => now === 1 && playing && !box.classList.contains("wait") && wear((look + 1) % looks.length), 2200)
+  setInterval(() => {
+    if (now !== 1 || !playing || box.classList.contains("wait") || performance.now() - since < 2200) return
+    since = performance.now()
+    wear((look + 1) % looks.length)
+  }, 200)
 
   const tone = () => {
     for (const view of views) if (view.contentDocument?.documentElement) view.contentDocument.documentElement.style.colorScheme = isDark() ? "dark" : "light"
@@ -356,7 +389,7 @@ function screens() {
   const lift = () => {
     if (!toast) return
     const r = view.getBoundingClientRect()
-    toast.style.translate = `0 ${-Math.max(0, Math.min(r.height - 120, r.bottom - innerHeight + (innerWidth <= 860 ? 84 : 0)))}px`
+    toast.style.translate = `0 ${-Math.max(0, Math.min(r.height - 120, r.bottom - innerHeight + (innerWidth <= 860 ? 140 : 0)))}px`
   }
   // The frame is as tall as its screen, so that the page has one scroller. At a phone's width it is a phone's height.
   const fit = () => {

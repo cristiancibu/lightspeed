@@ -150,7 +150,7 @@ ${share(path, title, summary)}${about(path)}<script>try{var s=localStorage.getIt
 ${kind === "home" ? noTurn : turn}</head>
 <body class="${kind}">
 <a class="skip" href="#main">Skip to the content</a>
-${kind === "home" ? `${logo}${controls}${main}${footer}` : `<div class="shell"><div class="side"><div class="brand">${logo}</div>${fold}${rail(path)}<details open id="pages"><summary>Menu</summary><nav aria-label="Pages">${nav(path)}</nav></details></div>${stay}
+${kind === "home" ? `${logo}${controls}${main}${footer}` : `<div class="shell"><div class="side"><div class="brand">${logo}</div>${fold}${rail(path)}<details open id="pages"><summary aria-label="Menu"><i></i><i></i><i></i></summary><nav aria-label="Pages">${nav(path)}</nav></details></div>${stay}
 <div class="page"><div class="middle">${controls}<main id="main"${groupOf(path) ? " data-pagefind-body" : ""}>${titled(path, linked(main))}${steps(path)}</main>${footer}</div>${contents(main)}</div></div><div class="veil"></div><div class="veil haze"></div>`}
 <p class="glass said" role="status"></p>
 <script type="module" src="${href("site.js")}"></script>
@@ -173,10 +173,16 @@ const platform = `<div class="platform"><button type="button" data-do="platform"
 const demo = (p: { slug: string; title: string; height?: number }, full = false, extra = full ? "class=\"demo builder\"" : "class=\"demo\"") =>
   `<figure ${extra} data-pagefind-ignore><div class="bar" inert><button type="button" data-do="phone" aria-pressed="false">${small.phone}<span>Phone width</span></button><button type="button" data-do="scheme" aria-pressed="false">${sun}${moon}<span>Other scheme</span></button>${full ? `<button type="button" data-do="full" aria-pressed="false">${small.full}<span>Full window</span></button>` : ""}${platform}<button type="button" data-do="restart">${small.restart}<span>${p.slug === "builder" ? "Start over" : "Restart"}</span></button></div><iframe src="${href(`demo/${p.slug}`)}" title="${escape(p.title)}, running" height="${p.height ?? 320}"></iframe></figure>`
 
+/** A type on a ground of its own colour: text, numbers, yes or no, actions, and the library's own types. */
+const typed = (type: string) => {
+  const base = type.replace(/[?\[(].*$/, "")
+  const kind = { string: "text", number: "number", int: "number", float: "number", bool: "bool", action: "action" }[base] ?? "own"
+  return `<code class="type ${kind}">${escape(type)}</code>`
+}
 const propsTable = (name: string) => {
   const e = entry(name)
   if (e.kind === "enum") return `<h3 id="${name}">${name}</h3><p>${e.values.map(v => `<code>${name}.${v}</code>`).join(" ")}</p>`
-  const rows = e.props.map(p => `<tr><th scope="row"><code>${p.name}</code></th><td><code>${escape(p.type)}</code></td><td>${p.fallback ? `<code>${escape(p.fallback)}</code>` : "Required"}</td></tr>`)
+  const rows = e.props.map(p => `<tr><th scope="row"><code>${p.name}</code></th><td>${typed(p.type)}</td><td>${p.fallback ? `<code>${escape(p.fallback)}</code>` : "Required"}</td></tr>`)
     .map((r, i) => (e.props[i].type === "sizing?" ? r.replace("Required", "None") : r))
   const extra = [e.slot ? "Takes content: indent it under the call." : "", e.bind ? `Takes <code>bind</code>, in place of <code>${e.bind}</code> and its action.` : ""].filter(Boolean).join(" ")
   return `<h3 id="${name}">${name}</h3>${extra ? `<p>${extra}</p>` : ""}${rows.length ? `<div class="wide" tabindex="0" role="region" aria-label="${name}"><table><thead data-pagefind-ignore><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>` : ""}`
@@ -236,7 +242,7 @@ const home = `<main id="main">
 <div class="about"><p>${works[0].text}</p><a href="https://github.com/cristiancibu/lightspeed/blob/main/apps/showcase/${works[0].slug}.contract">Read its code</a></div>
 ${demo({ slug: `app-${works[0].slug}`, title: works[0].title, height: 900 }, true, 'class="demo" id="work" role="tabpanel" aria-labelledby="work-examples"').replace("<iframe src=", "<iframe data-src=")}</section>
 ${carousel}
-<section class="facts"><div><h2>${components.length} components</h2><p>From buttons and fields to tables, tabs and menus, in light and dark.</p></div><div><h2>${blocks.length} blocks</h2><p>Sign in, sign up, reset a password, verify an email, and the account menu.</p></div><div><h2>Your look</h2><p>Paste a shadcn/ui theme, or choose an accent, corners and density. <a href="${href("customization")}">Try it</a> and copy the command.</p></div></section>
+<section class="facts"><div>${icons.Components}<h2>${components.length} components</h2><p>From buttons and fields to tables, tabs and menus, in light and dark.</p></div><div>${icons.Blocks}<h2>${blocks.length} blocks</h2><p>Sign in, sign up, reset a password, verify an email, and the account menu.</p></div><div>${special.customization}<h2>Your look</h2><p>Paste a shadcn/ui theme, or choose an accent, corners and density. <a href="${href("customization")}">Try it</a> and copy the command.</p></div></section>
 <section class="ask"><div>${icon(star)}<h2>Help other people find it</h2><p>Lightspeed is free, open source and just getting started. If it saved you an evening, a star on GitHub is the best thank you.</p><a class="button" href="https://github.com/cristiancibu/lightspeed">${icon(star)}Star Lightspeed on GitHub</a></div></section></main>`
 
 const installation = `<h1>Installation</h1><p class="lead">Lightspeed runs in apps made with Exact. It isn't on npm yet, so you copy it into your app.</p>
