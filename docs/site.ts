@@ -144,6 +144,7 @@ const lamp = { ...rest(), vx: 0, vy: 0 }
 const goal = { ...rest() }
 let frame = 0
 let before = 0
+/** Turns each piece of glass to the lamp. The page's first lines of script do the same: see `carry` in build.ts. */
 const shine = (now: number) => {
   const step = Math.min(32, now - before) / 1000
   before = now
@@ -185,6 +186,27 @@ const follows = (page: EventTarget, corner: () => { x: number; y: number }) =>
     light()
   }, { passive: true })
 follows(window, () => ({ x: 0, y: 0 }))
+// The light goes on from page to page: each one leaves the lamp where it is for the next.
+const LAMP = "lightspeed-lamp"
+const take = () => {
+  try {
+    const left = JSON.parse(sessionStorage.getItem(LAMP) ?? "null")
+    if (!left) return
+    Object.assign(lamp, left.lamp)
+    Object.assign(goal, left.goal)
+    mouse = left.mouse
+    light()
+  } catch {}
+}
+addEventListener("pagehide", () => {
+  try {
+    if (!still.matches && bar.querySelector<HTMLElement>(".glass")!.style.length) sessionStorage.setItem(LAMP, JSON.stringify({ lamp, goal, mouse }))
+  } catch {}
+})
+addEventListener("pageshow", event => {
+  if (event.persisted) take() // Back and Forward show a page as it was left.
+})
+take()
 // A demo is a page of its own, and keeps the mouse to itself.
 for (const view of document.querySelectorAll<HTMLIFrameElement>(".demo iframe")) {
   const join = () => {
@@ -316,6 +338,9 @@ const look = async () => {
     status.textContent = "The search didn't load. Check your connection and type again."
   }
 }
+// Its height follows what is shown, from a few places to start to a full list.
+const found = finder.querySelector<HTMLElement>(".results")!
+new ResizeObserver(() => finder.style.setProperty("--tall", `${found.offsetHeight}px`)).observe(found)
 // The bar itself opens: it grows, and shows what it finds under the field.
 const open = () => {
   if (bar.classList.contains("open")) return
