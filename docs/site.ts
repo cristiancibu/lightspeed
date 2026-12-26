@@ -99,12 +99,80 @@ if (side) {
 // The home page starts black in both schemes, and so does the glass while it is over that part.
 const hero = document.querySelector(".hero")
 if (hero) {
-  const float = document.querySelector(".float")!
-  const tint = () => document.body.classList.toggle("past", hero.getBoundingClientRect().bottom < float.getBoundingClientRect().top + float.clientHeight / 2)
+  const bar = document.querySelector(".float")!
+  const tint = () => document.body.classList.toggle("past", hero.getBoundingClientRect().bottom < bar.getBoundingClientRect().top + bar.clientHeight / 2)
   addEventListener("scroll", tint, { passive: true })
   addEventListener("resize", tint)
   tint()
 }
+
+// The pointer is a lamp held a little above the page. It follows the mouse on a spring, and each piece of glass turns its
+// rim to face it: the closer to overhead the lamp is, the dimmer the turn, so the light swings round and never jumps.
+const HEIGHT = 140 // How far above the page the lamp is, in pixels.
+const still = matchMedia("(prefers-reduced-motion: reduce)")
+const float = document.querySelector<HTMLElement>(".float")!
+const panes = [...float.querySelectorAll<HTMLElement>(".glass")]
+let mouse: { x: number; y: number } | undefined
+let sway = 0
+/** Where the lamp hangs without a mouse: up to the left, or swung round by scrolling. */
+const rest = () => {
+  const box = float.getBoundingClientRect()
+  return { x: box.x + box.width / 2 - 700 * Math.cos(sway + 0.44), y: box.y + box.height / 2 - 700 * Math.sin(sway + 0.44) }
+}
+const lamp = { ...rest(), vx: 0, vy: 0 }
+let frame = 0
+let before = 0
+const shine = (now: number) => {
+  const step = Math.min(32, now - before) / 1000
+  before = now
+  const to = mouse ?? rest()
+  lamp.vx += ((to.x - lamp.x) * 130 - lamp.vx * 18) * step
+  lamp.vy += ((to.y - lamp.y) * 130 - lamp.vy * 18) * step
+  lamp.x += lamp.vx * step
+  lamp.y += lamp.vy * step
+  const boxes = panes.map(pane => pane.getBoundingClientRect())
+  panes.forEach((pane, i) => {
+    const box = boxes[i]
+    const [x, y] = [lamp.x - box.x, lamp.y - box.y]
+    const [dx, dy] = [x - box.width / 2, y - box.height / 2]
+    pane.style.setProperty("--turn", `${Math.atan2(dx, -dy).toFixed(3)}rad`)
+    pane.style.setProperty("--near", (Math.hypot(dx, dy) / Math.hypot(dx, dy, HEIGHT)).toFixed(3))
+    pane.style.setProperty("--x", `${x.toFixed(1)}px`)
+    pane.style.setProperty("--y", `${y.toFixed(1)}px`)
+  })
+  const moving = Math.hypot(to.x - lamp.x, to.y - lamp.y) > 0.5 || Math.hypot(lamp.vx, lamp.vy) > 5
+  frame = moving ? requestAnimationFrame(shine) : 0
+}
+const light = () => {
+  if (frame || still.matches) return
+  before = performance.now()
+  frame = requestAnimationFrame(shine)
+}
+const follows = (page: EventTarget, corner: () => { x: number; y: number }) =>
+  page.addEventListener("pointermove", event => {
+    const { pointerType, clientX, clientY } = event as PointerEvent
+    if (pointerType !== "mouse") return
+    const { x, y } = corner()
+    mouse = { x: x + clientX, y: y + clientY }
+    light()
+  }, { passive: true })
+follows(window, () => ({ x: 0, y: 0 }))
+// A demo is a page of its own, and keeps the mouse to itself.
+for (const view of document.querySelectorAll<HTMLIFrameElement>(".demo iframe")) {
+  const join = () => view.contentWindow && follows(view.contentWindow, () => view.getBoundingClientRect())
+  view.addEventListener("load", join)
+  if (view.contentDocument?.readyState === "complete") join()
+}
+root.addEventListener("pointerleave", event => {
+  if (event.relatedTarget) return
+  mouse = undefined
+  light()
+})
+addEventListener("scroll", () => {
+  if (mouse) return
+  sway = scrollY / 260
+  light()
+}, { passive: true })
 
 // "On this page" marks the heading being read, or the one just picked, which may be too low to reach the top.
 const marks = [...document.querySelectorAll<HTMLAnchorElement>(".toc li > a:first-child")]
