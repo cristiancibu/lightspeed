@@ -72,6 +72,7 @@ component ContextMenu(label: string, items: MenuItem[], select: action(string), 
     x = spot.x
     y = spot.y
   action show:
+    preventDefault() // The browser has a menu of its own.
     place()
     open = true
   action hide:

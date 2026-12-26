@@ -416,10 +416,30 @@ ${send("email: string")}`, view: `ForgotPasswordForm(submit=send)`, notes: ["Giv
   { slug: "reset-password-form", title: "Reset password form", summary: "A new password and the code from the email.", width: 400, height: 480, of: ["ResetPasswordForm"],
     state: `state said = ""
 ${send("password: string, code: string")}`, view: `ResetPasswordForm(submit=send)` },
-  { slug: "social-connections", title: "Social connections", summary: "Buttons for Apple, Google and GitHub.", width: 400, height: 240, of: ["SocialConnections"],
+  { slug: "social-connections", title: "Social connections", summary: "Buttons for Apple, Google and GitHub.", width: 400, height: 200, of: ["SocialConnections"],
     state: `state said = ""
 action pick(name: string):
-  said = name`, view: `SocialConnections(select=pick, github=false)`, notes: ["`select` gets \"apple\", \"google\" or \"github\". The app does the signing in.", "The marks belong to their owners. Check each owner's rules for sign-in buttons before you ship."] },
+  said = name`, view: `SocialConnections(select=pick)`,
+    more: [
+      { slug: "social-connections-two", title: "Two accounts", width: 400, height: 200, text: "Turn off the ones your app doesn't have. The rest share the space.",
+        state: `state said = ""
+action pick(name: string):
+  said = name`, view: `column(gap=12):
+  SocialConnections(select=pick, github=false, testId="apple-google")
+  SocialConnections(select=pick, apple=false, testId="google-github")
+  SocialConnections(select=pick, google=false, testId="apple-github")` },
+      { slug: "social-connections-one", title: "One account", width: 400, height: 200, text: "A single button takes the whole width.",
+        state: `state said = ""
+action pick(name: string):
+  said = name`, view: `column(gap=12):
+  SocialConnections(select=pick, google=false, github=false, testId="apple-only")
+  SocialConnections(select=pick, apple=false, github=false, testId="google-only")
+  SocialConnections(select=pick, apple=false, google=false, testId="github-only")` },
+      { slug: "social-connections-disabled", title: "Disabled", width: 400, height: 200, text: "For while a sign-in is on its way.",
+        state: `state said = ""
+action pick(name: string):
+  said = name`, view: `SocialConnections(select=pick, disabled=true)` }
+    ], notes: ["`select` gets \"apple\", \"google\" or \"github\". The app does the signing in.", "The marks belong to their owners. Check each owner's rules for sign-in buttons before you ship."] },
   { slug: "user-menu", title: "User menu", summary: "A picture that opens a panel about the account.", open: "Account: Ada Lovelace", height: 380, width: 400, of: ["UserMenu"],
     state: `state said = ""
 action manage:

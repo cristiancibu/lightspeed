@@ -1009,7 +1009,7 @@ view:
 ```
 
 ```text
-ResetPasswordForm(submit: action(string, string), title: string = "Reset password", description: string = "Enter the code sent to your email and set a new password", least: number = 8, busy: bool = false, error: string = "", testId: string = "reset", style: sizing?)
+ResetPasswordForm(submit: action(string, string), title: string = "Reset password", description: string = "Enter the code sent to your email and set a new password", least: number = 8, busy: bool = false, error: string = "", testId: string = "reset", style: sizing?)
 ```
 
 ### Social connections
@@ -1021,7 +1021,7 @@ state said = ""
 action pick(name: string):
   said = name
 view:
-  SocialConnections(select=pick, github=false)
+  SocialConnections(select=pick)
 ```
 
 - `select` gets "apple", "google" or "github". The app does the signing in.
