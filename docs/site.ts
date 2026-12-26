@@ -1,5 +1,6 @@
 // The site's own script: copy buttons, light and dark, the demos, the list of headings, the search and the theme builder.
-import { checkTheme, fromShadcn, readHex, themeOf, type ThemeFile, type Tokens } from "../packages/ui/theme/theme.ts"
+import { checkTheme, fromShadcn, themeOf, type ThemeFile, type Tokens } from "../packages/ui/theme/theme.ts"
+import { paint } from "./paint.ts"
 
 for (const button of document.querySelectorAll<HTMLButtonElement>(".copy"))
   button.onclick = async () => {
@@ -59,9 +60,9 @@ addEventListener("pageshow", follow)
 // Each demo can be seen at a phone's width and in the other colour scheme.
 for (const figure of document.querySelectorAll<HTMLElement>("figure.demo")) {
   const view = figure.querySelector("iframe")!
-  const [phone, scheme, restart] = figure.querySelectorAll<HTMLButtonElement>(".bar button")
+  const [phone, scheme, restart, full] = ["phone", "scheme", "restart", "full"].map(name => figure.querySelector<HTMLButtonElement>(`[data-do=${name}]`)!)
   let other = false
-  const paint = () => {
+  const tone = () => {
     scheme.textContent = isDark() ? "Light" : "Dark"
     const page = view.contentDocument?.documentElement
     if (page) page.style.colorScheme = isDark() !== other ? "dark" : "light"
@@ -70,11 +71,16 @@ for (const figure of document.querySelectorAll<HTMLElement>("figure.demo")) {
   scheme.onclick = () => {
     other = !other
     scheme.setAttribute("aria-pressed", String(other))
-    paint()
+    tone()
   }
   restart.onclick = () => view.contentWindow!.location.reload()
-  view.addEventListener("load", paint)
-  schemeListeners.push(paint)
+  view.addEventListener("load", tone)
+  schemeListeners.push(tone)
+  if (full) {
+    full.hidden = !document.fullscreenEnabled
+    full.onclick = () => (document.fullscreenElement ? document.exitFullscreen() : figure.requestFullscreen())
+    figure.addEventListener("fullscreenchange", () => (full.textContent = document.fullscreenElement ? "Leave full screen" : "Full screen"))
+  }
   figure.querySelector<HTMLElement>(".bar")!.hidden = false
 }
 follow()
@@ -96,10 +102,11 @@ if (side) {
   shade()
 }
 
+const bar = document.querySelector<HTMLElement>(".float")!
+
 // The home page starts black in both schemes, and so does the glass while it is over that part.
 const hero = document.querySelector(".hero")
 if (hero) {
-  const bar = document.querySelector(".float")!
   const tint = () => document.body.classList.toggle("past", hero.getBoundingClientRect().bottom < bar.getBoundingClientRect().top + bar.clientHeight / 2)
   addEventListener("scroll", tint, { passive: true })
   addEventListener("resize", tint)
@@ -110,13 +117,12 @@ if (hero) {
 // rim to face it: the closer to overhead the lamp is, the dimmer the turn, so the light swings round and never jumps.
 const HEIGHT = 140 // How far above the page the lamp is, in pixels.
 const still = matchMedia("(prefers-reduced-motion: reduce)")
-const float = document.querySelector<HTMLElement>(".float")!
-const panes = [...float.querySelectorAll<HTMLElement>(".glass")]
+const panes = [...bar.querySelectorAll<HTMLElement>(".glass")]
 let mouse: { x: number; y: number } | undefined
 let sway = 0
 /** Where the lamp hangs without a mouse: up to the left, or swung round by scrolling. */
 const rest = () => {
-  const box = float.getBoundingClientRect()
+  const box = bar.getBoundingClientRect()
   return { x: box.x + box.width / 2 - 700 * Math.cos(sway + 0.44), y: box.y + box.height / 2 - 700 * Math.sin(sway + 0.44) }
 }
 const lamp = { ...rest(), vx: 0, vy: 0 }
@@ -159,7 +165,12 @@ const follows = (page: EventTarget, corner: () => { x: number; y: number }) =>
 follows(window, () => ({ x: 0, y: 0 }))
 // A demo is a page of its own, and keeps the mouse to itself.
 for (const view of document.querySelectorAll<HTMLIFrameElement>(".demo iframe")) {
-  const join = () => view.contentWindow && follows(view.contentWindow, () => view.getBoundingClientRect())
+  const join = () => {
+    if (!view.contentWindow) return
+    follows(view.contentWindow, () => view.getBoundingClientRect())
+    view.contentWindow.addEventListener("keydown", event => shortcut(event))
+    view.contentWindow.addEventListener("pointerdown", () => shut())
+  }
   view.addEventListener("load", join)
   if (view.contentDocument?.readyState === "complete") join()
 }
@@ -215,12 +226,11 @@ type Pagefind = {
   init(): Promise<void>
   debouncedSearch(words: string, options: object, wait: number): Promise<{ results: { data(): Promise<Result> }[] } | null>
 }
-const finder = document.querySelector<HTMLDialogElement>(".finder")!
-const opener = document.querySelector<HTMLButtonElement>(".search")!
+const finder = bar.querySelector<HTMLElement>(".find")!
 const field = finder.querySelector("input")!
 const status = finder.querySelector("p")!
 const list = finder.querySelector("ul")!
-opener.querySelector("kbd")!.textContent = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘K" : "Ctrl K"
+finder.querySelector("kbd")!.textContent = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘K" : "Ctrl K"
 
 let engine: Promise<Pagefind> | undefined
 const load = () =>
@@ -238,12 +248,25 @@ const link = (url: string, text: string) => {
   return a
 }
 let turn = 0
+/** Before anything is typed: a few places to start. */
+const suggest = () => {
+  const home = new URL(".", import.meta.url).pathname
+  status.textContent = "Start here"
+  list.replaceChildren(...[["installation", "Installation", "Add Lightspeed to an app"], ["customization", "Customization", "Build your own theme"], ["components/button", "Button", "The first component"], ["blocks/sign-in-form", "Sign in form", "A whole block"]].map(([path, title, about]) => {
+    const item = document.createElement("li")
+    const main = link(home + path, title)
+    const text = document.createElement("small")
+    text.textContent = about
+    main.append(text)
+    item.append(main)
+    return item
+  }))
+}
 const look = async () => {
   const words = field.value.trim()
   const mine = ++turn
   if (!words) {
-    list.replaceChildren()
-    status.textContent = ""
+    suggest()
     return
   }
   try {
@@ -271,21 +294,41 @@ const look = async () => {
     status.textContent = "The search didn't load. Check your connection and type again."
   }
 }
+// The bar itself opens: it grows, and shows what it finds under the field.
 const open = () => {
-  if (finder.open) return
-  finder.showModal()
-  field.select()
+  if (bar.classList.contains("open")) return
+  bar.classList.add("open")
+  if (!field.value) suggest()
   load().catch(() => (engine = undefined))
 }
-opener.onclick = open
-finder.querySelector<HTMLButtonElement>(".shut")!.onclick = () => finder.close()
+const shut = () => {
+  bar.classList.remove("open")
+  if (finder.contains(document.activeElement)) (document.activeElement as HTMLElement).blur()
+}
+const seek = () => {
+  field.focus()
+  field.select()
+}
+field.onfocus = open
+finder.querySelector<HTMLButtonElement>(".shut")!.onclick = shut
 let latest = Promise.resolve()
 field.oninput = () => (latest = look())
-// A press on the backdrop, or on a link to this same page, closes it.
-finder.onclick = event => {
-  if (event.target === finder || (event.target as Element).closest("a")) finder.close()
-}
+// A press elsewhere, or on a link to this same page, closes it, and so does moving on with Tab.
+addEventListener("pointerdown", event => {
+  if (!finder.contains(event.target as Node)) shut()
+})
+finder.addEventListener("click", event => {
+  if ((event.target as Element).closest("a")) shut()
+})
+finder.addEventListener("focusout", event => {
+  if (event.relatedTarget && !finder.contains(event.relatedTarget as Node)) shut()
+})
 finder.onkeydown = event => {
+  if (event.key === "Escape") {
+    event.preventDefault()
+    shut()
+    return
+  }
   const links = [...list.querySelectorAll("a")]
   const at = links.indexOf(document.activeElement as HTMLAnchorElement)
   if (event.key === "ArrowDown" || event.key === "ArrowUp") {
@@ -295,62 +338,86 @@ finder.onkeydown = event => {
     else links[Math.min(next, links.length - 1)]?.focus()
   } else if (event.key === "Enter" && document.activeElement === field && !event.isComposing) latest.then(() => list.querySelector("a")?.click())
 }
-addEventListener("keydown", event => {
+const shortcut = (event: KeyboardEvent) => {
   const typing = (event.target as Element).closest?.("input, textarea, select, [contenteditable]")
   if ((event.key.toLowerCase() === "k" && (event.metaKey || event.ctrlKey)) || (event.key === "/" && !typing)) {
     event.preventDefault()
-    open()
+    window.focus()
+    seek()
   }
-})
+}
+addEventListener("keydown", shortcut)
 
-const builder = document.querySelector<HTMLFormElement>("#builder")
-if (builder) {
-  const get = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
-  const [accent, color, wrong] = [get<HTMLInputElement>("accent"), get<HTMLInputElement>("swatch"), get("wrong")]
-  const [paste, wrongTheme] = [get<HTMLTextAreaElement>("paste"), get("wrong-theme")]
-  const panel = (scheme: 0 | 1) => `<div class="panel" data-scheme="${scheme}"><strong>${scheme ? "Dark" : "Light"}</strong><span class="field">m@example.com</span><span class="main">Continue</span><span class="other">Cancel</span><span class="danger">Delete</span><small>Renews on 1 March</small></div>`
-  get("preview").innerHTML = panel(0) + panel(1)
-  const draw = () => {
-    const picked = Object.fromEntries(new FormData(builder)) as Record<string, string>
-    const options: ThemeFile = { neutral: picked.neutral as never, radius: picked.radius as never, density: picked.density as never, contrast: picked.contrast as never }
-    const css = paste.value.trim()
-    // A pasted theme brings its own colours and corners.
-    wrongTheme.textContent = ""
-    if (css) {
-      try {
-        options.tokens = fromShadcn(css)
-      } catch (error) {
-        wrongTheme.textContent = (error as Error).message
-        return
-      }
-    }
-    for (const el of builder.querySelectorAll<HTMLInputElement>("#accent, #swatch, [name=neutral], [name=radius]")) el.disabled = !!css
-    if (!css) try {
-      options.accent = accent.value.trim() ? readHex(accent.value) : undefined
-      wrong.textContent = ""
-      accent.removeAttribute("aria-invalid")
+// The theme builder. It is an app in a frame: this reads the choices it holds, gives its canvas their colours and sizes, and writes out the command and the code.
+type Recipe = { name: string; used: string[]; state?: string; view: string }
+const recipes = document.querySelector("#recipes")
+if (recipes) {
+  const parts: Record<string, Recipe> = JSON.parse(recipes.textContent!)
+  const frame = document.querySelector<HTMLIFrameElement>(".builder iframe")!
+  const get = (id: string) => document.getElementById(id)!
+  const show = (id: string, html: string) => (get(id).querySelector("code")!.innerHTML = html)
+  const inset = (text: string, by: number) => text.split("\n").map(l => (l ? " ".repeat(by) + l : l)).join("\n")
+  const write = (slugs: string[]) => {
+    const picked = slugs.map(s => parts[s]).filter(Boolean)
+    if (!picked.length) return "// Add a component in the builder to see its code here."
+    const names = [...new Set(picked.flatMap(p => p.used))].sort()
+    return `use { ${names.join(", ")} } from "@lightspeed/ui"
+
+component App:
+  view:
+    main:
+      column(padding=24, gap=32):
+${picked.map(p => `        ${p.name}()`).join("\n")}
+
+${picked.map(p => `component ${p.name}:
+${p.state ? inset(p.state, 2) + "\n" : ""}  view:
+    column(gap=16):
+${inset(p.view, 6)}`).join("\n\n")}`
+  }
+  const defaults = { neutral: "neutral", radius: "medium", density: "default", contrast: "default" } as const
+  const draw = (page: Document) => {
+    const text = (id: string) => page.querySelector(`[data-testid=${id}]`)?.textContent ?? ""
+    const [accent, neutral, radius, density, contrast, shown] = text("choices").split("|")
+    if (shown === undefined) return
+    show("code", paint(write(shown.split(","))))
+    const options = { neutral, radius, density, contrast } as ThemeFile
+    const css = text("pasted").trim()
+    get("wrong").textContent = ""
+    try {
+      if (css) options.tokens = fromShadcn(css)
+      else if (accent) options.accent = accent
     } catch (error) {
-      wrong.textContent = (error as Error).message
-      accent.setAttribute("aria-invalid", "true")
+      get("wrong").textContent = (error as Error).message
       return
     }
-    if (options.accent) color.value = options.accent
     const theme: Tokens = themeOf(options)
-    for (const el of document.querySelectorAll<HTMLElement>(".panel"))
-      for (const [name, value] of Object.entries(theme)) el.style.setProperty(`--${name.replace(".", "-")}`, typeof value === "string" ? value : value[Number(el.dataset.scheme)])
-    const checks = checkTheme(theme)
-    const text = Math.min(...checks.filter(c => c.least === 4.5).map(c => c.ratio))
+    let sheet = page.getElementById("theme")
+    if (!sheet) {
+      sheet = page.createElement("style")
+      sheet.id = "theme"
+      page.head.append(sheet)
+    }
+    sheet.textContent = `[data-testid=canvas]{${Object.entries(theme).map(([name, value]) => `--${name.replace(".", "-")}:${typeof value === "string" ? value : `light-dark(${value.join(",")})`}`).join(";")}}`
+    const least = Math.min(...checkTheme(theme).filter(c => c.least === 4.5).map(c => c.ratio))
     const moved = !!options.accent && [theme["ui.primary"][0], theme["ui.primary"][1]].some(c => c !== options.accent)
-    get("ratio").textContent = `The lowest text contrast is ${text.toFixed(1)} to 1, and 4.5 is the least for reading.${text < 4.5 ? " This theme is hard to read in places." : ""}${moved ? " The accent is shifted where text on it would be hard to read." : ""}`
-    const defaults = { neutral: "neutral", radius: "medium", density: "default", contrast: "default" } as const
-    const extra = (Object.keys(defaults) as (keyof typeof defaults)[]).filter(k => options[k] && options[k] !== defaults[k]).map(k => ` --${k} ${options[k]}`).join("")
-    get("command").querySelector("code")!.textContent = `bun run theme ../my-app${css ? " --from theme.css" : options.accent ? ` --accent "${options.accent}"` : ""}${extra}`
+    get("ratio").textContent = `The lowest text contrast is ${least.toFixed(1)} to 1, and 4.5 is the least for reading.${least < 4.5 ? " This theme is hard to read in places." : ""}${moved ? " The accent is shifted where text on it would be hard to read." : ""}`
+    const extra = (Object.keys(defaults) as (keyof typeof defaults)[]).filter(k => options[k] !== defaults[k] && !(css && (k === "neutral" || k === "radius"))).map(k => ` --${k} ${options[k]}`).join("")
+    show("command", `bun run theme ../my-app${css ? " --from theme.css" : accent ? ` --accent "${accent}"` : ""}${extra}`)
   }
-  color.oninput = () => {
-    accent.value = color.value
-    draw()
+  const watch = () => {
+    const page = frame.contentDocument
+    if (!page?.body) return
+    let last = ""
+    const check = () => {
+      const now = ["choices", "pasted"].map(id => page.querySelector(`[data-testid=${id}]`)?.textContent).join("\0")
+      if (now !== last) {
+        last = now
+        draw(page)
+      }
+    }
+    new MutationObserver(check).observe(page.body, { subtree: true, childList: true, characterData: true })
+    check()
   }
-  builder.oninput = draw
-  builder.onsubmit = event => event.preventDefault()
-  draw()
+  frame.addEventListener("load", watch)
+  if (frame.contentDocument?.readyState === "complete") watch()
 }

@@ -6,6 +6,7 @@ use { Button, ButtonVariant, ButtonSize, IconButton } from "./components/button.
 use { Card } from "./components/card.contract"
 use { Accordion, AccordionItem, Collapsible } from "./components/collapsible.contract"
 use { AlertDialog, Dialog } from "./components/dialog.contract"
+use { ColorPicker } from "./components/color-picker.contract"
 use { EmptyState } from "./components/empty-state.contract"
 use { FormField } from "./components/form-field.contract"
 use { BrandIcon, BrandName, Icon, IconName } from "./components/icon.contract"

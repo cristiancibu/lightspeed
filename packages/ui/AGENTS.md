@@ -255,6 +255,25 @@ view:
 Collapsible(title: string, open: bool, change: action(bool), testId: string = "collapsible", style: sizing?)  // bind replaces open and its action, takes indented content
 ```
 
+### Color Picker
+
+A colour, picked on strips or typed as hex.
+
+```contract
+state hull = "#2563eb"
+view:
+  ColorPicker(bind=hull, label="Hull", testId="hull", swatches=["#2563eb", "#7c3aed", "#e11d48", "#ea580c", "#16a34a"])
+  box(height=72, border-radius=12, background-color=hull)
+```
+
+- The field takes six hex digits and nothing else. Your state only ever gets a whole colour, such as `#2563eb`.
+- The web draws strips to slide on. iOS and macOS show their own sliders.
+- Give `testId` when there is more than one on a page: it must be unique.
+
+```text
+ColorPicker(label: string, value: string, change: action(string), swatches: string[] = [], help: string = "", disabled: bool = false, testId: string = "color", style: sizing?)  // bind replaces value and its action
+```
+
 ### Context Menu
 
 Actions for the thing it holds.

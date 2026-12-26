@@ -57,3 +57,21 @@ test "a failed send moves focus to the field":
   at "/form"
   tap "send"
   expect focused "email"
+
+test "a colour takes six hex digits and nothing else":
+  at "/slider"
+  type "hull" "#16a34a"
+  expect text "hull-value" == "Hull is #16a34a"
+  type "hull" "#12"
+  expect text "hull-value" == "Hull is #16a34a"
+  expect text "hull-error" == "Type six digits, from 0 to 9 and a to f."
+  type "hull" "red"
+  expect text "hull-value" == "Hull is #16a34a"
+  type "hull" "#A1B2C3"
+  expect text "hull-value" == "Hull is #a1b2c3"
+
+test "a colour is picked from the panel":
+  at "/slider"
+  tap "hull-open"
+  tap "hull-swatch-2"
+  expect text "hull-value" == "Hull is #e11d48"

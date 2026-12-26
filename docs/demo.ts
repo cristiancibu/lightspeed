@@ -3,8 +3,8 @@
 import { blocks, components, type Page } from "./content.ts"
 import { example, indent } from "./source.ts"
 
-const name = (slug: string) => slug.replace(/-/g, "")
-const pascal = (slug: string) => slug.replace(/(^|-)(\w)/g, (_, __, c) => c.toUpperCase())
+export const name = (slug: string) => slug.replace(/-/g, "")
+export const pascal = (slug: string) => slug.replace(/(^|-)(\w)/g, (_, __, c) => c.toUpperCase())
 /** The example in the middle of its page. */
 const stage = (p: Page) =>
   `column(min-height="100vh", box-sizing="border-box", padding="40px 20px", align-items="center", justify-content="center"):

@@ -1,0 +1,134 @@
+use { ControlSquare, FloatingBox, FocusEdge, FocusRing, ControlMedium, Page, appear } from "./base.contract"
+use { FieldBox, FieldNote, TitleText } from "./form-field.contract"
+use { PressAway } from "./press-away.contract"
+use { Slider } from "./slider.contract"
+
+// A colour as its hue, from 0 to 360, and its strength and brightness, from 0 to 1.
+type Hsv = { h: number, s: number, v: number }
+
+fn digitOf(c: string) -> number = max("0123456789abcdef".indexOf(c.toLowerCase()), 0)
+fn byteAt(hex: string, at: number) -> number = digitOf(hex.slice(at, at + 1)) * 16 + digitOf(hex.slice(at + 1, at + 2))
+fn digit(n: number) -> string = "0123456789abcdef".slice(n, n + 1)
+fn pair(share: number) -> string:
+  let n = round(min(max(share, 0), 1) * 255)
+  `${digit(floor(n / 16))}${digit(n - floor(n / 16) * 16)}`
+fn channel(c: Hsv, from: number) -> number:
+  let turn = from + c.h / 60
+  let k = turn - floor(turn / 6) * 6
+  c.v - c.v * c.s * max(0, min(min(k, 4 - k), 1))
+fn hexOf(c: Hsv) -> string = `#${pair(channel(c, 5))}${pair(channel(c, 3))}${pair(channel(c, 1))}`
+fn hueOf(r: number, g: number, b: number) -> number:
+  let top = max(max(r, g), b)
+  let span = top - min(min(r, g), b)
+  let turn = span == 0 ? 0 : top == r ? (g - b) / span : top == g ? (b - r) / span + 2 : (r - g) / span + 4
+  round((turn < 0 ? turn + 6 : turn) * 60)
+fn hsvOf(hex: string) -> Hsv:
+  let r = byteAt(hex, 1)
+  let g = byteAt(hex, 3)
+  let b = byteAt(hex, 5)
+  let top = max(max(r, g), b)
+  Hsv(h=hueOf(r, g, b), s=(top == 0 ? 0 : (top - min(min(r, g), b)) / top), v=top / 255)
+// The digits of what was typed, or none when it holds anything else.
+fn digitsOf(text: string) -> string? :
+  let digits = text.trim().replaceAll("#", "").toLowerCase()
+  digits.length <= 6 && digits.slice(0, 6).split("").every(c => "0123456789abcdef".includes(c)) ? some(digits) : none
+
+// One part of a colour, as a strip that shows where it leads. The slider on it is
+// the browser's own, unseen, so keys and screen readers work; the thumb is drawn.
+component ColorStrip(label: string, value: number, max: number, change: action(number), thumb: string, testId: string):
+  slot
+  state focused = false
+  action enter:
+    focused = true
+  action leave:
+    focused = false
+  view:
+    box(position="relative", display="block", height=20):
+      box(aria-hidden=true, position="absolute", left=0, right=0, top=4, height=12):
+        children
+      box(aria-hidden=true, position="absolute", left=8, right=8, top=0, height=20, pointer-events="none"):
+        box(position="absolute", left=`${value * 100 / max}%`, top=0, width=20, height=20, margin-left=-10, box-sizing="border-box", border-width=3, border-style="solid", border-color="#ffffff", border-radius=10, background-color=thumb, box-shadow=(focused ? "0 0 0 1px #00000033, 0 0 0 5px ui.ring-soft" : "0 0 0 1px #00000033, 0 1px 3px 0 #00000033"))
+      input(type="range", min=0, max=max, step=1, value=value, input=change, focus=enter, blur=leave, aria-label=label, testId=testId, position="absolute", left=0, top=0, width="100%", height=20, margin=0, opacity=0.01, cursor="pointer")
+
+// A colour, picked or typed. The field takes six hex digits and nothing else, and
+// `change` only ever gets a whole colour, such as "#2563eb". The web draws
+// its strips; iOS and macOS show their own sliders. `testId` must be unique
+// on the page. It shows 12 swatches at most.
+component ColorPicker(label: string, value: string, change: action(string), swatches: string[] = [], help: string = "", disabled: bool = false, testId: string = "color", style: sizing?):
+  bind value = change
+  resource page = exactPage() as shape Page
+  state open = false
+  state x = 0
+  state y = 0
+  state draft = ""
+  // What the strips say. Black and greys have no hue of their own, so it is kept.
+  state spot = Hsv(h=0, s=0, v=0)
+  derive now = hexOf(spot) == value.toLowerCase() ? spot : hsvOf(value)
+  action flip:
+    let box = frame(`${testId}-box`)
+    x = box.x
+    y = box.y
+    open = !open
+  action hide:
+    open = false
+  action key(key: string):
+    if key == "Escape":
+      open = false
+  action set(h: number, s: number, v: number):
+    spot = Hsv(h=h, s=s, v=v)
+    draft = ""
+    change(hexOf(Hsv(h=h, s=s, v=v)))
+  action pick(hex: string):
+    draft = ""
+    change(hex)
+  action type(text: string):
+    match digitsOf(text):
+      case some(digits):
+        if digits.length == 6:
+          draft = ""
+          change(`#${digits}`)
+        else:
+          draft = `#${digits}`
+      case none:
+        draft = draft
+  action hue(h: number):
+    set(h, now.s, now.v)
+  action strength(s: number):
+    set(now.h, s / 100, now.v)
+  action brightness(v: number):
+    set(now.h, now.s, v / 100)
+  view:
+    column(gap="ui.space-sm", style=[style]):
+      text(label, aria-hidden=true, style=[TitleText])
+      column(id=`${testId}-box`, position="relative", z-index=(open ? 10 : 0), keydown=key):
+        row(gap="ui.space-md"):
+          button(press=flip, disabled=disabled, aria-label=`${label}, open the picker`, aria-expanded=open, testId=`${testId}-open`, appearance="none", padding=0, border-width=1, border-style="solid", border-color="ui.input", border-radius="ui.radius-md", background-color=value, box-shadow="0 1px 2px 0 ui.shadow", opacity=(disabled ? 0.5 : 1), style=[ControlSquare, FocusEdge]):
+            box()
+          input(
+            type="text", value=(draft == "" ? value : draft), input=type, disabled=disabled, testId=testId, maxlength=24, autocapitalize="none", autocomplete="off", spellcheck=false,
+            aria-label=label, aria-description=(draft == "" ? help : "Six digits, from 0 to 9 and a to f"), aria-invalid=(draft != ""),
+            appearance="none", font-family="inherit", font-variant-numeric="tabular-nums", flex=1, min-width=0, style=[FieldBox(draft != "", disabled), ControlMedium, FocusEdge], padding-left="ui.space-lg", padding-right="ui.space-lg"
+          )
+        if open:
+          PressAway(x=x, y=y, close=hide, testId=`${testId}-away`)
+          column(role="group", aria-label=label, testId=`${testId}-panel`, style=[FloatingBox], position="absolute", left=0, top="100%", width="15rem", gap="ui.space-lg", margin-top="ui.space-xs", padding="ui.space-lg", animation="appear 150ms ease-out"):
+            match page.platform:
+              case "web":
+                ColorStrip(label="Hue", value=now.h, max=360, change=hue, thumb=hexOf(Hsv(h=now.h, s=1, v=1)), testId=`${testId}-hue`):
+                  box(position="absolute", inset=0, border-radius="ui.radius-full", background-image="linear-gradient(to right, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000)")
+                ColorStrip(label="Strength", value=round(now.s * 100), max=100, change=strength, thumb=value, testId=`${testId}-strength`):
+                  box(position="absolute", inset=0, border-radius="ui.radius-full", background-color=hexOf(Hsv(h=now.h, s=1, v=1)))
+                  box(position="absolute", inset=0, border-radius="ui.radius-full", background-image="linear-gradient(to right, #ffffff, #ffffff00)")
+                ColorStrip(label="Brightness", value=round(now.v * 100), max=100, change=brightness, thumb=value, testId=`${testId}-brightness`):
+                  box(position="absolute", inset=0, border-radius="ui.radius-full", background-color=hexOf(Hsv(h=now.h, s=now.s, v=1)))
+                  box(position="absolute", inset=0, border-radius="ui.radius-full", background-image="linear-gradient(to right, #000000, #00000000)")
+              case _:
+                Slider(label="Hue", value=now.h, change=hue, max=360, unit="°", testId=`${testId}-hue`)
+                Slider(label="Strength", value=round(now.s * 100), change=strength, unit="%", testId=`${testId}-strength`)
+                Slider(label="Brightness", value=round(now.v * 100), change=brightness, unit="%", testId=`${testId}-brightness`)
+            if !swatches.isEmpty():
+              row(gap="ui.space-md", flex-wrap="wrap"):
+                for hex, i in swatches.slice(0, 12) key=hex:
+                  button(press=pick(hex), aria-label=hex, aria-pressed=(hex.toLowerCase() == value.toLowerCase()), testId=`${testId}-swatch-${i}`, appearance="none", width=24, height=24, padding=0, border-width=1, border-style="solid", border-color="ui.border", border-radius=12, background-color=hex, style=[FocusRing]):
+                    box()
+      FieldNote(help=(draft == "" ? help : ""), error=(draft == "" ? "" : "Type six digits, from 0 to 9 and a to f."), testId=testId)

@@ -59,9 +59,9 @@ const ready = (height = 630, open?: string) => `(async () => {
   if (name) {
     const button = [...page().querySelectorAll("button")].find(b => (b.getAttribute("aria-label") ?? b.innerText).trim() === name || b.innerText.trim() === name)
     if (!button) return "no button is called " + name + ": " + [...page().querySelectorAll("button")].map(b => b.getAttribute("aria-label") ?? b.innerText).join(", ")
-    const before = page().body.innerText
+    const before = page().body.innerHTML
     button.click()
-    if (!(await until(() => page().body.innerText !== before))) return "pressing " + name + " showed nothing"
+    if (!(await until(() => page().body.innerHTML !== before))) return "pressing " + name + " showed nothing"
     page().activeElement?.blur()
     if (page().querySelector("dialog[open]")) {
       // The shade behind a dialog also fills the corner that the lean leaves.

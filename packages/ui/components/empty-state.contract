@@ -14,4 +14,5 @@ component EmptyState(title: string, description: string = "", icon: IconName = I
         if description != "":
           text(description, font-size="0.875rem", line-height=1.625, text-align="center", color="ui.muted-foreground")
       if actionLabel != "":
-        Button(label=actionLabel, press=action, testId=`${testId}-action`)
+        // The other name is never seen: Exact's web build wants one even where there is no button.
+        Button(label=(actionLabel == "" ? "Continue" : actionLabel), press=action, testId=`${testId}-action`)
