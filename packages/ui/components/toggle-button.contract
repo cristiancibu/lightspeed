@@ -14,9 +14,15 @@ style ToggleFace(on: bool, over: bool):
   padding-left="ui.space-md"
   padding-right="ui.space-md"
   background-color=(on ? "ui.accent" : over ? "ui.accent-faint" : "ui.clear")
-  color=(over && !on ? "ui.muted-foreground" : "ui.foreground")
+  color="ui.foreground"
+  transition="background-color 200ms ease-out"
   :active:
     background-color="ui.accent"
+
+// iOS and macOS can fade words, but not turn them from one colour to another.
+style ToggleWords(dim: bool):
+  opacity=(dim ? 0.62 : 1)
+  transition="opacity 200ms ease-out"
 
 // A button that stays pressed. For a setting use Switch.
 component Toggle(label: string, pressed: bool, change: action(bool), bordered: bool = false, disabled: bool = false, testId: string = ""):
@@ -28,7 +34,7 @@ component Toggle(label: string, pressed: bool, change: action(bool), bordered: b
     change(!pressed)
   view:
     button(press=flip, hover=hover, aria-pressed=pressed, disabled=disabled, testId=testId, border-width=1, border-style="solid", border-color=(bordered ? "ui.input" : "ui.clear"), border-radius="ui.radius-md", box-shadow=(bordered ? "0 1px 2px 0 ui.shadow" : "none"), style=[ToggleFace(pressed, over), ControlMedium, FocusRing, Pointer(disabled)]):
-      text(label, style=[ControlText])
+      text(label, style=[ControlText, ToggleWords(over && !pressed)])
 
 // Toggles that belong together. `values` holds the ones that are pressed. One
 // at most is pressed unless `multiple`. An option's testId is the group's, a

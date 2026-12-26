@@ -1,19 +1,19 @@
 // Makes one Exact app of every example in the docs, with a page for each. The
 // code shown under a demo is the code that runs in it.
-import { blocks, components, type Page } from "./content.ts"
+import { blocks, components, type Example, type Page } from "./content.ts"
 import { example, indent } from "./source.ts"
 
 export const name = (slug: string) => slug.replace(/-/g, "")
 export const pascal = (slug: string) => slug.replace(/(^|-)(\w)/g, (_, __, c) => c.toUpperCase())
 /** The example in the middle of its page. */
-const stage = (p: Page) =>
+const stage = (p: Example) =>
   `column(min-height="100vh", box-sizing="border-box", padding="40px 20px", align-items="center", justify-content="center"):
   column(${p.width ? `width="100%", max-width=${p.width}` : `max-width="100%", align-items="center"`}, gap=16):
 ${indent(p.view, 4)}`
 
 /** The app's source, with its routes under `place`. */
 export function demoApp(place: string) {
-  const pages = [...components, ...blocks]
+  const pages: (Example & { root?: boolean })[] = [...components, ...blocks].flatMap(p => [p, ...(p.more ?? [])])
   const inRoot = pages.filter(p => p.root)
   return `use { ${[...new Set(pages.flatMap(p => example(p).used))].sort().join(", ")} } from "@lightspeed/ui"
 

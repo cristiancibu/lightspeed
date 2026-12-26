@@ -42,6 +42,9 @@ const isDark = () => root.dataset.scheme === "dark"
 const toggle = document.querySelector<HTMLButtonElement>(".scheme")!
 const schemeListeners: (() => void)[] = [() => toggle.setAttribute("aria-checked", String(isDark()))]
 const setDark = (dark: boolean) => {
+  // Nothing fades from one scheme to the other.
+  root.classList.add("switching")
+  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("switching")))
   root.dataset.scheme = dark ? "dark" : "light"
   for (const listener of schemeListeners) listener()
 }

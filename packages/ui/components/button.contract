@@ -102,7 +102,6 @@ component Button(label: string, press: action() = noop, variant: ButtonVariant =
           text(label, style=[ControlText], text-decoration-line=(over ? "underline" : "none"))
 
 // A square button that shows an icon. `label` is its name for screen readers.
-// Pass `icon` as a literal.
 component IconButton(label: string, icon: IconName, press: action() = noop, bordered: bool = false, disabled: bool = false, testId: string = ""):
   view:
     if bordered:

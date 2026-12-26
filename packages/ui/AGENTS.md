@@ -393,12 +393,32 @@ row(gap=24, flex-wrap="wrap", justify-content="center"):
   Icon(name=IconName.Settings, label="Settings")
 ```
 
-- Write `name` out, not as a value from data: iOS and macOS settle the shape when the app is built.
+- `name` can be written out or come from your state. To let people choose one, use Icon Picker.
 - Without a `label` the icon is decoration, and screen readers skip it.
 
 ```text
 Icon(name: IconName, size: number = 20, label: string = "")
 IconName: IconName.Check | IconName.Close | IconName.Plus | IconName.Minus | IconName.Search | IconName.ChevronDown | IconName.ChevronUp | IconName.ChevronRight | IconName.ArrowLeft | IconName.ArrowRight | IconName.Info | IconName.Settings | IconName.LogOut | IconName.User | IconName.Mail | IconName.Lock | IconName.Alert | IconName.CircleCheck | IconName.CircleX | IconName.More | IconName.Sun | IconName.Moon | IconName.Copy | IconName.Star | IconName.Pencil | IconName.Menu
+```
+
+### Icon Picker
+
+One of the icons, picked from a panel of them all.
+
+```contract
+state badge = IconName.Star
+view:
+  IconPicker(bind=badge, label="Mission badge")
+  row(gap=12, align-items="center"):
+    Icon(name=badge, size=32)
+    IconButton(label="Badge", icon=badge, bordered=true)
+```
+
+- It offers the icons that Lightspeed has, and gives you an `IconName`.
+- Give each one on a page its own `testId`.
+
+```text
+IconPicker(label: string, value: IconName, change: action(IconName), help: string = "", disabled: bool = false, testId: string = "icon", style: sizing?)  // bind replaces value and its action
 ```
 
 ### Input

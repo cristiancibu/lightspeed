@@ -3,7 +3,7 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { blocks, components } from "./content.ts"
+import { blocks, components, type Example } from "./content.ts"
 import { entry, example, exported, root } from "./source.ts"
 
 const pages = [...components, ...blocks]
@@ -17,7 +17,7 @@ const app = await Bun.file(join(root, "apps/gallery/app.json")).text()
 const folder = mkdtempSync(join(tmpdir(), "lightspeed-docs-"))
 process.on("exit", () => rmSync(folder, { recursive: true, force: true }))
 let failed = false
-const run = async (page: (typeof pages)[number]) => {
+const run = async (page: Example) => {
   const dir = join(folder, page.slug)
   mkdirSync(dir)
   const { use, body } = example(page)
@@ -34,7 +34,8 @@ const run = async (page: (typeof pages)[number]) => {
     }
   }
 }
-const queue = [...pages]
+const examples = pages.flatMap((p): Example[] => [p, ...(p.more ?? [])])
+const queue = [...examples]
 await Promise.all(Array.from({ length: 6 }, async () => { for (let p; (p = queue.shift()); ) await run(p) }))
 if (failed) process.exit(1)
-console.log(`${pages.length} examples pass on web, iOS and macOS.`)
+console.log(`${examples.length} examples pass on web, iOS and macOS.`)

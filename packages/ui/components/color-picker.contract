@@ -98,9 +98,10 @@ component ColorPicker(label: string, value: string, change: action(string), swat
   action brightness(v: number):
     set(now.h, now.s, v / 100)
   view:
-    column(gap="ui.space-sm", style=[style]):
+    // iOS and macOS stack only what sits side by side, so the whole field comes forward.
+    column(gap="ui.space-sm", position="relative", z-index=(open ? 10 : 0), style=[style]):
       text(label, aria-hidden=true, style=[TitleText])
-      column(id=`${testId}-box`, position="relative", z-index=(open ? 10 : 0), keydown=key):
+      column(id=`${testId}-box`, position="relative", keydown=key):
         row(gap="ui.space-md"):
           button(press=flip, disabled=disabled, aria-label=`${label}, open the picker`, aria-expanded=open, testId=`${testId}-open`, appearance="none", padding=0, border-width=1, border-style="solid", border-color="ui.input", border-radius="ui.radius-md", background-color=value, box-shadow="0 1px 2px 0 ui.shadow", opacity=(disabled ? 0.5 : 1), style=[ControlSquare, FocusEdge, Pointer(disabled)]):
             box()

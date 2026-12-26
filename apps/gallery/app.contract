@@ -1,4 +1,4 @@
-use { Accordion, AccordionItem, Alert, AlertDialog, AlertVariant, AspectRatio, Avatar, Badge, BadgeVariant, Button, ButtonVariant, ButtonSize, Card, Checkbox, Collapsible, ColorPicker, ContextMenu, Dialog, EmptyState, ForgotPasswordForm, FormField, Heading, HoverCard, Icon, IconButton, IconName, Input, InputKind, Label, Link, List, ListItem, Menu, Menubar, MenuItem, Popover, Progress, RadioGroup, RadioOption, ResetPasswordForm, Select, SelectOption, Separator, SignInForm, SignUpForm, Skeleton, Slider, SocialConnections, Spinner, Switch, TabOption, Table, TableColumn, TableRow, Tabs, Text, TextSize, TextTone, Textarea, Toast, Toggle, ToggleGroup, ToggleOption, Tooltip, UserMenu, VerifyEmailForm } from "@lightspeed/ui"
+use { Accordion, AccordionItem, Alert, AlertDialog, AlertVariant, AspectRatio, Avatar, Badge, BadgeVariant, Button, ButtonVariant, ButtonSize, Card, Checkbox, Collapsible, ColorPicker, ContextMenu, Dialog, EmptyState, ForgotPasswordForm, FormField, Heading, HoverCard, Icon, IconButton, IconName, IconPicker, Input, InputKind, Label, Link, List, ListItem, Menu, Menubar, MenuItem, Popover, Progress, RadioGroup, RadioOption, ResetPasswordForm, Select, SelectOption, Separator, SignInForm, SignUpForm, Skeleton, Slider, SocialConnections, Spinner, Switch, TabOption, Table, TableColumn, TableRow, Tabs, Text, TextSize, TextTone, Textarea, Toast, Toggle, ToggleGroup, ToggleOption, Tooltip, UserMenu, VerifyEmailForm } from "@lightspeed/ui"
 
 // Geist, by Vercel and basement.studio (SIL Open Font License 1.1: see assets).
 font "Geist":
@@ -267,6 +267,7 @@ component SliderSection:
   state volume = 50
   state fixed = 30
   state hull = "#2563eb"
+  state badge = IconName.Star
   view:
     Page(title="Slider"):
       Slider(bind=volume, label="Volume", step=5, unit="%", testId="volume")
@@ -274,6 +275,9 @@ component SliderSection:
       Text(value=`Volume is ${volume}`, size=TextSize.Small, tone=TextTone.Muted, testId="volume-value")
       ColorPicker(bind=hull, label="Hull colour", testId="hull", help="Six hex digits.", swatches=["#2563eb", "#7c3aed", "#e11d48", "#16a34a"])
       Text(value=`Hull is ${hull}`, size=TextSize.Small, tone=TextTone.Muted, testId="hull-value")
+      IconPicker(bind=badge, label="Badge", testId="badge")
+      IconButton(label="Chosen badge", icon=badge, bordered=true, testId="badge-button")
+      Text(value=(badge == IconName.Moon ? "Badge is the moon" : "Badge is not the moon"), size=TextSize.Small, tone=TextTone.Muted, testId="badge-value")
 
 type SignUp = { email: string, password: string, terms: bool }
 

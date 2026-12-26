@@ -1,6 +1,17 @@
 // What the docs say about each component. Each example is also the demo above
 // it: `demo.ts` makes an app of them all. Props come from the source, and
 // `bun run docs:check` compiles every example on web, iOS and macOS.
+/** A demo of its own further down a page, with its code. */
+export type Example = {
+  /** Unique among all demos. */
+  slug: string
+  title: string
+  text?: string
+  width?: number
+  height?: number
+  state?: string
+  view: string
+}
 export type Page = {
   slug: string
   title: string
@@ -18,6 +29,8 @@ export type Page = {
   /** `state` and `action` lines, then what goes in the view. */
   state?: string
   view: string
+  /** What else to show, below the first example. */
+  more?: Example[]
   notes?: string[]
 }
 
@@ -81,7 +94,34 @@ action reset:
   Button(label="Launch", press=launch)
   Button(label="Hold", variant=ButtonVariant.Outline, press=hold)
   IconButton(label="Clear the count", icon=IconName.Close, press=reset)
-Text(value=\`Launches: \${launches}\`, size=TextSize.Small, tone=TextTone.Muted)`, notes: ["`IconButton` needs a `label`, which is its name for screen readers."] },
+Text(value=\`Launches: \${launches}\`, size=TextSize.Small, tone=TextTone.Muted)`,
+    more: [
+      { slug: "button-variants", title: "Variants", height: 200, text: "Six looks. Use one `Default` to a view, for its main action, and `Destructive` only for what can't be undone.",
+        view: `row(gap=12, flex-wrap="wrap", align-items="center", justify-content="center"):
+  Button(label="Default")
+  Button(label="Secondary", variant=ButtonVariant.Secondary)
+  Button(label="Outline", variant=ButtonVariant.Outline)
+  Button(label="Ghost", variant=ButtonVariant.Ghost)
+  Button(label="Link", variant=ButtonVariant.Link)
+  Button(label="Destructive", variant=ButtonVariant.Destructive)` },
+      { slug: "button-sizes", title: "Sizes", height: 200, text: "`Medium` is the standard size. All three are a little taller in a window under 640px wide, where people use a finger.",
+        view: `row(gap=12, flex-wrap="wrap", align-items="center", justify-content="center"):
+  Button(label="Small", size=ButtonSize.Small)
+  Button(label="Medium", size=ButtonSize.Medium)
+  Button(label="Large", size=ButtonSize.Large)` },
+      { slug: "button-disabled", title: "Disabled", height: 200, text: "It fades, and can't be pressed.",
+        view: `row(gap=12, flex-wrap="wrap", align-items="center", justify-content="center"):
+  Button(label="Launch", disabled=true)
+  Button(label="Hold", variant=ButtonVariant.Outline, disabled=true)
+  IconButton(label="Settings", icon=IconName.Settings, bordered=true, disabled=true)` },
+      { slug: "button-icon", title: "Icon button", width: 242, height: 380, text: "A square button that shows only an icon. Choose one to see it plain and with `bordered`.",
+        state: `state icon = IconName.Star`,
+        view: `IconPicker(bind=icon, label="Icon")
+row(gap=12, align-items="center"):
+  IconButton(label="Plain", icon=icon)
+  IconButton(label="Bordered", icon=icon, bordered=true)` }
+    ],
+    notes: ["`IconButton` needs a `label`, which is its name for screen readers."] },
   { slug: "card", title: "Card", summary: "A bordered surface that groups related content.", width: 360, height: 360, of: ["Card"],
     view: `Card(title="Mars, one way", description="Seven months, window seat."):
   column(gap=8):
@@ -153,7 +193,14 @@ action more:
   Icon(name=IconName.Star, label="Favourite")
   Icon(name=IconName.Mail, label="Messages")
   Icon(name=IconName.Moon, label="Night")
-  Icon(name=IconName.Settings, label="Settings")`, notes: ["Write `name` out, not as a value from data: iOS and macOS settle the shape when the app is built.", "Without a `label` the icon is decoration, and screen readers skip it."] },
+  Icon(name=IconName.Settings, label="Settings")`, notes: ["`name` can be written out or come from your state. To let people choose one, use Icon Picker.", "Without a `label` the icon is decoration, and screen readers skip it."] },
+  { slug: "icon-picker", title: "Icon Picker", summary: "One of the icons, picked from a panel of them all.", width: 242, height: 380, open: "Mission badge, Star", of: ["IconPicker"],
+    state: `state badge = IconName.Star`,
+    view: `IconPicker(bind=badge, label="Mission badge")
+row(gap=12, align-items="center"):
+  Icon(name=badge, size=32)
+  IconButton(label="Badge", icon=badge, bordered=true)`,
+    notes: ["It offers the icons that Lightspeed has, and gives you an `IconName`.", "Give each one on a page its own `testId`."] },
   { slug: "input", title: "Input", summary: "One line of text.", width: 320, height: 280, of: ["Input", "InputKind"],
     state: `state email = ""`,
     view: `Input(bind=email, label="Email", kind=InputKind.Email, autocomplete="email", placeholder="ada@example.com", help="We send your boarding pass here.")`,

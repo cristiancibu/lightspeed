@@ -75,3 +75,10 @@ test "a colour is picked from the panel":
   tap "hull-open"
   tap "hull-swatch-2"
   expect text "hull-value" == "Hull is #e11d48"
+
+test "an icon is picked from the panel":
+  at "/slider"
+  expect text "badge-value" == "Badge is not the moon"
+  tap "badge"
+  tap "badge-21"
+  expect text "badge-value" == "Badge is the moon"

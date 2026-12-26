@@ -67,7 +67,7 @@ const contents = (main: string) => {
 // Other words people search for.
 const words: Record<string, string> = {
   "alert-dialog": "confirm confirmation modal", accordion: "faq expand disclosure", badge: "tag chip pill", card: "panel surface", "color-picker": "colour hex accent palette swatch", checkbox: "tick check", collapsible: "expand disclosure",
-  "context-menu": "right click long press", dialog: "modal sheet drawer popup", "empty-state": "placeholder blank", "form-field": "validation error", icon: "lucide svg", input: "text field textfield password email",
+  "context-menu": "right click long press", dialog: "modal sheet drawer popup", "empty-state": "placeholder blank", "form-field": "validation error", icon: "lucide svg", "icon-picker": "chooser symbol emoji", input: "text field textfield password email",
   menu: "dropdown", progress: "loading bar", "radio-group": "option", select: "picker dropdown combobox", separator: "divider", skeleton: "loading placeholder", spinner: "loading loader activity indicator",
   switch: "toggle", table: "data grid", tabs: "segmented control", text: "typography heading title", textarea: "multiline", toast: "notification snackbar", tooltip: "hint help",
   "sign-in-form": "login log in auth authentication", "sign-up-form": "register create account auth", "verify-email-form": "otp code auth", "forgot-password-form": "auth", "reset-password-form": "auth",
@@ -139,6 +139,10 @@ const pageOf = (p: Page) => {
   return `<h1>${escape(p.title)}</h1><p class="lead">${prose(p.summary)}</p>
 ${demo(p)}
 <h2 id="use" data-pagefind-ignore>Use</h2>${code(`${use}\n\n${body}`)}
+${(p.more ?? []).map(m => {
+    const own = example(m)
+    return `<h2 id="${m.slug.replace(`${p.slug}-`, "")}">${m.title}</h2>${m.text ? `<p>${prose(m.text)}</p>` : ""}${demo(m)}${code(`${own.use}\n\n${own.body}`)}`
+  }).join("\n")}
 ${p.notes ? `<h2 id="notes" data-pagefind-ignore>Good to know</h2><ul>${p.notes.map(n => `<li>${prose(n)}</li>`).join("")}</ul>` : ""}
 <h2 id="props" data-pagefind-ignore>Props</h2>${p.of.map(propsTable).join("")}`
 }

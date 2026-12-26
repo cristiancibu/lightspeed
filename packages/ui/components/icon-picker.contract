@@ -1,0 +1,100 @@
+use { ControlMedium, FloatingBox, FocusEdge, Pointer, appear } from "./base.contract"
+use { FieldBox, FieldNote, TitleText } from "./form-field.contract"
+use { Icon, IconName } from "./icon.contract"
+use { PressAway } from "./press-away.contract"
+
+type IconChoice = { name: IconName, label: string }
+
+fn iconChoices() -> IconChoice[] = [
+  IconChoice(name=IconName.Check, label="Check"),
+  IconChoice(name=IconName.Close, label="Close"),
+  IconChoice(name=IconName.Plus, label="Plus"),
+  IconChoice(name=IconName.Minus, label="Minus"),
+  IconChoice(name=IconName.Search, label="Search"),
+  IconChoice(name=IconName.ChevronDown, label="Chevron down"),
+  IconChoice(name=IconName.ChevronUp, label="Chevron up"),
+  IconChoice(name=IconName.ChevronRight, label="Chevron right"),
+  IconChoice(name=IconName.ArrowLeft, label="Arrow left"),
+  IconChoice(name=IconName.ArrowRight, label="Arrow right"),
+  IconChoice(name=IconName.Info, label="Info"),
+  IconChoice(name=IconName.Settings, label="Settings"),
+  IconChoice(name=IconName.LogOut, label="Log out"),
+  IconChoice(name=IconName.User, label="User"),
+  IconChoice(name=IconName.Mail, label="Mail"),
+  IconChoice(name=IconName.Lock, label="Lock"),
+  IconChoice(name=IconName.Alert, label="Alert"),
+  IconChoice(name=IconName.CircleCheck, label="Circle check"),
+  IconChoice(name=IconName.CircleX, label="Circle x"),
+  IconChoice(name=IconName.More, label="More"),
+  IconChoice(name=IconName.Sun, label="Sun"),
+  IconChoice(name=IconName.Moon, label="Moon"),
+  IconChoice(name=IconName.Copy, label="Copy"),
+  IconChoice(name=IconName.Star, label="Star"),
+  IconChoice(name=IconName.Pencil, label="Pencil"),
+  IconChoice(name=IconName.Menu, label="Menu")
+]
+fn iconLabel(name: IconName) -> string = match iconChoices().find(c => c.name == name) { case some(c) => c.label, case none => "" }
+
+// The chosen one keeps its colours under the mouse, so the two look different.
+style IconCell(on: bool, over: bool):
+  appearance="none"
+  display="flex"
+  align-items="center"
+  justify-content="center"
+  width=32
+  height=32
+  padding=0
+  border-width=0
+  border-radius="ui.radius-sm"
+  background-color=(on ? "ui.primary" : over ? "ui.accent" : "ui.clear")
+  color=(on ? "ui.primary-foreground" : "ui.popover-foreground")
+  transition="background-color 150ms ease-out"
+  :focus-visible:
+    outline="3px solid ui.ring-soft"
+
+component IconCellButton(choice: IconChoice, on: bool, press: action(), testId: string):
+  state over = false
+  action hover(now: bool):
+    over = now
+  view:
+    button(press=press, hover=hover, aria-label=choice.label, title=choice.label, aria-pressed=on, testId=testId, style=[IconCell(on, over), Pointer(false)]):
+      Icon(name=choice.name, size=16)
+
+// One of Lightspeed's icons, picked from a panel of them all. `testId` must be
+// unique on the page. An icon's testId is the picker's, a dash and its place.
+component IconPicker(label: string, value: IconName, change: action(IconName), help: string = "", disabled: bool = false, testId: string = "icon", style: sizing?):
+  bind value = change
+  state open = false
+  state x = 0
+  state y = 0
+  action flip:
+    let box = frame(`${testId}-box`)
+    x = box.x
+    y = box.y
+    open = !open
+  action hide:
+    open = false
+  action key(key: string):
+    if key == "Escape":
+      open = false
+      focus(`${testId}-button`)
+  action pick(name: IconName):
+    open = false
+    change(name)
+    focus(`${testId}-button`)
+  view:
+    // iOS and macOS stack only what sits side by side, so the whole field comes forward.
+    column(gap="ui.space-sm", position="relative", z-index=(open ? 10 : 0), style=[style]):
+      text(label, aria-hidden=true, style=[TitleText])
+      column(id=`${testId}-box`, position="relative", keydown=key):
+        button(id=`${testId}-button`, press=flip, disabled=disabled, aria-label=`${label}, ${iconLabel(value)}`, aria-description=help, aria-expanded=open, testId=testId, appearance="none", display="flex", align-items="center", gap="ui.space-md", padding-left="ui.space-lg", padding-right="ui.space-lg", style=[FieldBox(false, disabled), ControlMedium, FocusEdge, Pointer(disabled)]):
+          Icon(name=value, size=16)
+          text(iconLabel(value), flex=1, text-align="left")
+          Icon(name=IconName.ChevronDown, size=16)
+        if open:
+          PressAway(x=x, y=y, close=hide, testId=`${testId}-away`)
+          column(role="group", aria-label=label, testId=`${testId}-panel`, style=[FloatingBox], position="absolute", left=0, top="100%", margin-top="ui.space-xs", padding="ui.space-md", animation="appear 150ms ease-out"):
+            row(width=224, flex-wrap="wrap"):
+              for choice, i in iconChoices() key=choice.label:
+                IconCellButton(choice=choice, on=(choice.name == value), press=pick(choice.name), testId=`${testId}-${i}`)
+      FieldNote(help=help, error="", testId=testId)

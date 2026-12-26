@@ -1,7 +1,6 @@
 // Paths from Lucide (see THIRD_PARTY.md). The icon takes the text colour around it.
 enum IconName = Check | Close | Plus | Minus | Search | ChevronDown | ChevronUp | ChevronRight | ArrowLeft | ArrowRight | Info | Settings | LogOut | User | Mail | Lock | Alert | CircleCheck | CircleX | More | Sun | Moon | Copy | Star | Pencil | Menu
 
-// Pass `name` as a literal: iOS and macOS settle the shapes at build time.
 // Give `label` when the icon stands alone; without one it is decoration.
 component Icon(name: IconName, size: number = 20, label: string = ""):
   view:

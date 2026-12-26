@@ -20,7 +20,7 @@ ${p.summary}
 \`\`\`contract
 ${level === 1 ? `${use}\n\n` : ""}${body}
 \`\`\`
-${p.notes ? `\n${p.notes.map(n => `- ${n}`).join("\n")}\n` : ""}
+${level === 1 ? (p.more ?? []).map(m => `\n## ${m.title}\n${m.text ? `\n${m.text}\n` : ""}\n\`\`\`contract\n${example(m).use}\n\n${example(m).body}\n\`\`\`\n`).join("") : ""}${p.notes ? `\n${p.notes.map(n => `- ${n}`).join("\n")}\n` : ""}
 \`\`\`text
 ${p.of.map(line).join("\n")}
 \`\`\`
