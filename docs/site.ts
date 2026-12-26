@@ -36,6 +36,17 @@ for (const hash of document.querySelectorAll<HTMLAnchorElement>(".hash"))
     navigator.clipboard.writeText(address).then(() => say("Link copied"), () => say("The link is in the address bar"))
   })
 
+// A link to the page that is already open goes to its top. It doesn't load the page again.
+const bare = (path: string) => path.replace(/(\/index)?\.html$/, "").replace(/\/$/, "")
+addEventListener("click", event => {
+  const a = (event.target as Element).closest?.<HTMLAnchorElement>("a[href]")
+  if (!a || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || a.target) return
+  if (a.hash || a.origin !== location.origin || bare(a.pathname) !== bare(location.pathname)) return
+  event.preventDefault()
+  if (location.hash) history.replaceState(history.state, "", location.pathname + location.search)
+  scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })
+})
+
 // The page follows the system until the switch says otherwise. Switching back to the system's own scheme follows it again.
 const root = document.documentElement
 const system = matchMedia("(prefers-color-scheme: dark)")
