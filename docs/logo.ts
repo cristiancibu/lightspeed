@@ -9,9 +9,10 @@ export const length: Record<Kind, number> = { bullet: 1.7, line: 2.25 }
 // The logo's own drawing is 1523 by 187. The canvas is larger than the logo by these, in pixels at the size of the sidebar.
 const [W, H] = [1523, 187]
 const pad = { left: 18, right: 58, y: 26 }
-const wide = 180
+// The size of the logo in the sidebar, as in style.css. It must match to the pixel, or the logo jumps when the canvas goes.
+const wide = 179
+const high = 22
 const scale = wide / W
-const high = H * scale
 
 const clamp = (n: number) => Math.min(1, Math.max(0, n))
 const part = (t: number, from: number, to: number) => clamp((t - from) / (to - from))
@@ -253,7 +254,7 @@ export async function player(logo: HTMLElement, file: string): Promise<Player | 
   const spot = (name: string) => gl.getUniformLocation(program, name)
   const spots = Object.fromEntries(["size", "box", "dots", "time", "mode", "ink", "ground", "head", "wake", "pop"].map(n => [n, spot(n)]))
 
-  const size = { w: pad.left + wide + pad.right, h: Math.round(high + pad.y * 2) }
+  const size = { w: pad.left + 180 + pad.right, h: Math.round(high + pad.y * 2) }
   const top = (size.h - high) / 2
   Object.assign(canvas.style, { position: "absolute", pointerEvents: "none" })
   canvas.setAttribute("aria-hidden", "true")
@@ -264,7 +265,7 @@ export async function player(logo: HTMLElement, file: string): Promise<Player | 
 
   const draw = (kind: Kind, time: number) => {
     // The preview shows the logo larger than the sidebar does.
-    const zoom = plain.offsetWidth / wide
+    const zoom = plain.offsetHeight / high
     const dots = Math.min(4, devicePixelRatio * zoom)
     const [w, h] = [Math.round(size.w * dots), Math.round(size.h * dots)]
     if (canvas.width !== w || canvas.height !== h) {
@@ -274,7 +275,7 @@ export async function player(logo: HTMLElement, file: string): Promise<Player | 
     Object.assign(canvas.style, { width: `${size.w * zoom}px`, height: `${size.h * zoom}px`, left: `${plain.offsetLeft - pad.left * zoom}px`, top: `${plain.offsetTop + plain.offsetHeight / 2 - (size.h * zoom) / 2}px` })
     g.setTransform(1, 0, 0, 1, 0, 0)
     g.clearRect(0, 0, w, h)
-    g.setTransform(dots * scale, 0, 0, dots * scale, dots * pad.left, dots * top)
+    g.setTransform(dots * scale, 0, 0, dots * scale, dots * pad.left, dots * (top + (high - H * scale) / 2))
     let glass = { x: 0, wake: 0, pop: 0 }
     if (kind === "line") glass = drawLine(g, shapes, time)
     else for (const shape of shapes) g.fill(shape)

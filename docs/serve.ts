@@ -30,7 +30,7 @@ ${["light", "dark"].map(s => `<div class="${s}"><a class="logo big" data-kind="$
 body{margin:0;padding:28px;font:15px Inter;background:#e9e9e9;color:#111}section{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 34px}header{grid-column:1/-1;display:flex;gap:14px;align-items:center}h2{margin:0;font-size:20px}input{flex:1}
 button{padding:8px 16px;border:0;border-radius:99px;background:#fff;font:500 14px Inter;cursor:pointer}[aria-pressed=true],[data-play]{background:#111;color:#fff}nav{display:flex;gap:8px;align-items:center;margin-bottom:24px}
 section>div{display:grid;place-items:center;height:210px;border-radius:14px;overflow:hidden}.light{background:rgb(255,255,255);color:rgb(10,10,10)}.dark{background:rgb(10,10,10);color:rgb(250,250,250)}section>.small{height:84px}
-.logo{position:relative;display:inline-flex}.logo span{width:180px;height:22px;background:currentColor;mask:url("assets/lightspeed-logo-black.svg") 0 50%/contain no-repeat}.big span{width:min(37vw,540px);height:calc(min(37vw,540px)*.1228)}
+.logo{position:relative;display:inline-flex}.logo span{width:180px;height:22px;background:currentColor;mask:url("assets/lightspeed-logo-black.svg") 0 50%/calc(100%*179/180) 100% no-repeat}.big span{width:360px;height:44px}@media(min-width:1300px){.big span{width:540px;height:66px}}
 </style><nav>Speed <button data-speed="1" aria-pressed="true">Real</button><button data-speed="0.4">Slow</button><button data-speed="0.15">Very slow</button></nav>
 ${part("bullet", "1. Bullet")}${part("line", "2. Line")}<script type="module">${await built.outputs[0].text()}</script>`
 }

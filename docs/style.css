@@ -1,4 +1,4 @@
-:root{color-scheme:light dark;--glass:light-dark(rgb(255 255 255/.58),rgb(38 38 38/.52));--shine:light-dark(#fff,rgb(255 255 255/.55));--glow:light-dark(#fff,rgb(255 255 255/.16));--gleam:light-dark(rgb(0 0 0/.3),rgb(255 255 255/.46));--gleam-far:light-dark(rgb(0 0 0/.14),rgb(255 255 255/.22));--rim:light-dark(rgb(0 0 0/.1),rgb(255 255 255/.1));--drop:light-dark(rgb(0 0 0/.14),rgb(0 0 0/.6));--bg:light-dark(#fff,#0a0a0a);--soft:light-dark(#f5f5f5,#171717);--ink:light-dark(#0a0a0a,#fafafa);--muted:light-dark(#636363,#a3a3a3);--line:light-dark(#e5e5e5,#262626);--edge:light-dark(#8a8a8a,#737373);--font:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+:root{color-scheme:light dark;--glass:light-dark(rgb(255 255 255/.58),rgb(38 38 38/.52));--shine:light-dark(#fff,rgb(255 255 255/.55));--glow:light-dark(#fff,rgb(255 255 255/.16));--gleam:light-dark(rgb(0 0 0/.3),rgb(255 255 255/.46));--gleam-far:light-dark(rgb(0 0 0/.14),rgb(255 255 255/.22));--rim:light-dark(rgb(0 0 0/.1),rgb(255 255 255/.1));--drop:light-dark(rgb(0 0 0/.14),rgb(0 0 0/.6));--bg:light-dark(#fff,#0a0a0a);--soft:light-dark(#f5f5f5,#171717);--side:linear-gradient(90deg,light-dark(#f4f4f4,#1a1a1a),var(--bg));--ink:light-dark(#0a0a0a,#fafafa);--muted:light-dark(#636363,#a3a3a3);--line:light-dark(#e5e5e5,#262626);--edge:light-dark(#8a8a8a,#737373);--font:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 *{box-sizing:border-box;min-width:0}
 [data-scheme=light]{color-scheme:light}[data-scheme=dark]{color-scheme:dark}
 html{scroll-padding-top:96px;-webkit-text-size-adjust:100%}
@@ -8,7 +8,7 @@ a{color:inherit;text-underline-offset:3px}
 [hidden]{display:none!important}
 .skip{position:absolute;left:-999px}.skip:focus{left:16px;top:16px;z-index:9;background:var(--bg);padding:8px 12px}
 .icon{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.logo{display:inline-flex;align-items:center;min-height:44px}.logo span{width:180px;height:22px;background:currentColor;mask:url("assets/lightspeed-logo-black.svg") 0 50%/contain no-repeat;forced-color-adjust:none}.logo{position:relative}
+.logo{display:inline-flex;align-items:center;min-height:44px}.logo span{width:180px;height:22px;background:currentColor;mask:url("assets/lightspeed-logo-black.svg") 0 50%/calc(100%*179/180) 100% no-repeat;forced-color-adjust:none}.logo{position:relative}
 /* If the script never comes, the logo does, after a moment. */
 .arriving .logo span{animation:unseen 1.5s step-end}@keyframes unseen{0%{opacity:0}100%{opacity:1}}
 
@@ -41,15 +41,15 @@ a{color:inherit;text-underline-offset:3px}
 .said{position:fixed;left:50%;bottom:28px;z-index:9;margin:0;padding:10px 20px;font-size:15px;font-weight:500;opacity:0;visibility:hidden;transform:translate(-50%,12px);transition:opacity .2s,transform .3s cubic-bezier(.2,1.4,.4,1),visibility 0s .2s}.said.on{opacity:1;visibility:visible;transform:translate(-50%,0);transition-delay:0s}
 
 .shell{display:grid;grid-template-columns:256px minmax(0,1fr)}
-.side{position:sticky;top:0;align-self:start;display:flex;flex-direction:column;height:100vh;border-right:1px solid var(--line)}
+.side{position:sticky;top:0;align-self:start;display:flex;flex-direction:column;height:100vh;border-right:1px solid var(--line);background:var(--side)}
 .side details{position:relative;flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 0 40px 10px;scrollbar-gutter:stable}
-.brand{position:relative;z-index:1;padding:20px 18px 14px;background:var(--bg)}
-.brand::before,.brand::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .2s}.brand::before{z-index:-1;border-bottom:1px solid var(--line);box-shadow:0 10px 18px -8px light-dark(rgb(0 0 0/.22),#000)}.brand::after{inset:100% 0 auto;height:26px;background:linear-gradient(var(--bg),transparent)}.moved .brand::before,.moved .brand::after{opacity:1}
+.brand{position:relative;z-index:1;padding:20px 18px 14px;background:var(--side) var(--bg)}
+.brand::before,.brand::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .2s}.brand::before{z-index:-1;border-bottom:1px solid var(--line);box-shadow:0 10px 18px -8px light-dark(rgb(0 0 0/.22),#000)}.brand::after{inset:100% 0 auto;height:26px;background:var(--side);mask:linear-gradient(#000,transparent)}.moved .brand::before,.moved .brand::after{opacity:1}
 .side summary{display:none}
 .side h2{display:flex;align-items:center;gap:9px;margin:28px 0 8px;padding:0 8px}.side section:first-child h2{margin-top:8px}.side h2 .icon{width:17px;height:17px}
 .side section a{display:block;margin-bottom:2px;padding:7px 8px;border-radius:8px;font-size:14px;line-height:1.5;font-weight:500;color:light-dark(#404040,#d4d4d4);text-decoration:none;transition:background .35s ease-out,color .35s ease-out}
 /* The light comes at once and leaves slowly. A new scheme changes all at once. */
-.side section a:hover{transition-duration:.12s;color:var(--ink);background:var(--soft)}.side section a[aria-current]{color:var(--bg);background:var(--ink);font-weight:600}
+.side section a:hover{transition-duration:.12s;color:var(--ink);background:light-dark(rgb(0 0 0/.045),rgb(255 255 255/.06))}.side section a[aria-current]{color:var(--bg);background:var(--ink);font-weight:600}
 /* A thin scrollbar that shows when the pointer is over the list. */
 .side details,.results ul{--thumb:transparent}.side:hover details,.side:focus-within details,.results ul{--thumb:light-dark(#c4c4c4,#4a4a4a)}
 .side details::-webkit-scrollbar,.results ul::-webkit-scrollbar{width:10px}.side details::-webkit-scrollbar-thumb,.results ul::-webkit-scrollbar-thumb{background:var(--thumb);background-clip:content-box;border:3px solid transparent;border-radius:99px}.side details::-webkit-scrollbar-thumb:hover,.results ul::-webkit-scrollbar-thumb:hover{background-color:light-dark(#8a8a8a,#8a8a8a)}.side details::-webkit-scrollbar-track{margin:8px 0}
@@ -93,7 +93,7 @@ body.home>.logo{position:absolute;z-index:4;top:20px;left:max(20px,6vw);color:#f
 .hold{background:radial-gradient(closest-side,light-dark(#fff,#0a0a0a) 72%,transparent) 50% 50%/min(100%,680px) 100% no-repeat,radial-gradient(light-dark(#d4d4d4,#333) 1px,transparent 1px) 50% 50%/20px 20px light-dark(#fff,#0a0a0a)}
 
 @media(max-width:1240px){.page{grid-template-columns:minmax(0,780px)}.toc{display:none}}
-@media(max-width:860px){.shell{display:block}.page{padding:0 20px}.side{position:relative;display:block;height:auto;border-right:0;border-bottom:1px solid var(--line)}.side details{position:static;overflow:visible;padding:0}.brand{position:static;padding:10px 20px}.side summary{position:absolute;top:10px;right:12px;display:flex;align-items:center;min-height:44px;padding:0 12px;font-weight:600;cursor:pointer;list-style:none}.side summary::-webkit-details-marker{display:none}.side nav{padding:0 12px 20px}.side section a{padding:10px 8px}
+@media(max-width:860px){:root{--side:none}.shell{display:block}.page{padding:0 20px}.side{position:relative;display:block;height:auto;border-right:0;border-bottom:1px solid var(--line)}.side details{position:static;overflow:visible;padding:0}.brand{position:static;padding:10px 20px}.side summary{position:absolute;top:10px;right:12px;display:flex;align-items:center;min-height:44px;padding:0 12px;font-weight:600;cursor:pointer;list-style:none}.side summary::-webkit-details-marker{display:none}.side nav{padding:0 12px 20px}.side section a{padding:10px 8px}
 /* On a phone the glass sits at the bottom, by the thumb. */
 html{scroll-padding-top:20px}body{padding-bottom:84px}.middle .float,body.home>.float{position:fixed;inset:auto 0 0;width:auto;padding:24px 16px max(16px,env(safe-area-inset-bottom))}.middle .float::before{inset:0;background:linear-gradient(transparent,var(--bg) 85%)}.search kbd{display:none}.open .find{position:fixed;inset:12px 12px auto;height:44px;animation:drop .3s cubic-bezier(.2,.9,.25,1)}@keyframes drop{from{opacity:0;transform:translateY(-16px)}}.search input{font-size:16px}.results ul{max-height:44dvh}body.home>.float.open{width:auto}.said{bottom:96px}
 .middle main{padding-top:28px}.show,.facts{grid-template-columns:minmax(0,1fr)}.show{padding-block:48px}.hero{align-items:flex-end;min-height:0;padding-top:60vw;padding-bottom:44px}.bolt{top:6vw;right:-6vw;width:58vw;transform:none}.hero div{width:auto}.hero h1{font-size:clamp(36px,9vw,60px)}.code pre{padding:56px 16px 16px}}

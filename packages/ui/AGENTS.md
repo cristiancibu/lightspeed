@@ -47,7 +47,7 @@ Run `exact check web`, `exact check ios` and `exact check macos`, then `exact te
 
 ### Accordion
 
-Titles that each open their own text.
+Titles that each open their own text. It suits questions and answers, or details that most people skip.
 
 ```contract
 Accordion(start="speed", items=[
@@ -67,7 +67,7 @@ AccordionItem(id: string, title: string, body: string)  // a record
 
 ### Alert
 
-A message that stays in the page.
+A message that stays in the page. It suits news that someone needs while they work, such as a failed payment or a trial that is about to end.
 
 ```contract
 Alert(title="Launch moved to 09:40", description="Boarding starts an hour before.")
@@ -85,7 +85,7 @@ AlertVariant: AlertVariant.Default | AlertVariant.Success | AlertVariant.Warning
 
 ### Alert Dialog
 
-A yes or no question that must be answered.
+A yes or no question that must be answered. Keep it for steps that can't be undone, such as deleting an account.
 
 ```contract
 state status = "Ready for launch"
@@ -109,7 +109,7 @@ AlertDialog(id: string, title: string, description: string, confirmLabel: string
 
 ### Aspect Ratio
 
-Keeps its content in one shape at any width.
+Keeps its content in one shape at any width. With it, pictures, videos and maps keep their place while they load.
 
 ```contract
 state shape = "wide"
@@ -130,7 +130,7 @@ AspectRatio(ratio: string = "16 / 9", testId: string = "", style: sizing?)  // t
 
 ### Avatar
 
-A person's picture, or their initials.
+A person's picture, or their initials. It goes wherever a person appears: beside a comment, in a list, or in the corner of an app.
 
 ```contract
 row(gap=12, align-items="center"):
@@ -149,7 +149,7 @@ Avatar(initials: string, src: string = "", label: string = "", size: number = 2,
 
 ### Badge
 
-A short status label.
+A short status label. It marks one thing among others, such as a new message, a paid invoice or a beta feature.
 
 ```contract
 row(gap=8, flex-wrap="wrap", justify-content="center"):
@@ -170,7 +170,7 @@ BadgeVariant: BadgeVariant.Default | BadgeVariant.Secondary | BadgeVariant.Destr
 
 ### Button
 
-Runs an action.
+Runs an action. It saves, sends, adds or deletes. To take someone to another page, a Link is the better choice.
 
 ```contract
 state launches = 0
@@ -199,7 +199,7 @@ IconButton(label: string, icon: IconName, press: action() = noop, bordered: bool
 
 ### Card
 
-A bordered surface that groups related content.
+A bordered surface that groups related content. It sets one subject apart from the rest of the page, such as a plan, a project or a short form.
 
 ```contract
 Card(title="Mars, one way", description="Seven months, window seat."):
@@ -217,7 +217,7 @@ Card(title: string = "", description: string = "", testId: string = "", style: s
 
 ### Checkbox
 
-A choice that takes effect when a form is sent.
+A choice that takes effect when a form is sent. It suits terms to agree to, and lists where people tick as many as they like.
 
 ```contract
 state terms = true
@@ -237,7 +237,7 @@ Checkbox(label: string, checked: bool, change: action(bool), help: string = "", 
 
 ### Collapsible
 
-A title that opens and closes the content under it.
+A title that opens and closes the content under it. It keeps extra settings or details out of the way until someone asks for them.
 
 ```contract
 state open = true
@@ -257,7 +257,7 @@ Collapsible(title: string, open: bool, change: action(bool), testId: string = "c
 
 ### Color Picker
 
-A colour, picked on strips or typed as hex.
+A colour, picked on strips or typed as hex. It suits a brand colour, a label or a theme that people make their own.
 
 ```contract
 state hull = "#2563eb"
@@ -276,7 +276,7 @@ ColorPicker(label: string, value: string, change: action(string), swatches: stri
 
 ### Context Menu
 
-Actions for the thing it holds.
+Actions for the thing it holds. It gives files, messages and rows their shortcuts without a button on each one.
 
 ```contract
 state done = "Right-click the name"
@@ -302,7 +302,7 @@ MenuItem(value: string, label: string, destructive: bool = false)  // a record
 
 ### Dialog
 
-A panel over the page. On iOS it is a sheet.
+A panel over the page. On iOS it is a sheet. It suits a short task that shouldn't take people away from where they are, such as renaming a project.
 
 ```contract
 state ship = "Swift"
@@ -324,7 +324,7 @@ Dialog(id: string, title: string, description: string = "", closeLabel: string =
 
 ### Empty State
 
-What to show in place of an empty list.
+What to show in place of an empty list. It tells people why nothing is there and gives them a first step, on a new account or after a search with no results.
 
 ```contract
 state signals = 0
@@ -343,7 +343,7 @@ EmptyState(title: string, description: string = "", icon: IconName = IconName.In
 
 ### Form Field
 
-A title, help and error around a control of your own.
+A title, help and error around a control of your own. It gives a slider, a switch or a control you made the same frame as the library's own fields.
 
 ```contract
 state crew = 2
@@ -368,7 +368,7 @@ FormField(label: string, help: string = "", error: string = "", testId: string =
 
 ### Hover Card
 
-More about a name, on hover or press.
+More about a name, on hover or press. It gives a quick look at a person or a project without leaving the page.
 
 ```contract
 HoverCard(label="@ada", title="Ada Lovelace", description="Wrote the first program, a century before the first computer.", initials="AL")
@@ -382,7 +382,7 @@ HoverCard(label: string, title: string, description: string = "", initials: stri
 
 ### Icon
 
-Line icons from Lucide, in the text colour.
+Line icons from Lucide, in the text colour. It helps people find an action or a row at a glance, best with words beside it.
 
 ```contract
 row(gap=24, flex-wrap="wrap", justify-content="center"):
@@ -403,7 +403,7 @@ IconName: IconName.Check | IconName.Close | IconName.Plus | IconName.Minus | Ico
 
 ### Icon Picker
 
-One of the icons, picked from a panel of them all.
+One of the icons, picked from a panel of them all. It lets people give a project, a list or a folder a face of its own.
 
 ```contract
 state badge = IconName.Star
@@ -423,7 +423,7 @@ IconPicker(label: string, value: IconName, change: action(IconName), help: strin
 
 ### Input
 
-One line of text.
+One line of text. It takes a name, an email, a password or a search.
 
 ```contract
 state email = ""
@@ -441,7 +441,7 @@ InputKind: InputKind.Plain | InputKind.Email | InputKind.Password | InputKind.Se
 
 ### Label
 
-The title of a control of your own.
+The title of a control of your own. It names a slider, a group of options or anything else that has no title built in.
 
 ```contract
 state suit = "Orange"
@@ -467,7 +467,7 @@ Label(value: string, id: string = "", disabled: bool = false)
 
 ### Link
 
-Goes to a route or a web address.
+Goes to a route or a web address. It takes people somewhere, from a menu or in the middle of a page. To do something in place, a Button is the better choice.
 
 ```contract
 Link(label="Exact on GitHub", href="https://github.com/expo/exact")
@@ -479,7 +479,7 @@ Link(label: string, href: string, testId: string = "")
 
 ### List
 
-Rows of one kind.
+Rows of one kind. It suits settings, contacts and other short sets that people read from top to bottom.
 
 ```contract
 state trip = ""
@@ -503,7 +503,7 @@ ListItem(id: string, title: string, detail: string = "", value: string = "")  //
 
 ### Dropdown Menu
 
-A button that opens a menu.
+A button that opens a menu. It keeps the actions people need less often behind one button, such as Rename, Duplicate and Delete.
 
 ```contract
 state by = "distance"
@@ -529,7 +529,7 @@ MenuItem(value: string, label: string, destructive: bool = false)  // a record
 
 ### Menubar
 
-Menus side by side.
+Menus side by side. It suits apps with many commands, such as an editor, where people expect File, Edit and View.
 
 ```contract
 state did = "Nothing done yet"
@@ -550,7 +550,7 @@ Menubar(label: string, testId: string = "")  // takes indented content
 
 ### Popover
 
-A panel under a button, for anything.
+A panel under a button, for anything. It holds a few settings or a small form that belong to one button, with the page still in view.
 
 ```contract
 state open = false
@@ -572,7 +572,7 @@ Popover(label: string, open: bool, change: action(bool), testId: string = "popov
 
 ### Progress
 
-How far along something is.
+How far along something is. It suits uploads, downloads and steps, where you know how much is left. When you don't, a Spinner is the honest one.
 
 ```contract
 state fuel = 40
@@ -591,7 +591,7 @@ Progress(label: string, value: number, max: number = 100, testId: string = "", s
 
 ### Radio Group
 
-One choice out of a few.
+One choice out of a few. It shows every option at once, so people can compare them, such as delivery times or plans.
 
 ```contract
 state seat = "window"
@@ -613,7 +613,7 @@ RadioOption(value: string, label: string)  // a record
 
 ### Select
 
-One choice from a list.
+One choice from a list. It saves room when there are more options than you want to show, such as countries or time zones.
 
 ```contract
 state place = ""
@@ -637,7 +637,7 @@ SelectOption(value: string, label: string)  // a record
 
 ### Separator
 
-A line between things.
+A line between things. It splits groups that space alone doesn't keep apart, such as two parts of a menu.
 
 ```contract
 column(gap=4):
@@ -659,7 +659,7 @@ Separator(vertical: bool = false, label: string = "")
 
 ### Skeleton
 
-A grey shape in the place of loading content.
+A grey shape in the place of loading content. It suits a first load when you know the layout that is coming, such as a profile or a list, so the page doesn't jump when the content lands.
 
 ```contract
 state landed = false
@@ -667,11 +667,12 @@ action toggle:
   landed = !landed
 view:
   if landed:
-    row(gap=16, align-items="center"):
-      Avatar(initials="AL", size=3)
-      column(gap=4):
-        Text(value="Ada Lovelace", strong=true)
-        Text(value="Back from orbit", size=TextSize.Small, tone=TextTone.Muted)
+    Reveal():
+      row(gap=16, align-items="center"):
+        Avatar(initials="AL", size=3)
+        column(gap=4):
+          Text(value="Ada Lovelace", strong=true)
+          Text(value="Back from orbit", size=TextSize.Small, tone=TextTone.Muted)
   else:
     row(gap=16, align-items="center"):
       box(display="grid", width=48, height=48):
@@ -684,15 +685,17 @@ view:
 ```
 
 - Screen readers skip it, so also say that something is loading, with a Spinner or a line of text.
-- Set `still` for readers who ask for less motion. See Spinner.
+- Put what has loaded in a `Reveal`, so that it fades in rather than snaps into place. Your app decides when to swap the two.
+- Set `still` on both for readers who ask for less motion. See Spinner.
 
 ```text
 Skeleton(round: bool = false, still: bool = false, testId: string = "", style: sizing?)
+Reveal(still: bool = false, testId: string = "", style: sizing?)  // takes indented content
 ```
 
 ### Slider
 
-A number between two ends.
+A number between two ends. It suits values that people set by feel, such as volume or brightness.
 
 ```contract
 state thrust = 60
@@ -708,7 +711,7 @@ Slider(label: string, value: number, change: action(number), min: number = 0, ma
 
 ### Spinner
 
-Work of unknown length.
+Work of unknown length. It suits a short wait, such as a button that is saving or a page that is on its way.
 
 ```contract
 Spinner(label="Aligning the dish")
@@ -723,7 +726,7 @@ Spinner(label: string, still: bool = false, testId: string = "")
 
 ### Switch
 
-A setting that takes effect at once.
+A setting that takes effect at once. It turns something on or off with no Save button, such as notifications or dark mode.
 
 ```contract
 state airplane = true
@@ -742,7 +745,7 @@ Switch(label: string, checked: bool, change: action(bool), help: string = "", di
 
 ### Table
 
-Facts in rows and columns.
+Facts in rows and columns. It lets people compare things by the same facts, such as invoices, members or prices.
 
 ```contract
 Table(label="Planets", columns=[
@@ -768,7 +771,7 @@ TableRow(id: string, cells: string[])  // a record
 
 ### Tabs
 
-Views that share one place.
+Views that share one place. It suits a few parts of one subject that people look at one at a time, such as Account and Password.
 
 ```contract
 state tab = "crew"
@@ -787,7 +790,7 @@ TabOption(value: string, label: string)  // a record
 
 ### Text and Heading
 
-Words, in sizes that follow the reader's settings.
+Words, in sizes that follow the reader's settings. They carry everything people read, from a page's title to the small print.
 
 ```contract
 Heading(value="Seat 4A", level=2)
@@ -806,7 +809,7 @@ Heading(value: string, level: number = 2, testId: string = "")
 
 ### Textarea
 
-Several lines of text.
+Several lines of text. It gives people room for a message, a note or a bio.
 
 ```contract
 state log = ""
@@ -820,7 +823,7 @@ Textarea(label: string, value: string, edit: action(string), rows: number = 2, p
 
 ### Toast
 
-A short message that leaves by itself.
+A short message that leaves by itself. It confirms something that just happened and needs no answer, such as a saved change.
 
 ```contract
 state message = ""
@@ -841,7 +844,7 @@ Toast(message: string, dismiss: action(), dismissLabel: string = "Dismiss", test
 
 ### Toggle
 
-A button that stays pressed.
+A button that stays pressed. It suits a state that people flip often, such as bold text, mute or a favourite.
 
 ```contract
 state lights = true
@@ -861,7 +864,7 @@ Toggle(label: string, pressed: bool, change: action(bool), bordered: bool = fals
 
 ### Toggle Group
 
-Toggles that belong together.
+Toggles that belong together. It suits a small set in a toolbar, such as left, centre and right.
 
 ```contract
 state days = ["mon", "wed"]
@@ -884,7 +887,7 @@ ToggleOption(value: string, label: string)  // a record
 
 ### Tooltip
 
-A small info button that explains something.
+A small info button that explains something. It explains a word or a setting that might puzzle someone, without filling the page with help.
 
 ```contract
 row(gap=6, align-items="center"):

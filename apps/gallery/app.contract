@@ -1,4 +1,4 @@
-use { Accordion, AccordionItem, Alert, AlertDialog, AlertVariant, AspectRatio, Avatar, Badge, BadgeVariant, Button, ButtonVariant, ButtonSize, Card, Checkbox, Collapsible, ColorPicker, ContextMenu, Dialog, EmptyState, ForgotPasswordForm, FormField, Heading, HoverCard, Icon, IconButton, IconName, IconPicker, Input, InputKind, Label, Link, List, ListItem, Menu, Menubar, MenuItem, Popover, Progress, RadioGroup, RadioOption, ResetPasswordForm, Select, SelectOption, Separator, SignInForm, SignUpForm, Skeleton, Slider, SocialConnections, Spinner, Switch, TabOption, Table, TableColumn, TableRow, Tabs, Text, TextSize, TextTone, Textarea, Toast, Toggle, ToggleGroup, ToggleOption, Tooltip, UserMenu, VerifyEmailForm } from "@lightspeed/ui"
+use { Accordion, AccordionItem, Alert, AlertDialog, AlertVariant, AspectRatio, Avatar, Badge, BadgeVariant, Button, ButtonVariant, ButtonSize, Card, Checkbox, Collapsible, ColorPicker, ContextMenu, Dialog, EmptyState, ForgotPasswordForm, FormField, Heading, HoverCard, Icon, IconButton, IconName, IconPicker, Input, InputKind, Label, Link, List, ListItem, Menu, Menubar, MenuItem, Popover, Progress, RadioGroup, RadioOption, ResetPasswordForm, Reveal, Select, SelectOption, Separator, SignInForm, SignUpForm, Skeleton, Slider, SocialConnections, Spinner, Switch, TabOption, Table, TableColumn, TableRow, Tabs, Text, TextSize, TextTone, Textarea, Toast, Toggle, ToggleGroup, ToggleOption, Tooltip, UserMenu, VerifyEmailForm } from "@lightspeed/ui"
 
 // Geist, by Vercel and basement.studio (SIL Open Font License 1.1: see assets).
 font "Geist":
@@ -430,6 +430,9 @@ style Long:
   width="90%"
 
 component LayoutSection:
+  state landed = false
+  action land:
+    landed = !landed
   view:
     Page(title="Layout"):
       Label(value="Separator")
@@ -445,6 +448,12 @@ component LayoutSection:
         column(flex=1, gap=8):
           Skeleton(style=[Short], testId="skeleton")
           Skeleton(style=[Long])
+      if landed:
+        Reveal(testId="reveal"):
+          Text(value="Ada is back from orbit", testId="landed")
+      else:
+        Skeleton(testId="waiting")
+      Button(label=(landed ? "Load again" : "Finish loading"), variant=ButtonVariant.Outline, press=land, testId="land")
       Label(value="Aspect Ratio")
       AspectRatio(ratio="16 / 9", testId="ratio"):
         column(flex=1, align-items="center", justify-content="center"):

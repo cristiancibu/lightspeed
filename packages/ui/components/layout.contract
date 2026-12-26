@@ -28,6 +28,18 @@ component Skeleton(round: bool = false, still: bool = false, testId: string = ""
   view:
     box(aria-hidden=true, testId=testId, style=[style], min-height=16, border-radius=(round ? "ui.radius-full" : "ui.radius-md"), background-color="ui.secondary", animation=(still ? "none" : "pulse 2s ease-in-out infinite"))
 
+keyframes reveal:
+  from opacity=0.01
+  to opacity=1
+
+// Fades in what you put in it, as it arrives. Put it where a Skeleton was. Set
+// `still` for readers who ask for less motion.
+component Reveal(still: bool = false, testId: string = "", style: sizing?):
+  slot
+  view:
+    column(testId=testId, style=[style], animation=(still ? "none" : "reveal 250ms ease-out")):
+      children
+
 // The title of a control of your own. The library's fields have theirs built in.
 component Label(value: string, id: string = "", disabled: bool = false):
   view:

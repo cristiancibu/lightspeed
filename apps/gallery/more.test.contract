@@ -52,3 +52,12 @@ test "a context menu reports the action":
   tap "note-menu-more"
   tap "note-menu-close"
   expect tree missing "note-menu-panel"
+
+test "loaded content takes the place of its skeleton":
+  at "/layout"
+  expect tree missing "landed"
+  tap "land"
+  expect text "landed" == "Ada is back from orbit"
+  expect tree missing "waiting"
+  tap "land"
+  expect tree missing "landed"

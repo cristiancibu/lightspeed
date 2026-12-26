@@ -292,16 +292,17 @@ row(gap=16, align-items="center"):
   Separator(vertical=true)
   Text(value="macOS", size=TextSize.Small)
 Separator(label="or all of them")` },
-  { slug: "skeleton", title: "Skeleton", summary: "A grey shape in the place of loading content.", use: "It suits a first load when you know the layout that is coming, such as a profile or a list, so the page doesn't jump when the content lands.", width: 300, height: 300, of: ["Skeleton"],
+  { slug: "skeleton", title: "Skeleton", summary: "A grey shape in the place of loading content.", use: "It suits a first load when you know the layout that is coming, such as a profile or a list, so the page doesn't jump when the content lands.", width: 300, height: 300, of: ["Skeleton", "Reveal"],
     state: `state landed = false
 action toggle:
   landed = !landed`,
     view: `if landed:
-  row(gap=16, align-items="center"):
-    Avatar(initials="AL", size=3)
-    column(gap=4):
-      Text(value="Ada Lovelace", strong=true)
-      Text(value="Back from orbit", size=TextSize.Small, tone=TextTone.Muted)
+  Reveal():
+    row(gap=16, align-items="center"):
+      Avatar(initials="AL", size=3)
+      column(gap=4):
+        Text(value="Ada Lovelace", strong=true)
+        Text(value="Back from orbit", size=TextSize.Small, tone=TextTone.Muted)
 else:
   row(gap=16, align-items="center"):
     box(display="grid", width=48, height=48):
@@ -310,7 +311,7 @@ else:
       Skeleton()
       box(width="70%"):
         Skeleton()
-Button(label=(landed ? "Load again" : "Finish loading"), variant=ButtonVariant.Outline, press=toggle)`, notes: ["Screen readers skip it, so also say that something is loading, with a Spinner or a line of text.", "Set `still` for readers who ask for less motion. See Spinner."] },
+Button(label=(landed ? "Load again" : "Finish loading"), variant=ButtonVariant.Outline, press=toggle)`, notes: ["Screen readers skip it, so also say that something is loading, with a Spinner or a line of text.", "Put what has loaded in a `Reveal`, so that it fades in rather than snaps into place. Your app decides when to swap the two.", "Set `still` on both for readers who ask for less motion. See Spinner."] },
   { slug: "slider", title: "Slider", summary: "A number between two ends.", use: "It suits values that people set by feel, such as volume or brightness.", width: 320, height: 240, of: ["Slider"],
     state: `state thrust = 60`,
     view: `Slider(bind=thrust, label="Thrust", step=5, unit="%")`,
