@@ -9,6 +9,8 @@ export type Example = {
   text?: string
   width?: number
   height?: number
+  /** Named styles for the `style` prop, which go above the component. Their names are unique among all demos. */
+  styles?: string
   state?: string
   view: string
 }
@@ -412,7 +414,30 @@ Switch(bind=gravity, label="Artificial gravity")`,
   { slug: "text", title: "Text and Heading", summary: "Words, in sizes that follow the reader's settings.", use: "They carry everything people read, from a page's title to the small print.", width: 380, height: 280, of: ["Text", "TextSize", "TextTone", "Heading"],
     view: `Heading(value="Seat 4A", level=2)
 Text(value="Your seat faces the Earth for most of the flight.")
-Text(value="Boards at 08:40.", size=TextSize.Small, tone=TextTone.Muted)`, notes: ["`level` is the place in the page's outline, from 1 to 4. Level 2 has a line under it."] },
+Text(value="Boards at 08:40.", size=TextSize.Small, tone=TextTone.Muted)`, notes: ["Sizes are in rem, so text follows the reader's own text size.", "`Heading` has no `tone` or `style`: its level sets how it looks.", "Give either a `testId` to find it in a test. It changes nothing on the page."],
+    more: [
+      { slug: "text-levels", title: "Heading levels", width: 420, height: 300, text: "`level` is the heading's place in the page's outline, from 1 to 4, and screen readers use it to move around. Use one level 1 on a page. Level 2 is the standard, and has a line under it.",
+        view: `Heading(value="Level 1", level=1)
+Heading(value="Level 2", level=2)
+Heading(value="Level 3", level=3)
+Heading(value="Level 4", level=4)` },
+      { slug: "text-sizes", title: "Text sizes", width: 420, height: 260, text: "`Body` is the standard size. `Lead` is for the sentence under a title, and is always muted unless its tone is `Destructive`.",
+        view: `Text(value="Lead: a week in orbit, with all meals.", size=TextSize.Lead)
+Text(value="Body: the shuttle leaves from gate 4.")
+Text(value="Small: windows can't be opened.", size=TextSize.Small)` },
+      { slug: "text-tones", title: "Tones", width: 420, height: 240, text: "`Muted` is for what matters less, and `Destructive` for what went wrong. The words must still say it, because not everyone sees the colour.",
+        view: `Text(value="Default: boarding has started.")
+Text(value="Muted: last updated a minute ago.", tone=TextTone.Muted)
+Text(value="Destructive: this ticket has expired.", tone=TextTone.Destructive)` },
+      { slug: "text-strong", title: "Strong", width: 420, height: 240, text: "`strong` is a little heavier, for a name or a number that should stand out. It works with every size and tone.",
+        view: `Text(value="Ada Lovelace", strong=true)
+Text(value="Commander", size=TextSize.Small, tone=TextTone.Muted)
+Text(value="Two seats left", size=TextSize.Small, tone=TextTone.Destructive, strong=true)` },
+      { slug: "text-width", title: "Width", width: 420, height: 260, text: "`style` takes a named style with a size. Here it keeps the lines short, which makes long text easier to read.",
+        styles: `style Narrow:
+  max-width="15rem"`,
+        view: `Text(value="From up here, a day lasts ninety minutes and the coffee floats out of its cup.", style=[Narrow])` },
+    ] },
   { slug: "textarea", title: "Textarea", summary: "Several lines of text.", use: "It gives people room for a message, a note or a bio.", width: 360, of: ["Textarea"],
     state: `state log = ""`,
     view: `Textarea(bind=log, label="Captain's log", placeholder="Quiet day. Saw a comet.", rows=4)` },

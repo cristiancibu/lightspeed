@@ -798,7 +798,9 @@ Text(value="Your seat faces the Earth for most of the flight.")
 Text(value="Boards at 08:40.", size=TextSize.Small, tone=TextTone.Muted)
 ```
 
-- `level` is the place in the page's outline, from 1 to 4. Level 2 has a line under it.
+- Sizes are in rem, so text follows the reader's own text size.
+- `Heading` has no `tone` or `style`: its level sets how it looks.
+- Give either a `testId` to find it in a test. It changes nothing on the page.
 
 ```text
 Text(value: string, size: TextSize = TextSize.Body, tone: TextTone = TextTone.Default, strong: bool = false, testId: string = "", style: sizing?)

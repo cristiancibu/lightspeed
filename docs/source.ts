@@ -49,8 +49,8 @@ export function entry(name: string): Entry {
 
 export const indent = (code: string, by: number) => code.split("\n").map(l => (l ? " ".repeat(by) + l : l)).join("\n")
 /** An example as it reads in an app: its import, then a component's body. */
-export function example(page: { state?: string; view: string }) {
+export function example(page: { styles?: string; state?: string; view: string }) {
   const used = exported.filter(n => new RegExp(`\\b${n}\\b[(.]`).test(`${page.state ?? ""}\n${page.view}`)).sort()
   const body = page.state ? `${page.state}\nview:\n${indent(page.view, 2)}` : page.view
-  return { use: `use { ${used.join(", ")} } from "@lightspeed/ui"`, used, body }
+  return { use: `use { ${used.join(", ")} } from "@lightspeed/ui"${page.styles ? `\n\n${page.styles}` : ""}`, used, body }
 }

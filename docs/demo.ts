@@ -35,6 +35,8 @@ ${inRoot.map(p => indent(p.state ?? "", 2)).join("\n")}
       outlet
 ${inRoot.map(p => `      if top(nav).name == "${name(p.slug)}":\n${indent(stage(p), 8)}`).join("\n")}
 
+${pages.filter(p => p.styles).map(p => p.styles).join("\n\n")}
+
 component Nothing:
   view:
     box()
