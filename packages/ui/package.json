@@ -8,5 +8,7 @@
   },
   "bin": {
     "lightspeed-theme": "./theme/cli.ts"
-  }
+  },
+  "license": "MIT",
+  "funding": "https://ko-fi.com/cristiancibu"
 }

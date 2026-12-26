@@ -1,23 +1,50 @@
+<p align="center">
+  <a href="https://cristiancibu.github.io/lightspeed/"><img src="assets/banner.png" alt="Lightspeed: one set of components for web, iOS and macOS"></a>
+</p>
+
+<p align="center">
+  <a href="https://cristiancibu.github.io/lightspeed/"><b>Documentation</b></a> ·
+  <a href="https://cristiancibu.github.io/lightspeed/components/accordion"><b>Components</b></a> ·
+  <a href="https://cristiancibu.github.io/lightspeed/blocks/sign-in-form"><b>Blocks</b></a> ·
+  <a href="https://cristiancibu.github.io/lightspeed/customization"><b>Theme builder</b></a> ·
+  <a href="https://ko-fi.com/cristiancibu"><b>Support on Ko-fi</b></a>
+</p>
+
+Lightspeed is a design system for [Exact](https://github.com/expo/exact), Expo's new framework. You write a screen
+once, and it runs on the web, iOS and macOS with each platform's own switches, menus and alerts.
+
 <picture>
-  <source srcset="assets/lightspeed-logo-white.svg" media="(prefers-color-scheme: dark)">
-  <img src="assets/lightspeed-logo-black.svg" alt="Lightspeed" width="420">
+  <source srcset="assets/preview-dark.png" media="(prefers-color-scheme: dark)">
+  <img src="assets/preview-light.png" alt="The sign-in form, table and accordion made with Lightspeed">
 </picture>
 
-A design system for [Exact](https://github.com/expo/exact), with components and blocks for web, iOS and macOS.
-It is experimental, and no app has shipped with it.
+> [!NOTE]
+> Lightspeed is experimental. It is tested on the web, an iPhone simulator and macOS, but no app has shipped with it,
+> and Exact itself is at version 0.1.0.
 
-## Use
+## Get started
 
-You need an Exact app and [Bun](https://bun.sh). From this folder, copy Lightspeed into your app:
+You need an Exact app and [Bun](https://bun.sh). Lightspeed isn't on npm yet, so you copy it into your app:
 
 ```sh
+git clone https://github.com/cristiancibu/lightspeed.git
+cd lightspeed
 bun run sync ../my-app
 ```
 
-```text
-use { Button, ButtonVariant } from "@lightspeed/ui"
+Then use it:
 
-Button(label="Save", press=save, variant=ButtonVariant.Secondary)
+```text
+use { Button, Heading } from "@lightspeed/ui"
+
+component App:
+  state count = 0
+  action add:
+    count = count + 1
+  view:
+    main:
+      Heading(value=`Pressed ${count} times`)
+      Button(label="Press me", press=add)
 ```
 
 Run `sync` again after `bun install` in the app, which removes the copy.
@@ -28,59 +55,20 @@ Run `sync` again after `bun install` in the app, which removes the copy.
 bun run theme ../my-app --accent "#2563eb" --radius large --density comfortable
 ```
 
-Every colour and size follows from these choices, and text stays readable in light and dark. They are kept in the
-app's `lightspeed.theme.json`, which can also set single tokens. Don't redefine `ui.` tokens in `app.forma`: that
-stops Exact 0.1.0's web preview.
+Every colour and size follows from these choices, and text stays readable in light and dark. Try them in the
+[theme builder](https://cristiancibu.github.io/lightspeed/customization), which writes the command for you.
 
-## Documentation
+## What's in it
 
-The docs have a page with a live demo, an example and the props for each component and block, and a theme builder.
+**Components:** [Accordion](https://cristiancibu.github.io/lightspeed/components/accordion) · [Alert](https://cristiancibu.github.io/lightspeed/components/alert) · [Alert Dialog](https://cristiancibu.github.io/lightspeed/components/alert-dialog) · [Aspect Ratio](https://cristiancibu.github.io/lightspeed/components/aspect-ratio) · [Avatar](https://cristiancibu.github.io/lightspeed/components/avatar) · [Badge](https://cristiancibu.github.io/lightspeed/components/badge) · [Button](https://cristiancibu.github.io/lightspeed/components/button) · [Card](https://cristiancibu.github.io/lightspeed/components/card) · [Checkbox](https://cristiancibu.github.io/lightspeed/components/checkbox) · [Collapsible](https://cristiancibu.github.io/lightspeed/components/collapsible) · [Context Menu](https://cristiancibu.github.io/lightspeed/components/context-menu) · [Dialog](https://cristiancibu.github.io/lightspeed/components/dialog) · [Empty State](https://cristiancibu.github.io/lightspeed/components/empty-state) · [Form Field](https://cristiancibu.github.io/lightspeed/components/form-field) · [Hover Card](https://cristiancibu.github.io/lightspeed/components/hover-card) · [Icon](https://cristiancibu.github.io/lightspeed/components/icon) · [Input](https://cristiancibu.github.io/lightspeed/components/input) · [Label](https://cristiancibu.github.io/lightspeed/components/label) · [Link](https://cristiancibu.github.io/lightspeed/components/link) · [List](https://cristiancibu.github.io/lightspeed/components/list) · [Dropdown Menu](https://cristiancibu.github.io/lightspeed/components/menu) · [Menubar](https://cristiancibu.github.io/lightspeed/components/menubar) · [Popover](https://cristiancibu.github.io/lightspeed/components/popover) · [Progress](https://cristiancibu.github.io/lightspeed/components/progress) · [Radio Group](https://cristiancibu.github.io/lightspeed/components/radio-group) · [Select](https://cristiancibu.github.io/lightspeed/components/select) · [Separator](https://cristiancibu.github.io/lightspeed/components/separator) · [Skeleton](https://cristiancibu.github.io/lightspeed/components/skeleton) · [Slider](https://cristiancibu.github.io/lightspeed/components/slider) · [Spinner](https://cristiancibu.github.io/lightspeed/components/spinner) · [Switch](https://cristiancibu.github.io/lightspeed/components/switch) · [Table](https://cristiancibu.github.io/lightspeed/components/table) · [Tabs](https://cristiancibu.github.io/lightspeed/components/tabs) · [Text and Heading](https://cristiancibu.github.io/lightspeed/components/text) · [Textarea](https://cristiancibu.github.io/lightspeed/components/textarea) · [Toast](https://cristiancibu.github.io/lightspeed/components/toast) · [Toggle](https://cristiancibu.github.io/lightspeed/components/toggle) · [Toggle Group](https://cristiancibu.github.io/lightspeed/components/toggle-group) · [Tooltip](https://cristiancibu.github.io/lightspeed/components/tooltip)
 
-```sh
-bun run docs:build   # builds docs/dist
-bun run docs:serve   # shows it at http://127.0.0.1:4321/lightspeed/
-```
+**Blocks:** [Sign in form](https://cristiancibu.github.io/lightspeed/blocks/sign-in-form) · [Sign up form](https://cristiancibu.github.io/lightspeed/blocks/sign-up-form) · [Verify email form](https://cristiancibu.github.io/lightspeed/blocks/verify-email-form) · [Forgot password form](https://cristiancibu.github.io/lightspeed/blocks/forgot-password-form) · [Reset password form](https://cristiancibu.github.io/lightspeed/blocks/reset-password-form) · [Social connections](https://cristiancibu.github.io/lightspeed/blocks/social-connections) · [User menu](https://cristiancibu.github.io/lightspeed/blocks/user-menu)
 
-Props come from the source, and `bun run docs:check` compiles every example on all three platforms. `BASE` sets the
-folder the site is served from. It is `/lightspeed` unless you set it, and `BASE=/` is for a domain of its own.
+The selection follows [React Native Reusables](https://github.com/founded-labs/react-native-reusables). The code is
+written for Exact.
 
-## What is in it
-
-- **Components:** Accordion, Alert, Alert Dialog, Aspect Ratio, Avatar, Badge, Button, Card, Checkbox, Collapsible,
-  Context Menu, Dialog, Dropdown Menu, Empty State, Form Field, Hover Card, Icon, Input, Label, Link, List, Menubar,
-  Popover, Progress, Radio Group, Select, Separator, Skeleton, Slider, Spinner, Switch, Table, Tabs, Text, Textarea,
-  Toast, Toggle, Toggle Group, Tooltip.
-- **Blocks:** sign in, sign up, verify email, forgot password and reset password forms, social connections, user menu.
-
-All of them are experimental. The list of components and blocks follows
-[React Native Reusables](https://github.com/founded-labs/react-native-reusables). The code is written for Exact.
-
-## Develop
-
-- `packages/ui`: the library. Tokens are in `ui.forma`, the theme generator in `theme/`.
-- `apps/gallery`: shows every component and holds the tests. The docs run it for their demos.
-- `docs`: the documentation site.
-
-`bun run check` copies the library into the gallery, checks it on web, iOS and macOS, and runs the tests.
-Run `bun run sync` after editing the library while `exact dev` is running. The copy is needed because
-Exact's web build refuses sources outside the app directory. `exact` needs `EXACT_ROOT`.
-
-## Rules the compiler enforces
-
-- Library spacing, corners and colours are tokens, not literals.
-- `:hover`, `:active` and `:focus-visible` colours are fixed at build time, so each variant is its own branch.
-- `Icon` takes a literal `name`: iOS and macOS settle its shapes at build time.
-
-- A library cannot ask which platform it runs on, and cannot give its own drawing `role="checkbox"` or `role="radio"`.
-- A `label` holds one title and one control, as plain elements. A component cannot pass its slot on to another.
-- `Input` writes its `type` out: without routes, the web build refuses one that changes.
-- `exact check macos` can pass and the app still refuse to start, as with `enterkeyhint`. Run it too.
-- On iOS a popover panel cannot sit in a route's screen, only a menu can.
-- A large title opens small when its page is only a little taller than the screen space under it (Exact 0.1.0). `min-height="100%"` on the scrolled content avoids it.
-- A timer (`task`) must be in the app's root, not in a route's screen.
-- macOS takes only written-out `option`s in a `Select`, with no `for` or `if`.
-
-## Known limits
+<details>
+<summary><b>Known limits</b></summary>
 
 - `Checkbox` and `RadioGroup` options are toggle buttons, so screen readers say "pressed" or "selected", not "checkbox" or "radio button". Arrow keys do not move between radio options; Tab does.
 - `Switch` looks like a checkbox in Chrome and Firefox, which have no switch of their own. It is announced as a switch.
@@ -96,3 +84,20 @@ Exact's web build refuses sources outside the app directory. `exact` needs `EXAC
 - Exact's Chrome runner cannot operate a picker or slider, or check names, focus or `disabled`, so some tests fail or are unknown there. They all pass with plain `exact test`.
 
 Type sizes are in `rem`, so text follows the reader's text-size setting.
+
+</details>
+
+## Support the project
+
+Lightspeed is free. If it helps you, you can support its development on Ko-fi.
+
+<a href="https://ko-fi.com/cristiancibu"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support me on Ko-fi" height="36"></a>
+
+## Contributing
+
+[CONTRIBUTING.md](CONTRIBUTING.md) explains how the project is laid out, how to test it, and the rules Exact sets.
+
+## Licence
+
+The code is under the [MIT licence](LICENSE), so you can use it in any app, including commercial ones. The icons have
+[their own notices](packages/ui/THIRD_PARTY.md). The Lightspeed name and logos are [not covered by it](assets/README.md).

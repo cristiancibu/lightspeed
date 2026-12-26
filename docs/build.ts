@@ -52,7 +52,7 @@ const frame = (path: string, title: string, summary: string, main: string, kind 
 <header class="top"><a class="logo" href="${href("")}">${logo("logo", "Lightspeed")}</a>
 <nav aria-label="Sections"><a href="${href("installation")}">Docs</a><a href="${href("components/accordion")}">Components</a><a href="${href("blocks/sign-in-form")}">Blocks</a></nav></header>
 ${kind === "home" ? main : `<div class="shell"><details class="side" open><summary>All pages</summary><label class="find">Find a page<input id="find" type="search" autocomplete="off"></label><nav aria-label="Pages">${nav(path)}<p class="none" hidden>No page has that name.</p></nav></details><main id="main">${main}${steps(path)}</main></div>`}
-<footer><p>Lightspeed is experimental, like Exact itself. Icons are from <a href="https://lucide.dev">Lucide</a>.</p></footer>
+<footer><p>Lightspeed is experimental, like Exact itself. The code is under the MIT licence. Icons are from <a href="https://lucide.dev">Lucide</a>.</p><p class="out"><a href="https://github.com/cristiancibu/lightspeed">GitHub</a><a href="https://ko-fi.com/cristiancibu">Support on Ko-fi</a></p></footer>
 <script type="module" src="${href("site.js")}"></script>
 </body>
 </html>
@@ -180,7 +180,7 @@ for (const p of components) write(`components/${p.slug}.html`, frame(`components
 for (const p of blocks) write(`blocks/${p.slug}.html`, frame(`blocks/${p.slug}`, p.title, p.summary, pageOf(p, true)))
 write("404.html", frame("404", "Not found", "There is no page here.", `<h1>Not found</h1><p class="lead">There is no page here.</p>`))
 write(".nojekyll", "")
-cpSync(join(root, "assets"), join(out, "assets"), { recursive: true })
+for (const name of ["logo-black", "logo-white", "bolt-black", "bolt-white"]) cpSync(join(root, `assets/lightspeed-${name}.svg`), join(out, `assets/lightspeed-${name}.svg`))
 cpSync(join(import.meta.dir, "style.css"), join(out, "style.css"))
 const client = await Bun.build({ entrypoints: [join(import.meta.dir, "site.ts")], minify: true })
 write("site.js", await client.outputs[0].text())

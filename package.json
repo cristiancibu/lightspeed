@@ -7,6 +7,8 @@
     "theme": "bun packages/ui/theme/cli.ts",
     "docs:build": "bun docs/build.ts",
     "docs:serve": "bun docs/serve.ts",
-    "docs:check": "bun docs/check.ts"
-  }
+    "docs:check": "bun docs/check.ts",
+    "docs:publish": "./docs/publish.sh"
+  },
+  "license": "MIT"
 }

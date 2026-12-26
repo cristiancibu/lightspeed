@@ -1,0 +1,39 @@
+# Contributing
+
+- `packages/ui`: the library. Tokens are in `ui.forma`, the theme generator in `theme/`.
+- `apps/gallery`: shows every component and holds the tests. The docs run it for their demos.
+- `docs`: the documentation site.
+
+You need [Exact](https://github.com/expo/exact) built from source, with `EXACT_ROOT` set to its folder, and
+[Bun](https://bun.sh).
+
+## Check your work
+
+```sh
+bun run check        # checks web, iOS and macOS, and runs the tests
+bun run docs:check   # compiles every example in the docs
+bun run docs:build   # builds docs/dist
+bun run docs:serve   # shows it at http://127.0.0.1:4321/lightspeed/
+```
+
+Run `bun run sync` after editing the library while `exact dev` is running. It copies the library into the gallery,
+because Exact's web build refuses sources outside the app's folder.
+
+Exact's Chrome runner can't check everything, so some tests fail or are unknown with `exact test web`.
+They all pass with `exact test`, except the menu test, which runs in Chrome only.
+
+The props in the docs come from the source. `bun run docs:publish` replaces the live site, and is for maintainers.
+
+## Rules the compiler enforces
+
+- Library spacing, corners and colours are tokens, not literals.
+- `:hover`, `:active` and `:focus-visible` colours are fixed at build time, so each variant is its own branch.
+- `Icon` takes a literal `name`: iOS and macOS settle its shapes at build time.
+- A library cannot ask which platform it runs on, and cannot give its own drawing `role="checkbox"` or `role="radio"`.
+- A `label` holds one title and one control, as plain elements. A component cannot pass its slot on to another.
+- `Input` writes its `type` out: without routes, the web build refuses one that changes.
+- `exact check macos` can pass and the app still refuse to start, as with `enterkeyhint`. Run it too.
+- On iOS a popover panel cannot sit in a route's screen, only a menu can.
+- A large title opens small when its page is only a little taller than the screen space under it (Exact 0.1.0). `min-height="100%"` on the scrolled content avoids it.
+- A timer (`task`) must be in the app's root, not in a route's screen.
+- macOS takes only written-out `option`s in a `Select`, with no `for` or `if`.
