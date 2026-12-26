@@ -111,10 +111,22 @@ const marks = [...document.querySelectorAll<HTMLAnchorElement>(".toc li > a:firs
 if (marks.length) {
   const heads = marks.map(a => document.getElementById(a.hash.slice(1))!)
   let picked = -1
+  const line = document.querySelector<HTMLElement>(".toc ul")!
+  let last = -1
+  // Moves the mark beside the line to an entry. The first time, it is just there.
+  const run = (at: number) => {
+    const { offsetTop: top, offsetHeight: height } = marks[at].parentElement!
+    line.classList.toggle("up", at < last)
+    line.style.setProperty("--from", `${top}px`)
+    line.style.setProperty("--to", `${line.clientHeight - top - height}px`)
+    if (last < 0) requestAnimationFrame(() => requestAnimationFrame(() => line.classList.add("run")))
+    last = at
+  }
   const mark = () => {
     const end = scrollY > 0 && scrollY + innerHeight >= root.scrollHeight - 2
     const at = picked >= 0 ? picked : end ? heads.length - 1 : Math.max(0, heads.findLastIndex(h => h.getBoundingClientRect().top < 140))
     marks.forEach((a, i) => (i === at ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")))
+    run(at)
   }
   const pick = () => {
     picked = heads.findIndex(h => h.id === decodeURIComponent(location.hash.slice(1)))
