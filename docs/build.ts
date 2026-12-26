@@ -10,7 +10,7 @@ import { builderApp, marked, parts, unmark } from "./builder.ts"
 import { demoApp, pascal } from "./demo.ts"
 import { escape, paint } from "./paint.ts"
 import { entry, example, root } from "./source.ts"
-import { guide as agents, pageText } from "./agents.ts"
+import { guide as agents, pageText, told } from "./agents.ts"
 
 const base = (process.env.BASE ?? "/lightspeed").replace(/\/$/, "")
 const dist = join(import.meta.dir, "dist")
@@ -47,8 +47,12 @@ const carry = `<script>try{const{lamp:l}=JSON.parse(sessionStorage.getItem("ligh
 const stay = `<script>try{document.querySelector(".side details").scrollTop=sessionStorage.getItem("lightspeed-list")||0}catch{}</script>`
 // The page change, in browsers that have one between pages. style.css draws it; these say when the old page goes and the new one comes.
 // On a busy computer the new parts can miss their turn: then the page just changes.
+// From the press on a link until the new page stands, nothing scrolls. A page that takes over 3 seconds to come lets go again.
 const turn = `<style>@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
-<script>{const c=document.documentElement.classList;addEventListener("pageswap",e=>{const v=e.viewTransition;if(v){c.add("leaving");for(const p of[v.ready,v.finished])p.catch(()=>{})}});addEventListener("pagereveal",e=>{c.remove("leaving");if(e.viewTransition){c.add("coming");const v=e.viewTransition;v.ready.then(()=>{if(!document.getAnimations().some(a=>a.animationName==="cross"))v.skipTransition()}).catch(()=>{});e.viewTransition.finished.catch(()=>{}).then(()=>c.remove("coming"))}})}</script>
+<script>{const d=document.documentElement,c=d.classList,no=e=>{if(e.cancelable)e.preventDefault()};let wait;
+const hold=on=>{clearTimeout(wait);if(on===c.contains("still"))return;if(on)d.style.setProperty("--bar",innerWidth-d.clientWidth+"px");c.toggle("still",on);for(const k of["wheel","touchmove"])(on?addEventListener:removeEventListener)(k,no,{passive:false})};
+addEventListener("click",e=>{const a=e.target.closest?.("a[href]");if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||a.target||a.origin!==location.origin||a.pathname===location.pathname||!("onpageswap"in window)||matchMedia("(prefers-reduced-motion:reduce)").matches)return;hold(true);wait=setTimeout(hold,3000,false)});
+addEventListener("pageswap",e=>{const v=e.viewTransition;if(v){hold(true);c.add("leaving");for(const p of[v.ready,v.finished])p.catch(()=>{})}});addEventListener("pagereveal",e=>{c.remove("leaving");const v=e.viewTransition;if(!v){hold(false);return}hold(true);c.add("coming");v.ready.then(()=>{if(!document.getAnimations().some(a=>a.animationName==="cross"))v.skipTransition()}).catch(()=>{});v.finished.catch(()=>{}).then(()=>{c.remove("coming");hold(false)})})}</script>
 `
 // The home page has none. It still has to take part, or Chrome logs an error on the way there.
 const noTurn = `<style>@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}::view-transition{display:none}</style>
@@ -85,7 +89,7 @@ const cards: Card[] = []
 const share = (path: string, title: string, summary: string) => {
   if (path === "404") return '<meta name="robots" content="noindex">\n'
   const page = [...components, ...blocks].find(p => path.endsWith(`/${p.slug}`))
-  cards.push({ path, title: path ? title : "A design system for Exact", summary, demo: page && { slug: page.slug, height: page.height ?? 320, open: page.open } })
+  cards.push({ path, title: path ? title : "A design system for Exact", summary: page?.summary ?? summary, demo: page && { slug: page.slug, height: page.height ?? 320, open: page.open } })
   const [name, text] = [path ? `${title} · Lightspeed` : "Lightspeed", escape(summary.replace(/`/g, ""))]
   return `<link rel="canonical" href="${site}/${path}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Lightspeed"><meta property="og:url" content="${site}/${path}">
@@ -112,12 +116,15 @@ ${kind === "home" ? noTurn : turn}</head>
 <body class="${kind}">
 <a class="skip" href="#main">Skip to the content</a>
 ${kind === "home" ? `${logo}${controls}${main}${footer}` : `<div class="shell"><div class="side"><div class="brand">${logo}</div><details open><summary>Menu</summary><nav aria-label="Pages">${nav(path)}</nav></details></div>${stay}
-<div class="page"><div class="middle">${controls}<main id="main"${groupOf(path) ? " data-pagefind-body" : ""}>${linked(main)}${steps(path)}</main>${footer}</div>${contents(main)}</div></div><div class="veil"></div><div class="veil haze"></div>`}
+<div class="page"><div class="middle">${controls}<main id="main"${groupOf(path) ? " data-pagefind-body" : ""}>${titled(path, linked(main))}${steps(path)}</main>${footer}</div>${contents(main)}</div></div><div class="veil"></div><div class="veil haze"></div>`}
 <p class="glass said" role="status"></p>
 <script type="module" src="${href("site.js")}"></script>
 </body>
 </html>
 `
+// The # beside a page's title copies the link to the page.
+const titled = (path: string, main: string) =>
+  path === "404" ? main : main.replace(/<h1>(.*?)<\/h1>/, (_, title) => `<h1>${title}<a class="hash" href="${href(path)}" aria-label="Copy the link to this page"></a></h1>`)
 const steps = (path: string) => {
   const at = order.findIndex(l => l.path === path)
   const link = (l: { path: string; title: string } | undefined, word: string) => (l ? `<a class="${word}" href="${href(l.path)}"><span>${word === "next" ? "Next" : "Previous"}</span>${escape(l.title)}</a>` : "<span></span>")
@@ -138,7 +145,7 @@ const propsTable = (name: string) => {
 
 const pageOf = (p: Page) => {
   const { use, body } = example(p)
-  return `<h1>${escape(p.title)}</h1><p class="lead">${prose(p.summary)}</p>
+  return `<h1>${escape(p.title)}</h1><p class="lead">${prose(told(p))}</p>
 ${demo(p)}
 <h2 id="use" data-pagefind-ignore>Use</h2>${code(`${use}\n\n${body}`)}
 ${(p.more ?? []).map(m => {
@@ -246,8 +253,8 @@ write("index.html", frame("", "Lightspeed", "A design system for Exact: componen
 write("installation.html", frame("installation", "Installation", "How to add Lightspeed to an Exact app.", installation))
 write("customization.html", frame("customization", "Customization", "Build your own theme on real components, then copy it into your app.", customization.replace("TOKENS", tokenTable)))
 write("guide.html", frame("guide", "Good to know", "What Exact asks of an app that uses Lightspeed.", guide))
-for (const p of components) write(`components/${p.slug}.html`, frame(`components/${p.slug}`, p.title, p.summary, pageOf(p)))
-for (const p of blocks) write(`blocks/${p.slug}.html`, frame(`blocks/${p.slug}`, p.title, p.summary, pageOf(p)))
+for (const p of components) write(`components/${p.slug}.html`, frame(`components/${p.slug}`, p.title, told(p), pageOf(p)))
+for (const p of blocks) write(`blocks/${p.slug}.html`, frame(`blocks/${p.slug}`, p.title, told(p), pageOf(p)))
 write("404.html", frame("404", "Not found", "There is no page here.", `<h1>Not found</h1><p class="lead">There is no page here.</p>`))
 write(".nojekyll", "")
 // The same pages for agents: plain text beside each page, one list of them, and one file with it all.

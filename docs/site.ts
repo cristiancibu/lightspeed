@@ -23,7 +23,9 @@ const say = (text: string) => {
   hush = window.setTimeout(() => said.classList.remove("on"), 1800)
 }
 for (const hash of document.querySelectorAll<HTMLAnchorElement>(".hash"))
-  hash.addEventListener("click", () => {
+  hash.addEventListener("click", event => {
+    // The title's link is the page itself, which must not load again.
+    if (!hash.hash) event.preventDefault()
     const address = new URL(hash.getAttribute("href")!, location.href.replace(/(\.html)?([?#].*)?$/, "")).href
     navigator.clipboard.writeText(address).then(() => say("Link copied"), () => say("The link is in the address bar"))
   })

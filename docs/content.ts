@@ -16,6 +16,8 @@ export type Page = {
   slug: string
   title: string
   summary: string
+  /** Where it fits, said as part of the description. */
+  use?: string
   /** The demo's widest, in pixels. Without it, the demo is as wide as what it holds. */
   width?: number
   /** The demo's height in the page, in pixels. */
@@ -35,18 +37,18 @@ export type Page = {
 }
 
 export const components: Page[] = [
-  { slug: "accordion", title: "Accordion", summary: "Titles that each open their own text.", width: 440, of: ["Accordion", "AccordionItem"],
+  { slug: "accordion", title: "Accordion", summary: "Titles that each open their own text.", use: "It suits questions and answers, or details that most people skip.", width: 440, of: ["Accordion", "AccordionItem"],
     view: `Accordion(start="speed", items=[
   AccordionItem(id="speed", title="How fast is light?", body="About 300,000 kilometres a second: seven times round the Earth."),
   AccordionItem(id="sun", title="How old is sunlight?", body="A little over eight minutes when it reaches you."),
   AccordionItem(id="ship", title="Can a ship go that fast?", body="No. Anything with mass would need endless energy.")
 ])`, notes: ["One item is open at a time. Set `multiple` to let several stay open.", "It shows 50 items at most. For content that isn't text, use Collapsible."] },
-  { slug: "alert", title: "Alert", summary: "A message that stays in the page.", width: 440, of: ["Alert", "AlertVariant"],
+  { slug: "alert", title: "Alert", summary: "A message that stays in the page.", use: "It suits news that someone needs while they work, such as a failed payment or a trial that is about to end.", width: 440, of: ["Alert", "AlertVariant"],
     view: `Alert(title="Launch moved to 09:40", description="Boarding starts an hour before.")
 Alert(title="Strong winds", description="Keep your helmet on.", variant=AlertVariant.Warning)
 Alert(title="Lost contact with the probe", variant=AlertVariant.Destructive)`,
     notes: ["Set `live` when the message appears after an action, so that screen readers read it out.", "To ask a question use Alert Dialog. For a message that leaves by itself use Toast."] },
-  { slug: "alert-dialog", title: "Alert Dialog", summary: "A yes or no question that must be answered.", open: "Abort launch", of: ["AlertDialog"],
+  { slug: "alert-dialog", title: "Alert Dialog", summary: "A yes or no question that must be answered.", use: "Keep it for steps that can't be undone, such as deleting an account.", open: "Abort launch", of: ["AlertDialog"],
     state: `state status = "Ready for launch"
 action ask:
   showModal("abort-launch")
@@ -57,7 +59,7 @@ action abort:
 Text(value=status, size=TextSize.Small, tone=TextTone.Muted)
 AlertDialog(id="abort-launch", title="Abort the launch?", description="The next window is in 26 months.", confirmLabel="Abort", confirm=abort, destructive=true)`,
     notes: ["iOS and macOS show their own alert. The web draws one in your theme's look, and a press outside doesn't close it.", "`id` must be written out and be unique on the page. In a route, the web build needs `\"web_mounted_references\": true` in `app.json`."] },
-  { slug: "aspect-ratio", title: "Aspect Ratio", summary: "Keeps its content in one shape at any width.", width: 300, height: 440, of: ["AspectRatio"],
+  { slug: "aspect-ratio", title: "Aspect Ratio", summary: "Keeps its content in one shape at any width.", use: "With it, pictures, videos and maps keep their place while they load.", width: 300, height: 440, of: ["AspectRatio"],
     state: `state shape = "wide"`,
     view: `Tabs(bind=shape, id="shape", label="Shape", tabs=[
   TabOption(value="wide", label="16 / 9"),
@@ -67,13 +69,13 @@ AlertDialog(id="abort-launch", title="Abort the launch?", description="The next 
   AspectRatio(ratio=(shape == "wide" ? "16 / 9" : shape == "photo" ? "4 / 3" : "1 / 1")):
     column(flex=1, align-items="center", justify-content="center"):
       Text(value=shape, tone=TextTone.Muted)` },
-  { slug: "avatar", title: "Avatar", summary: "A person's picture, or their initials.", height: 240, of: ["Avatar"],
+  { slug: "avatar", title: "Avatar", summary: "A person's picture, or their initials.", use: "It goes wherever a person appears: beside a comment, in a list, or in the corner of an app.", height: 240, of: ["Avatar"],
     view: `row(gap=12, align-items="center"):
   Avatar(initials="EX", src="https://github.com/expo.png", label="Expo")
   Avatar(initials="AL", label="Ada Lovelace")
   Avatar(initials="GH", label="Grace Hopper", size=3)`,
     notes: ["The initials show while the picture loads, and stay if it fails.", "`size` is in rem, so it follows the reader's text size.", "Leave `label` empty when the name is written next to it."] },
-  { slug: "badge", title: "Badge", summary: "A short status label.", height: 240, of: ["Badge", "BadgeVariant"],
+  { slug: "badge", title: "Badge", summary: "A short status label.", use: "It marks one thing among others, such as a new message, a paid invoice or a beta feature.", height: 240, of: ["Badge", "BadgeVariant"],
     view: `row(gap=8, flex-wrap="wrap", justify-content="center"):
   Badge(label="New")
   Badge(label="Boarding", variant=BadgeVariant.Secondary)
@@ -82,7 +84,7 @@ AlertDialog(id="abort-launch", title="Abort the launch?", description="The next 
   Badge(label="Delayed", variant=BadgeVariant.Warning)
   Badge(label="Cancelled", variant=BadgeVariant.Destructive)`,
     notes: ["The words must carry the meaning. Colour only supports it."] },
-  { slug: "button", title: "Button", summary: "Runs an action.", height: 280, of: ["Button", "ButtonVariant", "ButtonSize", "IconButton"],
+  { slug: "button", title: "Button", summary: "Runs an action.", use: "It saves, sends, adds or deletes. To take someone to another page, a Link is the better choice.", height: 280, of: ["Button", "ButtonVariant", "ButtonSize", "IconButton"],
     state: `state launches = 0
 action launch:
   launches = launches + 1
@@ -122,12 +124,12 @@ row(gap=12, align-items="center"):
   IconButton(label="Bordered", icon=icon, bordered=true)` }
     ],
     notes: ["`IconButton` needs a `label`, which is its name for screen readers."] },
-  { slug: "card", title: "Card", summary: "A bordered surface that groups related content.", width: 360, height: 360, of: ["Card"],
+  { slug: "card", title: "Card", summary: "A bordered surface that groups related content.", use: "It sets one subject apart from the rest of the page, such as a plan, a project or a short form.", width: 360, height: 360, of: ["Card"],
     view: `Card(title="Mars, one way", description="Seven months, window seat."):
   column(gap=8):
     Button(label="Book the seat")
     Button(label="Compare planets", variant=ButtonVariant.Outline)`, notes: ["Its parts sit 24px apart. Put things that belong closer together in a `column` with a smaller `gap`.", "Leave `title` and `description` out for a plain surface."] },
-  { slug: "checkbox", title: "Checkbox", summary: "A choice that takes effect when a form is sent.", width: 320, of: ["Checkbox"],
+  { slug: "checkbox", title: "Checkbox", summary: "A choice that takes effect when a form is sent.", use: "It suits terms to agree to, and lists where people tick as many as they like.", width: 320, of: ["Checkbox"],
     state: `state terms = true
 state window = false
 state pets = false`,
@@ -135,19 +137,19 @@ state pets = false`,
 Checkbox(bind=window, label="I'd like a window seat")
 Checkbox(bind=pets, label="Travel with a pet", disabled=true)`,
     notes: ["Screen readers say \"pressed\" rather than \"checkbox\": Exact reserves that role for native controls, and iOS has none."] },
-  { slug: "collapsible", title: "Collapsible", summary: "A title that opens and closes the content under it.", width: 320, of: ["Collapsible"],
+  { slug: "collapsible", title: "Collapsible", summary: "A title that opens and closes the content under it.", use: "It keeps extra settings or details out of the way until someone asks for them.", width: 320, of: ["Collapsible"],
     state: `state open = true`,
     view: `Collapsible(bind=open, title="Jupiter's largest moons"):
   if open:
     column(gap=8):
       for moon in ["Ganymede", "Callisto", "Io", "Europa"] key=moon:
         Text(value=moon, tone=TextTone.Muted)`, notes: ["Write the `if` yourself. Exact doesn't let a library hide what you put in it."] },
-  { slug: "color-picker", title: "Color Picker", summary: "A colour, picked on strips or typed as hex.", width: 260, height: 420, open: "Hull, open the picker", of: ["ColorPicker"],
+  { slug: "color-picker", title: "Color Picker", summary: "A colour, picked on strips or typed as hex.", use: "It suits a brand colour, a label or a theme that people make their own.", width: 260, height: 420, open: "Hull, open the picker", of: ["ColorPicker"],
     state: `state hull = "#2563eb"`,
     view: `ColorPicker(bind=hull, label="Hull", testId="hull", swatches=["#2563eb", "#7c3aed", "#e11d48", "#ea580c", "#16a34a"])
 box(height=72, border-radius=12, background-color=hull)`,
     notes: ["The field takes six hex digits and nothing else. Your state only ever gets a whole colour, such as `#2563eb`.", "The web draws strips to slide on. iOS and macOS show their own sliders.", "Give `testId` when there is more than one on a page: it must be unique."] },
-  { slug: "context-menu", title: "Context Menu", summary: "Actions for the thing it holds.", open: "Photo actions", width: 320, of: ["ContextMenu", "MenuItem"],
+  { slug: "context-menu", title: "Context Menu", summary: "Actions for the thing it holds.", use: "It gives files, messages and rows their shortcuts without a button on each one.", open: "Photo actions", width: 320, of: ["ContextMenu", "MenuItem"],
     state: `state done = "Right-click the name"
 action act(value: string):
   done = value`,
@@ -158,7 +160,7 @@ action act(value: string):
 ]):
   Text(value="Saturn, from the window")
 Text(value=done, size=TextSize.Small, tone=TextTone.Muted)`, notes: ["It opens on a right click, and from the button beside it.", "A long press does nothing on iOS: Exact 0.1.0 reports one for route links only. That is why the button is there."] },
-  { slug: "dialog", title: "Dialog", summary: "A panel over the page. On iOS it is a sheet.", open: "Rename the ship", height: 400, of: ["Dialog"],
+  { slug: "dialog", title: "Dialog", summary: "A panel over the page. On iOS it is a sheet.", use: "It suits a short task that shouldn't take people away from where they are, such as renaming a project.", open: "Rename the ship", height: 400, of: ["Dialog"],
     state: `state ship = "Swift"
 action edit:
   showModal("rename-ship")`,
@@ -166,7 +168,7 @@ action edit:
 Button(label="Rename the ship", variant=ButtonVariant.Outline, press=edit)
 Dialog(id="rename-ship", title="Rename the ship", description="The crew sees the new name at once."):
   Input(bind=ship, label="Name")`, notes: ["Open it with `showModal(\"id\")` and close it with `close(\"id\")`. It has a Close button, and Escape or a press outside closes it too.", "`id` must be written out and be unique on the page. In a route, the web build needs `\"web_mounted_references\": true` in `app.json`."] },
-  { slug: "empty-state", title: "Empty State", summary: "What to show in place of an empty list.", width: 420, of: ["EmptyState"],
+  { slug: "empty-state", title: "Empty State", summary: "What to show in place of an empty list.", use: "It tells people why nothing is there and gives them a first step, on a new account or after a search with no results.", width: 420, of: ["EmptyState"],
     state: `state signals = 0
 action listen:
   signals = 1`,
@@ -174,7 +176,7 @@ action listen:
   EmptyState(title="No signals yet", description="Point the dish at the sky and listen.", icon=IconName.Search, actionLabel="Listen", action=listen)
 else:
   Alert(title="Signal received", description="It says hello.", variant=AlertVariant.Success)` },
-  { slug: "form-field", title: "Form Field", summary: "A title, help and error around a control of your own.", width: 280, height: 280, of: ["FormField"],
+  { slug: "form-field", title: "Form Field", summary: "A title, help and error around a control of your own.", use: "It gives a slider, a switch or a control you made the same frame as the library's own fields.", width: 280, height: 280, of: ["FormField"],
     state: `state crew = 2
 action fewer:
   crew = crew - 1
@@ -185,27 +187,27 @@ action more:
     IconButton(label="One fewer", icon=IconName.Minus, bordered=true, disabled=(crew == 1), press=fewer)
     Text(value=\`\${crew}\`, strong=true)
     IconButton(label="One more", icon=IconName.Plus, bordered=true, disabled=(crew == 4), press=more)`, notes: ["Input, Textarea and Select already have a title, help and error.", "Give your control its own name: screen readers skip the title here, so they don't read it twice."] },
-  { slug: "hover-card", title: "Hover Card", summary: "More about a name, on hover or press.", open: "@ada", width: 320, of: ["HoverCard"],
+  { slug: "hover-card", title: "Hover Card", summary: "More about a name, on hover or press.", use: "It gives a quick look at a person or a project without leaving the page.", open: "@ada", width: 320, of: ["HoverCard"],
     view: `HoverCard(label="@ada", title="Ada Lovelace", description="Wrote the first program, a century before the first computer.", initials="AL")`, notes: ["Phones have no hover, so a press opens and closes it."] },
-  { slug: "icon", title: "Icon", summary: "Line icons from Lucide, in the text colour.", height: 240, of: ["Icon", "IconName"],
+  { slug: "icon", title: "Icon", summary: "Line icons from Lucide, in the text colour.", use: "It helps people find an action or a row at a glance, best with words beside it.", height: 240, of: ["Icon", "IconName"],
     view: `row(gap=24, flex-wrap="wrap", justify-content="center"):
   Icon(name=IconName.Search, label="Search")
   Icon(name=IconName.Star, label="Favourite")
   Icon(name=IconName.Mail, label="Messages")
   Icon(name=IconName.Moon, label="Night")
   Icon(name=IconName.Settings, label="Settings")`, notes: ["`name` can be written out or come from your state. To let people choose one, use Icon Picker.", "Without a `label` the icon is decoration, and screen readers skip it."] },
-  { slug: "icon-picker", title: "Icon Picker", summary: "One of the icons, picked from a panel of them all.", width: 242, height: 380, open: "Mission badge, Star", of: ["IconPicker"],
+  { slug: "icon-picker", title: "Icon Picker", summary: "One of the icons, picked from a panel of them all.", use: "It lets people give a project, a list or a folder a face of its own.", width: 242, height: 380, open: "Mission badge, Star", of: ["IconPicker"],
     state: `state badge = IconName.Star`,
     view: `IconPicker(bind=badge, label="Mission badge")
 row(gap=12, align-items="center"):
   Icon(name=badge, size=32)
   IconButton(label="Badge", icon=badge, bordered=true)`,
     notes: ["It offers the icons that Lightspeed has, and gives you an `IconName`.", "Give each one on a page its own `testId`."] },
-  { slug: "input", title: "Input", summary: "One line of text.", width: 320, height: 280, of: ["Input", "InputKind"],
+  { slug: "input", title: "Input", summary: "One line of text.", use: "It takes a name, an email, a password or a search.", width: 320, height: 280, of: ["Input", "InputKind"],
     state: `state email = ""`,
     view: `Input(bind=email, label="Email", kind=InputKind.Email, autocomplete="email", placeholder="ada@example.com", help="We send your boarding pass here.")`,
     notes: ["`kind` picks the keyboard. `autocomplete` takes HTML's names.", "Give it an `id` to move there with `focus(\"id\")`."] },
-  { slug: "label", title: "Label", summary: "The title of a control of your own.", height: 280, of: ["Label"],
+  { slug: "label", title: "Label", summary: "The title of a control of your own.", use: "It names a slider, a group of options or anything else that has no title built in.", height: 280, of: ["Label"],
     state: `state suit = "Orange"
 action pick(colour: string):
   suit = colour`,
@@ -219,9 +221,9 @@ row(role="group", aria-labelledby="suit-colour", gap=10):
     )
 Text(value=suit, size=TextSize.Small, tone=TextTone.Muted)`,
     notes: ["Lightspeed's fields have their titles built in."] },
-  { slug: "link", title: "Link", summary: "Goes to a route or a web address.", height: 200, of: ["Link"],
+  { slug: "link", title: "Link", summary: "Goes to a route or a web address.", use: "It takes people somewhere, from a menu or in the middle of a page. To do something in place, a Button is the better choice.", height: 200, of: ["Link"],
     view: `Link(label="Exact on GitHub", href="https://github.com/expo/exact")` },
-  { slug: "list", title: "List", summary: "Rows of one kind.", width: 400, height: 400, of: ["List", "ListItem"],
+  { slug: "list", title: "List", summary: "Rows of one kind.", use: "It suits settings, contacts and other short sets that people read from top to bottom.", width: 400, height: 400, of: ["List", "ListItem"],
     state: `state trip = ""
 action open(id: string):
   trip = id`,
@@ -231,7 +233,7 @@ action open(id: string):
   ListItem(id="Titan", title="Titan", detail="Seven years")
 ])
 Text(value=(trip == "" ? "Pick a trip" : \`You picked \${trip}\`), size=TextSize.Small, tone=TextTone.Muted)`, notes: ["It draws every row and has no swipe actions. For long lists, or rows that swipe to delete, use Exact's `list`."] },
-  { slug: "menu", title: "Dropdown Menu", summary: "A button that opens a menu.", open: "Sort by", height: 360, width: 180, of: ["Menu", "MenuItem"],
+  { slug: "menu", title: "Dropdown Menu", summary: "A button that opens a menu.", use: "It keeps the actions people need less often behind one button, such as Rename, Duplicate and Delete.", open: "Sort by", height: 360, width: 180, of: ["Menu", "MenuItem"],
     state: `state by = "distance"
 action sort(value: string):
   by = value`,
@@ -241,7 +243,7 @@ action sort(value: string):
   MenuItem(value="moons", label="Moons")
 ])
 Text(value=\`Planets by \${by}\`, size=TextSize.Small, tone=TextTone.Muted)`, notes: ["Give `value` to show a tick beside the current choice.", "`id` must be written out and be unique on the page.", "iOS and macOS show their own menu. The web draws one: arrow keys move through it, and Escape or a press elsewhere closes it."] },
-  { slug: "menubar", title: "Menubar", summary: "Menus side by side.", height: 340, of: ["Menubar"],
+  { slug: "menubar", title: "Menubar", summary: "Menus side by side.", use: "It suits apps with many commands, such as an editor, where people expect File, Edit and View.", height: 340, of: ["Menubar"],
     state: `state did = "Nothing done yet"
 action act(value: string):
   did = value`,
@@ -249,28 +251,28 @@ action act(value: string):
   Menu(id="plan-file", label="File", select=act, items=[MenuItem(value="New plan", label="New plan"), MenuItem(value="Saved", label="Save")])
   Menu(id="plan-edit", label="Edit", select=act, items=[MenuItem(value="Undone", label="Undo"), MenuItem(value="Cleared", label="Clear", destructive=true)])
 Text(value=did, size=TextSize.Small, tone=TextTone.Muted)`, notes: ["This one sits in the page. For the Mac's own menu bar, put Exact's `-exact-menu` on a button."] },
-  { slug: "popover", title: "Popover", summary: "A panel under a button, for anything.", open: "Porthole size", height: 380, width: 320, of: ["Popover"],
+  { slug: "popover", title: "Popover", summary: "A panel under a button, for anything.", use: "It holds a few settings or a small form that belong to one button, with the page still in view.", open: "Porthole size", height: 380, width: 320, of: ["Popover"],
     state: `state open = false
 state width = "40"`,
     view: `Popover(bind=open, label="Porthole size"):
   if open:
     Input(bind=width, label="Width", help="In centimetres.")
 Text(value=\`\${width} cm wide\`, size=TextSize.Small, tone=TextTone.Muted)`, notes: ["Write the `if` yourself. Exact doesn't let a library hide what you put in it.", "The button, Escape or a press elsewhere closes it. To close it from inside, set your state to false.", "`testId` must be unique on the page: the panel uses it to find its place."] },
-  { slug: "progress", title: "Progress", summary: "How far along something is.", width: 320, height: 280, of: ["Progress"],
+  { slug: "progress", title: "Progress", summary: "How far along something is.", use: "It suits uploads, downloads and steps, where you know how much is left. When you don't, a Spinner is the honest one.", width: 320, height: 280, of: ["Progress"],
     state: `state fuel = 40
 action fill:
   fuel = fuel == 100 ? 0 : fuel + 20`,
     view: `Progress(label="Fuel", value=fuel)
 Button(label=(fuel == 100 ? "Empty the tank" : "Add fuel"), variant=ButtonVariant.Outline, press=fill)`,
     notes: ["iOS and macOS show their own bar. macOS draws it in the system's accent colour."] },
-  { slug: "radio-group", title: "Radio Group", summary: "One choice out of a few.", width: 280, of: ["RadioGroup", "RadioOption"],
+  { slug: "radio-group", title: "Radio Group", summary: "One choice out of a few.", use: "It shows every option at once, so people can compare them, such as delivery times or plans.", width: 280, of: ["RadioGroup", "RadioOption"],
     state: `state seat = "window"`,
     view: `RadioGroup(bind=seat, label="Seat", options=[
   RadioOption(value="window", label="Window"),
   RadioOption(value="aisle", label="Aisle"),
   RadioOption(value="wing", label="On the wing")
 ])`, notes: ["Tab moves between the options, and arrow keys don't.", "Screen readers say \"selected\" rather than \"radio button\"."] },
-  { slug: "select", title: "Select", summary: "One choice from a list.", open: "Destination, Where to?", width: 240, height: 400, of: ["Select", "SelectOption"],
+  { slug: "select", title: "Select", summary: "One choice from a list.", use: "It saves room when there are more options than you want to show, such as countries or time zones.", open: "Destination, Where to?", width: 240, height: 400, of: ["Select", "SelectOption"],
     state: `state place = ""`,
     view: `Select(bind=place, id="place", label="Destination", placeholder="Where to?", options=[
   SelectOption(value="moon", label="Moon"),
@@ -278,7 +280,7 @@ Button(label=(fuel == 100 ? "Empty the tank" : "Add fuel"), variant=ButtonVarian
   SelectOption(value="europa", label="Europa"),
   SelectOption(value="titan", label="Titan")
 ])`, notes: ["`placeholder` shows while `value` is none of the options.", "The web draws the list. iOS and macOS open their own menu, with a tick beside the choice.", "`id` must be written out and be unique on the page."] },
-  { slug: "separator", title: "Separator", summary: "A line between things.", width: 320, of: ["Separator"],
+  { slug: "separator", title: "Separator", summary: "A line between things.", use: "It splits groups that space alone doesn't keep apart, such as two parts of a menu.", width: 320, of: ["Separator"],
     view: `column(gap=4):
   Text(value="Lightspeed", strong=true)
   Text(value="One set of components, three platforms.", size=TextSize.Small, tone=TextTone.Muted)
@@ -290,7 +292,7 @@ row(gap=16, align-items="center"):
   Separator(vertical=true)
   Text(value="macOS", size=TextSize.Small)
 Separator(label="or all of them")` },
-  { slug: "skeleton", title: "Skeleton", summary: "A grey shape in the place of loading content.", width: 300, height: 300, of: ["Skeleton"],
+  { slug: "skeleton", title: "Skeleton", summary: "A grey shape in the place of loading content.", use: "It suits a first load when you know the layout that is coming, such as a profile or a list, so the page doesn't jump when the content lands.", width: 300, height: 300, of: ["Skeleton"],
     state: `state landed = false
 action toggle:
   landed = !landed`,
@@ -309,20 +311,20 @@ else:
       box(width="70%"):
         Skeleton()
 Button(label=(landed ? "Load again" : "Finish loading"), variant=ButtonVariant.Outline, press=toggle)`, notes: ["Screen readers skip it, so also say that something is loading, with a Spinner or a line of text.", "Set `still` for readers who ask for less motion. See Spinner."] },
-  { slug: "slider", title: "Slider", summary: "A number between two ends.", width: 320, height: 240, of: ["Slider"],
+  { slug: "slider", title: "Slider", summary: "A number between two ends.", use: "It suits values that people set by feel, such as volume or brightness.", width: 320, height: 240, of: ["Slider"],
     state: `state thrust = 60`,
     view: `Slider(bind=thrust, label="Thrust", step=5, unit="%")`,
     notes: ["This is the platform's own control. On the web it takes your theme's main colour, and elsewhere the accent colour."] },
-  { slug: "spinner", title: "Spinner", summary: "Work of unknown length.", height: 220, of: ["Spinner"],
+  { slug: "spinner", title: "Spinner", summary: "Work of unknown length.", use: "It suits a short wait, such as a button that is saving or a page that is on its way.", height: 220, of: ["Spinner"],
     view: `Spinner(label="Aligning the dish")`,
     notes: ["It turns until you set `still`. To follow Reduce Motion, declare `type Media = { prefersReducedMotion: bool }` and `resource media = exactViewport() as shape Media`, then pass `still=media.prefersReducedMotion`.", "Lightspeed doesn't do that for you, because it stops every `exact test web` in the app with Exact 0.1.0."] },
-  { slug: "switch", title: "Switch", summary: "A setting that takes effect at once.", width: 320, height: 280, of: ["Switch"],
+  { slug: "switch", title: "Switch", summary: "A setting that takes effect at once.", use: "It turns something on or off with no Save button, such as notifications or dark mode.", width: 320, height: 280, of: ["Switch"],
     state: `state airplane = true
 state gravity = false`,
     view: `Switch(bind=airplane, label="Airplane mode", help="Also works in rockets.")
 Switch(bind=gravity, label="Artificial gravity")`,
     notes: ["iOS and macOS show their own switch, in its accent colour. Browsers other than Safari have none, so on the web Lightspeed draws it in your theme's colours.", "In an app with routes, this and the other components that differ by platform stop `expect text` in Exact 0.1.0's Chrome runner. Plain `exact test` works."] },
-  { slug: "table", title: "Table", summary: "Facts in rows and columns.", width: 440, of: ["Table", "TableColumn", "TableRow"],
+  { slug: "table", title: "Table", summary: "Facts in rows and columns.", use: "It lets people compare things by the same facts, such as invoices, members or prices.", width: 440, of: ["Table", "TableColumn", "TableRow"],
     view: `Table(label="Planets", columns=[
   TableColumn(key="planet", label="Planet"),
   TableColumn(key="moons", label="Moons", numeric=true),
@@ -332,21 +334,21 @@ Switch(bind=gravity, label="Artificial gravity")`,
   TableRow(id="mars", cells=["Mars", "2", "25 h"]),
   TableRow(id="jupiter", cells=["Jupiter", "95", "10 h"])
 ])`, notes: ["`cells` follow the order of `columns`. The first cell names its row.", "A table that is too wide scrolls sideways.", "On iOS, screen readers get a named group of texts, without rows and columns."] },
-  { slug: "tabs", title: "Tabs", summary: "Views that share one place.", width: 340, of: ["Tabs", "TabOption"],
+  { slug: "tabs", title: "Tabs", summary: "Views that share one place.", use: "It suits a few parts of one subject that people look at one at a time, such as Account and Password.", width: 340, of: ["Tabs", "TabOption"],
     state: `state tab = "crew"`,
     view: `Tabs(bind=tab, id="flight", label="Flight", tabs=[
   TabOption(value="crew", label="Crew"),
   TabOption(value="cargo", label="Cargo")
 ]):
   Card(title=(tab == "crew" ? "Two on board" : "Forty kilos"), description=(tab == "crew" ? "Ada flies, Grace navigates." : "Mostly snacks."))` },
-  { slug: "text", title: "Text and Heading", summary: "Words, in sizes that follow the reader's settings.", width: 380, height: 280, of: ["Text", "TextSize", "TextTone", "Heading"],
+  { slug: "text", title: "Text and Heading", summary: "Words, in sizes that follow the reader's settings.", use: "They carry everything people read, from a page's title to the small print.", width: 380, height: 280, of: ["Text", "TextSize", "TextTone", "Heading"],
     view: `Heading(value="Seat 4A", level=2)
 Text(value="Your seat faces the Earth for most of the flight.")
 Text(value="Boards at 08:40.", size=TextSize.Small, tone=TextTone.Muted)`, notes: ["`level` is the place in the page's outline, from 1 to 4. Level 2 has a line under it."] },
-  { slug: "textarea", title: "Textarea", summary: "Several lines of text.", width: 360, of: ["Textarea"],
+  { slug: "textarea", title: "Textarea", summary: "Several lines of text.", use: "It gives people room for a message, a note or a bio.", width: 360, of: ["Textarea"],
     state: `state log = ""`,
     view: `Textarea(bind=log, label="Captain's log", placeholder="Quiet day. Saw a comet.", rows=4)` },
-  { slug: "toast", title: "Toast", summary: "A short message that leaves by itself.", open: "Save the course", root: true, of: ["Toast"],
+  { slug: "toast", title: "Toast", summary: "A short message that leaves by itself.", use: "It confirms something that just happened and needs no answer, such as a saved change.", open: "Save the course", root: true, of: ["Toast"],
     state: `state message = ""
 action save:
   message = "Course saved."
@@ -354,13 +356,13 @@ action dismiss:
   message = ""`,
     view: `Button(label="Save the course", variant=ButtonVariant.Outline, press=save)
 Toast(message=message, dismiss=dismiss)`, notes: ["Put it in the app's root, after the `outlet`: Exact runs its timer only there."] },
-  { slug: "toggle", title: "Toggle", summary: "A button that stays pressed.", height: 220, of: ["Toggle"],
+  { slug: "toggle", title: "Toggle", summary: "A button that stays pressed.", use: "It suits a state that people flip often, such as bold text, mute or a favourite.", height: 220, of: ["Toggle"],
     state: `state lights = true
 state music = false`,
     view: `row(gap=8):
   Toggle(bind=lights, label="Lights", bordered=true)
   Toggle(bind=music, label="Music", bordered=true)`, notes: ["For a setting, use Switch.", "Set `bordered` to give it an edge."] },
-  { slug: "toggle-group", title: "Toggle Group", summary: "Toggles that belong together.", height: 220, of: ["ToggleGroup", "ToggleOption"],
+  { slug: "toggle-group", title: "Toggle Group", summary: "Toggles that belong together.", use: "It suits a small set in a toolbar, such as left, centre and right.", height: 220, of: ["ToggleGroup", "ToggleOption"],
     state: `state days = ["mon", "wed"]`,
     view: `ToggleGroup(bind=days, label="Days", multiple=true, options=[
   ToggleOption(value="mon", label="Mon"),
@@ -368,7 +370,7 @@ state music = false`,
   ToggleOption(value="wed", label="Wed"),
   ToggleOption(value="thu", label="Thu")
 ])`, notes: ["One at most is pressed. Set `multiple` to allow several.", "It shows 50 options at most."] },
-  { slug: "tooltip", title: "Tooltip", summary: "A small info button that explains something.", open: "About light-years", height: 240, width: 240, of: ["Tooltip"],
+  { slug: "tooltip", title: "Tooltip", summary: "A small info button that explains something.", use: "It explains a word or a setting that might puzzle someone, without filling the page with help.", open: "About light-years", height: 240, width: 240, of: ["Tooltip"],
     view: `row(gap=6, align-items="center"):
   Text(value="4 light-years")
   Tooltip(label="About light-years", value="How far light goes in a year.")`,

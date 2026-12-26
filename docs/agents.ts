@@ -11,11 +11,13 @@ const line = (name: string) => {
   if (e.kind === "record") return `${name}(${props})  // a record`
   return `${name}(${props})${[e.bind && `bind replaces ${e.bind} and its action`, e.slot && "takes indented content"].filter(Boolean).map((t, i) => `${i ? ", " : "  // "}${t}`).join("")}`
 }
+/** The whole description: what it is, and where it fits. */
+export const told = (p: Page) => (p.use ? `${p.summary} ${p.use}` : p.summary)
 export const pageText = (p: Page, level = 1) => {
   const { use, body } = example(p)
   return `${"#".repeat(level)} ${p.title}
 
-${p.summary}
+${told(p)}
 
 \`\`\`contract
 ${level === 1 ? `${use}\n\n` : ""}${body}
