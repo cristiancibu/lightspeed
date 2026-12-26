@@ -1,4 +1,5 @@
 // The home page: the phone that plays short scenes in the real app, and the screens to choose from under it.
+import { hold } from "./hand.ts"
 import { command, looks, scenes, type Move } from "./works.ts"
 import { createTheme } from "../packages/ui/theme/theme.ts"
 
@@ -75,6 +76,16 @@ function phone({ isDark, onScheme, still }: Page) {
   const place = view.getAttribute("src")!.replace(/[^/]*$/, "")
   const WIDTH = 402
 
+  // The hand, on computers that can draw it. The phone leans a little with its thumb.
+  const device = box.querySelector<HTMLElement>(".case")!
+  const hand = hold(box.querySelector<HTMLCanvasElement>(".hand")!, {
+    skin: [0.8, 0.56, 0.43],
+    dark: isDark,
+    still: () => still.matches,
+    moved: (lean, shift) => (device.style.transform = `translate(${(lean * 3).toFixed(2)}px,${(shift * 0.03).toFixed(2)}px) rotate(${(lean * 1.1).toFixed(3)}deg)`),
+  })
+  if (hand) box.classList.add("held-up")
+
   let run = 0 // Which playing this is. An older one stops at its next step.
   let act = 0
   let playing = false
@@ -86,6 +97,7 @@ function phone({ isDark, onScheme, still }: Page) {
     if (page) page.style.colorScheme = isDark() ? "dark" : "light"
   }
   onScheme(tone)
+  onScheme(() => hand?.redraw())
 
   /** Waits, for as long as the phone can be seen. */
   const wait = async (ms: number, mine: number) => {
@@ -135,12 +147,15 @@ function phone({ isDark, onScheme, still }: Page) {
     const scale = cover.clientWidth / WIDTH
     finger.style.translate = `${(r.left + Math.min(r.width / 2, 130)) * scale}px ${(r.top + r.height / 2) * scale}px`
     finger.classList.add("on")
+    // A thumb goes to the near end of what it presses.
+    hand?.to(24 + Math.min(Math.max(250, r.left + Math.min(26, r.width / 2)), r.right - Math.min(34, r.width / 2)), 85 + r.top + r.height * 0.55)
     await wait(still.matches ? 60 : 620, mine)
   }
   const tap = async (mine: number) => {
     finger.classList.remove("tap")
     void finger.offsetWidth
     finger.classList.add("tap")
+    hand?.tap()
     await wait(150, mine)
   }
 
@@ -168,7 +183,9 @@ function phone({ isDark, onScheme, still }: Page) {
     await tap(mine)
     if ("press" in move) {
       thing.click()
-      return wait(260, mine)
+      await wait(120, mine)
+      hand?.lift()
+      return wait(140, mine)
     }
     // Typing goes to the field's own setter, so that the app hears of it as it would from a keyboard.
     const field = thing as HTMLInputElement
@@ -183,6 +200,7 @@ function phone({ isDark, onScheme, still }: Page) {
     } finally {
       field.toggleAttribute("data-live", false)
     }
+    hand?.lift()
     await wait(240, mine)
   }
 
@@ -205,6 +223,7 @@ function phone({ isDark, onScheme, still }: Page) {
         await open(scene.work, mine)
         for (const move of scene.moves) await act1(move, mine)
         finger.classList.remove("on")
+        hand?.rest()
         act = (act + 1) % scenes.length
       }
     } catch (error) {
@@ -220,6 +239,7 @@ function phone({ isDark, onScheme, still }: Page) {
     playing = false
     cover.hidden = true
     finger.classList.remove("on")
+    hand?.rest(true)
     view.classList.remove("away")
     mark()
   }
