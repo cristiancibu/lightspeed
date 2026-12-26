@@ -1,4 +1,4 @@
-// The site's own script: copy buttons, the search, and the theme builder.
+// The site's own script: copy buttons, light and dark, the demos, the list of headings, the search and the theme builder.
 import { checkTheme, fromShadcn, readHex, themeOf, type ThemeFile, type Tokens } from "../packages/ui/theme/theme.ts"
 
 for (const button of document.querySelectorAll<HTMLButtonElement>(".copy"))
@@ -12,16 +12,59 @@ for (const button of document.querySelectorAll<HTMLButtonElement>(".copy"))
     setTimeout(() => (button.textContent = "Copy"), 1600)
   }
 
+const said = document.querySelector<HTMLElement>(".said")!
+let hush = 0
+const say = (text: string) => {
+  said.textContent = text
+  said.classList.add("on")
+  clearTimeout(hush)
+  hush = window.setTimeout(() => said.classList.remove("on"), 1800)
+}
+for (const hash of document.querySelectorAll<HTMLAnchorElement>(".hash"))
+  hash.addEventListener("click", () => {
+    const address = new URL(hash.getAttribute("href")!, location.href.replace(/(\.html)?([?#].*)?$/, "")).href
+    navigator.clipboard.writeText(address).then(() => say("Link copied"), () => say("The link is in the address bar"))
+  })
+
+// The page follows the system until the switch says otherwise. Switching back to the system's own scheme follows it again.
+const root = document.documentElement
+const system = matchMedia("(prefers-color-scheme: dark)")
+const KEY = "lightspeed-scheme"
+const kept = () => {
+  try {
+    return localStorage.getItem(KEY)
+  } catch {
+    return null
+  }
+}
+const isDark = () => root.dataset.scheme === "dark"
+const toggle = document.querySelector<HTMLButtonElement>(".scheme")!
+const schemeListeners: (() => void)[] = [() => toggle.setAttribute("aria-checked", String(isDark()))]
+const setDark = (dark: boolean) => {
+  root.dataset.scheme = dark ? "dark" : "light"
+  for (const listener of schemeListeners) listener()
+}
+toggle.onclick = () => {
+  setDark(!isDark())
+  try {
+    if (isDark() === system.matches) localStorage.removeItem(KEY)
+    else localStorage.setItem(KEY, root.dataset.scheme!)
+  } catch {}
+}
+const follow = () => setDark(kept() ? kept() === "dark" : system.matches)
+system.addEventListener("change", follow)
+addEventListener("storage", follow) // Another tab changed it.
+addEventListener("pageshow", follow)
+
 // Each demo can be seen at a phone's width and in the other colour scheme.
-const dark = matchMedia("(prefers-color-scheme: dark)")
 for (const figure of document.querySelectorAll<HTMLElement>("figure.demo")) {
   const view = figure.querySelector("iframe")!
   const [phone, scheme, restart] = figure.querySelectorAll<HTMLButtonElement>(".bar button")
   let other = false
   const paint = () => {
-    scheme.textContent = dark.matches ? "Light" : "Dark"
+    scheme.textContent = isDark() ? "Light" : "Dark"
     const page = view.contentDocument?.documentElement
-    if (page) page.style.colorScheme = other ? (dark.matches ? "light" : "dark") : ""
+    if (page) page.style.colorScheme = isDark() !== other ? "dark" : "light"
   }
   phone.onclick = () => phone.setAttribute("aria-pressed", String(figure.classList.toggle("phone")))
   scheme.onclick = () => {
@@ -31,15 +74,60 @@ for (const figure of document.querySelectorAll<HTMLElement>("figure.demo")) {
   }
   restart.onclick = () => view.contentWindow!.location.reload()
   view.addEventListener("load", paint)
-  dark.addEventListener("change", paint)
-  paint()
+  schemeListeners.push(paint)
   figure.querySelector<HTMLElement>(".bar")!.hidden = false
 }
+follow()
 
-const side = document.querySelector<HTMLDetailsElement>(".side")
-if (side && matchMedia("(max-width: 860px)").matches) side.open = false
-side?.querySelector("[aria-current]")?.scrollIntoView({ block: "center" })
-scrollTo(0, 0)
+const side = document.querySelector<HTMLElement>(".side")
+if (side) {
+  const menu = side.querySelector("details")!
+  const narrow = matchMedia("(max-width: 860px)")
+  const fit = () => (menu.open = !narrow.matches)
+  narrow.addEventListener("change", fit)
+  fit()
+  const here = side.querySelector<HTMLElement>("[aria-current]")
+  if (here && !narrow.matches) {
+    // Keep the top of the list in view when the page is near it.
+    if (here.offsetTop > menu.clientHeight - 80) menu.scrollTop = here.offsetTop - menu.clientHeight / 2
+  }
+  const shade = () => side.classList.toggle("moved", menu.scrollTop > 2)
+  menu.addEventListener("scroll", shade, { passive: true })
+  shade()
+}
+
+// The home page starts black in both schemes, and so does the glass while it is over that part.
+const hero = document.querySelector(".hero")
+if (hero) {
+  const float = document.querySelector(".float")!
+  const tint = () => document.body.classList.toggle("past", hero.getBoundingClientRect().bottom < float.getBoundingClientRect().top + float.clientHeight / 2)
+  addEventListener("scroll", tint, { passive: true })
+  addEventListener("resize", tint)
+  tint()
+}
+
+// "On this page" marks the heading being read, or the one just picked, which may be too low to reach the top.
+const marks = [...document.querySelectorAll<HTMLAnchorElement>(".toc li > a:first-child")]
+if (marks.length) {
+  const heads = marks.map(a => document.getElementById(a.hash.slice(1))!)
+  let picked = -1
+  const mark = () => {
+    const end = scrollY > 0 && scrollY + innerHeight >= root.scrollHeight - 2
+    const at = picked >= 0 ? picked : end ? heads.length - 1 : Math.max(0, heads.findLastIndex(h => h.getBoundingClientRect().top < 140))
+    marks.forEach((a, i) => (i === at ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")))
+  }
+  const pick = () => {
+    picked = heads.findIndex(h => h.id === decodeURIComponent(location.hash.slice(1)))
+    mark()
+  }
+  const free = () => (picked = -1)
+  for (const kind of ["wheel", "touchmove", "keydown", "pointerdown"]) addEventListener(kind, free, { passive: true })
+  addEventListener("hashchange", pick)
+  for (const a of document.querySelectorAll(".toc a")) a.addEventListener("click", () => setTimeout(pick))
+  addEventListener("scroll", mark, { passive: true })
+  addEventListener("resize", mark)
+  pick()
+}
 
 type Result = { url: string; excerpt: string; meta: Record<string, string>; sub_results: { title: string; url: string }[] }
 type Pagefind = {

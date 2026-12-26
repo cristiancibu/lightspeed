@@ -5,6 +5,7 @@ import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { close, createIndex } from "pagefind"
 import { choices } from "../packages/ui/theme/theme.ts"
+import { cardOf, drawCards, size, type Card } from "./cards.ts"
 import { blocks, components, type Page } from "./content.ts"
 import { demoApp } from "./demo.ts"
 import { entry, example, root } from "./source.ts"
@@ -34,11 +35,28 @@ const groups: [string, { path: string; title: string }[]][] = [
 ]
 const order = groups.flatMap(([, links]) => links)
 
+// Lucide's rocket, component, blocks, search, sun, moon and github.
+const icon = (inside: string) => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${inside}</svg>`
+const icons: Record<string, string> = {
+  Start: icon('<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>'),
+  Components: icon('<path d="M15.536 11.293a1 1 0 0 0 0 1.414l2.376 2.377a1 1 0 0 0 1.414 0l2.377-2.377a1 1 0 0 0 0-1.414l-2.377-2.377a1 1 0 0 0-1.414 0z"/><path d="M2.297 11.293a1 1 0 0 0 0 1.414l2.377 2.377a1 1 0 0 0 1.414 0l2.377-2.377a1 1 0 0 0 0-1.414L6.088 8.916a1 1 0 0 0-1.414 0z"/><path d="M8.916 17.912a1 1 0 0 0 0 1.415l2.377 2.376a1 1 0 0 0 1.414 0l2.377-2.376a1 1 0 0 0 0-1.415l-2.377-2.376a1 1 0 0 0-1.414 0z"/><path d="M8.916 4.674a1 1 0 0 0 0 1.414l2.377 2.376a1 1 0 0 0 1.414 0l2.377-2.376a1 1 0 0 0 0-1.414l-2.377-2.377a1 1 0 0 0-1.414 0z"/>'),
+  Blocks: icon('<rect width="7" height="7" x="14" y="3" rx="1"/><path d="M10 21V8a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5a1 1 0 0 0-1-1H3"/>'),
+}
 const nav = (path: string) => groups.map(([title, links]) =>
-  `<section><h2>${title}</h2>${links.map(l => `<a href="${href(l.path)}"${l.path === path ? ' aria-current="page"' : ""}>${escape(l.title)}</a>`).join("")}</section>`).join("")
+  `<section><h2>${icons[title]}${title}</h2>${links.map(l => `<a href="${href(l.path)}"${l.path === path ? ' aria-current="page"' : ""}>${escape(l.title)}</a>`).join("")}</section>`).join("")
 
-const logo = (name: string, alt: string) =>
-  `<picture><source srcset="${href(`assets/lightspeed-${name}-white.svg`)}" media="(prefers-color-scheme: dark)"><img src="${href(`assets/lightspeed-${name}-black.svg`)}" alt="${alt}"></picture>`
+const logo = `<a class="logo" href="${href("")}" aria-label="Lightspeed, home"><span></span></a>`
+// Three pieces of glass that float over the page.
+const controls = `<div class="float"><button type="button" class="glass scheme" role="switch" aria-checked="false" aria-label="Dark theme"><i>${icon('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>')}${icon('<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>')}</i></button><a class="glass round" href="https://github.com/cristiancibu/lightspeed" aria-label="Lightspeed on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.09 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.24 2.75.12 3.04.74.81 1.18 1.83 1.18 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.2.67.79.56A11.5 11.5 0 0 0 12 .5Z"/></svg></a><button type="button" class="glass search" aria-keyshortcuts="Meta+K Control+K /">${icon('<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>')}<span>Search the docs</span><kbd></kbd></button></div>`
+
+// Every heading with an id gets a # that copies its link, and a place in "On this page".
+const heading = /<h([23]) id="([^"]+)"([^>]*)>(.*?)<\/h\1>/g
+const hash = (id: string, name: string) => `<a class="hash" href="#${id}" aria-label="Copy the link to ${name}"></a>`
+const linked = (main: string) => main.replace(heading, (_, level, id, rest, text) => `<h${level} id="${id}"${rest}>${text}${hash(id, text)}</h${level}>`)
+const contents = (main: string) => {
+  const found = [...main.matchAll(heading)]
+  return found.length ? `<nav class="toc" aria-labelledby="toc"><h2 id="toc">On this page</h2><ul>${found.map(([, level, id, , text]) => `<li${level === "3" ? ' class="sub"' : ""}><a href="#${id}">${text}</a>${hash(id, text)}</li>`).join("")}</ul></nav>` : ""
+}
 
 // Other words people search for.
 const words: Record<string, string> = {
@@ -54,6 +72,23 @@ const groupOf = (path: string) => groups.find(([, links]) => links.some(l => l.p
 const about = (path: string) =>
   groupOf(path) ? `<meta name="group" content="${groupOf(path)}" data-pagefind-meta="group[content]">\n<meta name="also" content="${words[path.split("/").at(-1)!] ?? ""}" data-pagefind-meta="also[content]">\n` : ""
 
+// A link to a page shows its own picture in chats and on social sites.
+const cards: Card[] = []
+const share = (path: string, title: string, summary: string) => {
+  if (path === "404") return '<meta name="robots" content="noindex">\n'
+  const page = [...components, ...blocks].find(p => path.endsWith(`/${p.slug}`))
+  cards.push({ path, title: path ? title : "A design system for Exact", summary, demo: page && { slug: page.slug, height: page.height ?? 320, open: page.open } })
+  const [name, text] = [path ? `${title} · Lightspeed` : "Lightspeed", escape(summary.replace(/`/g, ""))]
+  return `<link rel="canonical" href="${site}/${path}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Lightspeed"><meta property="og:url" content="${site}/${path}">
+<meta property="og:title" content="${escape(name)}"><meta property="og:description" content="${text}">
+<meta property="og:image" content="${site}/${cardOf(path)}"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="${size.width}"><meta property="og:image:height" content="${size.height}">
+<meta property="og:image:alt" content="${escape(page ? `${title}, as it looks in an app` : `${name}, with its bolt`)}">
+<meta name="twitter:card" content="summary_large_image">
+`
+}
+
+const footer = `<footer><p>Lightspeed is experimental, like Exact itself. The code is under the MIT licence. Icons are from <a href="https://lucide.dev">Lucide</a>.</p><p class="out"><a href="https://github.com/cristiancibu/lightspeed">GitHub</a><a href="https://ko-fi.com/cristiancibu">Support on Ko-fi</a></p></footer>`
 const frame = (path: string, title: string, summary: string, main: string, kind = "") => `<!doctype html>
 <html lang="en">
 <head>
@@ -63,15 +98,15 @@ const frame = (path: string, title: string, summary: string, main: string, kind 
 <meta name="description" content="${escape(summary.replace(/`/g, ""))}">
 <link rel="icon" type="image/svg+xml" href="${href("assets/lightspeed-bolt-black.svg")}" media="(prefers-color-scheme: light)">
 <link rel="icon" type="image/svg+xml" href="${href("assets/lightspeed-bolt-white.svg")}" media="(prefers-color-scheme: dark)">
-${about(path)}<link rel="stylesheet" href="${href("style.css")}">
+${share(path, title, summary)}${about(path)}<script>try{var s=localStorage.getItem("lightspeed-scheme")}catch{}document.documentElement.dataset.scheme=s||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")</script>
+<link rel="stylesheet" href="${href("style.css")}">
 </head>
 <body class="${kind}">
 <a class="skip" href="#main">Skip to the content</a>
-<header class="top"><a class="logo" href="${href("")}">${logo("logo", "Lightspeed")}</a>
-<nav aria-label="Sections"><a href="${href("installation")}">Docs</a><a href="${href("components/accordion")}">Components</a><a href="${href("blocks/sign-in-form")}">Blocks</a></nav><button type="button" class="search" aria-keyshortcuts="Meta+K Control+K /"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg><span>Search</span><kbd></kbd></button></header>
-${kind === "home" ? main : `<div class="shell"><details class="side" open><summary>All pages</summary><nav aria-label="Pages">${nav(path)}</nav></details><main id="main"${groupOf(path) ? " data-pagefind-body" : ""}>${main}${steps(path)}</main></div>`}
-<footer><p>Lightspeed is experimental, like Exact itself. The code is under the MIT licence. Icons are from <a href="https://lucide.dev">Lucide</a>.</p><p class="out"><a href="https://github.com/cristiancibu/lightspeed">GitHub</a><a href="https://ko-fi.com/cristiancibu">Support on Ko-fi</a></p></footer>
-<dialog class="finder" aria-label="Search the docs"><label><span>Search the docs</span><input type="search" autocomplete="off" spellcheck="false" enterkeyhint="go" autofocus></label><button type="button" class="shut">Close</button><p role="status"></p><ul></ul></dialog>
+${kind === "home" ? `${logo}${controls}${main}${footer}` : `<div class="shell"><div class="side"><div class="brand">${logo}</div><details open><summary>Menu</summary><nav aria-label="Pages">${nav(path)}</nav></details></div>
+<div class="page"><div class="middle">${controls}<main id="main"${groupOf(path) ? " data-pagefind-body" : ""}>${linked(main)}${steps(path)}</main>${footer}</div>${contents(main)}</div></div>`}
+<p class="glass said" role="status"></p>
+<dialog class="finder" aria-label="Search the docs"><label><span>Search the docs</span>${icon('<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>')}<input type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false" enterkeyhint="go" autofocus></label><button type="button" class="shut">Close</button><p role="status"></p><ul></ul></dialog>
 <script type="module" src="${href("site.js")}"></script>
 </body>
 </html>
@@ -248,6 +283,8 @@ for (const name of readdirSync(join(out, "demo"))) {
     rmSync(join(out, "demo", name), { recursive: true })
   }
 }
+await drawCards(out, cards)
+write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${cards.map(c => `<url><loc>${site}/${c.path}</loc></url>`).join("\n")}\n</urlset>\n`)
 // The search index. Pagefind also writes ready-made interfaces, which the site doesn't use.
 const { index: search } = await createIndex({})
 if (!search) throw new Error("The search index didn't start.")

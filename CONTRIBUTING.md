@@ -5,7 +5,7 @@
 - `docs`: the documentation site. The example on each page in `content.ts` is also its live demo: `demo.ts` makes one app of them all.
 
 You need [Exact](https://github.com/expo/exact) built from source, with `EXACT_ROOT` set to its folder, and
-[Bun](https://bun.sh). Run `bun install` once: the docs use [Pagefind](https://pagefind.app) for their search.
+[Bun](https://bun.sh). Run `bun install` once: the docs use [Pagefind](https://pagefind.app) for their search. Building the docs also needs Chrome, which takes the picture each page shows when it is shared. Set `CHROME` if it isn't in the usual place.
 
 ## Check your work
 

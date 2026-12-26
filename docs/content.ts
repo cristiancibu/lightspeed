@@ -9,6 +9,8 @@ export type Page = {
   width?: number
   /** The demo's height in the page, in pixels. */
   height?: number
+  /** The button to press for the page's link picture, when the component starts closed. */
+  open?: string
   /** Runs in the app's root, where Exact keeps its timers. */
   root?: boolean
   /** Components and types whose source is documented. */
@@ -31,7 +33,7 @@ export const components: Page[] = [
 Alert(title="Strong winds", description="Keep your helmet on.", variant=AlertVariant.Warning)
 Alert(title="Lost contact with the probe", variant=AlertVariant.Destructive)`,
     notes: ["Set `live` when the message appears after an action, so that screen readers read it out.", "To ask a question use Alert Dialog. For a message that leaves by itself use Toast."] },
-  { slug: "alert-dialog", title: "Alert Dialog", summary: "A yes or no question that must be answered.", of: ["AlertDialog"],
+  { slug: "alert-dialog", title: "Alert Dialog", summary: "A yes or no question that must be answered.", open: "Abort launch", of: ["AlertDialog"],
     state: `state status = "Ready for launch"
 action ask:
   showModal("abort-launch")
@@ -100,7 +102,7 @@ Checkbox(bind=pets, label="Travel with a pet", disabled=true)`,
     column(gap=8):
       for moon in ["Ganymede", "Callisto", "Io", "Europa"] key=moon:
         Text(value=moon, tone=TextTone.Muted)`, notes: ["Write the `if` yourself. Exact doesn't let a library hide what you put in it."] },
-  { slug: "context-menu", title: "Context Menu", summary: "Actions for the thing it holds.", width: 320, of: ["ContextMenu", "MenuItem"],
+  { slug: "context-menu", title: "Context Menu", summary: "Actions for the thing it holds.", open: "Photo actions", width: 320, of: ["ContextMenu", "MenuItem"],
     state: `state done = "Right-click the name"
 action act(value: string):
   done = value`,
@@ -111,7 +113,7 @@ action act(value: string):
 ]):
   Text(value="Saturn, from the window")
 Text(value=done, size=TextSize.Small, tone=TextTone.Muted)`, notes: ["It opens on a right click, and from the button beside it.", "A long press does nothing on iOS: Exact 0.1.0 reports one for route links only. That is why the button is there."] },
-  { slug: "dialog", title: "Dialog", summary: "A panel over the page. On iOS it is a sheet.", height: 400, of: ["Dialog"],
+  { slug: "dialog", title: "Dialog", summary: "A panel over the page. On iOS it is a sheet.", open: "Rename the ship", height: 400, of: ["Dialog"],
     state: `state ship = "Swift"
 action edit:
   showModal("rename-ship")`,
@@ -138,7 +140,7 @@ action more:
     IconButton(label="One fewer", icon=IconName.Minus, bordered=true, disabled=(crew == 1), press=fewer)
     Text(value=\`\${crew}\`, strong=true)
     IconButton(label="One more", icon=IconName.Plus, bordered=true, disabled=(crew == 4), press=more)`, notes: ["Input, Textarea and Select already have a title, help and error.", "Give your control its own name: screen readers skip the title here, so they don't read it twice."] },
-  { slug: "hover-card", title: "Hover Card", summary: "More about a name, on hover or press.", width: 320, of: ["HoverCard"],
+  { slug: "hover-card", title: "Hover Card", summary: "More about a name, on hover or press.", open: "@ada", width: 320, of: ["HoverCard"],
     view: `HoverCard(label="@ada", title="Ada Lovelace", description="Wrote the first program, a century before the first computer.", initials="AL")`, notes: ["Phones have no hover, so a press opens and closes it."] },
   { slug: "icon", title: "Icon", summary: "Line icons from Lucide, in the text colour.", height: 240, of: ["Icon", "IconName"],
     view: `row(gap=24, flex-wrap="wrap", justify-content="center"):
@@ -177,7 +179,7 @@ action open(id: string):
   ListItem(id="Titan", title="Titan", detail="Seven years")
 ])
 Text(value=(trip == "" ? "Pick a trip" : \`You picked \${trip}\`), size=TextSize.Small, tone=TextTone.Muted)`, notes: ["It draws every row and has no swipe actions. For long lists, or rows that swipe to delete, use Exact's `list`."] },
-  { slug: "menu", title: "Dropdown Menu", summary: "A button that opens a menu.", height: 360, width: 180, of: ["Menu", "MenuItem"],
+  { slug: "menu", title: "Dropdown Menu", summary: "A button that opens a menu.", open: "Sort by", height: 360, width: 180, of: ["Menu", "MenuItem"],
     state: `state by = "distance"
 action sort(value: string):
   by = value`,
@@ -195,7 +197,7 @@ action act(value: string):
   Menu(id="plan-file", label="File", select=act, items=[MenuItem(value="New plan", label="New plan"), MenuItem(value="Saved", label="Save")])
   Menu(id="plan-edit", label="Edit", select=act, items=[MenuItem(value="Undone", label="Undo"), MenuItem(value="Cleared", label="Clear", destructive=true)])
 Text(value=did, size=TextSize.Small, tone=TextTone.Muted)`, notes: ["This one sits in the page. For the Mac's own menu bar, put Exact's `-exact-menu` on a button."] },
-  { slug: "popover", title: "Popover", summary: "A panel under a button, for anything.", height: 380, width: 320, of: ["Popover"],
+  { slug: "popover", title: "Popover", summary: "A panel under a button, for anything.", open: "Porthole size", height: 380, width: 320, of: ["Popover"],
     state: `state open = false
 state width = "40"`,
     view: `Popover(bind=open, label="Porthole size"):
@@ -216,7 +218,7 @@ Button(label=(fuel == 100 ? "Empty the tank" : "Add fuel"), variant=ButtonVarian
   RadioOption(value="aisle", label="Aisle"),
   RadioOption(value="wing", label="On the wing")
 ])`, notes: ["Tab moves between the options, and arrow keys don't.", "Screen readers say \"selected\" rather than \"radio button\"."] },
-  { slug: "select", title: "Select", summary: "One choice from a list.", width: 240, height: 400, of: ["Select", "SelectOption"],
+  { slug: "select", title: "Select", summary: "One choice from a list.", open: "Destination, Where to?", width: 240, height: 400, of: ["Select", "SelectOption"],
     state: `state place = ""`,
     view: `Select(bind=place, id="place", label="Destination", placeholder="Where to?", options=[
   SelectOption(value="moon", label="Moon"),
@@ -292,7 +294,7 @@ Text(value="Boards at 08:40.", size=TextSize.Small, tone=TextTone.Muted)`, notes
   { slug: "textarea", title: "Textarea", summary: "Several lines of text.", width: 360, of: ["Textarea"],
     state: `state log = ""`,
     view: `Textarea(bind=log, label="Captain's log", placeholder="Quiet day. Saw a comet.", rows=4)` },
-  { slug: "toast", title: "Toast", summary: "A short message that leaves by itself.", root: true, of: ["Toast"],
+  { slug: "toast", title: "Toast", summary: "A short message that leaves by itself.", open: "Save the course", root: true, of: ["Toast"],
     state: `state message = ""
 action save:
   message = "Course saved."
@@ -314,7 +316,7 @@ state music = false`,
   ToggleOption(value="wed", label="Wed"),
   ToggleOption(value="thu", label="Thu")
 ])`, notes: ["One at most is pressed. Set `multiple` to allow several.", "It shows 50 options at most."] },
-  { slug: "tooltip", title: "Tooltip", summary: "A small info button that explains something.", height: 240, width: 240, of: ["Tooltip"],
+  { slug: "tooltip", title: "Tooltip", summary: "A small info button that explains something.", open: "About light-years", height: 240, width: 240, of: ["Tooltip"],
     view: `row(gap=6, align-items="center"):
   Text(value="4 light-years")
   Tooltip(label="About light-years", value="How far light goes in a year.")`,
@@ -366,7 +368,7 @@ ${send("password: string, code: string")}`, view: `ResetPasswordForm(submit=send
     state: `state said = ""
 action pick(name: string):
   said = name`, view: `SocialConnections(select=pick, github=false)`, notes: ["`select` gets \"apple\", \"google\" or \"github\". The app does the signing in.", "The marks belong to their owners. Check each owner's rules for sign-in buttons before you ship."] },
-  { slug: "user-menu", title: "User menu", summary: "A picture that opens a panel about the account.", height: 380, width: 400, of: ["UserMenu"],
+  { slug: "user-menu", title: "User menu", summary: "A picture that opens a panel about the account.", open: "Account: Ada Lovelace", height: 380, width: 400, of: ["UserMenu"],
     state: `state said = ""
 action manage:
   said = "Manage"
