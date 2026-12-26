@@ -382,6 +382,43 @@ if (marks.length) {
   pick()
 }
 
+// The card about Exact asks for attention once, the first time it is seen, and whenever someone points at or selects the footer's words about it.
+const early = document.querySelector<HTMLElement>(".early")
+if (early) {
+  const SEEN = "lightspeed-early"
+  let calm = 0
+  const glow = (ms: number) => {
+    early.classList.add("lit")
+    clearTimeout(calm)
+    calm = window.setTimeout(() => early.classList.remove("lit", "new"), ms)
+  }
+  const words = document.querySelector("footer p")!
+  words.addEventListener("pointerenter", () => glow(3800))
+  document.addEventListener("selectionchange", () => {
+    const picked = getSelection()
+    if (picked && !picked.isCollapsed && picked.containsNode(words, true)) glow(3800)
+  })
+  let seen = true // Where nothing can be kept, it would ask on every page.
+  try {
+    seen = !!localStorage.getItem(SEEN)
+  } catch {}
+  if (!seen) {
+    const watch = new IntersectionObserver(([card]) => {
+      if (!card.isIntersecting) return
+      watch.disconnect()
+      // After the logo has made its entrance.
+      setTimeout(() => {
+        early.classList.add("new")
+        glow(7600)
+        try {
+          localStorage.setItem(SEEN, "1")
+        } catch {}
+      }, 1600)
+    }, { threshold: 0.7 })
+    watch.observe(early)
+  }
+}
+
 type Result = { url: string; excerpt: string; meta: Record<string, string>; sub_results: { title: string; url: string }[] }
 type Pagefind = {
   options(options: object): Promise<void>
