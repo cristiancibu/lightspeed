@@ -94,6 +94,42 @@ for (const figure of document.querySelectorAll<HTMLElement>("figure.demo")) {
     }
     addEventListener("keydown", leave)
   }
+  // A dialog belongs over the whole page, not over its demo's box. While one is open, the frame covers the window, see-through,
+  // and the demo in it stays exactly where it was.
+  if (!full) {
+    const hold = document.createElement("div")
+    hold.className = "hold"
+    const lift = (page: Document, on: boolean) => {
+      page.getElementById("lift")?.remove()
+      if (on) {
+        const { left, top, width, height } = view.getBoundingClientRect()
+        const sheet = page.createElement("style")
+        sheet.id = "lift"
+        sheet.textContent = `html,body{background:none!important}body{position:fixed!important;left:${left}px;top:${top}px;width:${width}px;height:${height}px;overflow:hidden}[style*="min-height:100vh"],[style*="min-height: 100vh"]{min-height:${height}px!important}`
+        page.head.append(sheet)
+        hold.style.height = `${height}px`
+        hold.style.colorScheme = view.style.colorScheme = page.documentElement.style.colorScheme
+        root.style.paddingRight = `${innerWidth - root.clientWidth}px`
+        view.before(hold)
+      } else {
+        hold.remove()
+        view.style.colorScheme = root.style.paddingRight = ""
+      }
+      view.classList.toggle("lifted", on)
+      root.classList.toggle("held", on)
+    }
+    const watch = () => {
+      const page = view.contentDocument
+      if (!page?.body) return
+      if (view.classList.contains("lifted")) lift(page, false)
+      new MutationObserver(() => {
+        const on = !!page.querySelector("dialog[open]") && !figure.classList.contains("phone")
+        if (on !== view.classList.contains("lifted")) lift(page, on)
+      }).observe(page.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["open"] })
+    }
+    view.addEventListener("load", watch)
+    if (view.contentDocument?.readyState === "complete") watch()
+  }
   figure.querySelector<HTMLElement>(".bar")!.hidden = false
 }
 follow()
@@ -106,10 +142,16 @@ if (side) {
   narrow.addEventListener("change", fit)
   fit()
   const here = side.querySelector<HTMLElement>("[aria-current]")
+  // The list stays where the last page left it: `stay` in build.ts puts it there. It moves only if this page's name is out of view.
   if (here && !narrow.matches) {
-    // Keep the top of the list in view when the page is near it.
-    if (here.offsetTop > menu.clientHeight - 80) menu.scrollTop = here.offsetTop - menu.clientHeight / 2
+    const [top, bottom] = [here.offsetTop, here.offsetTop + here.offsetHeight]
+    if (bottom > menu.scrollTop + menu.clientHeight || top < menu.scrollTop) menu.scrollTop = top - menu.clientHeight / 2
   }
+  addEventListener("pagehide", () => {
+    try {
+      sessionStorage.setItem("lightspeed-list", String(menu.scrollTop))
+    } catch {}
+  })
   const shade = () => side.classList.toggle("moved", menu.scrollTop > 2)
   menu.addEventListener("scroll", shade, { passive: true })
   shade()
@@ -218,11 +260,7 @@ for (const view of document.querySelectorAll<HTMLIFrameElement>(".demo iframe"))
   view.addEventListener("load", join)
   if (view.contentDocument?.readyState === "complete") join()
 }
-root.addEventListener("pointerleave", event => {
-  if (event.relatedTarget) return
-  mouse = undefined
-  light()
-})
+// A mouse that leaves the window leaves the light where it went out.
 addEventListener("scroll", () => {
   if (mouse) return
   sway = scrollY / 260

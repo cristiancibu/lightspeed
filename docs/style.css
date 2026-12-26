@@ -88,6 +88,10 @@ body.home>.logo{position:absolute;z-index:4;top:20px;left:max(20px,6vw);color:#f
 .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,64px);max-width:1240px;margin:0 auto;padding:8px max(20px,3vw) 80px}.facts p{color:var(--muted)}
 #wrong{color:light-dark(#b91c1c,#fca5a5)}#wrong:empty{display:none}#ratio{font-size:14px}#code pre{max-height:420px;overflow-y:auto}
 .demo.full{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;margin:0;border:0;border-radius:0}.demo.full iframe{flex:1}.held{overflow:hidden}
+/* A demo's frame while its dialog covers the page, and what holds its place. */
+.demo iframe.lifted{position:fixed;inset:0;z-index:30;width:100vw;max-width:none;height:100vh;height:100dvh;background:none}
+.hold{background:radial-gradient(closest-side,light-dark(#fff,#0a0a0a) 72%,transparent) 50% 50%/min(100%,680px) 100% no-repeat,radial-gradient(light-dark(#d4d4d4,#333) 1px,transparent 1px) 50% 50%/20px 20px light-dark(#fff,#0a0a0a)}
+
 @media(max-width:1240px){.page{grid-template-columns:minmax(0,780px)}.toc{display:none}}
 @media(max-width:860px){.shell{display:block}.page{padding:0 20px}.side{position:relative;display:block;height:auto;border-right:0;border-bottom:1px solid var(--line)}.side details{position:static;overflow:visible;padding:0}.brand{position:static;padding:10px 20px}.side summary{position:absolute;top:10px;right:12px;display:flex;align-items:center;min-height:44px;padding:0 12px;font-weight:600;cursor:pointer;list-style:none}.side summary::-webkit-details-marker{display:none}.side nav{padding:0 12px 20px}.side section a{padding:10px 8px}
 /* On a phone the glass sits at the bottom, by the thumb. */
@@ -95,3 +99,26 @@ html{scroll-padding-top:20px}body{padding-bottom:84px}.middle .float,body.home>.
 .middle main{padding-top:28px}.show,.facts{grid-template-columns:minmax(0,1fr)}.show{padding-block:48px}.hero{align-items:flex-end;min-height:0;padding-top:60vw;padding-bottom:44px}.bolt{top:6vw;right:-6vw;width:58vw;transform:none}.hero div{width:auto}.hero h1{font-size:clamp(36px,9vw,60px)}.code pre{padding:56px 16px 16px}}
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){:root,body.home>.float{--glass:light-dark(#fff,#262626);--rim:var(--edge)}.open .search{background:var(--bg)}}
 @media(prefers-reduced-motion:reduce){.float,.float *,.float>*,.said,.toc a,.toc ul::before{transition:none!important}.search::after{display:none}}
+
+/* From one page to the next. The old content blurs away, a bright band crosses a rounded box over it, a haze follows,
+   and the new content comes into focus. The sidebar and the glass bar stay as they are. */
+.veil{display:none;position:fixed;inset:10px 10px 10px 266px;border-radius:30px;pointer-events:none}
+.leaving .page{view-transition-name:old-page}.coming .page{view-transition-name:new-page}:is(.leaving,.coming) .float{view-transition-name:bar}:is(.leaving,.coming) .float::before{visibility:hidden}
+.coming .veil{display:block;view-transition-name:band;background:
+  linear-gradient(112deg,transparent 8%,var(--band-soft) 24%,var(--band) 38%,var(--band-core) 47% 53%,var(--band) 62%,var(--band-soft) 76%,transparent 92%);-webkit-mask:linear-gradient(90deg,transparent,#000 26% 74%,transparent);mask:linear-gradient(90deg,transparent,#000 26% 74%,transparent)}
+.coming .haze{view-transition-name:haze;-webkit-mask:none;mask:none;background:radial-gradient(120% 90% at 50% 50%,transparent 30%,var(--band-soft) 100%),var(--fog);box-shadow:inset 0 0 0 1.5px var(--band),inset 0 0 70px 6px var(--band)}
+:root{--band-core:light-dark(#0a0a0a,#fff);--band:light-dark(rgb(64 64 64/.8),rgb(212 212 212/.8));--band-soft:light-dark(rgb(115 115 115/.32),rgb(163 163 163/.32));--fog:light-dark(rgb(255 255 255/.72),rgb(10 10 10/.72))}
+::view-transition{pointer-events:none}
+::view-transition-group(*),::view-transition-image-pair(*),::view-transition-old(*),::view-transition-new(*){animation:none}
+::view-transition-old(*),::view-transition-new(*){mix-blend-mode:normal}
+::view-transition-old(root),::view-transition-old(bar){display:none}
+::view-transition-group(band){z-index:2;overflow:clip;border-radius:30px}::view-transition-group(haze){z-index:1;overflow:clip;border-radius:30px}::view-transition-group(bar){z-index:3}
+::view-transition-old(old-page){animation:go .26s cubic-bezier(.4,0,1,1) both}
+::view-transition-new(band){animation:cross .62s cubic-bezier(.45,.05,.35,1) both}
+::view-transition-new(haze){animation:haze .7s .12s ease-in-out both}
+::view-transition-new(new-page){transform-origin:50% 340px;animation:come .56s .32s cubic-bezier(.2,.7,.2,1) both}
+@keyframes go{to{opacity:0;filter:blur(14px)}}
+@keyframes cross{from{transform:translateX(-105%) scaleX(1.3);filter:blur(10px)}to{transform:translateX(105%) scaleX(1.3);filter:blur(26px)}}
+@keyframes haze{0%,100%{opacity:0}45%{opacity:1}}
+@keyframes come{from{opacity:0;filter:blur(20px);transform:scale(1.018)}45%{opacity:1}to{opacity:1;filter:blur(0);transform:none}}
+@media(max-width:860px){.veil{inset:8px;border-radius:24px}}
