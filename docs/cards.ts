@@ -16,6 +16,10 @@ export type Card = {
 export const size = { width: 1200, height: 630 }
 export const cardOf = (path: string) => `cards/${path || "home"}.png`
 
+/** The component alone, see-through, for the links to the next and the previous page. */
+export const peekOf = (path: string, scheme: "light" | "dark") => `cards/peek/${path}-${scheme}.webp`
+export const peek = { width: 480, height: 320 }
+
 const chrome = process.env.CHROME ?? ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium"].find(existsSync)
 const escape = (s: string) => s.replace(/`/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;")
 const wait = (ms: number) => new Promise(r => setTimeout(r, ms))
@@ -34,6 +38,7 @@ p{width:350px;margin:0 0 4px;font-size:24px;line-height:1.35;color:#c9c9d0;text-
 .panel{clip-path:polygon(647px 0,100% 0,100% 100%,497px 100%);background:radial-gradient(closest-side,#fff 60%,transparent) 583px 0/617px 630px no-repeat,radial-gradient(#c8c8c8 1.2px,transparent 1.2px) 0 0/22px 22px #fff}
 iframe{position:absolute;left:590px;top:0;width:600px;height:630px;border:0;transform-origin:0 0}
 .bolt{position:absolute;left:660px;top:75px;width:480px}
+.peek,.peek .panel{background:none}.peek .panel{clip-path:none}.peek :is(.bar,.words){display:none}
 </style><div class="bar a"></div><div class="bar b"></div><div class="panel">${card.demo ? `<iframe src="${base}/demo/${card.demo.slug}"></iframe>` : `<img class="bolt" src="${base}/assets/lightspeed-bolt-black.svg">`}</div>
 <div class="words"><img src="${base}/assets/lightspeed-logo-white.svg"><h1>${escape(card.title)}</h1><p>${escape(card.summary)}</p></div>`
 }
@@ -72,6 +77,14 @@ const ready = (height = 630, open?: string) => `(async () => {
     await new Promise(r => setTimeout(r, 500))
   }
   return "ok"
+})()`
+
+// Leaves only the component, in one scheme. A frame is see-through only while its page has its own scheme.
+const alone = (scheme: string) => `(async () => {
+  document.body.classList.add("peek")
+  const page = document.querySelector("iframe").contentDocument.documentElement
+  document.documentElement.style.colorScheme = page.style.colorScheme = "${scheme}"
+  await new Promise(r => setTimeout(r, 300))
 })()`
 
 export async function drawCards(folder: string, cards: Card[]) {
@@ -124,6 +137,16 @@ export async function drawCards(folder: string, cards: Card[]) {
         const to = join(folder, cardOf(card.path))
         mkdirSync(dirname(to), { recursive: true })
         writeFileSync(to, Buffer.from((await send("Page.captureScreenshot", { format: "png" })).data, "base64"))
+        if (!card.demo) continue
+        await send("Emulation.setDefaultBackgroundColorOverride", { color: { r: 0, g: 0, b: 0, a: 0 } })
+        for (const scheme of ["light", "dark"] as const) {
+          await send("Runtime.evaluate", { expression: alone(scheme), awaitPromise: true })
+          const { data } = await send("Page.captureScreenshot", { format: "webp", quality: 82, clip: { x: 590, y: 115, width: 600, height: 400, scale: peek.width / 600 } })
+          const file = join(folder, peekOf(card.path, scheme))
+          mkdirSync(dirname(file), { recursive: true })
+          writeFileSync(file, Buffer.from(data, "base64"))
+        }
+        await send("Emulation.setDefaultBackgroundColorOverride")
       }
       socket.close()
     }

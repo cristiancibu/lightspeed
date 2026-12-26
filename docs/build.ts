@@ -4,7 +4,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, renameSync, rm
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { close, createIndex } from "pagefind"
-import { cardOf, drawCards, size, type Card } from "./cards.ts"
+import { cardOf, drawCards, peek, peekOf, size, type Card } from "./cards.ts"
 import { blocks, components, type Page } from "./content.ts"
 import { builderApp, marked, parts, unmark } from "./builder.ts"
 import { demoApp, pascal } from "./demo.ts"
@@ -151,7 +151,9 @@ const titled = (path: string, main: string) =>
   path === "404" ? main : main.replace(/<h1>(.*?)<\/h1>/, (_, title) => `<h1>${title}<a class="hash" href="${href(path)}" aria-label="Copy the link to this page"></a></h1>`)
 const steps = (path: string) => {
   const at = order.findIndex(l => l.path === path)
-  const link = (l: { path: string; title: string } | undefined, word: string) => (l ? `<a class="${word}" href="${href(l.path)}"><span>${word === "next" ? "Next" : "Previous"}</span>${escape(l.title)}</a>` : "<span></span>")
+  // A look at the page it leads to: its component, or its icon.
+  const look = (path: string) => `<span class="look" aria-hidden="true">${special[path] ?? (["light", "dark"] as const).map(scheme => `<img class="${scheme}" src="${href(peekOf(path, scheme))}" width="${peek.width}" height="${peek.height}" alt="" loading="lazy" decoding="async">`).join("")}</span>`
+  const link = (l: { path: string; title: string } | undefined, word: string) => (l ? `<a class="${word}" href="${href(l.path)}">${look(l.path)}<span class="way">${word === "next" ? `Next${icon('<path d="M5 12h14M12 5l7 7-7 7"/>')}` : `${icon('<path d="M19 12H5M12 19l-7-7 7-7"/>')}Previous`}</span>${escape(l.title)}</a>` : "<span></span>")
   return at < 0 ? "" : `<nav class="steps" aria-label="Next and previous">${link(order[at - 1], "previous")}${link(order[at + 1], "next")}</nav>`
 }
 
