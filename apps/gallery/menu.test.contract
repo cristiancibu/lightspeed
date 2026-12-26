@@ -1,6 +1,12 @@
-// Run in Chrome: `exact test web menu.test.contract`. Plain `exact test` refuses the press.
+// Run in Chrome: `exact test web menu.test.contract`. Plain `exact test` refuses the presses.
 test "a menu reports the item pressed":
   at "/menus"
   tap "sort"
   tap "sort-menu-date"
   expect text "sorted" == "Sorted by date"
+
+test "a select reports its choice":
+  at "/select"
+  tap "fruit"
+  tap "fruit-list-banana"
+  expect text "fruit-value" == "Fruit: banana"

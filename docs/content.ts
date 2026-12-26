@@ -119,10 +119,11 @@ state width = "320"`, view: `Popover(bind=open, label="Size"):
   RadioOption(value="s", label="Small"),
   RadioOption(value="m", label="Medium")
 ])`, notes: ["Tab moves between the options, and arrow keys don't.", "Screen readers say \"selected\" rather than \"radio button\"."] },
-  { slug: "select", title: "Select", summary: "One choice from the platform's own picker.", demo: "fields", of: ["Select"],
-    state: `state plan = "free"`, view: `Select(bind=plan, label="Plan"):
-  option("Free", value="free")
-  option("Team", value="team")`, notes: ["Write each `option` out. macOS refuses a list made with `for` or `if`.", "On the web the field has your theme's look, and the open list is the browser's own."] },
+  { slug: "select", title: "Select", summary: "One choice from a list.", demo: "select", of: ["Select", "SelectOption"],
+    state: `state plan = "free"`, view: `Select(bind=plan, id="plan", label="Plan", options=[
+  SelectOption(value="free", label="Free"),
+  SelectOption(value="team", label="Team")
+])`, notes: ["`placeholder` shows while `value` is none of the options.", "The web draws the list. iOS and macOS open their own menu, with a tick beside the choice.", "`id` must be written out and be unique on the page."] },
   { slug: "separator", title: "Separator", summary: "A line between things.", demo: "layout", of: ["Separator"], view: `Separator()
 Separator(label="or")` },
   { slug: "skeleton", title: "Skeleton", summary: "A grey shape in the place of loading content.", demo: "layout", of: ["Skeleton"], view: `Skeleton()

@@ -44,7 +44,7 @@ component Accordion(items: AccordionItem[], multiple: bool = false, start: strin
             text(item.body, testId=`${testId}-${item.id}-body`, padding-bottom="ui.space-xl", font-size="0.875rem", line-height=1.42857, color="ui.foreground", animation="unfold 200ms ease-out")
 
 keyframes unfold:
-  from opacity=0 translate="0px -4px"
+  from opacity=0.01 translate="0px -4px"
   to opacity=1 translate="0px 0px"
 
 component FoldButton(title: string, open: bool, press: action(), testId: string):

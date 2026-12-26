@@ -40,4 +40,4 @@ The docs are plain HTML that `docs/build.ts` writes, with no framework. Their pr
 - On iOS a popover panel cannot sit in a route's screen, only a menu can.
 - A large title opens small when its page is only a little taller than the screen space under it (Exact 0.1.0). `min-height="100%"` on the scrolled content avoids it.
 - A timer (`task`) must be in the app's root, not in a route's screen.
-- macOS takes only written-out `option`s in a `Select`, with no `for` or `if`.
+- macOS takes only written-out `option`s in Exact's own `select`, with no `for` or `if`. That is why `Select` opens a menu there.

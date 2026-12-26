@@ -42,7 +42,7 @@ from the source: \`bun run agents\`. Read the rules, then find the component.
 - Use tokens for colours, corners and gaps: \`background-color="ui.card"\`, \`gap="ui.space-xl"\`. Don't write hex colours, or light and dark versions of your own.
 - A ground and its text go together: \`ui.primary\` with \`ui.primary-foreground\`, and so on.
 - One \`Default\` button to a view. Use \`Outline\`, \`Secondary\` or \`Ghost\` for the rest, and \`Destructive\` only for what can't be undone.
-- \`id\` in Menu, Dialog, AlertDialog and Tabs is written out, and unique on the page.
+- \`id\` in Menu, Select, Dialog, AlertDialog and Tabs is written out, and unique on the page.
 - Content you want to hide goes in an \`if\` that you write: a library can't hide what it is given.
 - A size comes from a \`style\` of your own: \`style=[Wide]\`. It takes sizes, not colours.
 - A \`task\`, and so Toast, belongs in the app's root.
@@ -51,7 +51,7 @@ from the source: \`bun run agents\`. Read the rules, then find the component.
 ## Coming from shadcn/ui or React Native Reusables
 
 - The names of colours are the same, without the dashes in front: \`--muted-foreground\` is \`ui.muted-foreground\`.
-- Parts are props: \`CardTitle\` and \`CardDescription\` are \`Card(title=…, description=…)\`, and \`SelectItem\` is \`option("Free", value="free")\`.
+- Parts are props: \`CardTitle\` and \`CardDescription\` are \`Card(title=…, description=…)\`, and \`SelectItem\` is \`SelectOption(value="free", label="Free")\`.
 - DropdownMenu is \`Menu\`. \`className\` has no counterpart.
 - Spaces: ${["2xs", "xs", "sm", "md", "lg", "xl", "2xl"].map((n, i) => `\`ui.space-${n}\` ${[3, 4, 6, 8, 12, 16, 24][i]}px`).join(", ")}. Corners: \`ui.radius-xs\` 4px to \`ui.radius-xl\` 12px, and \`ui.radius-full\`.
 

@@ -13,7 +13,7 @@ from the source: `bun run agents`. Read the rules, then find the component.
 - Use tokens for colours, corners and gaps: `background-color="ui.card"`, `gap="ui.space-xl"`. Don't write hex colours, or light and dark versions of your own.
 - A ground and its text go together: `ui.primary` with `ui.primary-foreground`, and so on.
 - One `Default` button to a view. Use `Outline`, `Secondary` or `Ghost` for the rest, and `Destructive` only for what can't be undone.
-- `id` in Menu, Dialog, AlertDialog and Tabs is written out, and unique on the page.
+- `id` in Menu, Select, Dialog, AlertDialog and Tabs is written out, and unique on the page.
 - Content you want to hide goes in an `if` that you write: a library can't hide what it is given.
 - A size comes from a `style` of your own: `style=[Wide]`. It takes sizes, not colours.
 - A `task`, and so Toast, belongs in the app's root.
@@ -22,7 +22,7 @@ from the source: `bun run agents`. Read the rules, then find the component.
 ## Coming from shadcn/ui or React Native Reusables
 
 - The names of colours are the same, without the dashes in front: `--muted-foreground` is `ui.muted-foreground`.
-- Parts are props: `CardTitle` and `CardDescription` are `Card(title=…, description=…)`, and `SelectItem` is `option("Free", value="free")`.
+- Parts are props: `CardTitle` and `CardDescription` are `Card(title=…, description=…)`, and `SelectItem` is `SelectOption(value="free", label="Free")`.
 - DropdownMenu is `Menu`. `className` has no counterpart.
 - Spaces: `ui.space-2xs` 3px, `ui.space-xs` 4px, `ui.space-sm` 6px, `ui.space-md` 8px, `ui.space-lg` 12px, `ui.space-xl` 16px, `ui.space-2xl` 24px. Corners: `ui.radius-xs` 4px to `ui.radius-xl` 12px, and `ui.radius-full`.
 
@@ -493,21 +493,24 @@ RadioOption(value: string, label: string)  // a record
 
 ### Select
 
-One choice from the platform's own picker.
+One choice from a list.
 
 ```contract
 state plan = "free"
 view:
-  Select(bind=plan, label="Plan"):
-    option("Free", value="free")
-    option("Team", value="team")
+  Select(bind=plan, id="plan", label="Plan", options=[
+    SelectOption(value="free", label="Free"),
+    SelectOption(value="team", label="Team")
+  ])
 ```
 
-- Write each `option` out. macOS refuses a list made with `for` or `if`.
-- On the web the field has your theme's look, and the open list is the browser's own.
+- `placeholder` shows while `value` is none of the options.
+- The web draws the list. iOS and macOS open their own menu, with a tick beside the choice.
+- `id` must be written out and be unique on the page.
 
 ```text
-Select(label: string, value: string, change: action(string), help: string = "", error: string = "", disabled: bool = false, testId: string = "", style: sizing?)  // bind replaces value and its action, takes indented content
+Select(id: string, label: string, options: SelectOption[], value: string, change: action(string), placeholder: string = "Select an option", help: string = "", error: string = "", disabled: bool = false, testId: string = "", style: sizing?)  // bind replaces value and its action
+SelectOption(value: string, label: string)  // a record
 ```
 
 ### Separator

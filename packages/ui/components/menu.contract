@@ -57,7 +57,7 @@ component WebMenu(id: string, label: string, items: MenuItem[], select: action(s
     let spot = frame(`${id}-button`)
     x = spot.x
     y = spot.y
-    at = 0
+    at = -1
     open = !open
   action hide:
     open = false
@@ -73,12 +73,16 @@ component WebMenu(id: string, label: string, items: MenuItem[], select: action(s
     if key == "Escape":
       hide()
     elif key == "ArrowDown" && open:
+      preventDefault()
       go((at + 1) % max(items.length, 1))
     elif key == "ArrowUp" && open:
-      go((at + items.length - 1) % max(items.length, 1))
+      preventDefault()
+      go(at <= 0 ? items.length - 1 : at - 1)
     elif key == "Home" && open:
+      preventDefault()
       go(0)
     elif key == "End" && open:
+      preventDefault()
       go(max(items.length - 1, 0))
   view:
     column(position="relative", z-index=(open ? 10 : 0), align-self="flex-start", keydown=key):

@@ -216,6 +216,7 @@ ${([["Components", "components", components], ["Blocks", "blocks", blocks]] as c
 for (const name of ["logo-black", "logo-white", "bolt-black", "bolt-white"]) cpSync(join(root, `assets/lightspeed-${name}.svg`), join(out, `assets/lightspeed-${name}.svg`))
 cpSync(join(import.meta.dir, "style.css"), join(out, "style.css"))
 cpSync(join(import.meta.dir, "geist.woff2"), join(out, "assets/geist.woff2"))
+cpSync(join(import.meta.dir, "geist-mono.woff2"), join(out, "assets/geist-mono.woff2"))
 cpSync(join(import.meta.dir, "geist-LICENSE.txt"), join(out, "assets/geist-LICENSE.txt"))
 const client = await Bun.build({ entrypoints: [join(import.meta.dir, "site.ts")], minify: true })
 write("site.js", await client.outputs[0].text())

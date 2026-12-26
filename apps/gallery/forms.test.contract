@@ -5,15 +5,10 @@ test "typing in fields updates the caller's state":
   type "notes" "Two lines"
   expect text "notes" == "Two lines"
 
-test "a picker reports its choice":
-  at "/fields"
-  type "plan" "team"
-  expect text "plan-value" == "Plan: team"
-
 test "fields keep their names and disabled state":
   at "/fields"
   expect name "name" == "Name"
-  expect name "plan" == "Plan"
+  expect name "plan" == "Plan, Free"
   expect disabled "locked"
 
 test "a field shows its error":

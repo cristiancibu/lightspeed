@@ -1,4 +1,4 @@
-use { Accordion, AccordionItem, Alert, AlertDialog, AlertVariant, AspectRatio, Avatar, Badge, BadgeVariant, Button, ButtonVariant, ButtonSize, Card, Checkbox, Collapsible, ContextMenu, Dialog, EmptyState, ForgotPasswordForm, FormField, Heading, HoverCard, Icon, IconButton, IconName, Input, InputKind, Label, Link, List, ListItem, Menu, Menubar, MenuItem, Popover, Progress, RadioGroup, RadioOption, ResetPasswordForm, Select, Separator, SignInForm, SignUpForm, Skeleton, Slider, SocialConnections, Spinner, Switch, TabOption, Table, TableColumn, TableRow, Tabs, Text, TextSize, TextTone, Textarea, Toast, Toggle, ToggleGroup, ToggleOption, Tooltip, UserMenu, VerifyEmailForm } from "@lightspeed/ui"
+use { Accordion, AccordionItem, Alert, AlertDialog, AlertVariant, AspectRatio, Avatar, Badge, BadgeVariant, Button, ButtonVariant, ButtonSize, Card, Checkbox, Collapsible, ContextMenu, Dialog, EmptyState, ForgotPasswordForm, FormField, Heading, HoverCard, Icon, IconButton, IconName, Input, InputKind, Label, Link, List, ListItem, Menu, Menubar, MenuItem, Popover, Progress, RadioGroup, RadioOption, ResetPasswordForm, Select, SelectOption, Separator, SignInForm, SignUpForm, Skeleton, Slider, SocialConnections, Spinner, Switch, TabOption, Table, TableColumn, TableRow, Tabs, Text, TextSize, TextTone, Textarea, Toast, Toggle, ToggleGroup, ToggleOption, Tooltip, UserMenu, VerifyEmailForm } from "@lightspeed/ui"
 
 // Geist, by Vercel and basement.studio (SIL Open Font License 1.1: see assets).
 font "Geist":
@@ -15,6 +15,7 @@ routes nav:
     badge "/badge" render=build BadgeSection
     card "/card" render=build CardSection
     fields "/fields" render=build FieldsSection
+    select "/select" render=build SelectSection
     choices "/choices" render=build ChoicesSection
     slider "/slider" render=build SliderSection
     form "/form" render=build FormSection
@@ -116,6 +117,7 @@ component Overview:
         Link(label="Badge", href="/badge", testId="nav-badge")
         Link(label="Card", href="/card", testId="nav-card")
         Link(label="Input, Textarea and Select", href="/fields", testId="nav-fields")
+        Link(label="Select with a placeholder", href="/select", testId="nav-select")
         Link(label="Switch, Checkbox and Radio Group", href="/choices", testId="nav-choices")
         Link(label="Slider", href="/slider", testId="nav-slider")
         Link(label="Form with validation", href="/form", testId="nav-form")
@@ -230,14 +232,22 @@ component FieldsSection:
     Page(title="Fields"):
       Input(bind=name, label="Name", placeholder="Ada Lovelace", help="As it should appear on invoices.", testId="name")
       Text(value=`Hello, ${name == "" ? "stranger" : name}`, size=TextSize.Small, tone=TextTone.Muted, testId="hello")
-      Select(value=plan, change=setPlan, label="Plan", testId="plan"):
-        option("Free", value="free")
-        option("Team", value="team")
-        option("Business", value="business")
+      Select(value=plan, change=setPlan, id="plan-list", label="Plan", testId="plan", options=[SelectOption(value="free", label="Free"), SelectOption(value="team", label="Team"), SelectOption(value="business", label="Business")])
       Text(value=`Plan: ${plan}`, size=TextSize.Small, tone=TextTone.Muted, testId="plan-value")
       Textarea(bind=notes, label="Notes", rows=3, testId="notes")
       Input(bind=broken, label="Email", kind=InputKind.Email, error="Enter a full email address.", testId="wrong")
       Input(bind=locked, label="Disabled", disabled=true, testId="locked")
+
+component SelectSection:
+  state fruit = ""
+  view:
+    Page(title="Select"):
+      Select(bind=fruit, id="fruit-list", label="Fruit", placeholder="Select a fruit", testId="fruit", style=[Narrow], options=[SelectOption(value="apple", label="Apple"), SelectOption(value="banana", label="Banana"), SelectOption(value="blueberry", label="Blueberry"), SelectOption(value="grapes", label="Grapes"), SelectOption(value="pineapple", label="Pineapple"), SelectOption(value="cherry", label="Cherry"), SelectOption(value="mango", label="Mango"), SelectOption(value="peach", label="Peach")])
+      Text(value=`Fruit: ${fruit == "" ? "none" : fruit}`, size=TextSize.Small, tone=TextTone.Muted, testId="fruit-value")
+
+style Narrow:
+  width="100%"
+  max-width="16rem"
 
 component ChoicesSection:
   state wifi = false

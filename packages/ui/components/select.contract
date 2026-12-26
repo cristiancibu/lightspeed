@@ -1,27 +1,111 @@
-use { ControlMedium, Page } from "./base.contract"
-use { FieldBox, FieldStack, TitleText, FieldNote } from "./form-field.contract"
+use { ControlMedium, FloatingBox, FloatingRow, FocusEdge, Page, appear } from "./base.contract"
+use { FieldBox, TitleText, FieldNote } from "./form-field.contract"
 use { Icon, IconName } from "./icon.contract"
+use { PressAway, Window } from "./press-away.contract"
 
-// The platform's own picker. Indent an `option` for each choice. macOS needs
-// them written out: it refuses a list built with `for` or `if`.
-component Select(label: string, value: string, change: action(string), help: string = "", error: string = "", disabled: bool = false, testId: string = "", style: sizing?):
+type SelectOption = { value: string, label: string }
+
+style SelectFace:
+  appearance="none"
+  display="flex"
+  align-items="center"
+  justify-content="space-between"
+  gap="ui.space-md"
+  padding-left="ui.space-lg"
+  padding-right="ui.space-lg"
+
+fn labelOf(options: SelectOption[], value: string, placeholder: string) -> string = match options.find(o => o.value == value) { case some(o) => o.label, case none => placeholder }
+
+// One choice from a list. The web draws the list; iOS and macOS open their own
+// menu, with a tick beside the choice. `placeholder` shows while `value` is none
+// of the options. `id` must be a literal, unique on the page. An option's testId
+// is the id, a dash and its value.
+component Select(id: string, label: string, options: SelectOption[], value: string, change: action(string), placeholder: string = "Select an option", help: string = "", error: string = "", disabled: bool = false, testId: string = "", style: sizing?):
   bind value = change
-  slot
   resource page = exactPage() as shape Page
   view:
     column(gap="ui.space-sm", style=[style]):
+      text(label, aria-hidden=true, style=[TitleText])
       match page.platform:
         case "web":
-          column(position="relative"):
-            label(style=[FieldStack]):
-              text(label, style=[TitleText])
-              select(value=value, change=change, disabled=disabled, testId=testId, aria-label=label, aria-description=(error == "" ? help : error), aria-invalid=(error != ""), appearance="none", style=[FieldBox(error != "", disabled), ControlMedium], padding-left="ui.space-lg", padding-right="ui.space-2xl"):
-                children
-            row(aria-hidden=true, position="absolute", bottom=0, right=12, align-items="center", pointer-events="none", color="ui.muted-foreground", style=[ControlMedium]):
-              Icon(name=IconName.ChevronDown, size=16)
+          WebSelect(id=id, label=label, options=options, value=value, change=change, placeholder=placeholder, note=(error == "" ? help : error), invalid=(error != ""), disabled=disabled, testId=testId)
         case _:
-          label(style=[FieldStack]):
-            text(label, style=[TitleText])
-            select(value=value, change=change, disabled=disabled, testId=testId, aria-label=label, aria-description=(error == "" ? help : error), aria-invalid=(error != ""), style=[FieldBox(error != "", disabled), ControlMedium], padding-left="ui.space-lg", padding-right="ui.space-lg"):
-              children
+          box(display="block"):
+            button(popovertarget=id, aria-haspopup="menu", disabled=disabled, testId=testId, aria-label=`${label}, ${labelOf(options, value, placeholder)}`, aria-description=(error == "" ? help : error), style=[FieldBox(error != "", disabled), SelectFace, ControlMedium]):
+              SelectText(label=labelOf(options, value, placeholder), empty=!options.some(o => o.value == value))
+            column(id=id, popover="auto", role="menu", aria-label=label, position-area="bottom span-right", margin="ui.space-xs", padding="ui.space-xs", min-width="10rem", style=[FloatingBox]):
+              for o in options key=o.value:
+                button(press=change(o.value), popovertarget=id, popovertargetaction="hide", role="menuitemradio", aria-checked=(o.value == value), testId=`${id}-${o.value}`):
+                  text(o.label, font-size="0.9375rem")
       FieldNote(help=help, error=error, testId=testId)
+
+component SelectText(label: string, empty: bool):
+  view:
+    text(label, min-width=0, font-size="0.875rem", line-height=1.42857, text-align="left", color=(empty ? "ui.muted-foreground" : "ui.foreground"))
+    row(flex-shrink=0, color="ui.muted-foreground"):
+      Icon(name=IconName.ChevronDown, size=16)
+
+// The web's list. It opens on the current choice, upwards when there is no room
+// below. Arrow keys move, Enter picks, and Escape or a press elsewhere closes it.
+component WebSelect(id: string, label: string, options: SelectOption[], value: string, change: action(string), placeholder: string, note: string, invalid: bool, disabled: bool, testId: string):
+  state open = false
+  state up = false
+  state x = 0
+  state y = 0
+  state at = 0
+  resource window = exactViewport() as shape Window
+  action show:
+    let spot = frame(`${id}-button`)
+    let now = max(options.slice(0, 1000).map(o => o.value).indexOf(value), 0)
+    x = spot.x
+    y = spot.y
+    up = spot.y + spot.height + 220 > window.height && spot.y > 220
+    at = now
+    open = true
+    focus(`${id}-row-${now}`)
+  action hide:
+    open = false
+    focus(`${id}-button`)
+  action flip:
+    if open:
+      hide()
+    else:
+      show()
+  action pick(chosen: string):
+    open = false
+    focus(`${id}-button`)
+    change(chosen)
+  action go(to: number):
+    at = to
+    focus(`${id}-row-${to}`)
+  action key(key: string):
+    if !open && (key == "ArrowDown" || key == "ArrowUp"):
+      preventDefault()
+      show()
+    elif open && key == "Escape":
+      hide()
+    elif open && key == "ArrowDown":
+      preventDefault()
+      go(min(at + 1, options.length - 1))
+    elif open && key == "ArrowUp":
+      preventDefault()
+      go(max(at - 1, 0))
+    elif open && key == "Home":
+      preventDefault()
+      go(0)
+    elif open && key == "End":
+      preventDefault()
+      go(options.length - 1)
+  view:
+    column(position="relative", z-index=(open ? 10 : 0), keydown=key):
+      button(id=`${id}-button`, press=flip, disabled=disabled, aria-expanded=open, aria-label=`${label}, ${labelOf(options, value, placeholder)}`, aria-description=note, testId=testId, style=[FieldBox(invalid, disabled), SelectFace, ControlMedium, FocusEdge]):
+        SelectText(label=labelOf(options, value, placeholder), empty=!options.some(o => o.value == value))
+      if open:
+        PressAway(x=x, y=y, close=hide, testId=`${id}-away`)
+        column(role="group", aria-label=label, testId=`${id}-list`, position="absolute", left=0, right=0, top=(up ? "auto" : "100%"), bottom=(up ? "100%" : "auto"), max-height=208, overflow-y="auto", margin-top="ui.space-xs", margin-bottom="ui.space-xs", padding="ui.space-xs", style=[FloatingBox], animation="appear 150ms ease-out"):
+          for o, i in options key=o.value:
+            button(id=`${id}-row-${i}`, press=pick(o.value), aria-pressed=(o.value == value), testId=`${id}-${o.value}`, flex-shrink=0, style=[FloatingRow]):
+              text(o.label, flex=1, min-width=0, text-align="left", font-size="0.875rem", line-height=1.42857)
+              row(aria-hidden=true, width=16, height=16, flex-shrink=0, color="ui.muted-foreground"):
+                if o.value == value:
+                  Icon(name=IconName.Check, size=16)

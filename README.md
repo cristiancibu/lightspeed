@@ -91,9 +91,8 @@ code is written for Exact.
 - `Collapsible` and `Popover` need an `if` around their content: Exact lets no library hide what it is given.
 - `ContextMenu` opens on a right click or from its button. iOS reports a long press for route links only.
 - `Tooltip` opens on a press as well as on hover, because phones have no hover.
-- On the web, the open list of a `Select` is the browser's own.
 - White text on the standard red is 3.8:1, and field borders are faint, as in React Native Reusables. `--contrast high` raises both.
-- Plain `exact test` refuses a menu opened by a button with its own background or an icon, so the menu test runs in Chrome only: `exact test web menu.test.contract`.
+- Plain `exact test` refuses a menu opened by a button with its own background or an icon, so the `Menu` and `Select` tests run in Chrome only: `exact test web menu.test.contract`.
 - On iOS and macOS, `Slider`, `Switch`, `Progress`, menus and alerts are the platform's own, and take the accent colour where they have one.
 - `List` draws every row, and has no swipe actions. For long lists, or rows that swipe to delete, use Exact's `list`.
 - On iOS, screen readers get a `Table` as a named group of texts, without rows and columns.
