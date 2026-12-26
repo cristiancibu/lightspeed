@@ -1,4 +1,4 @@
-use { ControlMedium, ControlText, FocusInside, FocusRing } from "./base.contract"
+use { ControlMedium, ControlText, FocusInside, FocusRing, Pointer } from "./base.contract"
 
 type ToggleOption = { value: string, label: string }
 
@@ -22,7 +22,7 @@ component Toggle(label: string, pressed: bool, change: action(bool), bordered: b
   action flip:
     change(!pressed)
   view:
-    button(press=flip, aria-pressed=pressed, disabled=disabled, testId=testId, border-width=1, border-style="solid", border-color=(bordered ? "ui.input" : "ui.clear"), border-radius="ui.radius-md", box-shadow=(bordered ? "0 1px 2px 0 ui.shadow" : "none"), style=[ToggleFace(pressed), ControlMedium, FocusRing]):
+    button(press=flip, aria-pressed=pressed, disabled=disabled, testId=testId, border-width=1, border-style="solid", border-color=(bordered ? "ui.input" : "ui.clear"), border-radius="ui.radius-md", box-shadow=(bordered ? "0 1px 2px 0 ui.shadow" : "none"), style=[ToggleFace(pressed), ControlMedium, FocusRing, Pointer(disabled)]):
       text(label, style=[ControlText])
 
 // Toggles that belong together. `values` holds the ones that are pressed. One
@@ -36,5 +36,5 @@ component ToggleGroup(label: string, options: ToggleOption[], values: string[], 
   view:
     row(role="group", aria-label=label, testId=testId, align-self="flex-start", flex-wrap="wrap", overflow="hidden", border-width=1, border-style="solid", border-color="ui.input", border-radius="ui.radius-md", box-shadow="0 1px 2px 0 ui.shadow"):
       for option, i in options.slice(0, 50) key=option.value:
-        button(press=flip(option.value), aria-pressed=values.slice(0, 50).includes(option.value), disabled=disabled, testId=`${testId}-${option.value}`, border-width=0, border-left-width=(i == 0 ? 0 : 1), border-style="solid", border-color="ui.input", border-radius=0, style=[ToggleFace(values.slice(0, 50).includes(option.value)), FocusInside], min-height="calc(ui.control-md + clamp(0px, calc((640px - 100vw) * 1000), 4px) - 2px)"):
+        button(press=flip(option.value), aria-pressed=values.slice(0, 50).includes(option.value), disabled=disabled, testId=`${testId}-${option.value}`, border-width=0, border-left-width=(i == 0 ? 0 : 1), border-style="solid", border-color="ui.input", border-radius=0, style=[ToggleFace(values.slice(0, 50).includes(option.value)), FocusInside, Pointer(disabled)], min-height="calc(ui.control-md + clamp(0px, calc((640px - 100vw) * 1000), 4px) - 2px)"):
           text(option.label, style=[ControlText])

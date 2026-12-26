@@ -11,5 +11,5 @@ component Slider(label: string, value: number, change: action(number), min: numb
         row(aria-hidden=true, justify-content="space-between", gap="ui.space-md"):
           text(label, style=[TitleText])
           text(`${value}${unit}`, font-size="0.875rem", line-height=1.42857, color="ui.muted-foreground")
-        input(type="range", min=min, max=max, step=step, value=value, input=change, disabled=disabled, testId=testId, aria-label=label, aria-description=help, width="100%", min-height=44, accent-color=(page.platform == "web" ? "ui.primary" : "AccentColor"))
+        input(type="range", min=min, max=max, step=step, value=value, input=change, cursor="grab", pointer-events=(disabled ? "none" : "auto"), disabled=disabled, testId=testId, aria-label=label, aria-description=help, width="100%", min-height=44, accent-color=(page.platform == "web" ? "ui.primary" : "AccentColor"))
       FieldNote(help=help, error="", testId=testId)

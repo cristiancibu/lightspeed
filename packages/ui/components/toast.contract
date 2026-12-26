@@ -1,4 +1,4 @@
-use { ControlText, FocusInside } from "./base.contract"
+use { ControlText, FocusInside, Pointer } from "./base.contract"
 use { Icon, IconName } from "./icon.contract"
 
 // A short message at the bottom of the screen, for a result that needs no
@@ -20,5 +20,5 @@ component Toast(message: string, dismiss: action(), dismissLabel: string = "Dism
       ):
         text(message, role="status", aria-live="polite", testId=testId, min-width=0, style=[ControlText])
         if message != "":
-          button(press=dismiss, aria-label=dismissLabel, testId=`${testId}-dismiss`, appearance="none", display="flex", align-items="center", justify-content="center", width=44, height=44, border-width=0, background-color="ui.clear", color="ui.muted-foreground", border-radius="ui.radius-md", style=[FocusInside]):
+          button(press=dismiss, aria-label=dismissLabel, testId=`${testId}-dismiss`, appearance="none", display="flex", align-items="center", justify-content="center", width=44, height=44, border-width=0, background-color="ui.clear", color="ui.muted-foreground", border-radius="ui.radius-md", style=[FocusInside, Pointer(false)]):
             Icon(name=IconName.Close, size=16)

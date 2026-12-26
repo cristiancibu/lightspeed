@@ -1,4 +1,4 @@
-use { ControlMedium, FocusRing, Page } from "./base.contract"
+use { ControlMedium, FocusRing, Page, Pointer } from "./base.contract"
 use { Icon, IconName } from "./icon.contract"
 use { FieldNote } from "./form-field.contract"
 
@@ -36,13 +36,13 @@ component Switch(label: string, checked: bool, change: action(bool), help: strin
       match page.platform:
         case "web":
           row(position="relative"):
-            label(display="flex", flex-direction="row", flex=1, align-items="center", justify-content="space-between", gap="ui.space-xl", style=[ControlMedium]):
+            label(display="flex", flex-direction="row", flex=1, align-items="center", justify-content="space-between", gap="ui.space-xl", style=[ControlMedium, Pointer(disabled)]):
               text(label, style=[ChoiceText], opacity=(disabled ? 0.5 : 1))
               input(
                 type="checkbox", switch, checked=checked, change=change, disabled=disabled, testId=testId, aria-label=label, aria-description=help,
                 appearance="none", margin=0, width=32, height=18, flex-shrink=0, box-sizing="border-box", border-width=1, border-style="solid", border-color="ui.clear", border-radius="ui.radius-full",
                 background-color=(checked ? "ui.primary" : "ui.switch-off"), box-shadow="0 1px 2px 0 ui.shadow",
-                opacity=(disabled ? 0.5 : 1), transition="background-color 150ms ease-out", style=[FocusRing]
+                opacity=(disabled ? 0.5 : 1), transition="background-color 150ms ease-out", style=[FocusRing, Pointer(disabled)]
               )
             row(aria-hidden=true, position="absolute", top=0, bottom=0, right=1, width=30, align-items="center", pointer-events="none"):
               row(
@@ -66,7 +66,7 @@ component Checkbox(label: string, checked: bool, change: action(bool), help: str
     column(gap="ui.space-xs", style=[style]):
       button(
         aria-pressed=checked, aria-label=label, aria-description=(error == "" ? help : error), press=flip, disabled=disabled, testId=testId,
-        style=[ChoiceRow]
+        style=[ChoiceRow, Pointer(disabled)]
       ):
         row(
           aria-hidden=true, width=16, height=16, flex-shrink=0, box-sizing="border-box", align-items="center", justify-content="center",

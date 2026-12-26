@@ -1,4 +1,4 @@
-use { ControlSquare, FloatingBox, FocusEdge, FocusRing, ControlMedium, Page, appear } from "./base.contract"
+use { ControlMedium, ControlSquare, FloatingBox, FocusEdge, FocusRing, Page, Pointer, appear } from "./base.contract"
 use { FieldBox, FieldNote, TitleText } from "./form-field.contract"
 use { PressAway } from "./press-away.contract"
 use { Slider } from "./slider.contract"
@@ -48,7 +48,7 @@ component ColorStrip(label: string, value: number, max: number, change: action(n
         children
       box(aria-hidden=true, position="absolute", left=8, right=8, top=0, height=20, pointer-events="none"):
         box(position="absolute", left=`${value * 100 / max}%`, top=0, width=20, height=20, margin-left=-10, box-sizing="border-box", border-width=3, border-style="solid", border-color="#ffffff", border-radius=10, background-color=thumb, box-shadow=(focused ? "0 0 0 1px #00000033, 0 0 0 5px ui.ring-soft" : "0 0 0 1px #00000033, 0 1px 3px 0 #00000033"))
-      input(type="range", min=0, max=max, step=1, value=value, input=change, focus=enter, blur=leave, aria-label=label, testId=testId, position="absolute", left=0, top=0, width="100%", height=20, margin=0, opacity=0.01, cursor="pointer")
+      input(type="range", min=0, max=max, step=1, value=value, input=change, focus=enter, blur=leave, aria-label=label, testId=testId, position="absolute", left=0, top=0, width="100%", height=20, margin=0, opacity=0.01, cursor="grab")
 
 // A colour, picked or typed. The field takes six hex digits and nothing else, and
 // `change` only ever gets a whole colour, such as "#2563eb". The web draws
@@ -102,7 +102,7 @@ component ColorPicker(label: string, value: string, change: action(string), swat
       text(label, aria-hidden=true, style=[TitleText])
       column(id=`${testId}-box`, position="relative", z-index=(open ? 10 : 0), keydown=key):
         row(gap="ui.space-md"):
-          button(press=flip, disabled=disabled, aria-label=`${label}, open the picker`, aria-expanded=open, testId=`${testId}-open`, appearance="none", padding=0, border-width=1, border-style="solid", border-color="ui.input", border-radius="ui.radius-md", background-color=value, box-shadow="0 1px 2px 0 ui.shadow", opacity=(disabled ? 0.5 : 1), style=[ControlSquare, FocusEdge]):
+          button(press=flip, disabled=disabled, aria-label=`${label}, open the picker`, aria-expanded=open, testId=`${testId}-open`, appearance="none", padding=0, border-width=1, border-style="solid", border-color="ui.input", border-radius="ui.radius-md", background-color=value, box-shadow="0 1px 2px 0 ui.shadow", opacity=(disabled ? 0.5 : 1), style=[ControlSquare, FocusEdge, Pointer(disabled)]):
             box()
           input(
             type="text", value=(draft == "" ? value : draft), input=type, disabled=disabled, testId=testId, maxlength=24, autocapitalize="none", autocomplete="off", spellcheck=false,
@@ -129,6 +129,6 @@ component ColorPicker(label: string, value: string, change: action(string), swat
             if !swatches.isEmpty():
               row(gap="ui.space-md", flex-wrap="wrap"):
                 for hex, i in swatches.slice(0, 12) key=hex:
-                  button(press=pick(hex), aria-label=hex, aria-pressed=(hex.toLowerCase() == value.toLowerCase()), testId=`${testId}-swatch-${i}`, appearance="none", width=24, height=24, padding=0, border-width=1, border-style="solid", border-color="ui.border", border-radius=12, background-color=hex, style=[FocusRing]):
+                  button(press=pick(hex), aria-label=hex, aria-pressed=(hex.toLowerCase() == value.toLowerCase()), testId=`${testId}-swatch-${i}`, appearance="none", width=24, height=24, padding=0, border-width=1, border-style="solid", border-color="ui.border", border-radius=12, background-color=hex, style=[FocusRing, Pointer(false)]):
                     box()
       FieldNote(help=(draft == "" ? help : ""), error=(draft == "" ? "" : "Type six digits, from 0 to 9 and a to f."), testId=testId)

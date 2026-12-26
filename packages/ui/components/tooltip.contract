@@ -1,4 +1,4 @@
-use { ControlSquare, FocusRing, Page } from "./base.contract"
+use { ControlSquare, FocusRing, Page, Pointer } from "./base.contract"
 use { Icon, IconName } from "./icon.contract"
 
 // A small info button that explains something. A mouse over it or a press opens
@@ -18,7 +18,7 @@ component Tooltip(label: string, value: string, testId: string = "tooltip"):
       shown = false
   view:
     column(position="relative", z-index=(shown ? 10 : 0), style=[ControlSquare], hover=hover, keydown=key):
-      button(press=toggle, title=(page.platform == "web" ? "" : value), aria-label=label, aria-expanded=shown, testId=testId, appearance="none", display="flex", align-items="center", justify-content="center", border-width=0, background-color="ui.clear", color="ui.muted-foreground", border-radius="ui.radius-md", style=[ControlSquare, FocusRing]):
+      button(press=toggle, title=(page.platform == "web" ? "" : value), aria-label=label, aria-expanded=shown, testId=testId, appearance="none", display="flex", align-items="center", justify-content="center", border-width=0, background-color="ui.clear", color="ui.muted-foreground", border-radius="ui.radius-md", style=[ControlSquare, FocusRing, Pointer(false)]):
         Icon(name=IconName.Info, size=16)
       column(
         position="absolute", top="100%", left=0, width="max-content", max-width="16rem", box-sizing="border-box", padding-left="ui.space-lg", padding-right="ui.space-lg", padding-top="ui.space-sm", padding-bottom="ui.space-sm", border-radius="ui.radius-md",

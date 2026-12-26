@@ -1,4 +1,4 @@
-use { ControlSmall } from "../components/base.contract"
+use { ControlSmall, Pointer } from "../components/base.contract"
 use { ButtonOutline } from "../components/button.contract"
 use { BrandIcon, BrandName } from "../components/icon.contract"
 
@@ -13,11 +13,11 @@ component SocialConnections(select: action(string), apple: bool = true, google: 
   view:
     row(role="group", aria-label="Other ways to continue", testId=testId, flex-wrap="wrap", row-gap="ui.space-md", column-gap="ui.space-lg"):
       if apple:
-        button(press=select("apple"), disabled=disabled, aria-label="Continue with Apple", testId=`${testId}-apple`, style=[ButtonOutline, SocialPlace, ControlSmall]):
+        button(press=select("apple"), disabled=disabled, aria-label="Continue with Apple", testId=`${testId}-apple`, style=[ButtonOutline, SocialPlace, ControlSmall, Pointer(disabled)]):
           BrandIcon(name=BrandName.Apple, size=16)
       if google:
-        button(press=select("google"), disabled=disabled, aria-label="Continue with Google", testId=`${testId}-google`, style=[ButtonOutline, SocialPlace, ControlSmall]):
+        button(press=select("google"), disabled=disabled, aria-label="Continue with Google", testId=`${testId}-google`, style=[ButtonOutline, SocialPlace, ControlSmall, Pointer(disabled)]):
           BrandIcon(name=BrandName.Google, size=16)
       if github:
-        button(press=select("github"), disabled=disabled, aria-label="Continue with GitHub", testId=`${testId}-github`, style=[ButtonOutline, SocialPlace, ControlSmall]):
+        button(press=select("github"), disabled=disabled, aria-label="Continue with GitHub", testId=`${testId}-github`, style=[ButtonOutline, SocialPlace, ControlSmall, Pointer(disabled)]):
           BrandIcon(name=BrandName.GitHub, size=16)

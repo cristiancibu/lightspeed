@@ -1,5 +1,5 @@
 use { Avatar } from "../components/avatar.contract"
-use { ControlText, FloatingBox, FocusInside, FocusRing, appear } from "../components/base.contract"
+use { ControlText, FloatingBox, FocusInside, FocusRing, Pointer, appear } from "../components/base.contract"
 use { ButtonMetrics, ButtonOutline, ButtonSize } from "../components/button.contract"
 use { PressAway } from "../components/press-away.contract"
 use { Icon, IconName } from "../components/icon.contract"
@@ -50,7 +50,7 @@ component UserMenu(name: string, detail: string, initials: string, manage: actio
     signOut()
   view:
     column(id=`${testId}-box`, position="relative", z-index=(open ? 10 : 0), align-self=(start ? "flex-start" : "flex-end"), keydown=key):
-      button(press=flip, aria-label=`Account: ${name}`, aria-expanded=open, testId=testId, appearance="none", display="flex", align-items="center", justify-content="center", border-width=0, background-color="ui.clear", border-radius="ui.radius-full", style=[FocusRing]):
+      button(press=flip, aria-label=`Account: ${name}`, aria-expanded=open, testId=testId, appearance="none", display="flex", align-items="center", justify-content="center", border-width=0, background-color="ui.clear", border-radius="ui.radius-full", style=[FocusRing, Pointer(false)]):
         Avatar(initials=initials, src=src)
       if open:
         PressAway(x=x, y=y, close=hide, testId=`${testId}-away`)
@@ -64,14 +64,14 @@ component UserMenu(name: string, detail: string, initials: string, manage: actio
                 text(name, testId=`${testId}-name`, font-size="1rem", line-height=1.25, font-weight=500)
                 text(detail, font-size="0.875rem", line-height=1.2, color="ui.muted-foreground")
             row(gap="ui.space-lg"):
-              button(press=goManage, testId=`${testId}-manage`, flex-grow=1, style=[ButtonOutline, ButtonMetrics(ButtonSize.Small)]):
+              button(press=goManage, testId=`${testId}-manage`, flex-grow=1, style=[ButtonOutline, ButtonMetrics(ButtonSize.Small), Pointer(false)]):
                 Icon(name=IconName.Settings, size=16)
                 text("Manage Account", style=[ControlText])
-              button(press=goOut, testId=`${testId}-sign-out`, flex-grow=1, style=[ButtonOutline, ButtonMetrics(ButtonSize.Small)]):
+              button(press=goOut, testId=`${testId}-sign-out`, flex-grow=1, style=[ButtonOutline, ButtonMetrics(ButtonSize.Small), Pointer(false)]):
                 Icon(name=IconName.LogOut, size=16)
                 text("Sign Out", style=[ControlText])
           if addAccount:
-            button(press=goAdd, testId=`${testId}-add`, style=[UserMenuAdd]):
+            button(press=goAdd, testId=`${testId}-add`, style=[UserMenuAdd, Pointer(false)]):
               row(width=40, align-items="center", justify-content="center"):
                 row(width=28, height=28, box-sizing="border-box", align-items="center", justify-content="center", border-width=1, border-style="dashed", border-color="ui.border", border-radius="ui.radius-full", background-color="ui.accent-soft"):
                   Icon(name=IconName.Plus, size=20)

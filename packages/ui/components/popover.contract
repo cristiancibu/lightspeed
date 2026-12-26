@@ -1,5 +1,5 @@
 use { Avatar } from "./avatar.contract"
-use { ControlMedium, ControlSquare, ControlText, FloatingBox, FloatingDanger, FloatingRow, FocusRing, appear } from "./base.contract"
+use { ControlMedium, ControlSquare, ControlText, FloatingBox, FloatingDanger, FloatingRow, FocusRing, Pointer, appear } from "./base.contract"
 use { Icon, IconName } from "./icon.contract"
 use { MenuButton, MenuItem } from "./menu.contract"
 use { PressAway } from "./press-away.contract"
@@ -26,7 +26,7 @@ component Popover(label: string, open: bool, change: action(bool), testId: strin
       change(false)
   view:
     column(id=`${testId}-box`, position="relative", z-index=(open ? 10 : 0), align-self="flex-start", keydown=key):
-      button(press=flip, aria-expanded=open, testId=testId, style=[MenuButton, ControlMedium]):
+      button(press=flip, aria-expanded=open, testId=testId, style=[MenuButton, ControlMedium, Pointer(false)]):
         text(label, style=[ControlText])
       if open:
         PressAway(x=x, y=y, close=hide, testId=`${testId}-away`)
@@ -48,7 +48,7 @@ component HoverCard(label: string, title: string, description: string = "", init
       over = false
   view:
     column(position="relative", z-index=(over || pinned ? 10 : 0), align-self="flex-start", hover=hover, keydown=key):
-      button(press=flip, aria-expanded=(over || pinned), testId=testId, appearance="none", display="flex", align-items="center", background-color="ui.clear", color="ui.primary", border-width=0, border-radius="ui.radius-md", style=[ControlMedium, FocusRing]):
+      button(press=flip, aria-expanded=(over || pinned), testId=testId, appearance="none", display="flex", align-items="center", background-color="ui.clear", color="ui.primary", border-width=0, border-radius="ui.radius-md", style=[ControlMedium, FocusRing, Pointer(false)]):
         text(label, style=[ControlText], text-decoration-line=(over ? "underline" : "none"))
       if over || pinned:
         row(role="group", aria-label=label, testId=`${testId}-panel`, style=[FloatingBox], position="absolute", left=0, top="100%", width="16rem", gap="ui.space-xl", padding="ui.space-xl", animation="appear 150ms ease-out"):
@@ -89,18 +89,18 @@ component ContextMenu(label: string, items: MenuItem[], select: action(string), 
     row(id=`${testId}-box`, position="relative", z-index=(open ? 10 : 0), align-items="center", gap="ui.space-xs", contextmenu=show, keydown=key, testId=testId):
       column(flex=1, min-width=0):
         children
-      button(press=flip, aria-label=label, title=label, aria-expanded=open, testId=`${testId}-more`, appearance="none", display="flex", align-items="center", justify-content="center", background-color="ui.clear", color="ui.muted-foreground", border-width=0, border-radius="ui.radius-md", style=[ControlSquare, FocusRing]):
+      button(press=flip, aria-label=label, title=label, aria-expanded=open, testId=`${testId}-more`, appearance="none", display="flex", align-items="center", justify-content="center", background-color="ui.clear", color="ui.muted-foreground", border-width=0, border-radius="ui.radius-md", style=[ControlSquare, FocusRing, Pointer(false)]):
         Icon(name=IconName.More, size=16)
       if open:
         PressAway(x=x, y=y, close=hide, testId=`${testId}-away`)
         column(role="group", aria-label=label, testId=`${testId}-panel`, style=[FloatingBox], position="absolute", right=0, top="100%", min-width="13rem", padding="ui.space-xs", animation="appear 150ms ease-out"):
           for item in items key=item.value:
             if item.destructive:
-              button(press=pick(item.value), testId=`${testId}-${item.value}`, style=[FloatingDanger]):
+              button(press=pick(item.value), testId=`${testId}-${item.value}`, style=[FloatingDanger, Pointer(false)]):
                 text(item.label, font-size="0.875rem", line-height=1.42857)
             else:
-              button(press=pick(item.value), testId=`${testId}-${item.value}`, style=[FloatingRow]):
+              button(press=pick(item.value), testId=`${testId}-${item.value}`, style=[FloatingRow, Pointer(false)]):
                 text(item.label, font-size="0.875rem", line-height=1.42857)
           box(aria-hidden=true, height=1, margin-top="ui.space-xs", margin-bottom="ui.space-xs", background-color="ui.border")
-          button(press=hide, testId=`${testId}-close`, style=[FloatingRow]):
+          button(press=hide, testId=`${testId}-close`, style=[FloatingRow, Pointer(false)]):
             text("Close", font-size="0.875rem", line-height=1.42857, color="ui.muted-foreground")

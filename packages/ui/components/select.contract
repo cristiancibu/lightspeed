@@ -1,4 +1,4 @@
-use { ControlMedium, FloatingBox, FloatingRow, FocusEdge, Page, appear } from "./base.contract"
+use { ControlMedium, FloatingBox, FloatingRow, FocusEdge, Page, Pointer, appear } from "./base.contract"
 use { FieldBox, TitleText, FieldNote } from "./form-field.contract"
 use { Icon, IconName } from "./icon.contract"
 use { PressAway, Window } from "./press-away.contract"
@@ -31,7 +31,7 @@ component Select(id: string, label: string, options: SelectOption[], value: stri
           WebSelect(id=id, label=label, options=options, value=value, change=change, placeholder=placeholder, note=(error == "" ? help : error), invalid=(error != ""), disabled=disabled, testId=testId)
         case _:
           box(display="block"):
-            button(popovertarget=id, aria-haspopup="menu", disabled=disabled, testId=testId, aria-label=`${label}, ${labelOf(options, value, placeholder)}`, aria-description=(error == "" ? help : error), style=[FieldBox(error != "", disabled), SelectFace, ControlMedium]):
+            button(popovertarget=id, aria-haspopup="menu", disabled=disabled, testId=testId, aria-label=`${label}, ${labelOf(options, value, placeholder)}`, aria-description=(error == "" ? help : error), style=[FieldBox(error != "", disabled), SelectFace, ControlMedium, Pointer(disabled)]):
               SelectText(label=labelOf(options, value, placeholder), empty=!options.some(o => o.value == value))
             column(id=id, popover="auto", role="menu", aria-label=label, position-area="bottom span-right", margin="ui.space-xs", padding="ui.space-xs", min-width="10rem", style=[FloatingBox]):
               for o in options key=o.value:
@@ -98,13 +98,13 @@ component WebSelect(id: string, label: string, options: SelectOption[], value: s
       go(options.length - 1)
   view:
     column(position="relative", z-index=(open ? 10 : 0), keydown=key):
-      button(id=`${id}-button`, press=flip, disabled=disabled, aria-expanded=open, aria-label=`${label}, ${labelOf(options, value, placeholder)}`, aria-description=note, testId=testId, style=[FieldBox(invalid, disabled), SelectFace, ControlMedium, FocusEdge]):
+      button(id=`${id}-button`, press=flip, disabled=disabled, aria-expanded=open, aria-label=`${label}, ${labelOf(options, value, placeholder)}`, aria-description=note, testId=testId, style=[FieldBox(invalid, disabled), SelectFace, ControlMedium, FocusEdge, Pointer(disabled)]):
         SelectText(label=labelOf(options, value, placeholder), empty=!options.some(o => o.value == value))
       if open:
         PressAway(x=x, y=y, close=hide, testId=`${id}-away`)
-        column(role="group", aria-label=label, testId=`${id}-list`, position="absolute", left=0, right=0, top=(up ? "auto" : "100%"), bottom=(up ? "100%" : "auto"), max-height=208, overflow-y="auto", margin-top="ui.space-xs", margin-bottom="ui.space-xs", padding="ui.space-xs", style=[FloatingBox], animation="appear 150ms ease-out"):
+        column(role="group", aria-label=label, testId=`${id}-list`, position="absolute", left=0, right=0, top=(up ? "auto" : "100%"), bottom=(up ? "100%" : "auto"), max-height=208, overflow-y="auto", margin-top="ui.space-xs", margin-bottom="ui.space-xs", padding="ui.space-xs", style=[FloatingBox], animation="appear 70ms ease-out"):
           for o, i in options key=o.value:
-            button(id=`${id}-row-${i}`, press=pick(o.value), aria-pressed=(o.value == value), testId=`${id}-${o.value}`, flex-shrink=0, style=[FloatingRow]):
+            button(id=`${id}-row-${i}`, press=pick(o.value), aria-pressed=(o.value == value), testId=`${id}-${o.value}`, flex-shrink=0, style=[FloatingRow, Pointer(false)]):
               text(o.label, flex=1, min-width=0, text-align="left", font-size="0.875rem", line-height=1.42857)
               row(aria-hidden=true, width=16, height=16, flex-shrink=0, color="ui.muted-foreground"):
                 if o.value == value:

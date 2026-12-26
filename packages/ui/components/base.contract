@@ -28,6 +28,12 @@ style ControlSquare:
   height="calc(ui.control-md + clamp(0px, calc((640px - 100vw) * 1000), 4px))"
   flex-shrink=0
 
+// The hand over what can be pressed. What is off lets the mouse through, which
+// leaves the arrow: iOS and macOS refuse a cursor that changes.
+style Pointer(off: bool):
+  cursor="pointer"
+  pointer-events=(off ? "none" : "auto")
+
 // The words on a control.
 style ControlText:
   font-size="0.875rem"

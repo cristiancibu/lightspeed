@@ -1,3 +1,4 @@
+use { Pointer } from "./base.contract"
 use { Icon, IconName } from "./icon.contract"
 
 type ListItem = { id: string, title: string, detail: string = "", value: string = "" }
@@ -39,7 +40,7 @@ component List(label: string, items: ListItem[], pressable: bool = false, select
         for item, i in items key=item.id:
           column(role="listitem", border-top-width=(i == 0 ? 0 : 1), border-top-style="solid", border-top-color="ui.border"):
             if pressable:
-              button(press=select(item.id), testId=`${testId}-${item.id}`, style=[ListPress]):
+              button(press=select(item.id), testId=`${testId}-${item.id}`, style=[ListPress, Pointer(false)]):
                 ListText(title=item.title, detail=item.detail, value=item.value)
                 Icon(name=IconName.ChevronRight, size=16)
             else:

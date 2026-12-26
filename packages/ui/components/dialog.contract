@@ -1,4 +1,4 @@
-use { FocusRing, Page } from "./base.contract"
+use { FocusRing, Page, Pointer } from "./base.contract"
 use { Button, ButtonSize, ButtonVariant } from "./button.contract"
 use { Icon, IconName } from "./icon.contract"
 
@@ -112,7 +112,7 @@ component Dialog(id: string, title: string, description: string = "", closeLabel
             column(style=[WebPanel], overflow-y="auto"):
               PanelTitle(title=title, description=description)
               children
-              button(press=hide, aria-label=closeLabel, testId=`${id}-close`, appearance="none", position="absolute", top=16, right=16, display="flex", align-items="center", justify-content="center", width=24, height=24, border-width=0, border-radius="ui.radius-xs", background-color="ui.clear", color="ui.muted-foreground", style=[FocusRing]):
+              button(press=hide, aria-label=closeLabel, testId=`${id}-close`, appearance="none", position="absolute", top=16, right=16, display="flex", align-items="center", justify-content="center", width=24, height=24, border-width=0, border-radius="ui.radius-xs", background-color="ui.clear", color="ui.muted-foreground", style=[FocusRing, Pointer(false)]):
                 Icon(name=IconName.Close, size=16)
             // Last, so that the first field gets the focus. The panel is above it.
             button(press=hide, aria-hidden=true, tabindex=-1, aria-label=closeLabel, testId=`${id}-cover`, style=[WebCover])
@@ -121,5 +121,5 @@ component Dialog(id: string, title: string, description: string = "", closeLabel
           column(gap="ui.space-xl", box-sizing="border-box", padding="ui.space-2xl", border-radius="ui.radius-xl", background-color="ui.background", color="ui.foreground"):
             PanelTitle(title=title, description=description)
             children
-            button(commandfor=id, command="close", testId=`${id}-close`, appearance="none", min-height=44, border-width=0, border-radius="ui.radius-md", background-color="ui.secondary", color="ui.secondary-foreground", style=[FocusRing]):
+            button(commandfor=id, command="close", testId=`${id}-close`, appearance="none", min-height=44, border-width=0, border-radius="ui.radius-md", background-color="ui.secondary", color="ui.secondary-foreground", style=[FocusRing, Pointer(false)]):
               text(closeLabel, font-size="0.9375rem", font-weight=500)

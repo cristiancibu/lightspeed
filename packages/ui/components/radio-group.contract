@@ -1,3 +1,4 @@
+use { Pointer } from "./base.contract"
 use { ChoiceRow, ChoiceText } from "./toggle.contract"
 use { FieldTitle, FieldNote } from "./form-field.contract"
 
@@ -16,7 +17,7 @@ component RadioGroup(label: string, value: string, change: action(string), optio
         for o in options key=o.value:
           button(
             testId=`${testId}-${o.value}`, aria-pressed=(o.value == value), aria-label=o.label, press=change(o.value), disabled=disabled,
-            style=[ChoiceRow]
+            style=[ChoiceRow, Pointer(disabled)]
           ):
             row(
               aria-hidden=true, width=16, height=16, flex-shrink=0, box-sizing="border-box", align-items="center", justify-content="center",

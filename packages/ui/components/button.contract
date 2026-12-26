@@ -1,4 +1,4 @@
-use { ControlSquare, ControlText, FocusEdge } from "./base.contract"
+use { ControlSquare, ControlText, FocusEdge, Pointer } from "./base.contract"
 use { Icon, IconName } from "./icon.contract"
 
 // A branded button. `disabled` blocks the press and fades the button.
@@ -83,22 +83,22 @@ component Button(label: string, press: action() = noop, variant: ButtonVariant =
   view:
     column(style=[style]):
       if variant == ButtonVariant.Default:
-        button(press=press, disabled=disabled, testId=testId, style=[ButtonDefault, ButtonMetrics(size)]):
+        button(press=press, disabled=disabled, testId=testId, style=[ButtonDefault, ButtonMetrics(size), Pointer(disabled)]):
           text(label, style=[ControlText])
       elif variant == ButtonVariant.Destructive:
-        button(press=press, disabled=disabled, testId=testId, style=[ButtonDestructive, ButtonMetrics(size)]):
+        button(press=press, disabled=disabled, testId=testId, style=[ButtonDestructive, ButtonMetrics(size), Pointer(disabled)]):
           text(label, style=[ControlText])
       elif variant == ButtonVariant.Outline:
-        button(press=press, disabled=disabled, testId=testId, style=[ButtonOutline, ButtonMetrics(size)]):
+        button(press=press, disabled=disabled, testId=testId, style=[ButtonOutline, ButtonMetrics(size), Pointer(disabled)]):
           text(label, style=[ControlText])
       elif variant == ButtonVariant.Secondary:
-        button(press=press, disabled=disabled, testId=testId, style=[ButtonSecondary, ButtonMetrics(size)]):
+        button(press=press, disabled=disabled, testId=testId, style=[ButtonSecondary, ButtonMetrics(size), Pointer(disabled)]):
           text(label, style=[ControlText])
       elif variant == ButtonVariant.Ghost:
-        button(press=press, disabled=disabled, testId=testId, style=[ButtonGhost, ButtonMetrics(size)]):
+        button(press=press, disabled=disabled, testId=testId, style=[ButtonGhost, ButtonMetrics(size), Pointer(disabled)]):
           text(label, style=[ControlText])
       else:
-        button(press=press, hover=hover, disabled=disabled, testId=testId, style=[ButtonLink, ButtonMetrics(size)]):
+        button(press=press, hover=hover, disabled=disabled, testId=testId, style=[ButtonLink, ButtonMetrics(size), Pointer(disabled)]):
           text(label, style=[ControlText], text-decoration-line=(over ? "underline" : "none"))
 
 // A square button that shows an icon. `label` is its name for screen readers.
@@ -106,8 +106,8 @@ component Button(label: string, press: action() = noop, variant: ButtonVariant =
 component IconButton(label: string, icon: IconName, press: action() = noop, bordered: bool = false, disabled: bool = false, testId: string = ""):
   view:
     if bordered:
-      button(press=press, disabled=disabled, aria-label=label, title=label, testId=testId, style=[ButtonOutline, ControlSquare]):
+      button(press=press, disabled=disabled, aria-label=label, title=label, testId=testId, style=[ButtonOutline, ControlSquare, Pointer(disabled)]):
         Icon(name=icon, size=16)
     else:
-      button(press=press, disabled=disabled, aria-label=label, title=label, testId=testId, style=[ButtonGhost, ControlSquare]):
+      button(press=press, disabled=disabled, aria-label=label, title=label, testId=testId, style=[ButtonGhost, ControlSquare, Pointer(disabled)]):
         Icon(name=icon, size=16)

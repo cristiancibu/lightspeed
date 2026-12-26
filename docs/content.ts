@@ -166,7 +166,7 @@ action pick(colour: string):
 row(role="group", aria-labelledby="suit-colour", gap=10):
   for colour in ["Orange", "Green", "Blue"] key=colour:
     button(
-      press=pick(colour), aria-label=colour, aria-pressed=(colour == suit), appearance="none",
+      press=pick(colour), aria-label=colour, aria-pressed=(colour == suit), appearance="none", cursor="pointer",
       width=32, height=32, border-radius=16, opacity=(colour == suit ? 1 : 0.35),
       background-color=(colour == "Orange" ? "#ff5a36" : colour == "Green" ? "#1f9d61" : "#3b6cf6")
     )

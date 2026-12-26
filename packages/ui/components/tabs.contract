@@ -1,4 +1,4 @@
-use { ControlText, FocusEdge } from "./base.contract"
+use { ControlText, FocusEdge, Pointer } from "./base.contract"
 
 type TabOption = { value: string, label: string }
 
@@ -17,7 +17,7 @@ component Tabs(id: string, label: string, tabs: TabOption[], value: string, chan
             appearance="none", display="flex", align-items="center", justify-content="center", box-sizing="border-box",
             min-height="calc(ui.control-md + clamp(0px, calc((640px - 100vw) * 1000), 4px) - 6px)", padding-left="ui.space-md", padding-right="ui.space-md",
             border-width=1, border-style="solid", border-radius="ui.radius-md", border-color=(tab.value == value ? "ui.tab-border" : "ui.clear"),
-            background-color=(tab.value == value ? "ui.tab" : "ui.clear"), box-shadow=(tab.value == value ? "0 1px 2px 0 ui.shadow" : "none"), style=[FocusEdge]
+            background-color=(tab.value == value ? "ui.tab" : "ui.clear"), box-shadow=(tab.value == value ? "0 1px 2px 0 ui.shadow" : "none"), style=[FocusEdge, Pointer(false)]
           ):
             text(tab.label, style=[ControlText], color=(tab.value == value ? "ui.foreground" : "ui.tab-quiet"))
       column(id=id, role="tabpanel", aria-label=label, gap="ui.space-xl"):

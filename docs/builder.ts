@@ -148,7 +148,7 @@ keyframes arrive:
 
 component Tool(label: string, icon: IconName, press: action(), disabled: bool, testId: string):
   view:
-    button(press=press, disabled=disabled, aria-label=label, title=label, testId=testId, appearance="none", display="flex", align-items="center", justify-content="center", width=30, height=30, padding=0, border-width=0, border-radius="ui.radius-sm", background-color="ui.clear", color="ui.muted-foreground", opacity=(disabled ? 0.35 : 1), class=ToolFace):
+    button(press=press, disabled=disabled, aria-label=label, title=label, testId=testId, appearance="none", display="flex", align-items="center", justify-content="center", width=30, height=30, padding=0, border-width=0, border-radius="ui.radius-sm", background-color="ui.clear", color="ui.muted-foreground", opacity=(disabled ? 0.35 : 1), cursor=(disabled ? "default" : "pointer"), class=ToolFace):
       match icon:
         case IconName.ChevronUp:
           Icon(name=IconName.ChevronUp, size=16)
@@ -170,7 +170,7 @@ component Shelf(title: string, parts: Part[], shown: string[], flip: action(stri
       if !parts.isEmpty():
         text(title, font-size="0.75rem", font-weight=500, color="ui.muted-foreground")
       for part in parts.slice(0, 100) key=part.slug:
-        button(press=flip(part.slug), aria-pressed=shown.slice(0, 100).includes(part.slug), testId=\`shelf-\${part.slug}\`, appearance="none", display="flex", align-items="center", justify-content="space-between", min-height=34, padding-left=10, padding-right=10, border-width=0, border-radius="ui.radius-md", background-color=(shown.slice(0, 100).includes(part.slug) ? "ui.accent" : "ui.clear"), color="ui.foreground", class=ToolFace):
+        button(press=flip(part.slug), aria-pressed=shown.slice(0, 100).includes(part.slug), testId=\`shelf-\${part.slug}\`, appearance="none", display="flex", align-items="center", justify-content="space-between", min-height=34, padding-left=10, padding-right=10, border-width=0, border-radius="ui.radius-md", background-color=(shown.slice(0, 100).includes(part.slug) ? "ui.accent" : "ui.clear"), color="ui.foreground", cursor="pointer", class=ToolFace):
           text(part.title, font-size="0.875rem", font-weight=500)
           row(aria-hidden=true, color="ui.muted-foreground"):
             if shown.slice(0, 100).includes(part.slug):
@@ -194,6 +194,7 @@ style ChoiceFace(on: bool):
   width=40
   height=40
   padding=0
+  cursor="pointer"
   border-width=1
   border-style="solid"
   border-color=(on ? "ui.primary" : "ui.input")
@@ -205,7 +206,7 @@ style ChoiceFace(on: bool):
 // A set of colours, as it is in light and in dark.
 component Look(label: string, lightPage: string, lightFill: string, lightInk: string, darkPage: string, darkFill: string, darkInk: string, on: bool, pick: action(), testId: string):
   view:
-    button(press=pick, aria-label=label, aria-pressed=on, testId=testId, appearance="none", display="flex", flex-direction="column", align-items="stretch", gap=8, flex=1, min-width=0, padding=5, padding-bottom=8, border-width=1, border-style="solid", border-color=(on ? "ui.primary" : "ui.input"), border-radius="ui.radius-md", background-color=(on ? "ui.accent" : "ui.field"), color="ui.foreground", class=LookFace):
+    button(press=pick, aria-label=label, aria-pressed=on, testId=testId, appearance="none", display="flex", flex-direction="column", align-items="stretch", gap=8, flex=1, min-width=0, padding=5, padding-bottom=8, border-width=1, border-style="solid", border-color=(on ? "ui.primary" : "ui.input"), border-radius="ui.radius-md", background-color=(on ? "ui.accent" : "ui.field"), color="ui.foreground", cursor="pointer", class=LookFace):
       row(aria-hidden=true, height=44, border-radius="ui.radius-xs", overflow="hidden", border-width=1, border-style="solid", border-color="ui.border"):
         Half(page=lightPage, fill=lightFill, ink=lightInk)
         Half(page=darkPage, fill=darkFill, ink=darkInk)

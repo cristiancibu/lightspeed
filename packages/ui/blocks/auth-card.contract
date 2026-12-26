@@ -1,5 +1,5 @@
 use { CardHeader } from "../components/card.contract"
-use { FocusRing } from "../components/base.contract"
+use { FocusRing, Pointer } from "../components/base.contract"
 
 // The frame of the sign-in blocks: a card with a title and a line under it.
 component AuthCard(title: string, description: string, testId: string = "", style: sizing?):
@@ -22,7 +22,7 @@ component SmallLink(label: string, press: action(), underline: bool = false, dis
   action hover(on: bool):
     over = on
   view:
-    button(press=press, hover=hover, disabled=disabled, testId=testId, appearance="none", min-height=24, border-width=0, border-radius="ui.radius-xs", background-color="ui.clear", color="ui.card-foreground", style=[FocusRing]):
+    button(press=press, hover=hover, disabled=disabled, testId=testId, appearance="none", min-height=24, border-width=0, border-radius="ui.radius-xs", background-color="ui.clear", color="ui.card-foreground", style=[FocusRing, Pointer(disabled)]):
       text(label, font-size=(small ? "0.75rem" : "0.875rem"), line-height=1.42857, font-variant-numeric="tabular-nums", text-decoration-line=(underline || over ? "underline" : "none"))
 
 fn emailProblem(email: string) -> string = email.trim() == "" ? "Enter your email address." : email.trim().includes("@") ? "" : "Enter an email address with an @ sign."

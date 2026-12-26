@@ -1,4 +1,4 @@
-use { ControlMedium, ControlText, FloatingBox, FloatingDanger, FloatingRow, FocusEdge, Page, appear } from "./base.contract"
+use { ControlMedium, ControlText, FloatingBox, FloatingDanger, FloatingRow, FocusEdge, Page, Pointer, appear } from "./base.contract"
 use { Icon, IconName } from "./icon.contract"
 use { PressAway } from "./press-away.contract"
 
@@ -36,7 +36,7 @@ component Menu(id: string, label: string, items: MenuItem[], select: action(stri
         WebMenu(id=id, label=label, items=items, select=select, value=value, testId=testId)
       case _:
         box(display="block"):
-          button(popovertarget=id, aria-haspopup="menu", testId=testId, style=[MenuButton, ControlMedium]):
+          button(popovertarget=id, aria-haspopup="menu", testId=testId, style=[MenuButton, ControlMedium, Pointer(false)]):
             text(label, style=[ControlText])
             Icon(name=IconName.ChevronDown, size=16)
           column(
@@ -86,7 +86,7 @@ component WebMenu(id: string, label: string, items: MenuItem[], select: action(s
       go(max(items.length - 1, 0))
   view:
     column(position="relative", z-index=(open ? 10 : 0), align-self="flex-start", keydown=key):
-      button(id=`${id}-button`, press=flip, aria-expanded=open, testId=testId, style=[MenuButton, ControlMedium]):
+      button(id=`${id}-button`, press=flip, aria-expanded=open, testId=testId, style=[MenuButton, ControlMedium, Pointer(false)]):
         text(label, style=[ControlText])
         Icon(name=IconName.ChevronDown, size=16)
       if open:
@@ -94,10 +94,10 @@ component WebMenu(id: string, label: string, items: MenuItem[], select: action(s
         column(role="group", aria-label=label, position="absolute", left=0, top="100%", min-width="9rem", margin-top="ui.space-xs", padding="ui.space-xs", style=[FloatingBox], animation="appear 150ms ease-out"):
           for item, i in items key=item.value:
             if item.destructive:
-              button(id=`${id}-row-${i}`, press=pick(item.value), aria-pressed=(item.value == value), testId=`${id}-${item.value}`, style=[FloatingDanger]):
+              button(id=`${id}-row-${i}`, press=pick(item.value), aria-pressed=(item.value == value), testId=`${id}-${item.value}`, style=[FloatingDanger, Pointer(false)]):
                 MenuText(label=item.label, checked=(item.value == value), checks=(value != ""))
             else:
-              button(id=`${id}-row-${i}`, press=pick(item.value), aria-pressed=(item.value == value), testId=`${id}-${item.value}`, style=[FloatingRow]):
+              button(id=`${id}-row-${i}`, press=pick(item.value), aria-pressed=(item.value == value), testId=`${id}-${item.value}`, style=[FloatingRow, Pointer(false)]):
                 MenuText(label=item.label, checked=(item.value == value), checks=(value != ""))
 
 component MenuText(label: string, checked: bool, checks: bool):
