@@ -8,7 +8,7 @@ import { cardOf, drawCards, peek, peekOf, size, type Card } from "./cards.ts"
 import { blocks, components, type Page } from "./content.ts"
 import { builderApp, marked, parts, unmark } from "./builder.ts"
 import { demoApp, pascal } from "./demo.ts"
-import { scenes, works } from "./works.ts"
+import { command, looks, scenes, slides, works } from "./works.ts"
 import { escape, paint } from "./paint.ts"
 import { entry, example, root } from "./source.ts"
 import { guide as agents, pageText, told } from "./agents.ts"
@@ -31,6 +31,13 @@ const small = {
   down: icon('<path d="m6 9 6 6 6-6"/>'),
   flask: icon('<path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2M6.453 15h11.094M8.5 2h7"/>'),
 }
+const star = '<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z"/>'
+/** The mark's three pieces, for the home page to draw and light. */
+const mark = [
+  "M54.06 6.43A11.00 11.00 0 0 1 64.07 0.00L170.74 0.00A11.00 11.00 0 0 1 179.58 17.55L134.01 78.98L170.69 79.00A11.00 11.00 0 0 1 179.52 96.57L87.32 220.38A11.00 11.00 0 0 1 67.50 213.81L67.50 146.51L7.13 146.50A11.00 11.00 0 0 1 -2.87 130.93Z",
+  "M12.86 4.67A8.00 8.00 0 0 1 20.14 0.00L29.54 0.00A8.00 8.00 0 0 1 36.82 11.33L-22.86 141.83A8.00 8.00 0 0 1 -30.13 146.50L-39.54 146.50A8.00 8.00 0 0 1 -46.81 135.17Z",
+  "M-17.87 4.09A7.00 7.00 0 0 1 -11.50 0.00L-7.98 0.00A5.13 5.13 0 0 1 -3.32 7.26L-65.12 142.41A7.00 7.00 0 0 1 -71.49 146.50L-75.01 146.50A5.13 5.13 0 0 1 -79.67 139.24Z",
+]
 /** Text with `code` in it. */
 const prose = (s: string) => escape(s).replace(/`([^`]+)`/g, "<code>$1</code>")
 const href = (path: string) => `${base}/${path}`
@@ -92,9 +99,10 @@ const heading = /<h([23]) id="([^"]+)"([^>]*)>(.*?)<\/h\1>/g
 const hash = (id: string, name: string) => `<a class="hash" href="#${id}" aria-label="Copy the link to ${name}"></a>`
 const linked = (main: string) => main.replace(heading, (_, level, id, rest, text) => `<h${level} id="${id}"${rest}>${text}${hash(id, text)}</h${level}>`)
 const early = `<div class="early" role="note">${small.flask}<strong>Exact is still early</strong><p>Lightspeed is ready to try. Exact, the framework under it, is at 0.1.0 and changes often, so expect a few rough edges.</p><a href="${href("guide")}#status">What to expect</a></div>`
+const starred = `<div class="early star" role="note"><button type="button" aria-label="Don't show this again" title="Don't show this again">${icon('<path d="M18 6 6 18M6 6l12 12"/>')}</button>${icon(star)}<strong>Enjoying Lightspeed?</strong><p>A star on GitHub helps other people find it. It takes a second.</p><a href="https://github.com/cristiancibu/lightspeed">Star it on GitHub</a></div>`
 const contents = (main: string) => {
   const found = [...main.matchAll(heading)]
-  return found.length ? `<nav class="toc" aria-labelledby="toc"><h2 id="toc">${icon('<path d="M16 6H3M16 12H3M16 18H3M21 6h.01M21 12h.01M21 18h.01"/>')}On this page</h2><ul>${found.map(([, level, id, , text]) => `<li${level === "3" ? ' class="sub"' : ""}><a href="#${id}">${text}</a>${hash(id, text)}</li>`).join("")}</ul>${early}</nav>` : ""
+  return found.length ? `<nav class="toc" aria-labelledby="toc"><h2 id="toc">${icon('<path d="M16 6H3M16 12H3M16 18H3M21 6h.01M21 12h.01M21 18h.01"/>')}On this page</h2><ul>${found.map(([, level, id, , text]) => `<li${level === "3" ? ' class="sub"' : ""}><a href="#${id}">${text}</a>${hash(id, text)}</li>`).join("")}</ul>${early}${starred}</nav>` : ""
 }
 
 // Other words people search for.
@@ -137,7 +145,7 @@ const frame = (path: string, title: string, summary: string, main: string, kind 
 <meta name="description" content="${escape(summary.replace(/`/g, ""))}">
 <link rel="icon" type="image/svg+xml" href="${href("assets/lightspeed-bolt-black.svg")}" media="(prefers-color-scheme: light)">
 <link rel="icon" type="image/svg+xml" href="${href("assets/lightspeed-bolt-white.svg")}" media="(prefers-color-scheme: dark)">
-${share(path, title, summary)}${about(path)}<script>try{var s=localStorage.getItem("lightspeed-scheme")}catch{}document.documentElement.dataset.scheme=s||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");try{if(localStorage.getItem("lightspeed-side")==="closed")document.documentElement.classList.add("slim")}catch{}</script>
+${share(path, title, summary)}${about(path)}<script>try{var s=localStorage.getItem("lightspeed-scheme")}catch{}document.documentElement.dataset.scheme=s||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");try{if(localStorage.getItem("lightspeed-side")==="closed")document.documentElement.classList.add("slim");if(localStorage.getItem("lightspeed-star"))document.documentElement.classList.add("starless")}catch{}</script>
 <link rel="stylesheet" href="${href("fonts.css")}"><link rel="stylesheet" href="${href("style.css")}">
 ${kind === "home" ? noTurn : turn}</head>
 <body class="${kind}">
@@ -191,21 +199,45 @@ const install = `git clone https://github.com/cristiancibu/lightspeed.git
 cd lightspeed
 bun run sync ../my-app`
 
+// The mark behind the phone: its outline, the lamp that tries to light in it, and the bolt that comes down. style.css plays them.
+const pieces = mark.map(d => `<path pathLength="1" d="${d}"/>`).join("")
+const bolt = `<div class="bolt" aria-hidden="true"><i></i><svg viewBox="-90 -10 282 242"><g class="edge">${pieces}</g><g class="lamp">${pieces}</g><g class="strike">${pieces}</g></svg></div>`
+// Signal, Wi-Fi and battery.
+const status = `<svg viewBox="0 0 78 14" width="78" height="14" fill="currentColor"><rect y="8.5" width="3.2" height="4.5" rx="1"/><rect x="5" y="6" width="3.2" height="7" rx="1"/><rect x="10" y="3.4" width="3.2" height="9.6" rx="1"/><rect x="15" y=".8" width="3.2" height="12.2" rx="1"/><path d="M25 5.2a10.6 10.6 0 0 1 15 0M27.8 8.1a6.6 6.6 0 0 1 9.4 0" fill="none" stroke="currentColor" stroke-width="2.1"/><path d="m32.5 13.2-2.5-2.6a3.6 3.6 0 0 1 5 0z"/><rect x="47.5" y="1" width="25" height="12" rx="3.8" fill="none" stroke="currentColor" opacity=".4"/><rect x="49.3" y="2.8" width="21.4" height="8.4" rx="2.2"/><path d="M74.2 5v4a2.2 2.2 0 0 0 0-4z" opacity=".5"/></svg>`
+
+// The slides: what they say on one side, and on the other a live example with its code. `home.ts` moves them.
+const live = (slug: string, title: string) => `<iframe data-src="${href(`demo/${slug}`)}" title="${escape(title)}, running"></iframe>`
+const agent = slides.find(s => s.slug === "slide-agent")!
+const turns = [
+  { title: "Few lines, on every platform", text: "The sign-in form is one block. The same Contract code runs in a browser, on an iPhone and on a Mac, and checks the fields for you.", link: `<a href="${href("blocks/sign-in-form")}">See the block</a>`,
+    live: live("sign-in-form", "Sign in form"), side: code(`use { SignInForm } from "@lightspeed/ui"
+
+SignInForm(
+  submit=signIn, forgot=forgot,
+  signUp=signUp, social=social
+)`) },
+  { title: "Your look, in one command", text: "Choose a colour and corners, and every component follows, in light and in dark. An accent that would make text hard to read is shifted until it isn't.", link: `<a href="${href("customization")}">Open the theme builder</a>`,
+    live: live("slide-look", "A plan, in your colours"), side: `<div class="looks" role="group" aria-label="Look">${looks.map((l, i) => `<button type="button" aria-pressed="${!i}" style="--dot:${l.theme.accent}">${l.name}</button>`).join("")}</div>${code(command(looks[0].theme), true)}` },
+  { title: "Your coding agent knows it too", text: "The copy in your app comes with a file for agents: the rules, and every component with an example. So you ask for a screen, and it uses what is really there.", link: `<a href="${href("installation")}#agents">Set it up</a>`,
+    live: live("slide-agent", agent.title), side: `<p class="asked"><span>You</span>Ask people how the trip was, with room for a note.</p>${code(`${agent.state}\nview:\n${agent.view.replace(/^/gm, "  ")}`)}` },
+]
+const carousel = `<section class="show" aria-roledescription="carousel" aria-label="What Lightspeed gives you"><div class="says">${turns.map((t, i) => `<div class="turn"${i ? " inert" : ""}><h2>${t.title}</h2><p>${t.text}</p>${t.link}</div>`).join("")}</div>
+<div class="reel"><div class="bars">${turns.map((t, i) => `<button type="button" aria-label="${t.title}"${i ? "" : ' aria-current="true"'}><i></i></button>`).join("")}<button type="button" class="hush" aria-label="Pause the slides" hidden>${small.pause}${small.play}</button></div>
+<div class="stage">${turns.map((t, i) => `<div class="turn"${i ? " inert" : ""}><div class="live">${t.live}</div><div class="side-by">${t.side}</div></div>`).join("")}</div></div></section>`
+
 const home = `<main id="main">
-<section class="hero"><img class="bolt" src="${href("assets/lightspeed-bolt-white.svg")}" alt=""><div class="pitch"><h1>One set of components for web, iOS and macOS</h1>
+<section class="hero"><div class="pitch"><h1>One set of components for web, iOS and macOS</h1>
 <p>Lightspeed is a design system for Exact, Expo's new framework. It uses each platform's own switches, menus and alerts, and its look was inspired by React Native Reusables.</p>
 <p class="go"><a class="button" href="${href("installation")}">Get started</a><a class="button quiet" href="${href("components/accordion")}">See the components</a></p></div>
-<div class="handset"><div class="case"><p class="top" aria-hidden="true"><b>9:41</b><i></i><b>5G</b></p><div class="screen"><iframe src="${href(`demo/app-${scenes[0].work}`)}" title="The components in five apps, one after another"></iframe><div class="cover"><i class="finger"></i></div></div></div>
+<div class="handset"><div class="case">${bolt}<div class="device"><div class="display"><p class="top" aria-hidden="true"><b>9:41</b><span>${status}</span></p><div class="screen"><iframe src="${href(`demo/app-${scenes[0].work}`)}" title="The components in five apps, one after another"></iframe><div class="cover"><i class="finger"></i></div></div><i class="line"></i></div><img src="${href("assets/phone.webp")}" width="450" height="920" alt="" decoding="sync"></div></div>
 <div class="acts"><button type="button" class="play" hidden>${small.pause}${small.play}<span>Pause</span></button>${scenes.map(s => `<button type="button">${s.title}</button>`).join("")}</div></div></section>
 <section class="works"><h2>Whole screens, ready to use</h2>
 <div class="tabs" role="tablist" aria-label="Screens">${works.map((w, i) => `<button type="button" role="tab" id="work-${w.slug}" aria-controls="work" aria-selected="${!i}"${i ? ' tabindex="-1"' : ""} data-work="${w.slug}" data-text="${escape(w.text)}"${w.height ? ` data-height="${w.height}"` : ""}>${w.title}</button>`).join("")}</div>
 <div class="about"><p>${works[0].text}</p><a href="https://github.com/cristiancibu/lightspeed/blob/main/apps/showcase/${works[0].slug}.contract">Read its code</a></div>
-${demo({ slug: `app-${works[0].slug}`, title: works[0].title, height: 900 }, true, 'class="demo" id="work" role="tabpanel" aria-labelledby="work-examples"').replace("<iframe ", '<iframe loading="lazy" ')}</section>
-<section class="show"><div><h2>Few lines, on every platform</h2><p>The sign-in form in the phone is this block. The same Contract code runs in a browser, on an iPhone and on a Mac, and checks the fields for you.</p></div>${code(`SignInForm(
-  submit=signIn, forgot=forgot,
-  signUp=signUp, social=social
-)`)}</section>
-<section class="facts"><div><h2>${components.length} components</h2><p>From buttons and fields to tables, tabs and menus, in light and dark.</p></div><div><h2>${blocks.length} blocks</h2><p>Sign in, sign up, reset a password, verify an email, and the account menu.</p></div><div><h2>Your look</h2><p>Paste a shadcn/ui theme, or choose an accent, corners and density. <a href="${href("customization")}">Try it</a> and copy the command.</p></div></section></main>`
+${demo({ slug: `app-${works[0].slug}`, title: works[0].title, height: 900 }, true, 'class="demo" id="work" role="tabpanel" aria-labelledby="work-examples"').replace("<iframe src=", "<iframe data-src=")}</section>
+${carousel}
+<section class="facts"><div><h2>${components.length} components</h2><p>From buttons and fields to tables, tabs and menus, in light and dark.</p></div><div><h2>${blocks.length} blocks</h2><p>Sign in, sign up, reset a password, verify an email, and the account menu.</p></div><div><h2>Your look</h2><p>Paste a shadcn/ui theme, or choose an accent, corners and density. <a href="${href("customization")}">Try it</a> and copy the command.</p></div></section>
+<section class="ask"><div>${icon(star)}<h2>Help other people find it</h2><p>Lightspeed is free, open source and just getting started. If it saved you an evening, a star on GitHub is the best thank you.</p><a class="button" href="https://github.com/cristiancibu/lightspeed">${icon(star)}Star Lightspeed on GitHub</a></div></section></main>`
 
 const installation = `<h1>Installation</h1><p class="lead">Lightspeed runs in apps made with Exact. It isn't on npm yet, so you copy it into your app.</p>
 <h2 id="need">What you need</h2><ul><li>An <a href="https://github.com/expo/exact">Exact</a> app. Its folder has an <code>app.contract</code>.</li><li><a href="https://bun.sh">Bun</a>.</li></ul>
@@ -326,6 +358,7 @@ ${([["Components", "components", components], ["Blocks", "blocks", blocks]] as c
 `)
 for (const name of ["logo-black", "logo-white", "bolt-black", "bolt-white"]) cpSync(join(root, `assets/lightspeed-${name}.svg`), join(out, `assets/lightspeed-${name}.svg`))
 cpSync(join(import.meta.dir, "style.css"), join(out, "style.css"))
+cpSync(join(import.meta.dir, "phone.webp"), join(out, "assets/phone.webp"))
 cpSync(join(import.meta.dir, "fonts"), join(out, "assets/fonts"), { recursive: true, filter: file => !/\/(demo|small)$/.test(file) })
 // The fonts are in a stylesheet, which a browser waits for before it draws. Fetched on their own they come a moment
 // after the text, which then changes size. These hold the common characters. Another one fetches the whole font.
@@ -372,22 +405,28 @@ const make = async (name: string, source: string, prepare = async (_library: str
   return kept
 }
 let found: ReturnType<typeof marked>["found"] = []
-const [demos, builder, showcase] = await Promise.all([
+const themed = async (library: string) => {
+  const forma = join(library, "ui.forma")
+  const theme = marked(await Bun.file(forma).text())
+  found = theme.found
+  writeFileSync(forma, theme.text)
+}
+const [demos, builder, looked, showcase] = await Promise.all([
   make("demo", demoApp(place)),
-  make("builder", builderApp(), async library => {
-    const forma = join(library, "ui.forma")
-    const theme = marked(await Bun.file(forma).text())
-    found = theme.found
-    writeFileSync(forma, theme.text)
-  }),
+  make("builder", builderApp(), themed),
+  make("slides", demoApp(place, slides), themed),
   make("showcase", (await Bun.file(join(root, "apps/showcase/app.contract")).text()).replace(/^(    \w+|  home) "\/([\w-]*)" render/gm, (_, name: string, path: string) => `${name} "${place}/app-${path || "index"}" render`).replace(/href="\/([\w-]+)"/g, `href="${place}/app-$1"`), undefined, join(root, "apps/showcase")),
 ])
 for (const app of [demos, showcase]) cpSync(join(app, place), join(out, "demo"), { recursive: true })
+for (const { slug } of slides) {
+  mkdirSync(join(out, "demo", slug), { recursive: true })
+  writeFileSync(join(out, "demo", slug, "index.html"), unmark(await Bun.file(join(looked, place, slug, "index.html")).text(), found))
+}
 // A field of dots behind each demo.
 const ground = "<style>body{background:radial-gradient(closest-side,light-dark(#fff,#0a0a0a) 72%,transparent) 50% 50%/min(100%,680px) 100% no-repeat,radial-gradient(light-dark(#d4d4d4,#333) 1px,transparent 1px) 50% 50%/20px 20px light-dark(#fff,#0a0a0a)!important}</style>"
 // Exact writes the address of a font from the top of the server, without the site's folder.
 cpSync(join(demos, "assets"), join(out, "demo/assets"), { recursive: true })
-for (const app of [builder, showcase]) cpSync(join(app, "assets"), join(out, "demo/assets"), { recursive: true })
+for (const app of [builder, looked, showcase]) cpSync(join(app, "assets"), join(out, "demo/assets"), { recursive: true })
 const sheet = `<link rel="stylesheet" href="${href("fonts.css")}">`
 const fonts = (html: string) => html.replace(/(["(])\/assets\//g, `$1${place}/assets/`)
 for (const file of new Bun.Glob("**/*.html").scanSync(join(out, "demo"))) {
@@ -415,10 +454,13 @@ const problems = [...added.errors, ...saved.errors]
 if (problems.length) throw new Error(`The search index failed: ${problems.join(", ")}`)
 for (const name of readdirSync(join(out, "pagefind"))) if (/-(ui|highlight)\./.test(name)) rmSync(join(out, "pagefind", name))
 
+// So must the ones on the cards of the examples.
+for (const [, slug, group] of (await Bun.file(join(root, "apps/showcase/examples.contract")).text()).matchAll(/Part\(slug="([\w-]+)", group="(\w+)"/g))
+  if (!existsSync(join(out, group, `${slug}.html`))) throw new Error(`An example names ${group}/${slug}, which has no page.`)
 // Every link inside the site must lead somewhere.
 const pages = [...new Bun.Glob("**/*.html").scanSync(out)].filter(f => !f.startsWith("demo/"))
 for (const page of pages)
-  for (const [, link] of (await Bun.file(join(out, page)).text()).matchAll(/(?:href|src|srcset)="(\/[^"#]*)/g)) {
+  for (const [, link] of (await Bun.file(join(out, page)).text()).matchAll(/(?:href|(?:data-)?src|srcset)="(\/[^"#]*)/g)) {
     const file = link.slice(base.length + 1)
     if (!link.startsWith(`${base}/`) || !(file === "" || existsSync(join(out, file)) || existsSync(join(out, `${file}.html`)))) throw new Error(`${page} links to ${link}, which isn't there.`)
   }

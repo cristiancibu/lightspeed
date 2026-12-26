@@ -7,29 +7,180 @@ type Guest = { id: string, email: string, role: string }
 fn money(cents: number) -> string = formatNumber(cents / 100, "currency", "USD")
 
 component Examples:
+  state shown = "invite"
+  action look(id: string):
+    shown = id
+    showModal("example-parts")
   view:
     Screen(title="Examples"):
-      row(flex-wrap="wrap", align-items="flex-start", gap=16):
-        column(flex="1 1 17rem", min-width=0, gap=16):
-          Invite()
-          Bill()
-          Reviews()
-          Questions()
-        column(flex="1 1 17rem", min-width=0, gap=16):
-          Ticket()
-          Upload()
-          Sound()
-          Welcome()
-        column(flex="1 1 17rem", min-width=0, gap=16):
-          Editor()
-          Invoices()
-          Danger()
-          Files()
-        column(flex="1 1 17rem", min-width=0, gap=16):
-          Profile()
-          Tag()
-          Trip()
-          Finder()
+      row(flex-wrap="wrap", align-items="flex-start", gap="24px 16px"):
+        column(flex="1 1 17rem", min-width=0, gap=24):
+          Example(id="invite", look=look):
+            Invite()
+          Example(id="bill", look=look):
+            Bill()
+          Example(id="reviews", look=look):
+            Reviews()
+          Example(id="questions", look=look):
+            Questions()
+        column(flex="1 1 17rem", min-width=0, gap=24):
+          Example(id="ticket", look=look):
+            Ticket()
+          Example(id="upload", look=look):
+            Upload()
+          Example(id="sound", look=look):
+            Sound()
+          Example(id="welcome", look=look):
+            Welcome()
+        column(flex="1 1 17rem", min-width=0, gap=24):
+          Example(id="editor", look=look):
+            Editor()
+          Example(id="invoices", look=look):
+            Invoices()
+          Example(id="danger", look=look):
+            Danger()
+          Example(id="files", look=look):
+            Files()
+        column(flex="1 1 17rem", min-width=0, gap=24):
+          Example(id="profile", look=look):
+            Profile()
+          Example(id="tag", look=look):
+            Tag()
+          Example(id="trip", look=look):
+            Trip()
+          Example(id="finder", look=look):
+            Finder()
+
+      Dialog(id="example-parts", title="Made with", description=`The components in “${titleOf(shown)}”. Open one to see its code.`):
+        column(role="list", aria-label="Components", testId="example-parts-list"):
+          for part in partsOf(shown).slice(0, 8) key=part.slug:
+            PartRow(part=part)
+
+// What each card is made of. `docs/build.ts` checks that every one has a page.
+type Part = { slug: string, group: string, title: string, what: string }
+
+fn titleOf(id: string) -> string = match id {
+  case "invite" => "Invite people"
+  case "bill" => "Split the bill"
+  case "reviews" => "Reviews"
+  case "questions" => "Questions"
+  case "ticket" => "Night train to Lisbon"
+  case "upload" => "Upload"
+  case "sound" => "Sound"
+  case "welcome" => "Come aboard"
+  case "editor" => "Note"
+  case "invoices" => "Invoices"
+  case "danger" => "Delete project"
+  case "files" => "Files"
+  case "profile" => "Account"
+  case "tag" => "A label of your own"
+  case "trip" => "Next stop"
+  case "finder" => "Find a guide"
+  case _ => ""
+}
+
+fn partsOf(id: string) -> Part[] = match id {
+  case "invite" => [part("input"), part("select"), part("button"), part("avatar"), part("badge")]
+  case "bill" => [part("slider"), part("form-field"), part("button"), part("text"), part("toggle-group")]
+  case "reviews" => [part("skeleton"), part("avatar"), part("icon"), part("button")]
+  case "questions" => [part("accordion")]
+  case "ticket" => [part("card"), part("radio-group"), part("checkbox"), part("separator"), part("button")]
+  case "upload" => [part("spinner"), part("progress"), part("icon"), part("button")]
+  case "sound" => [part("switch"), part("slider")]
+  case "welcome" => [part("social-connections"), part("text")]
+  case "editor" => [part("menubar"), part("toggle"), part("popover"), part("slider"), part("textarea"), part("text")]
+  case "invoices" => [part("tabs"), part("table")]
+  case "danger" => [part("alert"), part("button"), part("alert-dialog")]
+  case "files" => [part("context-menu"), part("aspect-ratio"), part("text")]
+  case "profile" => [part("hover-card"), part("user-menu"), part("button"), part("dialog"), part("input")]
+  case "tag" => [part("input"), part("color-picker"), part("icon-picker"), part("icon")]
+  case "trip" => [part("tooltip"), part("list"), part("text"), part("collapsible")]
+  case "finder" => [part("input"), part("link"), part("empty-state")]
+  case _ => []
+}
+
+fn part(slug: string) -> Part = match slug {
+  case "input" => Part(slug="input", group="components", title="Input", what="One line of text.")
+  case "select" => Part(slug="select", group="components", title="Select", what="One choice from a list.")
+  case "button" => Part(slug="button", group="components", title="Button", what="Runs an action.")
+  case "avatar" => Part(slug="avatar", group="components", title="Avatar", what="A person's picture, or their initials.")
+  case "badge" => Part(slug="badge", group="components", title="Badge", what="A short status label.")
+  case "slider" => Part(slug="slider", group="components", title="Slider", what="A number between two ends.")
+  case "form-field" => Part(slug="form-field", group="components", title="Form Field", what="A title, help and error around a control of your own.")
+  case "text" => Part(slug="text", group="components", title="Text and Heading", what="Words, in sizes that follow the reader's settings.")
+  case "toggle-group" => Part(slug="toggle-group", group="components", title="Toggle Group", what="Toggles that belong together.")
+  case "skeleton" => Part(slug="skeleton", group="components", title="Skeleton", what="A grey shape in the place of loading content.")
+  case "icon" => Part(slug="icon", group="components", title="Icon", what="Line icons from Lucide, in the text colour.")
+  case "accordion" => Part(slug="accordion", group="components", title="Accordion", what="Titles that each open their own text.")
+  case "card" => Part(slug="card", group="components", title="Card", what="A bordered surface that groups related content.")
+  case "radio-group" => Part(slug="radio-group", group="components", title="Radio Group", what="One choice out of a few.")
+  case "checkbox" => Part(slug="checkbox", group="components", title="Checkbox", what="A choice that takes effect when a form is sent.")
+  case "separator" => Part(slug="separator", group="components", title="Separator", what="A line between things.")
+  case "spinner" => Part(slug="spinner", group="components", title="Spinner", what="Work of unknown length.")
+  case "progress" => Part(slug="progress", group="components", title="Progress", what="How far along something is.")
+  case "switch" => Part(slug="switch", group="components", title="Switch", what="A setting that takes effect at once.")
+  case "social-connections" => Part(slug="social-connections", group="blocks", title="Social connections", what="Buttons for Apple, Google and GitHub.")
+  case "menubar" => Part(slug="menubar", group="components", title="Menubar", what="Menus side by side.")
+  case "toggle" => Part(slug="toggle", group="components", title="Toggle", what="A button that stays pressed.")
+  case "popover" => Part(slug="popover", group="components", title="Popover", what="A panel under a button, for anything.")
+  case "textarea" => Part(slug="textarea", group="components", title="Textarea", what="Several lines of text.")
+  case "tabs" => Part(slug="tabs", group="components", title="Tabs", what="Views that share one place.")
+  case "table" => Part(slug="table", group="components", title="Table", what="Facts in rows and columns.")
+  case "alert" => Part(slug="alert", group="components", title="Alert", what="A message that stays in the page.")
+  case "alert-dialog" => Part(slug="alert-dialog", group="components", title="Alert Dialog", what="A yes or no question that must be answered.")
+  case "context-menu" => Part(slug="context-menu", group="components", title="Context Menu", what="Actions for the thing it holds.")
+  case "aspect-ratio" => Part(slug="aspect-ratio", group="components", title="Aspect Ratio", what="Keeps its content in one shape at any width.")
+  case "hover-card" => Part(slug="hover-card", group="components", title="Hover Card", what="More about a name, on hover or press.")
+  case "user-menu" => Part(slug="user-menu", group="blocks", title="User menu", what="A picture that opens a panel about the account.")
+  case "dialog" => Part(slug="dialog", group="components", title="Dialog", what="A panel over the page. On iOS it is a sheet.")
+  case "color-picker" => Part(slug="color-picker", group="components", title="Color Picker", what="A colour, picked on strips or typed as hex.")
+  case "icon-picker" => Part(slug="icon-picker", group="components", title="Icon Picker", what="One of the icons, picked from a panel of them all.")
+  case "tooltip" => Part(slug="tooltip", group="components", title="Tooltip", what="A small info button that explains something.")
+  case "list" => Part(slug="list", group="components", title="List", what="Rows of one kind.")
+  case "collapsible" => Part(slug="collapsible", group="components", title="Collapsible", what="A title that opens and closes the content under it.")
+  case "link" => Part(slug="link", group="components", title="Link", what="Goes to a route or a web address.")
+  case "empty-state" => Part(slug="empty-state", group="components", title="Empty State", what="What to show in place of an empty list.")
+  case _ => Part(slug=slug, group="components", title=slug, what="")
+}
+
+// A card with a round button on its edge, which shows what the card is made of.
+component Example(id: string, look: action(string)):
+  slot
+  state over = false
+  action hover(on: bool):
+    over = on
+  view:
+    column(position="relative"):
+      children
+      column(position="absolute", top=-15, right=16, z-index=5, hover=hover):
+        button(press=look(id), aria-label="See its components", testId=`look-${id}`, appearance="none", display="flex", align-items="center", justify-content="center", box-sizing="border-box", width=30, height=30, padding=0, border-width=1, border-style="solid", border-color="ui.border", border-radius="ui.radius-full", background-color="ui.background", color="ui.muted-foreground", cursor="pointer", class=LookFace):
+          Icon(name=IconName.Link, size=14)
+        column(aria-hidden=true, testId=`look-${id}-tip`, position="absolute", right=38, top=2, width="max-content", max-width="15rem", padding="6px 12px", border-radius="ui.radius-md", background-color="ui.primary", color="ui.primary-foreground", opacity=(over ? 1 : 0), scale=(over ? 1 : 0.95), transition="opacity 120ms ease-out, scale 120ms ease-out", pointer-events="none"):
+          text("See its components", font-size="0.75rem", line-height=1.3333)
+
+style LookFace:
+  :hover:
+    color="ui.foreground"
+    border-color="ui.muted-foreground"
+  :focus-visible:
+    outline="3px solid ui.ring-soft"
+
+component PartRow(part: Part):
+  view:
+    row(role="listitem"):
+      link(href=`https://cristiancibu.github.io/lightspeed/${part.group}/${part.slug}`, testId=`part-${part.slug}`, aria-label=`Open ${part.title}`, flex=1, min-width=0, display="flex", align-items="center", gap=12, padding="10px 12px", border-radius="ui.radius-md", color="ui.foreground", text-decoration-line="none", class=RowFace):
+        column(flex=1, min-width=0, gap=1):
+          text(part.title, font-size="0.9375rem", line-height=1.4, font-weight=500)
+          text(part.what, font-size="0.8125rem", line-height=1.4, color="ui.muted-foreground")
+        row(aria-hidden=true, align-items="center", gap=6, flex-shrink=0, padding="5px 10px", border-width=1, border-style="solid", border-color="ui.border", border-radius="ui.radius-md"):
+          text("Open", font-size="0.8125rem", line-height=1.4, font-weight=500)
+          Icon(name=IconName.ArrowRight, size=14)
+
+style RowFace:
+  :hover:
+    background-color="ui.accent-soft"
+  :focus-visible:
+    outline="2px solid ui.ring"
 
 component Invite:
   inject:

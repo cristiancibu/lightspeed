@@ -4,6 +4,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { blocks, components, type Example } from "./content.ts"
+import { slides } from "./works.ts"
 import { entry, example, exported, root } from "./source.ts"
 
 const pages = [...components, ...blocks]
@@ -34,7 +35,7 @@ const run = async (page: Example) => {
     }
   }
 }
-const examples = pages.flatMap((p): Example[] => [p, ...(p.more ?? [])])
+const examples = [...pages.flatMap((p): Example[] => [p, ...(p.more ?? [])]), ...slides]
 const queue = [...examples]
 await Promise.all(Array.from({ length: 6 }, async () => { for (let p; (p = queue.shift()); ) await run(p) }))
 if (failed) process.exit(1)

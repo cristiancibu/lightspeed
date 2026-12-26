@@ -31,7 +31,8 @@ fn iconChoices() -> IconChoice[] = [
   IconChoice(name=IconName.Copy, label="Copy"),
   IconChoice(name=IconName.Star, label="Star"),
   IconChoice(name=IconName.Pencil, label="Pencil"),
-  IconChoice(name=IconName.Menu, label="Menu")
+  IconChoice(name=IconName.Menu, label="Menu"),
+  IconChoice(name=IconName.Link, label="Link")
 ]
 fn iconLabel(name: IconName) -> string = match iconChoices().find(c => c.name == name) { case some(c) => c.label, case none => "" }
 

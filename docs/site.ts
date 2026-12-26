@@ -153,7 +153,7 @@ for (const figure of document.querySelectorAll<HTMLElement>("figure.demo")) {
   addEventListener("blur", () => reveal(false)) // A press inside a demo.
   // A dialog belongs over the whole page, not over its demo's box. While one is open, the frame covers the window, see-through,
   // and the demo in it stays exactly where it was.
-  if (!full) {
+  if (!figure.classList.contains("builder")) {
     const hold = document.createElement("div")
     hold.className = "hold"
     const lift = (page: Document, on: boolean) => {
@@ -180,7 +180,7 @@ for (const figure of document.querySelectorAll<HTMLElement>("figure.demo")) {
       if (!page?.body) return
       if (view.classList.contains("lifted")) lift(page, false)
       new MutationObserver(() => {
-        const on = !!page.querySelector("dialog[open]") && !figure.classList.contains("phone")
+        const on = !!page.querySelector("dialog[open]") && !figure.matches(".phone,.full")
         if (on !== view.classList.contains("lifted")) lift(page, on)
       }).observe(page.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["open"] })
     }
@@ -239,15 +239,6 @@ if (side) {
 }
 
 const bar = document.querySelector<HTMLElement>(".float")!
-
-// The home page starts black in both schemes, and so does the glass while it is over that part.
-const hero = document.querySelector(".hero")
-if (hero) {
-  const tint = () => document.body.classList.toggle("past", hero.getBoundingClientRect().bottom < bar.getBoundingClientRect().top + bar.clientHeight / 2)
-  addEventListener("scroll", tint, { passive: true })
-  addEventListener("resize", tint)
-  tint()
-}
 
 // The pointer is a lamp held a little above the page. It follows the mouse on a spring, and each piece of glass turns its
 // rim to face it: the closer to overhead the lamp is, the dimmer the turn, so the light swings round and never jumps.
@@ -331,7 +322,7 @@ addEventListener("pageshow", event => {
 })
 take()
 // A demo is a page of its own, and keeps the mouse to itself.
-for (const view of document.querySelectorAll<HTMLIFrameElement>(".demo iframe")) {
+for (const view of document.querySelectorAll<HTMLIFrameElement>(".demo iframe,.live iframe")) {
   const join = () => {
     if (!view.contentWindow) return
     follows(view.contentWindow, () => view.getBoundingClientRect())
@@ -384,7 +375,7 @@ if (marks.length) {
 }
 
 // The card about Exact asks for attention once, the first time it is seen, and whenever someone points at or selects the footer's words about it.
-const early = document.querySelector<HTMLElement>(".early")
+const early = document.querySelector<HTMLElement>(".early:not(.star)")
 if (early) {
   const SEEN = "lightspeed-early"
   let calm = 0
@@ -419,6 +410,16 @@ if (early) {
     watch.observe(early)
   }
 }
+
+// The card that asks for a star. Once closed, it stays away: the page's head sees to that.
+document.querySelector<HTMLButtonElement>(".star button")?.addEventListener("click", () => {
+  const card = document.querySelector<HTMLElement>(".star")!
+  try {
+    localStorage.setItem("lightspeed-star", "closed")
+  } catch {}
+  card.classList.add("shut")
+  setTimeout(() => root.classList.add("starless"), still.matches ? 0 : 260)
+})
 
 type Result = { url: string; excerpt: string; meta: Record<string, string>; sub_results: { title: string; url: string }[] }
 type Pagefind = {

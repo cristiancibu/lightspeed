@@ -1,11 +1,31 @@
 // The home page: the phone that plays short scenes in the real app, and the screens to choose from under it.
-import { scenes, type Move } from "./works.ts"
+import { command, looks, scenes, type Move } from "./works.ts"
+import { createTheme } from "../packages/ui/theme/theme.ts"
 
 type Page = { isDark: () => boolean; onScheme: (listener: () => void) => void; still: MediaQueryList }
 
 export function home({ isDark, onScheme, still }: Page) {
+  // These frames load as the page comes near them. With `loading="lazy"`, Safari gives the app inside no history entry, and it stops.
+  const near = new IntersectionObserver(entries => {
+    for (const { isIntersecting, target } of entries) {
+      if (!isIntersecting) continue
+      near.unobserve(target)
+      const view = target as HTMLIFrameElement
+      if (!view.getAttribute("src")) view.src = view.dataset.src!
+    }
+  }, { rootMargin: "900px 0px" })
+  for (const view of document.querySelectorAll("iframe[data-src]")) near.observe(view)
   phone({ isDark, onScheme, still })
   screens()
+  carousel({ isDark, onScheme, still })
+  // The mark lights when it can be seen, once.
+  const bolt = document.querySelector(".bolt")!
+  const wake = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return
+    wake.disconnect()
+    bolt.classList.add("on")
+  }, { threshold: 0.3 })
+  wake.observe(document.querySelector(".case")!)
 }
 
 const find = (page: Document, id: string) => page.querySelector<HTMLElement>(`[data-testid="${id}"]`)
@@ -30,7 +50,7 @@ function phone({ isDark, onScheme, still }: Page) {
   const acts = [...box.querySelectorAll<HTMLButtonElement>(".acts button:not(.play)")]
   const toggle = box.querySelector<HTMLButtonElement>(".play")!
   const place = view.getAttribute("src")!.replace(/[^/]*$/, "")
-  const WIDTH = 390
+  const WIDTH = 402
 
   let run = 0 // Which playing this is. An older one stops at its next step.
   let act = 0
@@ -203,13 +223,131 @@ function phone({ isDark, onScheme, still }: Page) {
   else view.addEventListener("load", start, { once: true })
 }
 
+/** A link in a screen to a page of these docs opens that page here, not inside the frame. */
+const SITE = "https://cristiancibu.github.io/lightspeed/"
+const follow = (page: Document) =>
+  page.addEventListener("click", event => {
+    const a = (event.target as Element).closest?.<HTMLAnchorElement>(`a[href^="${SITE}"]`)
+    if (!a) return
+    event.preventDefault()
+    event.stopImmediatePropagation()
+    const to = new URL(a.getAttribute("href")!.slice(SITE.length), document.baseURI).href
+    if (event.metaKey || event.ctrlKey || event.shiftKey) open(to)
+    else location.href = to
+  }, { capture: true })
+
+function carousel({ isDark, onScheme, still }: Page) {
+  const box = document.querySelector<HTMLElement>(".show")!
+  const bars = [...box.querySelectorAll<HTMLButtonElement>(".bars button:not(.hush)")]
+  const hush = box.querySelector<HTMLButtonElement>(".hush")!
+  const [says, sides] = [".says", ".stage"].map(part => [...box.querySelectorAll<HTMLElement>(`${part} .turn`)])
+  const views = [...box.querySelectorAll("iframe")]
+  let now = 0
+  let playing = !still.matches
+
+  const mark = () => {
+    box.classList.toggle("playing", playing)
+    hush.setAttribute("aria-label", playing ? "Pause the slides" : "Play the slides")
+  }
+  const stop = () => {
+    playing = false
+    mark()
+  }
+  const show = (at: number) => {
+    if (at === now) return
+    for (const turns of [says, sides]) turns.forEach((turn, i) => turn.classList.toggle("gone", i === now))
+    now = at
+    bars.forEach((bar, i) => {
+      bar.classList.toggle("past", i < at)
+      if (i === at) bar.setAttribute("aria-current", "true")
+      else bar.removeAttribute("aria-current")
+    })
+    for (const turns of [says, sides]) turns.forEach((turn, i) => (turn.inert = i !== at))
+    box.classList.remove("crossing")
+    void box.offsetWidth
+    box.classList.add("crossing")
+  }
+  bars.forEach((bar, i) => {
+    bar.onclick = () => show(i)
+    // A full bar hands over to the next one.
+    bar.addEventListener("animationend", event => event.animationName === "fill" && show((i + 1) % bars.length))
+  })
+  hush.onclick = () => {
+    playing = !playing
+    mark()
+  }
+  hush.hidden = false
+  mark()
+
+  // It waits while nobody sees it, and while a mouse or a keyboard is in it.
+  let near = false
+  let over = false
+  const hold = () => box.classList.toggle("wait", !near || over || document.hidden)
+  new IntersectionObserver(([entry]) => {
+    near = entry.isIntersecting
+    hold()
+  }, { threshold: 0.35 }).observe(box.querySelector(".stage")!)
+  document.addEventListener("visibilitychange", hold)
+  const stage = box.querySelector<HTMLElement>(".stage")!
+  stage.addEventListener("pointerenter", event => {
+    over = event.pointerType === "mouse"
+    hold()
+  })
+  stage.addEventListener("pointerleave", () => {
+    over = false
+    hold()
+  })
+  box.addEventListener("focusin", event => (event.target as Element).matches(":focus-visible") && !(event.target as Element).closest(".bars") && stop())
+
+  // The second slide goes through its looks for as long as it plays.
+  const buttons = [...box.querySelectorAll<HTMLButtonElement>(".looks button")]
+  const line = box.querySelectorAll<HTMLElement>(".stage .turn")[1].querySelector("code")!
+  let look = 0
+  const wear = (at: number) => {
+    look = at
+    buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(i === at)))
+    line.textContent = command(looks[at].theme)
+    const page = views[1].contentDocument
+    if (!page?.head) return
+    let sheet = page.getElementById("theme")
+    if (!sheet) {
+      sheet = page.createElement("style")
+      sheet.id = "theme"
+      page.head.append(sheet)
+    }
+    sheet.textContent = `:root{${Object.entries(createTheme(looks[at].theme)).map(([name, value]) => `--${name.replace(".", "-")}:${typeof value === "string" ? value : `light-dark(${value.join(",")})`}`).join(";")}}main *{transition:background-color .4s,border-color .4s,border-radius .4s}`
+  }
+  buttons.forEach((button, i) => (button.onclick = () => {
+    wear(i)
+    stop()
+  }))
+  setInterval(() => now === 1 && playing && !box.classList.contains("wait") && wear((look + 1) % looks.length), 2200)
+
+  const tone = () => {
+    for (const view of views) if (view.contentDocument?.documentElement) view.contentDocument.documentElement.style.colorScheme = isDark() ? "dark" : "light"
+  }
+  onScheme(tone)
+  views.forEach((view, i) => {
+    const settle = () => {
+      if (!view.contentDocument?.body) return
+      tone()
+      if (i === 1) wear(look)
+      // Whoever uses an example keeps it.
+      view.contentWindow!.addEventListener("pointerdown", stop)
+      view.contentWindow!.addEventListener("keydown", stop)
+    }
+    view.addEventListener("load", settle)
+    if (view.contentDocument?.readyState === "complete") settle()
+  })
+}
+
 function screens() {
   const tabs = [...document.querySelectorAll<HTMLButtonElement>(".works [role=tab]")]
   const view = document.querySelector<HTMLIFrameElement>(".works iframe")!
   const figure = view.closest<HTMLElement>("figure")!
   const words = document.querySelector<HTMLElement>(".works .about p")!
   const code = document.querySelector<HTMLAnchorElement>(".works .about a")!
-  const place = view.getAttribute("src")!.replace(/[^/]*$/, "")
+  const place = view.dataset.src!.replace(/[^/]*$/, "")
   let now = tabs[0]
   let watch: ResizeObserver | undefined
   let toast: HTMLElement | null = null
@@ -222,10 +360,13 @@ function screens() {
   }
   // The frame is as tall as its screen, so that the page has one scroller. At a phone's width it is a phone's height.
   const fit = () => {
+    if (view.classList.contains("lifted")) return // It covers the window for a dialog, and comes back.
     const page = view.contentDocument
     const content = page && find(page, "content")
     const narrow = view.clientWidth < 600
-    view.style.height = `${narrow ? 760 : content ? Math.max(620, content.offsetHeight + content.closest<HTMLElement>("#page")!.offsetTop) : Number(now.dataset.height ?? 740)}px`
+    const roll = content?.closest<HTMLElement>("#page")
+    if (content && !roll) return void requestAnimationFrame(fit) // The app is still being put together.
+    view.style.height = `${narrow ? 760 : content ? Math.max(620, content.offsetHeight + roll!.offsetTop) : Number(now.dataset.height ?? 740)}px`
     lift()
   }
   const settle = () => {
@@ -238,6 +379,7 @@ function screens() {
     const content = find(page, "content")
     if (content) watch.observe(content)
     fit()
+    follow(page)
     requestAnimationFrame(() => view.classList.remove("away"))
   }
   view.addEventListener("load", settle)

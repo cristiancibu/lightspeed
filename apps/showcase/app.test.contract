@@ -91,3 +91,10 @@ test "the examples answer":
   type "invite-email" "sam@example.com"
   tap "invite-send"
   expect text "toast" == "Invited sam@example.com."
+
+test "a card shows what it is made of":
+  at "/examples"
+  expect tree has "look-bill"
+  tap "look-bill"
+  expect tree has "part-slider"
+  expect tree missing "part-table"

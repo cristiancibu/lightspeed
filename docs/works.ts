@@ -1,4 +1,7 @@
 // The home page's screens: the app in apps/showcase, and the scenes that the phone plays in it.
+import type { Example } from "./content.ts"
+import type { ThemeOptions } from "../packages/ui/theme/theme.ts"
+
 export type Work = { slug: string; title: string; text: string; height?: number }
 /** The tabs under "Whole screens". Each is a route and a file of the app. `height` is for a screen that fills its window. */
 export const works: Work[] = [
@@ -32,3 +35,47 @@ export const scenes: Scene[] = [
     { wait: 500 }, { press: "cancel-reel" }, { wait: 1000 }, { press: "end-reel" }, { wait: 700 }, { see: "total" }, { wait: 2200 },
   ] },
 ]
+
+/** The live examples of the slides that aren't in the docs themselves. */
+export const slides: Example[] = [
+  { slug: "slide-look", title: "A plan, in your colours", width: 340,
+    state: `state yearly = true
+state seats = 5
+state plan = "team"`,
+    view: `Card(title="Your plan", description="Change it whenever you like."):
+  Tabs(bind=plan, id="slide-plan", label="Plan", tabs=[TabOption(value="solo", label="Solo"), TabOption(value="team", label="Team")])
+  Slider(bind=seats, label="Seats", min=1, max=20)
+  Switch(bind=yearly, label="Pay by the year")
+  row(gap=8):
+    Badge(label="Two months free")
+  Button(label="Save the plan")` },
+  { slug: "slide-agent", title: "How was the trip?", width: 340,
+    state: `state score = "good"
+state note = ""
+state sent = false
+action send:
+  sent = true`,
+    view: `Card(title="How was the trip?"):
+  if sent:
+    Alert(
+      title="Thank you",
+      variant=AlertVariant.Success)
+  else:
+    RadioGroup(
+      bind=score, label="Your trip",
+      options=[
+        RadioOption(value="good", label="Good"),
+        RadioOption(value="late", label="Late"),
+        RadioOption(value="bad", label="Bad")])
+    Textarea(bind=note, label="Tell us more")
+    Button(label="Send", press=send)` },
+]
+/** The looks that the second slide goes through. */
+export const looks: { name: string; theme: ThemeOptions }[] = [
+  { name: "Rose", theme: { accent: "#e11d48", radius: "large" } },
+  { name: "Blue", theme: { accent: "#2563eb", radius: "small" } },
+  { name: "Green", theme: { accent: "#15803d", radius: "round" } },
+  { name: "Violet", theme: { accent: "#7c3aed", radius: "none" } },
+]
+/** The line that gives an app one of them. */
+export const command = ({ accent, radius }: ThemeOptions) => `bun run theme ../my-app \\\n  --accent "${accent}" \\\n  --radius ${radius}`

@@ -12,8 +12,7 @@ const stage = (p: Example) =>
 ${indent(p.view, 4)}`
 
 /** The app's source, with its routes under `place`. */
-export function demoApp(place: string) {
-  const pages: (Example & { root?: boolean })[] = [...components, ...blocks].flatMap(p => [p, ...(p.more ?? [])])
+export function demoApp(place: string, pages: (Example & { root?: boolean })[] = [...components, ...blocks].flatMap(p => [p, ...(p.more ?? [])])) {
   const inRoot = pages.filter(p => p.root)
   return `use { ${[...new Set(pages.flatMap(p => example(p).used))].sort().join(", ")} } from "@lightspeed/ui"
 
