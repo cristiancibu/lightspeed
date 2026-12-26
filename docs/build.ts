@@ -110,7 +110,7 @@ const steps = (path: string) => {
 }
 
 const demo = (p: { slug: string; title: string; height?: number }, full = false) =>
-  `<figure class="demo${full ? " builder" : ""}" data-pagefind-ignore><div class="bar" hidden><button type="button" data-do="phone" aria-pressed="false">Phone width</button><button type="button" data-do="scheme" aria-pressed="false">Other scheme</button>${full ? '<button type="button" data-do="full">Full screen</button>' : ""}<button type="button" data-do="restart">Restart</button></div><iframe src="${href(`demo/${p.slug}`)}" title="${escape(p.title)}, running" height="${p.height ?? 320}"></iframe></figure>`
+  `<figure class="demo${full ? " builder" : ""}" data-pagefind-ignore><div class="bar" hidden><button type="button" data-do="phone" aria-pressed="false">Phone width</button><button type="button" data-do="scheme" aria-pressed="false">Other scheme</button>${full ? '<button type="button" data-do="full" aria-pressed="false">Full window</button>' : ""}<button type="button" data-do="restart">Restart</button></div><iframe src="${href(`demo/${p.slug}`)}" title="${escape(p.title)}, running" height="${p.height ?? 320}"></iframe></figure>`
 
 const propsTable = (name: string) => {
   const e = entry(name)

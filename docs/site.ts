@@ -77,9 +77,18 @@ for (const figure of document.querySelectorAll<HTMLElement>("figure.demo")) {
   view.addEventListener("load", tone)
   schemeListeners.push(tone)
   if (full) {
-    full.hidden = !document.fullscreenEnabled
-    full.onclick = () => (document.fullscreenElement ? document.exitFullscreen() : figure.requestFullscreen())
-    figure.addEventListener("fullscreenchange", () => (full.textContent = document.fullscreenElement ? "Leave full screen" : "Full screen"))
+    // It fills the window rather than the screen: iPhones have no full screen for pages.
+    const fill = (on: boolean) => {
+      figure.classList.toggle("full", on)
+      root.classList.toggle("held", on)
+      full.setAttribute("aria-pressed", String(on))
+      full.textContent = on ? "Close" : "Full window"
+    }
+    full.onclick = () => fill(!figure.classList.contains("full"))
+    const leave = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !event.defaultPrevented) fill(false)
+    }
+    addEventListener("keydown", leave)
   }
   figure.querySelector<HTMLElement>(".bar")!.hidden = false
 }

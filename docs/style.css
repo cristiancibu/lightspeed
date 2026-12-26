@@ -86,7 +86,7 @@ body.home>.logo{position:absolute;z-index:4;top:20px;left:max(20px,6vw);color:#f
 .show{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:clamp(32px,6vw,96px);align-items:center;max-width:1240px;margin:0 auto;padding:72px max(20px,3vw)}.show h2,.facts h2{margin:0 0 10px;font-size:24px;letter-spacing:-.025em}.show .demo{margin:0}
 .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,64px);max-width:1240px;margin:0 auto;padding:8px max(20px,3vw) 80px}.facts p{color:var(--muted)}
 #wrong{color:light-dark(#b91c1c,#fca5a5)}#wrong:empty{display:none}#ratio{font-size:14px}#code pre{max-height:420px;overflow-y:auto}
-.demo:fullscreen{display:flex;flex-direction:column;border:0;border-radius:0}.demo:fullscreen iframe{flex:1}
+.demo.full{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;margin:0;border:0;border-radius:0}.demo.full iframe{flex:1}.held{overflow:hidden}
 @media(max-width:1240px){.page{grid-template-columns:minmax(0,780px)}.toc{display:none}}
 @media(max-width:860px){.shell{display:block}.page{padding:0 20px}.side{position:relative;display:block;height:auto;border-right:0;border-bottom:1px solid var(--line)}.side details{position:static;overflow:visible;padding:0}.brand{position:static;padding:10px 20px}.side summary{position:absolute;top:10px;right:12px;display:flex;align-items:center;min-height:44px;padding:0 12px;font-weight:600;cursor:pointer;list-style:none}.side summary::-webkit-details-marker{display:none}.side nav{padding:0 12px 20px}.side section a{padding:10px 8px}
 /* On a phone the glass sits at the bottom, by the thumb. */
