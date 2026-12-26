@@ -397,10 +397,15 @@ const seek = () => {
   field.focus()
   field.select()
 }
-field.onfocus = open
+// Some browser extensions keep `focus` from the page, so any sign of someone at the field opens it.
+for (const kind of ["focusin", "click"]) field.addEventListener(kind, open)
+if (document.activeElement === field) open() // Pressed before this script was here.
 finder.querySelector<HTMLButtonElement>(".shut")!.onclick = shut
 let latest = Promise.resolve()
-field.oninput = () => (latest = look())
+field.oninput = () => {
+  open()
+  latest = look()
+}
 // A press elsewhere, or on a link to this same page, closes it, and so does moving on with Tab.
 addEventListener("pointerdown", event => {
   if (!finder.contains(event.target as Node)) shut()
