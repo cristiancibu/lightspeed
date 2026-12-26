@@ -3,6 +3,7 @@
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
+import { close, createIndex } from "pagefind"
 import { choices } from "../packages/ui/theme/theme.ts"
 import { blocks, components, type Page } from "./content.ts"
 import { entry, example, root } from "./source.ts"
@@ -21,7 +22,7 @@ const paint = (code: string) =>
       const kind = comment ? "c" : text ? "s" : word ? "k" : name ? "n" : number ? "d" : ""
       return `<i class="${kind}">${all}</i>`
     })
-const code = (text: string, plain = false) => `<div class="code"><button type="button" class="copy">Copy</button><pre tabindex="0"><code>${plain ? escape(text) : paint(text)}</code></pre></div>`
+const code = (text: string, plain = false) => `<div class="code" data-pagefind-ignore><button type="button" class="copy">Copy</button><pre tabindex="0"><code>${plain ? escape(text) : paint(text)}</code></pre></div>`
 
 const groups: [string, { path: string; title: string }[]][] = [
   ["Start", [{ path: "installation", title: "Installation" }, { path: "customization", title: "Customization" }, { path: "guide", title: "Good to know" }]],
@@ -36,6 +37,20 @@ const nav = (path: string) => groups.map(([title, links]) =>
 const logo = (name: string, alt: string) =>
   `<picture><source srcset="${href(`assets/lightspeed-${name}-white.svg`)}" media="(prefers-color-scheme: dark)"><img src="${href(`assets/lightspeed-${name}-black.svg`)}" alt="${alt}"></picture>`
 
+// Other words people search for.
+const words: Record<string, string> = {
+  "alert-dialog": "confirm confirmation modal", accordion: "faq expand disclosure", badge: "tag chip pill", card: "panel surface", checkbox: "tick check", collapsible: "expand disclosure",
+  "context-menu": "right click long press", dialog: "modal sheet drawer popup", "empty-state": "placeholder blank", "form-field": "validation error", icon: "lucide svg", input: "text field textfield password email",
+  menu: "dropdown", progress: "loading bar", "radio-group": "option", select: "picker dropdown combobox", separator: "divider", skeleton: "loading placeholder", spinner: "loading loader activity indicator",
+  switch: "toggle", table: "data grid", tabs: "segmented control", text: "typography heading title", textarea: "multiline", toast: "notification snackbar", tooltip: "hint help",
+  "sign-in-form": "login log in auth authentication", "sign-up-form": "register create account auth", "verify-email-form": "otp code auth", "forgot-password-form": "auth", "reset-password-form": "auth",
+  "social-connections": "oauth apple google github", "user-menu": "account profile log out logout", customization: "theme theming dark mode color colors colour colours font tokens", installation: "install setup get started",
+}
+const groupOf = (path: string) => groups.find(([, links]) => links.some(l => l.path === path))?.[0]
+/** What the search knows about a page besides its text: its group and those words. */
+const about = (path: string) =>
+  groupOf(path) ? `<meta name="group" content="${groupOf(path)}" data-pagefind-meta="group[content]">\n<meta name="also" content="${words[path.split("/").at(-1)!] ?? ""}" data-pagefind-meta="also[content]">\n` : ""
+
 const frame = (path: string, title: string, summary: string, main: string, kind = "") => `<!doctype html>
 <html lang="en">
 <head>
@@ -45,14 +60,15 @@ const frame = (path: string, title: string, summary: string, main: string, kind 
 <meta name="description" content="${escape(summary.replace(/`/g, ""))}">
 <link rel="icon" type="image/svg+xml" href="${href("assets/lightspeed-bolt-black.svg")}" media="(prefers-color-scheme: light)">
 <link rel="icon" type="image/svg+xml" href="${href("assets/lightspeed-bolt-white.svg")}" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="${href("style.css")}">
+${about(path)}<link rel="stylesheet" href="${href("style.css")}">
 </head>
 <body class="${kind}">
 <a class="skip" href="#main">Skip to the content</a>
 <header class="top"><a class="logo" href="${href("")}">${logo("logo", "Lightspeed")}</a>
-<nav aria-label="Sections"><a href="${href("installation")}">Docs</a><a href="${href("components/accordion")}">Components</a><a href="${href("blocks/sign-in-form")}">Blocks</a></nav></header>
-${kind === "home" ? main : `<div class="shell"><details class="side" open><summary>All pages</summary><label class="find">Find a page<input id="find" type="search" autocomplete="off"></label><nav aria-label="Pages">${nav(path)}<p class="none" hidden>No page has that name.</p></nav></details><main id="main">${main}${steps(path)}</main></div>`}
+<nav aria-label="Sections"><a href="${href("installation")}">Docs</a><a href="${href("components/accordion")}">Components</a><a href="${href("blocks/sign-in-form")}">Blocks</a></nav><button type="button" class="search" aria-keyshortcuts="Meta+K Control+K /"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg><span>Search</span><kbd></kbd></button></header>
+${kind === "home" ? main : `<div class="shell"><details class="side" open><summary>All pages</summary><nav aria-label="Pages">${nav(path)}</nav></details><main id="main"${groupOf(path) ? " data-pagefind-body" : ""}>${main}${steps(path)}</main></div>`}
 <footer><p>Lightspeed is experimental, like Exact itself. The code is under the MIT licence. Icons are from <a href="https://lucide.dev">Lucide</a>.</p><p class="out"><a href="https://github.com/cristiancibu/lightspeed">GitHub</a><a href="https://ko-fi.com/cristiancibu">Support on Ko-fi</a></p></footer>
+<dialog class="finder" aria-label="Search the docs"><label><span>Search the docs</span><input type="search" autocomplete="off" spellcheck="false" enterkeyhint="go" autofocus></label><button type="button" class="shut">Close</button><p role="status"></p><ul></ul></dialog>
 <script type="module" src="${href("site.js")}"></script>
 </body>
 </html>
@@ -72,16 +88,16 @@ const propsTable = (name: string) => {
   const rows = e.props.map(p => `<tr><th scope="row"><code>${p.name}</code></th><td><code>${escape(p.type)}</code></td><td>${p.fallback ? `<code>${escape(p.fallback)}</code>` : "Required"}</td></tr>`)
     .map((r, i) => (e.props[i].type === "sizing?" ? r.replace("Required", "None") : r))
   const extra = [e.slot ? "Takes content: indent it under the call." : "", e.bind ? `Takes <code>bind</code>, in place of <code>${e.bind}</code> and its action.` : ""].filter(Boolean).join(" ")
-  return `<h3 id="${name}">${name}</h3>${extra ? `<p>${extra}</p>` : ""}${rows.length ? `<div class="wide" tabindex="0" role="region" aria-label="${name}"><table><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>` : ""}`
+  return `<h3 id="${name}">${name}</h3>${extra ? `<p>${extra}</p>` : ""}${rows.length ? `<div class="wide" tabindex="0" role="region" aria-label="${name}"><table><thead data-pagefind-ignore><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>` : ""}`
 }
 
 const pageOf = (p: Page, tall: boolean) => {
   const { use, body } = example(p)
   return `<h1>${escape(p.title)}</h1><p class="lead">${prose(p.summary)}</p>
 ${p.demo ? demo(p.demo, p.title, tall ? 640 : 380) : ""}
-<h2 id="use">Use</h2>${code(`${use}\n\n${body}`)}
-${p.notes ? `<h2 id="notes">Good to know</h2><ul>${p.notes.map(n => `<li>${prose(n)}</li>`).join("")}</ul>` : ""}
-<h2 id="props">Props</h2>${p.of.map(propsTable).join("")}`
+<h2 id="use" data-pagefind-ignore>Use</h2>${code(`${use}\n\n${body}`)}
+${p.notes ? `<h2 id="notes" data-pagefind-ignore>Good to know</h2><ul>${p.notes.map(n => `<li>${prose(n)}</li>`).join("")}</ul>` : ""}
+<h2 id="props" data-pagefind-ignore>Props</h2>${p.of.map(propsTable).join("")}`
 }
 
 const install = `git clone https://github.com/cristiancibu/lightspeed.git
@@ -169,7 +185,7 @@ const write = (path: string, text: string) => {
 const tokens = [...(await Bun.file(join(root, "packages/ui/ui.forma")).text()).matchAll(/^  (ui\.\S+) = (light-dark\((\S+), (\S+)\)|\S+)/gm)]
   .filter(t => !t[1].includes("google"))
 const swatch = (c: string) => `<span class="swatch" style="background:${c}"></span><code>${c}</code>`
-const tokenTable = `<div class="wide" tabindex="0" role="region" aria-label="Tokens"><table><thead><tr><th scope="col">Name</th><th scope="col">Light</th><th scope="col">Dark</th></tr></thead><tbody>${tokens
+const tokenTable = `<div class="wide" tabindex="0" role="region" aria-label="Tokens"><table><thead data-pagefind-ignore><tr><th scope="col">Name</th><th scope="col">Light</th><th scope="col">Dark</th></tr></thead><tbody>${tokens
   .map(t => `<tr><th scope="row"><code>${t[1]}</code></th>${t[3] ? `<td>${swatch(t[3])}</td><td>${swatch(t[4])}</td>` : `<td colspan="2"><code>${t[2]}</code></td>`}</tr>`).join("")}</tbody></table></div>`
 
 write("index.html", frame("", "Lightspeed", "A design system for Exact: components and blocks for web, iOS and macOS.", home, "home"))
@@ -206,6 +222,16 @@ for (const name of readdirSync(join(out, "demo"))) {
     rmSync(join(out, "demo", name), { recursive: true })
   }
 }
+// The search index. Pagefind also writes ready-made interfaces, which the site doesn't use.
+const { index: search } = await createIndex({})
+if (!search) throw new Error("The search index didn't start.")
+const added = await search.addDirectory({ path: out, glob: "{*,components/*,blocks/*}.html" })
+const saved = await search.writeFiles({ outputPath: join(out, "pagefind") })
+await close()
+const problems = [...added.errors, ...saved.errors]
+if (problems.length) throw new Error(`The search index failed: ${problems.join(", ")}`)
+for (const name of readdirSync(join(out, "pagefind"))) if (/-(ui|highlight)\./.test(name)) rmSync(join(out, "pagefind", name))
+
 // Every link inside the site must lead somewhere.
 const pages = [...new Bun.Glob("**/*.html").scanSync(out)].filter(f => !f.startsWith("demo/"))
 for (const page of pages)

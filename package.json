@@ -10,5 +10,8 @@
     "docs:check": "bun docs/check.ts",
     "docs:publish": "./docs/publish.sh"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "devDependencies": {
+    "pagefind": "1.6.0"
+  }
 }

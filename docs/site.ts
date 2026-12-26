@@ -1,4 +1,4 @@
-// The site's own script: copy buttons, finding a page, and the theme builder.
+// The site's own script: copy buttons, the search, and the theme builder.
 import { checkTheme, createTheme, readHex, type ThemeOptions, type Tokens } from "../packages/ui/theme/theme.ts"
 
 for (const button of document.querySelectorAll<HTMLButtonElement>(".copy"))
@@ -16,22 +16,100 @@ const side = document.querySelector<HTMLDetailsElement>(".side")
 if (side && matchMedia("(max-width: 860px)").matches) side.open = false
 side?.querySelector("[aria-current]")?.scrollIntoView({ block: "center" })
 scrollTo(0, 0)
-const find = document.querySelector<HTMLInputElement>("#find")
-if (find && side)
-  find.oninput = () => {
-    const words = find.value.trim().toLowerCase()
-    let any = false
-    for (const section of side.querySelectorAll("section")) {
-      let shown = false
-      for (const link of section.querySelectorAll("a")) {
-        link.hidden = !link.textContent!.toLowerCase().includes(words)
-        shown ||= !link.hidden
-      }
-      section.hidden = !shown
-      any ||= shown
-    }
-    side.querySelector<HTMLElement>(".none")!.hidden = any
+
+type Result = { url: string; excerpt: string; meta: Record<string, string>; sub_results: { title: string; url: string }[] }
+type Pagefind = {
+  options(options: object): Promise<void>
+  init(): Promise<void>
+  debouncedSearch(words: string, options: object, wait: number): Promise<{ results: { data(): Promise<Result> }[] } | null>
+}
+const finder = document.querySelector<HTMLDialogElement>(".finder")!
+const opener = document.querySelector<HTMLButtonElement>(".search")!
+const field = finder.querySelector("input")!
+const status = finder.querySelector("p")!
+const list = finder.querySelector("ul")!
+opener.querySelector("kbd")!.textContent = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘K" : "Ctrl K"
+
+let engine: Promise<Pagefind> | undefined
+const load = () =>
+  (engine ??= (async () => {
+    const pagefind: Pagefind = await import(new URL("pagefind/pagefind.js", import.meta.url).href)
+    await pagefind.options({ excerptLength: 18, ranking: { metaWeights: { title: 8, also: 4, group: 0.2 } } })
+    await pagefind.init()
+    return pagefind
+  })())
+const clean = (url: string) => url.replace(/\.html(?=#|$)/, "")
+const link = (url: string, text: string) => {
+  const a = document.createElement("a")
+  a.href = clean(url)
+  a.textContent = text
+  return a
+}
+let turn = 0
+const look = async () => {
+  const words = field.value.trim()
+  const mine = ++turn
+  if (!words) {
+    list.replaceChildren()
+    status.textContent = ""
+    return
   }
+  try {
+    const answer = await (await load()).debouncedSearch(words, {}, 120)
+    if (!answer) return
+    const pages = await Promise.all(answer.results.slice(0, 8).map(r => r.data()))
+    if (mine !== turn) return
+    list.replaceChildren(...pages.map(page => {
+      const item = document.createElement("li")
+      const main = link(page.url, page.meta.title)
+      const group = document.createElement("small")
+      group.textContent = page.meta.group
+      const text = document.createElement("span")
+      text.innerHTML = page.excerpt // Pagefind escapes it, and adds only <mark>.
+      main.append(group, text)
+      item.append(main, ...page.sub_results.filter(s => /#(?!(use|notes|props)$)/.test(s.url)).slice(0, 2).map(s => link(s.url, s.title)))
+      return item
+    }))
+    list.scrollTop = 0
+    status.textContent = pages.length ? `${answer.results.length} ${answer.results.length === 1 ? "page" : "pages"}${answer.results.length > 8 ? ", showing the best 8" : ""}` : `Nothing found for "${words}".`
+  } catch {
+    engine = undefined
+    if (mine !== turn) return
+    list.replaceChildren()
+    status.textContent = "The search didn't load. Check your connection and type again."
+  }
+}
+const open = () => {
+  if (finder.open) return
+  finder.showModal()
+  field.select()
+  load().catch(() => (engine = undefined))
+}
+opener.onclick = open
+finder.querySelector<HTMLButtonElement>(".shut")!.onclick = () => finder.close()
+let latest = Promise.resolve()
+field.oninput = () => (latest = look())
+// A press on the backdrop, or on a link to this same page, closes it.
+finder.onclick = event => {
+  if (event.target === finder || (event.target as Element).closest("a")) finder.close()
+}
+finder.onkeydown = event => {
+  const links = [...list.querySelectorAll("a")]
+  const at = links.indexOf(document.activeElement as HTMLAnchorElement)
+  if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+    event.preventDefault()
+    const next = at + (event.key === "ArrowDown" ? 1 : -1)
+    if (next < 0) field.focus()
+    else links[Math.min(next, links.length - 1)]?.focus()
+  } else if (event.key === "Enter" && document.activeElement === field && !event.isComposing) latest.then(() => list.querySelector("a")?.click())
+}
+addEventListener("keydown", event => {
+  const typing = (event.target as Element).closest?.("input, textarea, select, [contenteditable]")
+  if ((event.key.toLowerCase() === "k" && (event.metaKey || event.ctrlKey)) || (event.key === "/" && !typing)) {
+    event.preventDefault()
+    open()
+  }
+})
 
 const builder = document.querySelector<HTMLFormElement>("#builder")
 if (builder) {

@@ -5,7 +5,7 @@
 - `docs`: the documentation site.
 
 You need [Exact](https://github.com/expo/exact) built from source, with `EXACT_ROOT` set to its folder, and
-[Bun](https://bun.sh).
+[Bun](https://bun.sh). Run `bun install` once: the docs use [Pagefind](https://pagefind.app) for their search.
 
 ## Check your work
 
@@ -22,7 +22,7 @@ because Exact's web build refuses sources outside the app's folder.
 Exact's Chrome runner can't check everything, so some tests fail or are unknown with `exact test web`.
 They all pass with `exact test`, except the menu test, which runs in Chrome only.
 
-The props in the docs come from the source. `bun run docs:publish` replaces the live site, and is for maintainers.
+The docs are plain HTML that `docs/build.ts` writes, with no framework. Their props come from the source. `bun run docs:publish` replaces the live site, and is for maintainers.
 
 ## Rules the compiler enforces
 
