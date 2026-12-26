@@ -182,7 +182,7 @@ const typed = (type: string) => {
 const propsTable = (name: string) => {
   const e = entry(name)
   if (e.kind === "enum") return `<h3 id="${name}">${name}</h3><p>${e.values.map(v => `<code>${name}.${v}</code>`).join(" ")}</p>`
-  const rows = e.props.map(p => `<tr><th scope="row"><code>${p.name}</code></th><td>${typed(p.type)}</td><td>${p.fallback ? `<code>${escape(p.fallback)}</code>` : "Required"}</td></tr>`)
+  const rows = e.props.map(p => `<tr><th scope="row"><code>${p.name}</code>${p.fallback || p.type === "sizing?" ? "" : `<span class="must" aria-hidden="true">*</span>`}</th><td>${typed(p.type)}</td><td>${p.fallback ? `<code>${escape(p.fallback)}</code>` : "Required"}</td></tr>`)
     .map((r, i) => (e.props[i].type === "sizing?" ? r.replace("Required", "None") : r))
   const extra = [e.slot ? "Takes content: indent it under the call." : "", e.bind ? `Takes <code>bind</code>, in place of <code>${e.bind}</code> and its action.` : ""].filter(Boolean).join(" ")
   return `<h3 id="${name}">${name}</h3>${extra ? `<p>${extra}</p>` : ""}${rows.length ? `<div class="wide" tabindex="0" role="region" aria-label="${name}"><table><thead data-pagefind-ignore><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>` : ""}`
