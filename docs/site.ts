@@ -442,25 +442,26 @@ const shortcut = (event: KeyboardEvent) => {
 }
 addEventListener("keydown", shortcut)
 
-// The logo comes in as a bullet's wake on arrival, and once a minute after that, in turn as the line and the bullet.
+// The logo makes one of its two entrances on arrival, and once a minute after that. Chance picks which.
 {
   const mark = document.querySelector<HTMLElement>(".logo")!
   const calm = matchMedia("(prefers-reduced-motion: reduce)")
   const LAST = "lightspeed-logo"
   const EVERY = 60_000
-  const last = (): { at: number; kind: Kind } => {
+  const last = () => {
     try {
-      return JSON.parse(sessionStorage.getItem(LAST)!) ?? { at: 0, kind: "line" }
+      return Number(sessionStorage.getItem(LAST))
     } catch {
-      return { at: 0, kind: "line" }
+      return 0
     }
   }
   let ready: Promise<Player | null> | undefined
   let busy = false
-  const enter = async (kind: Kind) => {
+  const enter = async () => {
     busy = true
+    const kind: Kind = Math.random() < 0.5 ? "bullet" : "line"
     try {
-      sessionStorage.setItem(LAST, JSON.stringify({ at: Date.now(), kind }))
+      sessionStorage.setItem(LAST, String(Date.now()))
     } catch {}
     const show = await (ready ??= player(mark, new URL("assets/lightspeed-logo-black.svg", import.meta.url).href).catch(() => null))
     const played = show?.play(kind)
@@ -470,11 +471,11 @@ addEventListener("keydown", shortcut)
     await played
     busy = false
   }
-  if (root.classList.contains("arriving")) enter("bullet")
+  if (root.classList.contains("arriving")) enter()
   setInterval(() => {
     // Not while nobody looks, or while someone searches.
-    if (busy || document.hidden || calm.matches || bar.classList.contains("open") || Date.now() - last().at < EVERY) return
-    enter(last().kind === "bullet" ? "line" : "bullet")
+    if (busy || document.hidden || calm.matches || bar.classList.contains("open") || Date.now() - last() < EVERY) return
+    enter()
   }, 1000)
 }
 

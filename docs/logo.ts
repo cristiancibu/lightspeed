@@ -1,6 +1,6 @@
 // The logo's two entrances, drawn over it on a canvas. Each frame the shapes are drawn flat, then a shader bends them
 // as glass and water would: red, green and blue bend by different amounts, which gives the coloured edges.
-//   bullet: something unseen flies through from the left, and the logo comes up in its wake.
+//   bullet: something unseen flies through from the left and breaks the sound barrier, and the logo comes up in its wake.
 //   line: the thin bar of the bolt runs out the whole name and becomes the stem of the d. The wide bar chases it, and pops it out.
 export type Kind = "bullet" | "line"
 /** How long each one lasts, in seconds. */
@@ -35,16 +35,27 @@ void main(){
   for(int n=0;n<3;n++){
     float c=float(n)-1.; vec2 move=vec2(0.); float show=1., extra=0., light=0.;
     if(mode<.5){
-      // How long ago the front, a cone behind the bullet, came by here.
-      float speed=620., x=time*speed-30., age=(x-p.x-abs(dy)*1.15)/speed;
+      // How long ago the front, round like a bow wave, came by here.
+      float speed=620., x=time*speed-30., age=(x-p.x-dy*dy*.05)/speed;
       show=smoothstep(-.004,.02,age);
       float a=max(age,0.), calm=exp(-a/.24);
       move=vec2(5.5*cos(a*27.+dy*.16),3.8*side*sin(a*31.-abs(dy)*.22))*calm*(1.+c*.42);
       move.x+=c*3.2*exp(-a/.17);
       light=.55*exp(-a/.2)*max(0.,sin(a*34.-dy*.3+c*.9));
-      // The shock wave, and the line of still air it leaves.
-      extra+=.5*line((x-p.x-abs(dy)*1.15)-c*1.5,1.3)*exp(-abs(dy)/15.)*step(p.x,x+2.);
-      extra+=.22*line(dy-c*.9-sin(p.x*.09-time*9.)*1.4*(1.-exp(-a*9.)),.8+a*5.)*exp(-a/.13)*step(p.x,x-9.);
+      // The sound barrier breaks: one round wave over the bolt, then rings that open behind the bullet, seen from the side.
+      for(int k=0;k<5;k++){
+        float f=float(k), born=k==0?46.:46.+f*44., t=time-(born+30.)/speed;
+        if(t>0.){
+          float flat_=k==0?1.:.4, r=(k==0?30.:27.-f*1.5)*(1.-exp(-t/.12))+1.5, fade=exp(-t/(k==0?.2:.15));
+          vec2 o=vec2((p.x-born-t*46.)/flat_,dy); float far=length(o)+.001, e=far-r;
+          extra+=(k==0?.6:.46)*line(e-c*1.5,1.+t*5.)*fade;
+          // Inside the edge hangs a breath of mist.
+          extra+=.13*smoothstep(-13.,-1.,e)*step(e,0.)*fade;
+          move+=o/far*(k==0?4.5:3.)*exp(-e*e/22.)*fade*(1.+c*.5);
+        }
+      }
+      // A collar of vapour rides on the bullet.
+      { vec2 o=vec2((p.x-x+13.)/.36,dy); float e=length(o)-13.5-1.2*sin(time*70.); extra+=.34*line(e-c*1.2,2.6)*smoothstep(.0,.06,time); }
       // The bullet is clear glass: only what it bends and the light on its edge show it.
       vec2 b=vec2(p.x-(x-4.),dy); float nose=b.x>0.?b.x*.62:b.x*.42; float r=length(vec2(nose,b.y));
       if(r<7.5){ float k=r/7.5; move=-b*(.55-.4*k*k)*(1.+c*.16); show=1.; light=.3*(1.-k); }
