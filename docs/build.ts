@@ -55,7 +55,7 @@ const special: Record<string, string> = {
   contributing: icon('<circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7M6 9v12"/>'),
 }
 const nav = (path: string) => groups.map(([title, links]) =>
-  `<section><h2 id="list-${title.toLowerCase()}">${icons[title]}${title}</h2>${links.map(l => `<a href="${href(l.path)}"${l.path === path ? ' aria-current="page"' : ""}>${special[l.path] ?? ""}${escape(l.title)}</a>`).join("")}</section>`).join("")
+  `<section><h2 id="list-${title.toLowerCase()}">${icons[title]}${title}</h2>${links.map(l => `<a href="${href(l.path)}"${l.path === path ? ' aria-current="page"' : ""}>${special[l.path] ? `<span class="tile">${special[l.path]}</span>` : ""}${escape(l.title)}</a>`).join("")}</section>`).join("")
 
 // Folds the sidebar to a rail, which has a button for each group of pages.
 const fold = `<button type="button" class="fold" aria-expanded="true" aria-controls="pages" aria-label="Collapse the sidebar" title="Collapse the sidebar"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path class="pane" d="M9 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4z"/><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg></button>`

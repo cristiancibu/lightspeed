@@ -59,7 +59,9 @@ a{color:inherit;text-underline-offset:3px}
 .slim .rail{visibility:visible;opacity:1;transform:none;transition:opacity .25s .14s,transform .35s .1s cubic-bezier(.2,.9,.3,1),visibility 0s}.slim .veil{left:73px}}
 .side h2{display:flex;align-items:center;gap:9px;margin:28px 0 8px;padding:0 8px}.side section:first-child h2{margin-top:8px}.side h2 .icon{width:17px;height:17px}
 .side section a{display:block;margin-bottom:2px;padding:7px 8px;border-radius:8px;font-size:14px;line-height:1.5;font-weight:500;color:light-dark(#404040,#d4d4d4);text-decoration:none;transition:background .35s ease-out,color .35s ease-out}
-.side section a:has(.icon){display:flex;align-items:center;gap:10px}.side section a .icon{width:16px;height:16px;opacity:.75}.side section a:is(:hover,[aria-current]) .icon{opacity:1}
+/* The pages to start with have their icon in a tile, so that it doesn't read as a section's. */
+.side section a:has(.tile){display:flex;align-items:center;gap:10px;padding-block:5px}.tile{display:grid;place-items:center;flex:none;width:26px;height:26px;border-radius:7px;color:var(--ink);background:light-dark(#fff,rgb(255 255 255/.07));box-shadow:0 0 0 1px light-dark(rgb(0 0 0/.1),rgb(255 255 255/.12)),0 1px 2px light-dark(rgb(0 0 0/.08),rgb(0 0 0/.4))}.tile .icon{width:15px;height:15px}
+[aria-current]>.tile{color:var(--bg);background:light-dark(rgb(255 255 255/.16),rgb(0 0 0/.07));box-shadow:0 0 0 1px light-dark(rgb(255 255 255/.22),rgb(0 0 0/.12))}
 /* The light comes at once and leaves slowly. A new scheme changes all at once. */
 .side section a:hover{transition-duration:.12s;color:var(--ink);background:light-dark(rgb(0 0 0/.045),rgb(255 255 255/.06))}.side section a[aria-current]{color:var(--bg);background:var(--ink);font-weight:600}
 /* A thin scrollbar that shows when the pointer is over the list. */
