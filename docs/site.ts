@@ -133,7 +133,7 @@ for (const figure of document.querySelectorAll<HTMLElement>("figure.demo")) {
     view.addEventListener("load", watch)
     if (view.contentDocument?.readyState === "complete") watch()
   }
-  figure.querySelector<HTMLElement>(".bar")!.hidden = false
+  figure.querySelector<HTMLElement>(".bar")!.inert = false
 }
 follow()
 

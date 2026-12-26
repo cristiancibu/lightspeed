@@ -105,7 +105,7 @@ const frame = (path: string, title: string, summary: string, main: string, kind 
 <link rel="icon" type="image/svg+xml" href="${href("assets/lightspeed-bolt-black.svg")}" media="(prefers-color-scheme: light)">
 <link rel="icon" type="image/svg+xml" href="${href("assets/lightspeed-bolt-white.svg")}" media="(prefers-color-scheme: dark)">
 ${share(path, title, summary)}${about(path)}<script>try{var s=localStorage.getItem("lightspeed-scheme")}catch{}document.documentElement.dataset.scheme=s||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")</script>
-<link rel="stylesheet" href="${href("style.css")}">
+<link rel="stylesheet" href="${href("fonts.css")}"><link rel="stylesheet" href="${href("style.css")}">
 ${kind === "home" ? noTurn : turn}</head>
 <body class="${kind}">
 <a class="skip" href="#main">Skip to the content</a>
@@ -123,7 +123,7 @@ const steps = (path: string) => {
 }
 
 const demo = (p: { slug: string; title: string; height?: number }, full = false) =>
-  `<figure class="demo${full ? " builder" : ""}" data-pagefind-ignore><div class="bar" hidden><button type="button" data-do="phone" aria-pressed="false">Phone width</button><button type="button" data-do="scheme" aria-pressed="false">Other scheme</button>${full ? '<button type="button" data-do="full" aria-pressed="false">Full window</button>' : ""}<button type="button" data-do="restart">${full ? "Start over" : "Restart"}</button></div><iframe src="${href(`demo/${p.slug}`)}" title="${escape(p.title)}, running" height="${p.height ?? 320}"></iframe></figure>`
+  `<figure class="demo${full ? " builder" : ""}" data-pagefind-ignore><div class="bar" inert><button type="button" data-do="phone" aria-pressed="false">Phone width</button><button type="button" data-do="scheme" aria-pressed="false">Other scheme</button>${full ? '<button type="button" data-do="full" aria-pressed="false">Full window</button>' : ""}<button type="button" data-do="restart">${full ? "Start over" : "Restart"}</button></div><iframe src="${href(`demo/${p.slug}`)}" title="${escape(p.title)}, running" height="${p.height ?? 320}"></iframe></figure>`
 
 const propsTable = (name: string) => {
   const e = entry(name)
@@ -261,7 +261,18 @@ ${([["Components", "components", components], ["Blocks", "blocks", blocks]] as c
 `)
 for (const name of ["logo-black", "logo-white", "bolt-black", "bolt-white"]) cpSync(join(root, `assets/lightspeed-${name}.svg`), join(out, `assets/lightspeed-${name}.svg`))
 cpSync(join(import.meta.dir, "style.css"), join(out, "style.css"))
-cpSync(join(import.meta.dir, "fonts"), join(out, "assets/fonts"), { recursive: true, filter: file => !file.endsWith("/demo") })
+cpSync(join(import.meta.dir, "fonts"), join(out, "assets/fonts"), { recursive: true, filter: file => !/\/(demo|small)$/.test(file) })
+// The fonts are in a stylesheet, which a browser waits for before it draws. Fetched on their own they come a moment
+// after the text, which then changes size. These hold the common characters. Another one fetches the whole font.
+const common = "U+0020-007E,U+00A0,U+00A9,U+00AB,U+00B0,U+00B7,U+00BB,U+00D7,U+2013,U+2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2190-2193,U+2318"
+const faces = await Promise.all(([["Inter", "Regular", 400], ["Inter", "Medium", 500], ["Inter", "SemiBold", 600], ["Inter", "ExtraBold", 800], ["JetBrains Mono", "Regular", 400], ["JetBrains Mono", "Medium", 500]] as const).map(async ([family, cut, weight]) => {
+  const file = `${family.replace(" ", "")}-${cut}.woff2`
+  const face = (src: string, rest: string) => `@font-face{font-family:"${family}";font-weight:${weight};src:url("${src}") format("woff2");${rest}}`
+  const small = Buffer.from(await Bun.file(join(import.meta.dir, "fonts/small", file)).arrayBuffer()).toString("base64")
+  // The last face that has a character wins. Only the demos use ExtraBold, and they bring the whole one.
+  return `${cut === "ExtraBold" ? "" : `${face(`assets/fonts/${file}`, "font-display:swap")}\n`}${face(`data:font/woff2;base64,${small}`, `font-display:block;unicode-range:${common}`)}`
+}))
+write("fonts.css", `${faces.join("\n")}\n`)
 const client = await Bun.build({ entrypoints: [join(import.meta.dir, "site.ts")], minify: true })
 write("site.js", await client.outputs[0].text())
 
@@ -299,10 +310,11 @@ const ground = "<style>body{background:radial-gradient(closest-side,light-dark(#
 // Exact writes the address of a font from the top of the server, without the site's folder.
 cpSync(join(demos, "assets"), join(out, "demo/assets"), { recursive: true })
 cpSync(join(builder, "assets"), join(out, "demo/assets"), { recursive: true })
+const sheet = `<link rel="stylesheet" href="${href("fonts.css")}">`
 const fonts = (html: string) => html.replace(/(["(])\/assets\//g, `$1${place}/assets/`)
 for (const file of new Bun.Glob("**/*.html").scanSync(join(out, "demo"))) {
   const page = join(out, "demo", file)
-  writeFileSync(page, fonts(await Bun.file(page).text()).replace("</head>", `${ground}</head>`))
+  writeFileSync(page, fonts(await Bun.file(page).text()).replace("</head>", `${sheet}${ground}</head>`))
 }
 // `/demo/button` is served from button.html without a slash at the end, which the app's router needs.
 for (const name of readdirSync(join(out, "demo"))) {
@@ -312,7 +324,7 @@ for (const name of readdirSync(join(out, "demo"))) {
     rmSync(join(out, "demo", name), { recursive: true })
   }
 }
-writeFileSync(join(out, "demo/builder.html"), fonts(unmark(await Bun.file(join(builder, "index.html")).text(), found)))
+writeFileSync(join(out, "demo/builder.html"), fonts(unmark(await Bun.file(join(builder, "index.html")).text(), found)).replace("</head>", `${sheet}</head>`))
 await drawCards(out, cards)
 write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${cards.map(c => `<url><loc>${site}/${c.path}</loc></url>`).join("\n")}\n</urlset>\n`)
 // The search index. Pagefind also writes ready-made interfaces, which the site doesn't use.
