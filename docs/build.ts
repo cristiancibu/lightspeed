@@ -38,7 +38,9 @@ const icons: Record<string, string> = {
 const nav = (path: string) => groups.map(([title, links]) =>
   `<section><h2>${icons[title]}${title}</h2>${links.map(l => `<a href="${href(l.path)}"${l.path === path ? ' aria-current="page"' : ""}>${escape(l.title)}</a>`).join("")}</section>`).join("")
 
-const logo = `<a class="logo" href="${href("")}" aria-label="Lightspeed, home"><span></span></a>`
+// The logo makes its entrance on the first page of a visit and on a reload, not on every page. Until site.ts starts it, the logo waits unseen.
+const arrive = `<script>try{if((!sessionStorage.getItem("lightspeed-logo")||performance.getEntriesByType("navigation")[0].type==="reload")&&!document.hidden&&!matchMedia("(prefers-reduced-motion:reduce)").matches)document.documentElement.classList.add("arriving")}catch{}</script>`
+const logo = `<a class="logo" href="${href("")}" aria-label="Lightspeed, home"><span></span></a>${arrive}`
 // Lights the glass from where the last page left the lamp, before anything is drawn. site.ts goes on from there.
 const carry = `<script>try{const{lamp:l}=JSON.parse(sessionStorage.getItem("lightspeed-lamp"));for(const p of document.querySelectorAll(".float .glass")){const b=p.getBoundingClientRect(),x=l.x-b.x,y=l.y-b.y,u=x-b.width/2,v=y-b.height/2,s=p.style;s.setProperty("--turn",Math.atan2(u,-v)+"rad");s.setProperty("--near",Math.hypot(u,v)/Math.hypot(u,v,140));s.setProperty("--x",x+"px");s.setProperty("--y",y+"px")}}catch{}</script>`
 // Puts the sidebar's list back where the last page left it, before anything is drawn.

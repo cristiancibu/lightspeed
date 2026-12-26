@@ -8,7 +8,9 @@ a{color:inherit;text-underline-offset:3px}
 [hidden]{display:none!important}
 .skip{position:absolute;left:-999px}.skip:focus{left:16px;top:16px;z-index:9;background:var(--bg);padding:8px 12px}
 .icon{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.logo{display:inline-flex;align-items:center;min-height:44px}.logo span{width:180px;height:22px;background:currentColor;mask:url("assets/lightspeed-logo-black.svg") 0 50%/contain no-repeat;forced-color-adjust:none}
+.logo{display:inline-flex;align-items:center;min-height:44px}.logo span{width:180px;height:22px;background:currentColor;mask:url("assets/lightspeed-logo-black.svg") 0 50%/contain no-repeat;forced-color-adjust:none}.logo{position:relative}
+/* If the script never comes, the logo does, after a moment. */
+.arriving .logo span{animation:unseen 1.5s step-end}@keyframes unseen{0%{opacity:0}100%{opacity:1}}
 
 /* Glass: what is behind shows through, and light catches the rim on the side that faces the pointer, and a
    little on the far side. `site.ts` sets --turn and --near; without it the light comes from the top left. */

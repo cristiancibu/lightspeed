@@ -1,4 +1,5 @@
 // The site's own script: copy buttons, light and dark, the demos, the list of headings, the search and the theme builder.
+import { player, type Kind, type Player } from "./logo.ts"
 import { checkTheme, fromShadcn, themeOf, type ThemeFile, type Tokens } from "../packages/ui/theme/theme.ts"
 import { paint } from "./paint.ts"
 
@@ -440,6 +441,42 @@ const shortcut = (event: KeyboardEvent) => {
   }
 }
 addEventListener("keydown", shortcut)
+
+// The logo comes in as a bullet's wake on arrival, and once a minute after that, in turn as the line and the bullet.
+{
+  const mark = document.querySelector<HTMLElement>(".logo")!
+  const calm = matchMedia("(prefers-reduced-motion: reduce)")
+  const LAST = "lightspeed-logo"
+  const EVERY = 60_000
+  const last = (): { at: number; kind: Kind } => {
+    try {
+      return JSON.parse(sessionStorage.getItem(LAST)!) ?? { at: 0, kind: "line" }
+    } catch {
+      return { at: 0, kind: "line" }
+    }
+  }
+  let ready: Promise<Player | null> | undefined
+  let busy = false
+  const enter = async (kind: Kind) => {
+    busy = true
+    try {
+      sessionStorage.setItem(LAST, JSON.stringify({ at: Date.now(), kind }))
+    } catch {}
+    const show = await (ready ??= player(mark, new URL("assets/lightspeed-logo-black.svg", import.meta.url).href).catch(() => null))
+    const played = show?.play(kind)
+    // The logo stops waiting once the first frame is there.
+    if (played) requestAnimationFrame(() => root.classList.remove("arriving"))
+    else root.classList.remove("arriving")
+    await played
+    busy = false
+  }
+  if (root.classList.contains("arriving")) enter("bullet")
+  setInterval(() => {
+    // Not while nobody looks, or while someone searches.
+    if (busy || document.hidden || calm.matches || bar.classList.contains("open") || Date.now() - last().at < EVERY) return
+    enter(last().kind === "bullet" ? "line" : "bullet")
+  }, 1000)
+}
 
 // The theme builder. It is an app in a frame: this reads the choices it holds, gives its canvas their colours and sizes, and writes out the command and the code.
 type Recipe = { name: string; used: string[]; state?: string; view: string }
