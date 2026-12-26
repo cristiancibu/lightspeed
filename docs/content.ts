@@ -132,7 +132,7 @@ Skeleton(round=true)`, notes: ["Screen readers skip it, so also say that somethi
   { slug: "spinner", title: "Spinner", summary: "Work of unknown length.", demo: "progress", of: ["Spinner"], view: `Spinner(label="Checking for updates")`,
     notes: ["It turns until you set `still`. To follow Reduce Motion, declare `type Media = { prefersReducedMotion: bool }` and `resource media = exactViewport() as shape Media`, then pass `still=media.prefersReducedMotion`.", "Lightspeed doesn't do that for you, because it stops every `exact test web` in the app with Exact 0.1.0."] },
   { slug: "switch", title: "Switch", summary: "A setting that takes effect at once.", demo: "choices", of: ["Switch"], state: `state wifi = true`, view: `Switch(bind=wifi, label="Wi-Fi", help="Joins known networks.")`,
-    notes: ["This is the platform's own switch. Chrome and Firefox have none, so they draw a checkbox and announce a switch."] },
+    notes: ["iOS and macOS show their own switch, in its accent colour. Browsers other than Safari have none, so on the web Lightspeed draws it in your theme's colours.", "In an app with routes that uses it, `expect text` stops Exact 0.1.0's Chrome runner. Plain `exact test` works."] },
   { slug: "table", title: "Table", summary: "Facts in rows and columns.", demo: "table", of: ["Table", "TableColumn", "TableRow"],
     view: `Table(label="Seats", columns=[
   TableColumn(key="team", label="Team"),

@@ -39,6 +39,9 @@ theme
   ui.border-control = light-dark(#85858f, #7c7c86)  pair=ui.background
   ui.border-danger = light-dark(#c81e1e, #f87171)  pair=ui.background
 
+  // The thumb of a switch that is off, on the web.
+  ui.switch-thumb = light-dark(#ffffff, #fafafa)
+
   // Corners.
   ui.radius-control = 8px
   ui.radius-card = 12px

@@ -19,7 +19,7 @@ bun run docs:serve   # shows it at http://127.0.0.1:4321/lightspeed/
 Run `bun run sync` after editing the library while `exact dev` is running. It copies the library into the gallery,
 because Exact's web build refuses sources outside the app's folder.
 
-Exact's Chrome runner can't check everything, so some tests fail or are unknown with `exact test web`.
+Exact's Chrome runner can't check everything, so many tests fail or are unknown with `exact test web`, and since `Switch` asks for the platform, every `expect text` is.
 They all pass with `exact test`, except the menu test, which runs in Chrome only.
 
 The docs are plain HTML that `docs/build.ts` writes, with no framework. Their props come from the source. `bun run docs:publish` replaces the live site, and is for maintainers.
@@ -29,7 +29,8 @@ The docs are plain HTML that `docs/build.ts` writes, with no framework. Their pr
 - Library spacing, corners and colours are tokens, not literals.
 - `:hover`, `:active` and `:focus-visible` colours are fixed at build time, so each variant is its own branch.
 - `Icon` takes a literal `name`: iOS and macOS settle its shapes at build time.
-- A library cannot ask which platform it runs on, and cannot give its own drawing `role="checkbox"` or `role="radio"`.
+- To ask which platform a component runs on, use `exactPage()` as `Switch` does. It costs an app with routes `expect text` in `exact test web`: Exact 0.1.0's runner stops there. So use it only where nothing else works.
+- A library cannot give its own drawing `role="checkbox"` or `role="radio"`.
 - A `label` holds one title and one control, as plain elements. A component cannot pass its slot on to another.
 - `Input` writes its `type` out: without routes, the web build refuses one that changes.
 - `exact check macos` can pass and the app still refuse to start, as with `enterkeyhint`. Run it too.
