@@ -6,6 +6,10 @@
 //
 // The grip is the one people really use with one hand: the phone's edges are clamped between the fingertips and the ball
 // of the thumb, the palm covers the lower right of the back, and the thumb rests along the right edge until it is needed.
+// The hand has the size of a real one beside a phone of this size: a finger is a fifth of the phone's width, and the
+// thumb with its ball two thirds of its height. It is one piece: its fingers go where its palm goes. A thumb can't
+// reach all of such a phone, and can't fold up for what is near its own base either, so for those the whole hand takes
+// a new hold, higher or lower, as people's do.
 // A distance function describes the flesh, so there is no model to load, and the skin is shaded as skin: light bleeds red
 // into its shadows, it has creases where it folds, and its shine is broken by its grain.
 
@@ -29,35 +33,35 @@ export const VIEW = [-120, 40, 840, 1460] as const
 /** Skin to choose from, as colours of the screen. */
 export const SKIN = { fair: [0.93, 0.76, 0.66], light: [0.86, 0.66, 0.54], tan: [0.74, 0.53, 0.4], brown: [0.55, 0.37, 0.27], deep: [0.36, 0.24, 0.18] } satisfies Record<string, V>
 /** The thumb's bones: from the wrist to the knuckle, the first bone, and the last one as far as the middle of its pad. */
-const BONES = [235, 160, 96] as const
+const BONES = [294, 200, 120] as const
+const THUMB = BONES[0] + BONES[1] + BONES[2]
 /** Where the thumb's base is when the hand is at ease, and where the middle of its pad then rests on the phone's edge. */
-const HOME: V = [522, 842, -30]
-const REST: V = [482, 362, 9]
-/** How far the palm may move along the phone to help the thumb, and how far it turns as it does, in radians. */
-const TRAVEL = 150
-const TURN = 0.1
+const HOME: V = [505, 915, -30]
+const REST: V = [478, 316, 9]
+/** How far up and down the phone the hand may take a new hold, and how far it turns as it does, in radians. */
+const TRAVEL = [-270, 300] as const
+const TURN = 0.03
+/** How near to its own base a thumb's pad can come, and how far it reaches, as parts of its length. */
+const NEAR = 0.7
+const FAR = 0.95
 
 /** A direction turned in the plane of the screen: anticlockwise for whoever looks at it. */
 const turned = (a: V, by: number): V => [a[0] * Math.cos(by) + a[1] * Math.sin(by), -a[0] * Math.sin(by) + a[1] * Math.cos(by), a[2]]
 
 /**
- * Where the palm would best be for a pad at `tip`: how far along the phone from its place at ease. The thumb sweeps from
- * its base like a wiper and stretches for what is far; only when that is not enough does the palm shift, and it comes
- * back down for what is so near that the thumb would have to fold up.
+ * Where the hand holds the phone to put the thumb's pad at `tip`: how far along the phone from its place at ease, when
+ * it was `from` before. A hand keeps the hold it has for as long as its thumb can do the work: it only moves when the pad
+ * is too far to reach, or so near the thumb's base that the thumb would have to fold up more than a thumb can.
  */
-export function settle(tip: V) {
-  if (tip[0] > 462) return 0
-  // What is by the thumb's own edge of the phone can't be reached by folding: the thumb stays long for it, and the hand goes down.
-  const [far, near, easy] = [0.95 * (BONES[0] + BONES[1] + BONES[2]), 305 + 130 * ease(330, 450, tip[0]), 420]
+export function settle(tip: V, from = 0) {
+  if (tip[0] > 462) return from
   const across = (tip[0] - HOME[0]) ** 2 + (tip[2] - HOME[2]) ** 2
   // Where the base would be for a pad at a distance, under it.
   const under = (gap: number) => tip[1] + Math.sqrt(Math.max(gap * gap - across, 150 ** 2)) - HOME[1]
-  // A hand gives a little to whatever its thumb does: part of the way to where the thumb would be at its ease.
-  let shift = clamp(under(easy) * 0.4, -45, 45)
-  const gap = Math.hypot(tip[1] - HOME[1] - shift, Math.sqrt(across))
-  if (gap > far) shift = under(far)
-  if (gap < near) shift = under(near)
-  return clamp(shift, -TRAVEL * 1.6, TRAVEL * 1.5)
+  const [low, high] = [under(NEAR * THUMB), under(FAR * THUMB)]
+  // A new hold is one in which the thumb is at its ease, so that the next thing is likely to be in reach as well.
+  const shift = from < low || from > high ? clamp(under(0.82 * THUMB), low, high) : from
+  return clamp(shift, TRAVEL[0], TRAVEL[1])
 }
 
 /**
@@ -67,9 +71,9 @@ export function settle(tip: V) {
  */
 export function reach(tip: V, shift: number) {
   const over = ease(470, 400, tip[0]) // 0 beside the phone, 1 over its screen.
-  const turn = clamp(-shift / TRAVEL, -1.2, 1.2) * TURN
+  const turn = clamp(-shift / 150, -1.5, 1.5) * TURN
   const base = add(HOME, [0, shift, 0])
-  const rest = turned(unit([14, -240, 40]), turn)
+  const rest = turned(unit([4, -245, 40]), turn)
   // Seen from the front a thumb is straight: its joints only bend towards its pad. So for what is near it does not
   // fold sideways: the bone from the wrist swings round like a wiper to point at the pad, and rises from the palm, so
   // that the knuckle comes towards whoever looks and the rest goes back down to the glass.
@@ -78,23 +82,23 @@ export function reach(tip: V, shift: number) {
   const rise = tip[2] - base[2]
   const gap = Math.hypot(long(flat), rise)
   // From the knuckle to the pad: the further the pad, the straighter the joint between them.
-  const span = clamp(216 + 37 * ease(280, 465, gap), Math.abs(gap - BONES[0]) + 1, BONES[1] + BONES[2] - 3)
+  const span = clamp(268 + 49 * ease(NEAR * THUMB, FAR * THUMB, gap), Math.abs(gap - BONES[0]) + 1, BONES[1] + BONES[2] - 3)
   const bend = Math.acos(clamp((BONES[0] ** 2 + gap * gap - span * span) / (2 * BONES[0] * gap), -1, 1))
-  // It rises towards whoever looks, and goes to the thumb's own side, where the knuckle has room: the more so the
-  // nearer the pad, until the thumb is hooked the way it is over a keyboard.
-  const near = ease(430, 300, gap)
-  const out = unit(add([0, 0, 0.9 - 0.5 * near], [-way[1], way[0], 0], 0.35 + 0.75 * near))
+  // It rises towards whoever looks, and a little to the thumb's own side: a knuckle does not go far from its hand.
+  const near = ease(560, 400, gap)
+  const out = unit(add([0, 0, 1], [-way[1], way[0], 0], 0.2 + 0.3 * near))
   const to = unit([flat[0], flat[1], rise])
   const up = unit(add(out, to, -dot(out, to)))
-  const lift = Math.min(1.05, bend)
+  const lift = Math.min(1.1, bend)
   const swung = add(add([0, 0, 0], to, Math.cos(lift)), up, Math.sin(lift))
   let knuckle = add(base, unit(blend(rest, swung, over)), BONES[0])
   for (let i = 0; i < 3; i++) {
-    knuckle[2] = Math.max(knuckle[2], 11 + 39 * ease(486, 440, knuckle[0]))
+    knuckle[2] = Math.max(knuckle[2], 13 + 44 * ease(486, 440, knuckle[0]))
+    knuckle[0] = Math.min(knuckle[0], base[0] + 85)
     // The last joint bends some seventy degrees and no further, as a thumb's does: what is left of a fold is the
     // knuckle's to make. And the thumb is no longer than its bones.
     const left = long(sub(tip, knuckle))
-    if (left < 214) knuckle[2] += 214 - left
+    if (left < 268) knuckle[2] += 268 - left
     else if (left > BONES[1] + BONES[2] - 3) knuckle = add(knuckle, unit(sub(tip, knuckle)), left - (BONES[1] + BONES[2] - 3))
     knuckle = add(base, unit(sub(knuckle, base)), BONES[0])
   }
@@ -115,7 +119,7 @@ export function reach(tip: V, shift: number) {
   const v = cross3(u, n)
   // The skin between the thumb and the hand runs from the knuckle to the phone's edge, some way above the base:
   // it lies against that edge however the hand has turned.
-  const web: V = [444, base[1] - 212, 0]
+  const web: V = [444, base[1] - 265, 0]
   return { web, joints: [base, knuckle, joint, end], axes: [u, v, n, first, unit(cross3(v, first))], curl: clamp((1 - dot(first, u)) * 2.2, 0, 1), turn }
 }
 
@@ -126,8 +130,8 @@ out vec4 ink;
 const vec3 EYE=vec3(225.,560.,2600.), KEY=normalize(vec3(-.38,-.48,.79)), FILL=normalize(vec3(.6,.2,.78));
 // The four fingers: where their last joints are, how big they are, and the axes of their last bones.
 // They come from behind and below, and lie against the phone's edge with their nails turned away.
-const vec4 FY=vec4(300.,400.,498.,586.), FX=vec4(-5.,-11.,-7.,5.), FS=vec4(1.06,1.11,1.05,.91);
-const vec3 FU=normalize(vec3(.25,-.62,.74)), FN=normalize(vec3(-.8,-.2,-.55)-FU*dot(vec3(-.8,-.2,-.55),FU)), FV=cross(FU,FN), FD=vec3(-30.,43.,-66.), WRIST=vec3(418.,975.,-82.), ARM=normalize(vec3(.40,.914,-.06)), ARX=normalize(vec3(.914,-.40,0.));
+const vec4 FY=vec4(345.,460.,573.,674.), FX=vec4(-5.,-11.,-7.,5.), FS=vec4(1.32,1.39,1.31,1.14);
+const vec3 FU=normalize(vec3(.25,-.62,.74)), FN=normalize(vec3(-.8,-.2,-.55)-FU*dot(vec3(-.8,-.2,-.55),FU)), FV=cross(FU,FN), FD=vec3(-30.,43.,-66.), WRIST=vec3(425.,1075.,-82.), ARM=normalize(vec3(.47,.88,-.06)), ARX=normalize(vec3(.88,-.47,0.));
 
 float hash(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
 float noise(vec3 x){ vec3 i=floor(x), f=fract(x); f=f*f*(3.-2.*f); vec2 e=vec2(0.,1.);
@@ -156,64 +160,75 @@ float last(vec3 l, float L, float w){
   float h=clamp(l.x/L,0.,1.), wy=w*(1.-.15*h*h), up=w*mix(.92,.60,h), dn=w*(mix(.92,.72,h)+.07*exp(-pow((h-.7)*2.6,2.)));
   vec3 q=vec3(l.x-L*h,l.y,l.z); float zz=mix(dn,up,smoothstep(-.4*w,.4*w,q.z));
   return (length(vec3(q.x/(.95*w),q.y/wy,q.z/zz))-1.)*min(wy,zz)*.9; }
-float finger(vec3 q, float x, float y, float s){
-  vec3 D=FD+vec3(x,y,0.), r=q-D, P=D+vec3(110.,50.,-45.);
+// Where a finger's last joint is: it goes along the edge with the hand, and a finger that the hand has taken past the
+// straight of the edge goes under the phone, to carry it.
+vec4 seat(int i){ float y=FY[i]+hook, t=smoothstep(735.,815.,y); return vec4(FX[i]+125.*t,min(y,812.-float(3-i)*14.),-55.*t,t); }
+float finger(vec3 q, vec3 at, float s){
+  vec3 D=FD+at, r=q-D, P=D+vec3(132.,60.,-54.);
+  // Far from a finger there is no need to know its shape: only that it is far.
+  float far=min(length(r)-112.*s,bone(q,D,P+vec3(180.,72.,-17.),72.*s,72.*s)); if(far>52.) return far;
   float d=last(vec3(dot(r,FU),dot(r,FV),dot(r,FN)),70.*s,36.*s);
-  d=melt(d,shaft(q,P,D,40.*s,37.*s,2.5),13.);
-  return melt(d,bone(q,P+vec3(150.,60.,-14.),P,46.*s,43.*s),20.); }
-float digits(vec3 q){ vec3 b=abs(q-vec3(100.,515.,-63.))-vec3(190.,285.,125.); float far=max(b.x,max(b.y,b.z)); if(far>46.) return far; float d=1e3; for(int i=0;i<4;i++) d=min(d,finger(q,FX[i],FY[i],FS[i])); return d; }
+  d=melt(d,shaft(q,P,D,40.*s,37.*s,3.),16.);
+  return melt(d,bone(q,P+vec3(180.,72.,-17.),P,46.*s,43.*s),25.); }
+// lifted: 1 to leave out the fingers that are under the phone. beside: as for the thumb.
+float digits(vec3 q, float lifted, float beside){ vec3 b=abs(q-vec3(120.,600.+hook,-75.))-vec3(260.,340.,145.); float far=max(b.x,max(b.y,b.z)); if(far>46.) return far; float d=1e3; for(int i=0;i<4;i++){ vec4 at=seat(i); // A finger on its way under the phone lets go of its face first.
+    d=min(d,max(finger(q,at.xyz,FS[i]),beside-70.*(1.-smoothstep(0.,.22,at.w)))+300.*lifted*at.w); } return d; }
+float digits(vec3 q, float lifted){ return digits(q,lifted,-2.-phone(vec3(q.xy,min(q.z,-27.)))); }
+float digits(vec3 q){ return digits(q,0.); }
 // beside: how far inside the phone's outline the point is, seen from the front.
 float thumbs(vec3 p, float beside){
   float far=bone(p,thumb[0],thumb[3],girth,girth); if(far>64.) return far;
   vec3 r=p-thumb[2], e=p-thumb[1];
-  float d=last(vec3(dot(r,ax[0]),dot(r,ax[1]),dot(r,ax[2])),96.,44.);
+  float d=last(vec3(dot(r,ax[0]),dot(r,ax[1]),dot(r,ax[2])),120.,49.);
   // The first bone is wider than it is thick, as the last one is. The bones meet at their own size, with next to no
   // melting, so that no joint swells as it bends: only the knuckle stands out, and always by as much.
-  d=melt(d,cone(vec3(dot(e,ax[3]),dot(e,ax[1]),dot(e,ax[4])*1.09),vec3(0.),vec3(length(thumb[2]-thumb[1]),0.,0.),48.,44.)*.92,10.);
+  d=melt(d,cone(vec3(dot(e,ax[3]),dot(e,ax[1]),dot(e,ax[4])*1.09),vec3(0.),vec3(length(thumb[2]-thumb[1]),0.,0.),54.,49.)*.92,11.);
   // One straight bone from the wrist to the knuckle, wide where it leaves the wrist, and the skin and muscle that
   // join it to the hand: a thumb is not a rod of its own.
   // That skin is beside the phone and never over its face.
-  float m=melt(cone(p,thumb[0],thumb[1],86.,48.),max(sheet(p,thumb[0],thumb[1],web)-28.,beside),40.);
+  float m=melt(cone(p,thumb[0],thumb[1],96.,54.),max(sheet(p,thumb[0],thumb[1],web)-31.,beside),45.);
+  // The ball of the thumb lies along the phone's edge whatever the thumb does: its muscle is the hand's.
+  m=melt(m,max(cone(p,thumb[0]+vec3(-6.,-30.,2.),web+vec3(30.,64.,-6.),86.,50.),beside),50.);
   // It goes some way up the thumb's first bone too.
-  m=melt(m,max(sheet(p,thumb[1],web,mix(thumb[1],thumb[2],.5))-20.,beside),30.);
-  return melt(d,m,12.); }
+  m=melt(m,max(sheet(p,thumb[1],web,mix(thumb[1],thumb[2],.5))-22.,beside),34.);
+  return melt(d,m,13.); }
 float thumbs(vec3 p){ return thumbs(p,-2.-phone(vec3(p.xy,min(p.z,-27.)))); }
 float palm(vec3 q){
-  if(q.y<290.) return 337.-q.y;
-  vec3 b=abs(q-vec3(250.,577.,-125.))-vec3(138.,190.,26.); float d=length(max(b,0.))+min(max(b.x,max(b.y,b.z)),0.)-50.;
+  if(q.y<340.) return 385.-q.y;
+  vec3 b=abs(q-vec3(235.,650.,-128.))-vec3(150.,215.,26.); float d=length(max(b,0.))+min(max(b.x,max(b.y,b.z)),0.)-50.;
   // The heel: the little finger's side, and the base of the thumb's ball.
-  d=melt(d,bone(q,vec3(180.,757.,-112.),vec3(306.,917.,-118.),98.,108.),90.);
-  d=melt(d,bone(q,vec3(476.,796.,-82.),vec3(480.,907.,-110.),60.,102.),80.);
+  d=melt(d,bone(q,vec3(150.,800.,-120.),vec3(345.,985.,-132.),104.,118.),100.);
+  d=melt(d,bone(q,vec3(462.,860.,-86.),vec3(470.,1000.,-128.),72.,118.),90.);
   // The wrist and the arm are wider than they are deep.
   vec3 w=q; w.z=(w.z+82.)*1.5-82.;
-  return melt(d,bone(w,WRIST,WRIST+ARM*1300.,120.,232.)*.66,80.); }
+  return melt(d,bone(w,WRIST,WRIST+ARM*1300.,135.,250.)*.66,90.); }
 // A point as the palm has it: the palm shifts along the phone and turns about the thumb's base.
-vec3 inhand(vec3 p){ vec2 o=p.xy-sway.xy; return vec3(522.+o.x*sway.z-o.y*sway.w,842.+o.x*sway.w+o.y*sway.z,p.z); }
+vec3 inhand(vec3 p){ vec2 o=p.xy-sway.xy; return vec3(505.+o.x*sway.z-o.y*sway.w,915.+o.x*sway.w+o.y*sway.z,p.z); }
 float flesh(vec3 p){ vec3 q=inhand(p);
   // The palm stays behind the phone, whatever its size.
   float back=-2.-phone(vec3(p.xy,min(p.z,-27.))), d=max(palm(q),back), t=thumbs(p,back);
   // Nor does it show beside the phone above the thumb's base, however the hand has turned.
-  d=max(d,p.x-438.-320.*smoothstep(sway.y-150.,sway.y-10.,p.y));
+  d=max(d,p.x-438.-320.*smoothstep(sway.y-190.,sway.y-40.,p.y));
   // Where the palm melts into the thumb it is still behind the phone: only the thumb itself comes over its face.
   d=min(t,max(melt(d,t,60.),back));
-  return melt(d,digits(p-vec3(0.,hook,0.)),26.)+1.6*sin(q.x*.031+q.y*.017)*sin(q.y*.027-q.z*.021+1.3); }
+  return melt(d,digits(p,0.,back),26.)+1.6*sin(q.x*.031+q.y*.017)*sin(q.y*.027-q.z*.021+1.3); }
 // The skin gives way to the phone.
 float hand(vec3 p){ return max(flesh(p),-.3-phone(p)); }
 vec3 normal(vec3 p){ vec2 e=vec2(1.,-1.); return normalize(e.xyy*hand(p+e.xyy)+e.yyx*hand(p+e.yyx)+e.yxy*hand(p+e.yxy)+e.xxx*hand(p+e.xxx)); }
 // What stands in front of the glass, for its shadow there.
-float front(vec3 p){ return min(thumbs(p),digits(p-vec3(0.,hook,0.))); }
-float shade(vec3 p, vec3 l, float far){ float s=1., t=6.; for(int i=0;i<16;i++){ float d=hand(p+l*t); s=min(s,7.*d/t); t+=clamp(d,8.,48.); if(s<.01||t>far) break; } return smoothstep(0.,1.,clamp(s,0.,1.)); }
+float front(vec3 p){ return min(thumbs(p),digits(p,1.)); }
+float shade(vec3 p, vec3 l, float far){ float s=1., t=6.; for(int i=0;i<12;i++){ float d=hand(p+l*t); s=min(s,7.*d/t); t+=clamp(d,10.,64.); if(s<.01||t>far) break; } return smoothstep(0.,1.,clamp(s,0.,1.)); }
 float fold(float x, float w){ x/=w; return exp(-x*x); }
 // A point in the axes of the last bone of the finger nearest to it, and that finger's size.
-vec4 nearest(vec3 p){ vec4 l=vec4(0.); float best=1e9; for(int i=0;i<4;i++){ vec3 e=p-FD-vec3(FX[i],FY[i]+hook,0.); float a=dot(e,FU), d=length(e-FU*clamp(a,0.,70.)); if(d<best){ best=d; l=vec4(a,dot(e,FV),dot(e,FN),FS[i]); } } return l; }
+vec4 nearest(vec3 p){ vec4 l=vec4(0.); float best=1e9; for(int i=0;i<4;i++){ vec3 e=p-FD-seat(i).xyz; float a=dot(e,FU), d=length(e-FU*clamp(a,0.,70.)); if(d<best){ best=d; l=vec4(a,dot(e,FV),dot(e,FN),FS[i]); } } return l; }
 // The skin's relief, in points: its grain, the folds over joints and the creases under them.
 float relief(vec3 p){
   vec3 q=inhand(p);
-  vec3 r=p-thumb[2]; float a=dot(r,ax[0]), b=dot(r,ax[1]), c=dot(r,ax[2]);
+  vec3 r=(p-thumb[2])/1.12; float a=dot(r,ax[0]), b=dot(r,ax[1]), c=dot(r,ax[2]);
   // The skin's grain belongs to the bone under it: on the thumb it goes where the thumb's bones go.
-  vec3 e=p-thumb[1], k=vec3(dot(e,ax[3]),dot(e,ax[1]),dot(e,ax[4])), s=q;
-  s=mix(s,k+vec3(300.,40.,90.),smoothstep(78.,50.,length(k-vec3(clamp(k.x,0.,160.),0.,0.))));
-  s=mix(s,vec3(a,b,c)+vec3(520.,40.,90.),smoothstep(72.,46.,length(vec3(a-clamp(a,0.,110.),b,c))));
+  vec3 e=(p-thumb[1])/1.12, k=vec3(dot(e,ax[3]),dot(e,ax[1]),dot(e,ax[4])), s=q;
+  s=mix(s,k+vec3(300.,40.,90.),smoothstep(78.,50.,length(k-vec3(clamp(k.x,0.,180.),0.,0.))));
+  s=mix(s,vec3(a,b,c)+vec3(520.,40.,90.),smoothstep(72.,46.,length(vec3(a-clamp(a,0.,120.),b,c))));
   float w=noise(s*.05)*6.2832;
   float g=min(min(abs(sin(dot(s,vec3(.56,.31,.19))+w)),abs(sin(dot(s,vec3(-.28,.54,.25))+w*1.3))),abs(sin(dot(s,vec3(.13,-.25,.59))-w)));
   float h=.34*smoothstep(0.,.5,g);
@@ -237,10 +252,10 @@ float relief(vec3 p){
   // Two creases across the wrist, and one down the heel of the palm.
   // They are the palm's own: they stop short of the thumb, wherever it has swung to, and at the sides of the wrist.
   vec3 mc=thumb[1]-thumb[0], mp=p-thumb[0];
-  float mh=clamp(dot(mp,mc)/dot(mc,mc),0.,1.), own=smoothstep(4.,26.,length(mp-mc*mh)-mix(86.,48.,mh));
+  float mh=clamp(dot(mp,mc)/dot(mc,mc),0.,1.), own=smoothstep(4.,26.,length(mp-mc*mh)-mix(96.,54.,mh));
   float t=dot(q-WRIST,ARM)+2.5*sin(q.x*.04)+3.*noise(q*.02), u=dot(q-WRIST,ARX);
-  h-=own*smoothstep(118.,84.,abs(u))*(1.1*fold(t+34.,2.)+.7*fold(t+15.+3.*sin(q.x*.11),1.8))*(.6+.6*noise(q*.03));
-  h-=own*fold(q.x-398.-(q.y-860.)*.1-6.*sin(q.y*.03),2.6)*smoothstep(740.,790.,q.y)*smoothstep(948.,912.,q.y);
+  h-=own*smoothstep(132.,96.,abs(u))*(1.1*fold(t-38.,2.)+.7*fold(t-58.+3.*sin(q.x*.11),1.8))*(.6+.6*noise(q*.03));
+  h-=own*fold(q.x-362.-(q.y-940.)*.1-6.*sin(q.y*.03),2.6)*smoothstep(800.,850.,q.y)*smoothstep(1050.,1005.,q.y);
   // Two tendons stand out a little above the wrist.
   h+=(1.6*fold(u+14.,13.)+1.1*fold(u-34.,11.))*smoothstep(-70.,10.,t)*smoothstep(330.,60.,t);
   return h; }
@@ -263,11 +278,11 @@ vec4 shot(vec2 f){
 
   vec3 n=normal(p), v=-dir, q=inhand(p);
   // Which part this is: the thumb, a finger, or the palm and the arm.
-  float dt=thumbs(p), df=digits(p-vec3(0.,hook,0.)), dp=palm(q), m=min(dt,min(df,dp));
+  float dt=thumbs(p), df=digits(p), dp=palm(q), m=min(dt,min(df,dp));
   // Towards the wrist the thumb is the palm's and the arm's, in its colour too.
   float T=clamp(1.-(dt-m)/40.,0.,1.)*smoothstep(1.05,.5,dot(p-thumb[1],thumb[0]-thumb[1])/dot(thumb[0]-thumb[1],thumb[0]-thumb[1]));
   float F=clamp(1.-(df-m)/30.,0.,1.)*(1.-T);
-  vec3 r=p-thumb[2], lt=vec3(dot(r,ax[0]),dot(r,ax[1]),dot(r,ax[2])); vec4 near4=nearest(p); vec3 lf=near4.xyz; float fs=near4.w;
+  vec3 r=p-thumb[2], lt=vec3(dot(r,ax[0])/1.25,dot(r,ax[1])/1.12,dot(r,ax[2])/1.12); vec4 near4=nearest(p); vec3 lf=near4.xyz; float fs=near4.w;
   // The back of a finger is darker than its pad, and the palm is the palest and the pinkest.
   vec3 wr=normalize(thumb[0]-thumb[1]);
   float back=T*smoothstep(-.25,.45,dot(n,normalize(mix(ax[2],vec3(.92,0.,-.38),smoothstep(0.,140.,dot(p-thumb[1],wr))))))+F*smoothstep(-.25,.45,dot(n,FN));
@@ -288,7 +303,7 @@ vec4 shot(vec2 f){
   base*=1.-crease*vec3(.22,.34,.36);
 
   // The grain turns the surface a little, more for its shine than for the light that goes into the skin.
-  vec2 e=vec2(1.,-1.)*.9; vec3 gr=(e.xyy*relief(p+e.xyy)+e.yyx*relief(p+e.yyx)+e.yxy*relief(p+e.yxy)+e.xxx*relief(p+e.xxx))/3.6;
+  vec3 gr=(vec3(relief(p+vec3(1.3,0.,0.)),relief(p+vec3(0.,1.3,0.)),relief(p+vec3(0.,0.,1.3)))-h0)/1.3;
   gr-=n*dot(gr,n); vec3 nb=normalize(n-gr), nd=normalize(n-gr*.55);
 
   // The nail: flatter and glossier than skin, pink over its bed, with a pale moon and a white edge.
@@ -375,29 +390,54 @@ export function hold(canvas: HTMLCanvasElement, options: { skin?: V; dark?: () =
     console.error(gl.getProgramInfoLog(program))
     return null
   }
+  // A second, tiny program copies a picture that was drawn out of sight on to the canvas.
+  const copy = gl.createProgram()!
+  for (const [kind, text] of [[gl.VERTEX_SHADER, `#version 300 es\nvoid main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,0.,1.);}`], [gl.FRAGMENT_SHADER, `#version 300 es\nprecision highp float;uniform sampler2D picture;out vec4 ink;void main(){ink=texelFetch(picture,ivec2(gl_FragCoord.xy),0);}`]] as const) {
+    const part = gl.createShader(kind)!
+    gl.shaderSource(part, text)
+    gl.compileShader(part)
+    gl.attachShader(copy, part)
+  }
+  gl.linkProgram(copy)
+  const [sheet, behind] = [gl.createTexture(), gl.createFramebuffer()]
+  gl.bindTexture(gl.TEXTURE_2D, sheet)
+  for (const side of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, side, gl.NEAREST)
   gl.useProgram(program)
   const at = Object.fromEntries(["size", "view", "thumb", "ax", "web", "sway", "hook", "dark", "press", "curl", "girth", "skin"].map(n => [n, gl.getUniformLocation(program, n)]))
   gl.uniform4f(at.view, ...VIEW)
   gl.uniform3f(at.skin, ...(options.skin ?? SKIN.light))
 
   const goal = { tip: [...REST] as V, shift: 0 }
-  const now = { tip: [...REST] as V, shift: 0, speed: [0, 0, 0] as V, slide: 0 }
+  const now = { tip: [...REST] as V, shift: 0, grip: 0, speed: [0, 0, 0] as V, slide: 0 }
   let pressed = -1e9 // When the last tap began.
   let seen = Infinity // How much of the canvas can be seen, from its top, in the page's dots.
   let grain = 1 // How many dots of the canvas there are to one of the page: fewer on a slow computer.
-  const fit = (best: boolean) => {
-    const fine = best ? Math.min(devicePixelRatio, 2) : Math.min(devicePixelRatio, 1.4) * grain
-    const [w, h] = [Math.round(canvas.clientWidth * fine), Math.round(canvas.clientHeight * fine)]
+  /** How many dots the picture has: all the screen's when `best`, fewer while it moves. */
+  const dots = (best: boolean) => {
+    const fine = best ? Math.min(devicePixelRatio, 2) : Math.min(devicePixelRatio, 1.25) * grain
+    return [Math.round(canvas.clientWidth * fine), Math.round(canvas.clientHeight * fine)] as const
+  }
+  const fit = (w: number, h: number) => {
     if (canvas.width !== w || canvas.height !== h) Object.assign(canvas, { width: w, height: h })
   }
-  const draw = (best = false) => {
-    fit(best)
+  let strip = -1 // Which strip of the sharp picture is next, while one is being made.
+  /** Draws the hand: all of it on the canvas, or with `part`, one strip of several of a picture out of sight. */
+  const draw = (best = false, part?: readonly [number, number]) => {
+    const [w, h] = dots(best)
+    if (part) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, behind)
+    } else {
+      strip = -1
+      cancelAnimationFrame(sharper)
+      fit(w, h)
+    }
     const pose = reach(now.tip, now.shift)
-    gl.viewport(0, 0, canvas.width, canvas.height)
-    const rows = Math.min(canvas.height, Math.ceil((seen / canvas.clientHeight) * canvas.height))
+    gl.viewport(0, 0, w, h)
+    const rows = Math.min(h, Math.ceil((seen / canvas.clientHeight) * h))
     gl.enable(gl.SCISSOR_TEST)
-    gl.scissor(0, canvas.height - rows, canvas.width, rows)
-    gl.uniform2f(at.size, canvas.width, canvas.height)
+    if (part) gl.scissor(0, h - Math.ceil((rows * (part[0] + 1)) / part[1]), w, Math.ceil(rows / part[1]) + 1)
+    else gl.scissor(0, h - rows, w, rows)
+    gl.uniform2f(at.size, w, h)
     gl.uniform3fv(at.thumb, pose.joints.flat())
     gl.uniform3fv(at.ax, pose.axes.flat())
     gl.uniform3f(at.web, ...pose.web)
@@ -405,21 +445,52 @@ export function hold(canvas: HTMLCanvasElement, options: { skin?: V; dark?: () =
     // How far the thumb's flesh can be from the straight line between its ends: far from that, there is none to look for.
     const [from, , , to] = pose.joints
     const line = unit(sub(to, from))
-    gl.uniform1f(at.girth, 96 + Math.max(...[pose.joints[1], pose.joints[2], pose.web].map(j => long(sub(sub(j, from), add([0, 0, 0], line, dot(sub(j, from), line)))))))
+    gl.uniform1f(at.girth, 106 + Math.max(...[pose.joints[1], pose.joints[2], pose.web].map(j => long(sub(sub(j, from), add([0, 0, 0], line, dot(sub(j, from), line)))))))
     gl.uniform4f(at.sway, from[0], from[1], Math.cos(pose.turn), Math.sin(pose.turn))
-    // The fingers creep along the edge less than the palm moves behind the phone.
-    gl.uniform1f(at.hook, now.shift * 0.6)
+    // The fingers are the hand's: they go along the edge with it, a moment after the palm.
+    gl.uniform1f(at.hook, now.grip)
     gl.uniform1f(at.dark, options.dark?.() ? 1 : 0)
     gl.uniform1f(at.press, clamp(1 - Math.abs(performance.now() - pressed - 130) / 150, 0, 1))
     gl.drawArrays(gl.TRIANGLES, 0, 3)
-    options.moved?.(ease(REST[0], 200, now.tip[0]), now.shift)
+    if (part) gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+    else options.moved?.(ease(REST[0], 200, now.tip[0]), now.shift)
   }
   let frame = 0
   let sharp = 0
-  // Once it has been still for a moment, it is drawn again with every dot the screen has.
+  let sharper = 0
+  // Once it has been still for a moment, it is drawn again with every dot the screen has. That is a lot of work for
+  // one frame, and whatever else moves on the page would wait for it: so it is done out of sight, a strip in each
+  // frame, and shown when it is whole.
   const sharpen = () => {
     clearTimeout(sharp)
-    sharp = window.setTimeout(() => frame || draw(true), 320)
+    sharp = window.setTimeout(() => {
+      if (frame) return
+      const [w, h] = dots(true)
+      const strips = grain < 1 ? 16 : 8
+      gl.bindTexture(gl.TEXTURE_2D, sheet)
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null)
+      gl.bindFramebuffer(gl.FRAMEBUFFER, behind)
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, sheet, 0)
+      gl.disable(gl.SCISSOR_TEST)
+      gl.clearColor(0, 0, 0, 0)
+      gl.clear(gl.COLOR_BUFFER_BIT)
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+      strip = 0
+      const more = () => {
+        if (strip < 0 || frame) return
+        draw(true, [strip, strips])
+        if (++strip < strips) return void (sharper = requestAnimationFrame(more))
+        strip = -1
+        fit(w, h)
+        gl.viewport(0, 0, w, h)
+        gl.disable(gl.SCISSOR_TEST)
+        gl.useProgram(copy)
+        gl.bindTexture(gl.TEXTURE_2D, sheet)
+        gl.drawArrays(gl.TRIANGLES, 0, 3)
+        gl.useProgram(program)
+      }
+      sharper = requestAnimationFrame(more)
+    }, 320)
   }
   let last = 0
   let slow = 0 // Frames in a row that came late.
@@ -448,20 +519,24 @@ export function hold(canvas: HTMLCanvasElement, options: { skin?: V; dark?: () =
       }
       now.slide += ((goal.shift - now.shift) * 60 - now.slide * 15) * bit
       now.shift += now.slide * bit
+      // No further behind than skin gives.
+      now.grip = clamp(now.grip + (now.shift - now.grip) * Math.min(1, bit * 11), now.shift - 26, now.shift + 26)
     }
     for (const i of [0, 1, 2]) if (Math.abs(now.speed[i]) > 0.6 || Math.abs(want[i] - now.tip[i]) > 0.2) moving = true
-    if (Math.abs(now.slide) > 0.4) moving = true
+    if (Math.abs(now.slide) > 0.4 || Math.abs(now.grip - now.shift) > 0.3) moving = true
     draw()
     frame = moving ? requestAnimationFrame(step) : 0
     if (!moving) sharpen()
   }
   const wake = () => {
     if (options.still?.()) {
-      Object.assign(now, { tip: [...goal.tip], shift: goal.shift, speed: [0, 0, 0], slide: 0 })
+      Object.assign(now, { tip: [...goal.tip], shift: goal.shift, grip: goal.shift, speed: [0, 0, 0], slide: 0 })
       return draw(true)
     }
     if (frame) return
     clearTimeout(sharp)
+    cancelAnimationFrame(sharper)
+    strip = -1
     last = performance.now()
     frame = requestAnimationFrame(step)
   }
@@ -469,7 +544,7 @@ export function hold(canvas: HTMLCanvasElement, options: { skin?: V; dark?: () =
   return {
     to(x, y) {
       goal.tip = [x, y, 66]
-      goal.shift = settle(goal.tip)
+      goal.shift = settle(goal.tip, goal.shift)
       wake()
     },
     tap() {
@@ -481,8 +556,9 @@ export function hold(canvas: HTMLCanvasElement, options: { skin?: V; dark?: () =
       wake()
     },
     rest() {
-      goal.tip = [...REST]
-      goal.shift = 0
+      // It rests where it holds, unless that is far from where a hand is at ease.
+      goal.shift = clamp(goal.shift, -90, 110)
+      goal.tip = add(REST, [0, goal.shift, 0])
       wake()
     },
     redraw: () => frame || draw(true),
@@ -492,7 +568,7 @@ export function hold(canvas: HTMLCanvasElement, options: { skin?: V; dark?: () =
       frame || draw(true)
     },
     still(tip, shift) {
-      Object.assign(now, { tip, shift, speed: [0, 0, 0], slide: 0 })
+      Object.assign(now, { tip, shift, grip: shift, speed: [0, 0, 0], slide: 0 })
       Object.assign(goal, { tip, shift })
       draw(true)
     },
