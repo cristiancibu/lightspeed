@@ -107,7 +107,7 @@ export function reach(tip: V, shift: number) {
   const on = unit(span2)
   // The joint sticks out of the back of the thumb: to the side while it rests, and while it taps the same way as
   // the knuckle went, so that a thumb bent for something near is hooked.
-  const pole = unit(blend([0.85, 0, 0.5], out, over))
+  const pole = unit(blend([0.85, 0, 0.5], add([0, 0, 1], [-way[1], way[0], 0], 0.5 + 0.7 * near), over))
   const along = (BONES[1] ** 2 - BONES[2] ** 2 + d * d) / (2 * d)
   const off = Math.sqrt(Math.max(0, BONES[1] ** 2 - along * along))
   const joint = add(add(knuckle, on, along), unit(add(pole, on, -dot(pole, on))), off)
@@ -118,8 +118,10 @@ export function reach(tip: V, shift: number) {
   const n = unit(add(add(first, u, -dot(first, u)), unit(add(pole, u, -dot(pole, u))), 0.15))
   const v = cross3(u, n)
   // The skin between the thumb and the hand runs from the knuckle to the phone's edge, some way above the base:
-  // it lies against that edge however the hand has turned.
-  const web: V = [444, base[1] - 265, 0]
+  // it lies against that edge however the hand has turned. It goes no higher along the edge than the thumb does:
+  // where the thumb has gone over the screen, nothing of the hand stands beside the phone above it.
+  const cross = knuckle[0] < 444 ? base[1] + ((knuckle[1] - base[1]) * (base[0] - 444)) / (base[0] - knuckle[0]) : -1e9
+  const web: V = [444, Math.max(base[1] - 265, cross + 18), 0]
   return { web, joints: [base, knuckle, joint, end], axes: [u, v, n, first, unit(cross3(v, first))], curl: clamp((1 - dot(first, u)) * 2.2, 0, 1), turn }
 }
 
@@ -182,13 +184,14 @@ float thumbs(vec3 p, float beside){
   float d=last(vec3(dot(r,ax[0]),dot(r,ax[1]),dot(r,ax[2])),120.,49.);
   // The first bone is wider than it is thick, as the last one is. The bones meet at their own size, with next to no
   // melting, so that no joint swells as it bends: only the knuckle stands out, and always by as much.
-  d=melt(d,cone(vec3(dot(e,ax[3]),dot(e,ax[1]),dot(e,ax[4])*1.09),vec3(0.),vec3(length(thumb[2]-thumb[1]),0.,0.),54.,49.)*.92,11.);
+  float fl=length(thumb[2]-thumb[1]), ft=clamp(dot(e,ax[3])/fl,0.,1.);
+  d=melt(d,(cone(vec3(dot(e,ax[3]),dot(e,ax[1]),dot(e,ax[4])*1.09),vec3(0.),vec3(fl,0.,0.),54.,50.)+5.*sin(ft*3.1416)*sin(ft*3.1416))*.92,11.);
   // One straight bone from the wrist to the knuckle, wide where it leaves the wrist, and the skin and muscle that
   // join it to the hand: a thumb is not a rod of its own.
   // That skin is beside the phone and never over its face.
   float m=melt(cone(p,thumb[0],thumb[1],96.,54.),max(sheet(p,thumb[0],thumb[1],web)-31.,beside),45.);
   // The ball of the thumb lies along the phone's edge whatever the thumb does: its muscle is the hand's.
-  m=melt(m,max(cone(p,thumb[0]+vec3(-6.,-30.,2.),web+vec3(30.,64.,-6.),86.,50.),beside),50.);
+  m=melt(m,max(cone(p,thumb[0]+vec3(-6.,-30.,2.),vec3(474.,min(web.y+64.,thumb[0].y-44.),-6.),86.,50.),beside),50.);
   // It goes some way up the thumb's first bone too.
   m=melt(m,max(sheet(p,thumb[1],web,mix(thumb[1],thumb[2],.5))-22.,beside),34.);
   return melt(d,m,13.); }
@@ -307,7 +310,7 @@ vec4 shot(vec2 f){
   gr-=n*dot(gr,n); vec3 nb=normalize(n-gr), nd=normalize(n-gr*.55);
 
   // The nail: flatter and glossier than skin, pink over its bed, with a pale moon and a white edge.
-  vec2 k=vec2((lt.x-94.)/41.,lt.y/34.); vec3 nu=ax[2]; float on=T*smoothstep(62.,46.,abs(lt.z-22.));
+  vec2 k=vec2((lt.x-92.)/43.,lt.y/37.); vec3 nu=ax[2]; float on=T*smoothstep(62.,46.,abs(lt.z-22.));
   if(F>T){ k=vec2((lf.x-68.*fs)/(31.*fs),lf.y/(29.*fs)); nu=FN; on=F; }
   float oval=pow(pow(abs(k.x),3.)+pow(abs(k.y),3.),1./3.), up=dot(n,nu);
   float nail=smoothstep(1.03,.95,oval)*smoothstep(.12,.38,up)*on;
@@ -414,7 +417,7 @@ export function hold(canvas: HTMLCanvasElement, options: { skin?: V; dark?: () =
   let grain = 1 // How many dots of the canvas there are to one of the page: fewer on a slow computer.
   /** How many dots the picture has: all the screen's when `best`, fewer while it moves. */
   const dots = (best: boolean) => {
-    const fine = best ? Math.min(devicePixelRatio, 2) : Math.min(devicePixelRatio, 1.25) * grain
+    const fine = best ? Math.min(devicePixelRatio, 2) : Math.max(1, Math.min(devicePixelRatio, 1.4) * grain)
     return [Math.round(canvas.clientWidth * fine), Math.round(canvas.clientHeight * fine)] as const
   }
   const fit = (w: number, h: number) => {
@@ -497,9 +500,13 @@ export function hold(canvas: HTMLCanvasElement, options: { skin?: V; dark?: () =
   const step = (time: number) => {
     const dt = Math.min(0.05, (time - last) / 1000 || 0.016)
     // A computer that can't keep up draws fewer dots.
-    slow = time - last > 30 ? slow + 1 : 0
-    if (slow > 8 && grain > 0.5) {
-      grain *= 0.75
+    // Never so few that its edges are steps, and when the computer has time again, they come back.
+    slow = time - last > 30 ? Math.max(slow, 0) + 1 : Math.min(slow, 0) - 1
+    if (slow > 8 && grain > 0.72) {
+      grain *= 0.85
+      slow = 0
+    } else if (slow < -150 && grain < 1) {
+      grain = Math.min(1, grain / 0.85)
       slow = 0
     }
     last = time
