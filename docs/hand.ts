@@ -415,7 +415,7 @@ export type Hand = {
  * and the grip has slid, to tilt the phone with them. `ready` is told when the hand can be seen. Without a graphics chip
  * there is no hand, and the answer is null.
  */
-export function hold(canvas: HTMLCanvasElement, options: { model: string; skin: string; tint?: V; dark?: () => boolean; still?: () => boolean; moved?: (lean: number, shift: number) => void; ready?: () => void }): Hand | null {
+export function hold(canvas: HTMLCanvasElement, options: { model: string; skin: string; tint?: V; dark?: () => boolean; still?: () => boolean; moved?: (lean: number, shift: number) => void; ready?: () => void; lost?: () => void }): Hand | null {
   const gl = canvas.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: true, powerPreference: "low-power" })
   if (!gl) return null
   const build = (vertex: string, fragment: string, names: string[]) => {
@@ -469,8 +469,20 @@ export function hold(canvas: HTMLCanvasElement, options: { model: string; skin: 
   let pressed = -1e9 // When the last tap began.
   let seen = Infinity // How much of the canvas can be seen, from its top, in the page's dots.
 
+  // The hand goes when it can't be drawn any more, or not fast enough: whoever asked for it shows what it showed before.
+  let gone = false
+  let late = 0 // How many slow frames, less the quick ones since.
+  const leave = () => {
+    if (gone) return
+    gone = true
+    cancelAnimationFrame(frame)
+    frame = 0
+    options.lost?.()
+  }
+  canvas.addEventListener("webglcontextlost", leave)
+
   const draw = () => {
-    if (!hand) return
+    if (!hand || gone) return
     const fine = Math.min(devicePixelRatio, 2)
     const [w, h] = [Math.round(canvas.clientWidth * fine), Math.round(canvas.clientHeight * fine)]
     if (canvas.width !== w || canvas.height !== h) Object.assign(canvas, { width: w, height: h })
@@ -553,8 +565,13 @@ export function hold(canvas: HTMLCanvasElement, options: { model: string; skin: 
   let frame = 0
   let last = 0
   const step = (time: number) => {
+    // A computer that can't keep up gets no hand: frames that stay slow for a couple of seconds are the sign. A pause,
+    // as when the page was out of sight, is not.
+    const took = time - last
+    if (!document.hidden && took > 0 && took < 250) late = took > 45 ? late + 1 : Math.max(0, late - 2)
+    if (late > 40) return leave()
     // A frame's time can be before the time the hand was woken at: time doesn't go back for that.
-    const dt = Math.min(0.05, Math.max(0, time - last) / 1000 || 0.016)
+    const dt = Math.min(0.05, Math.max(0, took) / 1000 || 0.016)
     last = time
     const since = performance.now() - pressed
     // Down to the glass and up again.
@@ -586,6 +603,7 @@ export function hold(canvas: HTMLCanvasElement, options: { model: string; skin: 
     frame = moving ? requestAnimationFrame(step) : 0
   }
   const wake = () => {
+    if (gone) return
     if (options.still?.()) {
       Object.assign(now, { tip: [...goal.tip], shift: goal.shift, speed: [0, 0, 0], slide: 0 })
       bend(40)
@@ -599,6 +617,7 @@ export function hold(canvas: HTMLCanvasElement, options: { model: string; skin: 
 
   // The model: what it says about itself, then its points, then its triangles.
   Promise.all([fetch(options.model).then(r => r.arrayBuffer()), fetch(options.skin).then(r => r.blob()).then(b => createImageBitmap(b))]).then(([data, image]) => {
+    if (gone) return
     const size = new DataView(data).getUint32(0, true)
     const facts: Facts = JSON.parse(new TextDecoder().decode(new Uint8Array(data, 4, size)))
     const from = 4 + size + ((4 - (size % 4)) % 4)
@@ -626,7 +645,7 @@ export function hold(canvas: HTMLCanvasElement, options: { model: string; skin: 
     bend(40)
     draw()
     options.ready?.()
-  })
+  }).catch(() => leave())
 
   return {
     to(x, y) {

@@ -76,7 +76,7 @@ function phone({ isDark, onScheme, still }: Page) {
   const place = view.getAttribute("src")!.replace(/[^/]*$/, "")
   const WIDTH = 402
 
-  // The hand, on computers that can draw it. The phone leans a little with its thumb.
+  // The hand, on computers that can draw it, and fast enough. The phone leans a little with its thumb.
   const device = box.querySelector<HTMLElement>(".case")!
   const drawn = box.querySelector<HTMLCanvasElement>(".hand")!
   const assets = box.querySelector<HTMLImageElement>(".device img")!.getAttribute("src")!.replace(/[^/]*$/, "")
@@ -84,6 +84,11 @@ function phone({ isDark, onScheme, still }: Page) {
     model: assets + "hand.bin",
     skin: assets + "hand.webp",
     ready: () => box.classList.add("held-up"),
+    // Without the hand the page is as it is where there never was one: the round mark does the taps.
+    lost: () => {
+      box.classList.remove("held-up")
+      device.style.transform = ""
+    },
     dark: isDark,
     still: () => still.matches,
     moved: (lean, shift) => (device.style.transform = `translate(${(lean * 2.5).toFixed(2)}px,${(shift * 0.02).toFixed(2)}px) rotate(${(lean * 0.9).toFixed(3)}deg)`),
