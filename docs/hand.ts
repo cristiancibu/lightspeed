@@ -54,24 +54,28 @@ const TURN = 0.03
 const SLANT = 0.3
 /** How fast a thumb's joint turns at most, in radians a second. */
 const QUICK = 9
-/** How far a hand that holds the phone higher has fallen back behind it, in radians. */
-const FALL = 0.18
 /**
  * How a thumb bends. Its two hinges bend between a little backwards and `CURL`, the first no further than four fifths
  * of that, and its first bone swings about the wrist no further than `SWING`, all in radians.
  */
 const CURL = [-0.25, 1.3] as const
 const SWING = 0.95
-/** How high over the glass a thumb that touches it has its last joint and its very end, in points. */
-const ARCH = [55, 30] as const
+/**
+ * How high over the glass a thumb that touches it has its last joint and its knuckle, and how far beside the phone its
+ * knuckle stays, in points: the thumb comes over the phone's edge, it doesn't come out of the glass.
+ */
+const ARCH = [55, 60] as const
+const BESIDE = 25
+/** How thick the thumb is, as half its width seen from the front, in points. */
+const THICK = 60
 
 /** What the model's file says about the hand, beside its points: where its thumb's joints, pad and nail are in the grip. */
 type Facts = { verts: number; tris: number; stride: number; lo: V; hi: V; joints: V[]; nail: V; pad: V }
 /** The thumb as it is used here: everything in the phone's points, with y down. */
-type Thumb = { joints: V[]; root: V; pad: V; nail: V; hinges: [V, V]; along: V; swings: [V, V] }
+type Thumb = { joints: V[]; root: V; pad: V; nail: V; hinges: [V, V]; along: V; swings: [V, V]; skin: V[] }
 
-/** The thumb, from what the model's file says. */
-export const thumbOf = (facts: Facts): Thumb => {
+/** The thumb, from what the model's file says and from its points. */
+export const thumbOf = (facts: Facts, points: DataView): Thumb => {
   const down = (p: V): V => [p[0], -p[1], p[2]]
   const joints = facts.joints.map(down)
   const [pad, nail] = [down(facts.pad), unit(down(facts.nail))]
@@ -85,9 +89,49 @@ export const thumbOf = (facts: Facts): Thumb => {
   // It swings two ways: to the front, about a line that lies in the screen's plane, and across the palm.
   const along = unit(sub(joints[1], joints[0]))
   const front = unit(cross(along, [0, 0, 1]))
-  return { joints, root, pad, nail, hinges: [hinge(joints[1], joints[2]), hinge(joints[2], joints[3])], along, swings: [front, cross(along, front)] }
+  // What of its end can touch the glass: the skin that is furthest out towards the pad, towards the very end, and
+  // to both sides of those. Which of it does touch depends on how the thumb comes down.
+  const last: V[] = []
+  for (let at = 0; at < facts.verts * facts.stride; at += facts.stride) {
+    if (points.getUint8(at + 15) < 153) continue
+    last.push(down([0, 1, 2].map(i => facts.lo[i] + ((facts.hi[i] - facts.lo[i]) * points.getUint16(at + i * 2, true)) / 65535) as V))
+  }
+  const end = unit(sub(joints[3], joints[2]))
+  const side = cross(end, nail)
+  const skin: V[] = []
+  for (const tilt of [0, 0.44, 0.87, 1.3, 1.57]) {
+    for (const lean of tilt > 1.5 ? [0] : [-0.6, 0, 0.6]) {
+      const out = add(add(add([0, 0, 0], nail, -Math.cos(tilt) * Math.cos(lean)), end, Math.sin(tilt) * Math.cos(lean)), side, Math.sin(lean))
+      skin.push(last.reduce((best, point) => (dot(point, out) > dot(best, out) ? point : best)))
+    }
+  }
+  return { joints, root, pad, nail, hinges: [hinge(joints[1], joints[2]), hinge(joints[2], joints[3])], along, swings: [front, cross(along, front)], skin }
 }
 
+/**
+ * Where the thumb's end touches what is under it, when its last bone is at `last` and `up` is away from the glass:
+ * the lowest of its skin, or between the lowest when several are as low.
+ */
+const touch = (thumb: Thumb, last: M, up: V): V => {
+  const skin = thumb.skin.map(point => put(last, point))
+  const high = skin.map(point => dot(point, up))
+  const low = Math.min(...high)
+  let [sum, at]: [number, V] = [0, [0, 0, 0]]
+  for (const [i, point] of skin.entries()) {
+    const share = Math.exp((low - high[i]) / 6)
+    sum += share
+    at = add(at, point, share)
+  }
+  return add([0, 0, 0], at, 1 / sum)
+}
+/** Where the thumb touches, on the phone, for a hand that holds it as `grip` says and a thumb turned by `q`. */
+export const touched = (thumb: Thumb, grip: M, q: number[]) => put(grip, touch(thumb, bones(thumb, q)[2], aim(undo(grip), [0, 0, 1])))
+
+/** How far beside the phone's outline a point is, seen from the front: less than nothing over the phone. */
+const beside = (p: V) => {
+  const [x, y] = [Math.abs(p[0] - (PHONE.left + PHONE.right) / 2) - (PHONE.right - PHONE.left) / 2 + PHONE.round, Math.abs(p[1] - (PHONE.top + PHONE.bottom) / 2) - (PHONE.bottom - PHONE.top) / 2 + PHONE.round]
+  return Math.hypot(Math.max(x, 0), Math.max(y, 0)) + Math.min(Math.max(x, y), 0) - PHONE.round
+}
 /** What undoes a move that turns and shifts and does nothing else. */
 const undo = (m: M) => {
   const out = new Float32Array([m[0], m[4], m[8], 0, m[1], m[5], m[9], 0, m[2], m[6], m[10], 0, 0, 0, 0, 1])
@@ -113,21 +157,25 @@ export const bones = (thumb: Thumb, q: number[]) => {
 /**
  * Turns the thumb so that its pad is at `tip` on the phone, for a hand that holds the phone as `grip` says, starting
  * from the turns `q` it had. The pad's place comes first. Then what makes a thumb on glass look like one: it arches
- * over the glass, with its pad down and its last joint up, its two hinges bend together, and it stays near where it
- * rests. All of that pulls smoothly, so the thumb moves smoothly, and there is one best way for every place.
+ * over the glass, with its pad down and its last joint up, its knuckle is beside the phone and over the glass, so it
+ * comes over the phone's edge, its two hinges bend together, and it stays near where it rests. All of that pulls
+ * smoothly, so the thumb moves smoothly.
  */
 export const reach = (thumb: Thumb, grip: M, tip: V, q: number[], steps: number) => {
   // The thumb's bones are the hand's, so the place and the glass are seen from the hand.
   const back = undo(grip)
   const [goal, up] = [put(back, tip), aim(back, [0, 0, 1])]
   // Over the glass, that is. At the phone's edge the thumb is as it rests.
-  const over = ease(455, 395, tip[0])
+  const over = ease(470, 300, tip[0])
   const wants = (q: number[]) => {
-    const [, second, third] = bones(thumb, q)
+    const [first, second, third] = bones(thumb, q)
+    const knuckle = put(grip, put(first, thumb.joints[1]))
+    const short = BESIDE - beside(knuckle)
     return [
-      ...sub(put(third, thumb.pad), goal).map(far => far * 4),
+      over * 0.8 * (knuckle[2] - ARCH[1]),
+      over * 0.2 * (short + Math.hypot(short, 10)),
+      ...sub(touch(thumb, third, up), goal).map(far => far * 4),
       over * 0.4 * (dot(up, sub(put(second, thumb.joints[2]), goal)) - ARCH[0]),
-      over * 0.4 * (dot(up, sub(put(third, thumb.joints[3]), goal)) - ARCH[1]),
       30 * (q[4] - 1.1 * q[3]),
       6 * q[0],
       6 * q[1],
@@ -179,13 +227,11 @@ export const reach = (thumb: Thumb, grip: M, tip: V, q: number[], steps: number)
 
 /**
  * The whole hand's place for a hold `shift` along the phone. It turns a little about the thumb's base as it goes, and
- * a hand that holds the phone higher falls back behind it, about the edge its fingers hook: its heel is behind the
- * phone then, not through it.
+ * a hand that holds the phone low turns its wrist away from it.
  */
 export const gripped = (thumb: Thumb, shift: number) => {
-  const back = turn([0, 0, -20], [0, 1, 0], FALL * ease(20, -110, shift))
   const slant = turn([-7, 573, 0], [0, 0, 1], SLANT * ease(40, TRAVEL[1], shift))
-  const m = times(slant, times(turn(thumb.root, [0, 0, 1], clamp(-shift / 150, -1.5, 1.5) * TURN), back))
+  const m = times(slant, turn(thumb.root, [0, 0, 1], clamp(-shift / 150, -1.5, 1.5) * TURN))
   m[13] += shift
   return m
 }
@@ -198,7 +244,7 @@ const effort = (thumb: Thumb, tip: V, shift: number, slack: number) => {
   const grip = gripped(thumb, shift)
   // As it goes in life: over the place first, then down on it.
   const q = reach(thumb, grip, tip, reach(thumb, grip, [tip[0], tip[1], tip[2] + 30], [0, 0, 0, 0, 0], 24), 10)
-  const miss = long(sub(put(grip, put(bones(thumb, q)[2], thumb.pad)), tip))
+  const miss = long(sub(touched(thumb, grip, q), tip))
   const strain = Math.max(0, 0.26 - slack - q[4], q[4] - 0.84 - slack) + Math.max(0, Math.hypot(q[0], q[1]) - 0.85 - slack / 2)
   return Math.max(0, miss - 3) * 12 + strain * 400
 }
@@ -225,6 +271,14 @@ export const clear = (tip: V): V => [tip[0], tip[1], Math.max(tip[2], 1 - 160 * 
 
 const corner = `const vec3 EYE=vec3(225.,560.,2600.);
 vec4 seen(vec3 p, vec4 view){ vec2 at=EYE.xy+(p.xy-EYE.xy)*EYE.z/(EYE.z-p.z); return vec4((at.x-view.x)/view.z*2.-1.,1.-(at.y-view.y)/view.w*2.,(-p.z-800.)/1200.,1.); }`
+// What is where on the screen's plane: the phone, and the thumb over it.
+const glass = `// How far a point of the screen's plane is from the phone's outline.
+float phone(vec2 p){ vec2 q=abs(p-vec2(224.5,459.5))-vec2(216.5,452.5)+84.; return length(max(q,0.))+min(max(q.x,q.y),0.)-84.; }
+// And how far from what the thumb covers of it: the thumb's two bones, as thick as it is, seen from the front.
+uniform vec3 joint[3]; uniform float thick;
+vec2 flatly(vec3 p){ return vec2(225.,560.)+(p.xy-vec2(225.,560.))*2600./(2600.-p.z); }
+float along(vec2 p, vec2 a, vec2 b){ vec2 d=b-a; return length(p-a-d*clamp(dot(p-a,d)/dot(d,d),0.,1.))-thick; }
+float cover(vec2 p){ return min(along(p,flatly(joint[0]),flatly(joint[1])),along(p,flatly(joint[1]),flatly(joint[2]))); }`
 const skinned = `#version 300 es
 in vec3 pos; in vec2 uv; in vec3 nor; in vec3 wt; in vec2 more;
 uniform mat4 bone[3]; uniform mat4 grip; uniform vec3 lo, span; uniform vec4 view;
@@ -237,6 +291,12 @@ void main(){
   vec3 m=n*s+mat3(bone[0])*n*wt.x+mat3(bone[1])*n*wt.y+mat3(bone[2])*n*wt.z;
   q=grip*q; P=q.xyz; N=mat3(grip)*m; R=p.xyz; T=uv; A=more;
   gl_Position=seen(P,view);
+  // The palm is behind the phone wherever the phone is: only the thumb and the fingertips come round to its front.
+  gl_Position.z=mix(gl_Position.z,max(gl_Position.z,-.665),s*smoothstep(90.,150.,P.x));
+  // And the thumb lies on the glass, not in it: what of it and of its ball would be a little under the glass is seen
+  // on it, pressed flat, in the order it had. Only what is well behind the glass is hidden by the phone.
+  float on=-.6667-.0004-max(P.z,0.)/1200.-.0004*clamp(P.z/120.,-1.,0.);
+  gl_Position.z=mix(gl_Position.z,on,(1.-s)*smoothstep(-120.,-80.,P.z));
 }`
 const flesh = `#version 300 es
 precision highp float;
@@ -248,8 +308,7 @@ float hash(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.
 float noise(vec3 x){ vec3 i=floor(x), f=fract(x); f=f*f*(3.-2.*f); vec2 e=vec2(0.,1.);
   return mix(mix(mix(hash(i),hash(i+e.yxx),f.x),mix(hash(i+e.xyx),hash(i+e.yyx),f.x),f.y),mix(mix(hash(i+e.xxy),hash(i+e.yxy),f.x),mix(hash(i+e.xyy),hash(i+e.yyy),f.x),f.y),f.z); }
 float gloss(float ndh, float rough){ float a=rough*rough, a2=a*a, k=ndh*ndh*(a2-1.)+1.; return a2/(3.1416*k*k); }
-// How far a point of the screen's plane is from the phone's outline.
-float phone(vec2 p){ vec2 q=abs(p-vec2(224.5,459.5))-vec2(216.5,452.5)+84.; return length(max(q,0.))+min(max(q.x,q.y),0.)-84.; }
+${glass}
 // The skin's grain: fine cells, and finer ones in them.
 float grain(vec3 p){ return noise(p*.42)*.6+noise(p*1.1+3.)*.4; }
 void main(){
@@ -289,24 +348,28 @@ void main(){
   // It goes out of sight below.
   vec2 at=EYE.xy+(P.xy-EYE.xy)*EYE.z/(EYE.z-P.z);
   float a=smoothstep(view.y+view.w,view.y+view.w-50.,at.y);
+  // Over the glass there is the thumb and no more of the hand: its ball is round the phone's edge, and ends round.
+  if(at.x>150.&&phone(at)<0.){ float far=cover(at); a*=smoothstep(.75,-.75,far); c*=mix(.8,1.,smoothstep(0.,-16.,far)); }
   ink=vec4(c*a,a);
 }`
 // What stands over the glass, for its shadow there: nearer the glass, darker.
 const shade = `#version 300 es
 in vec3 pos; in vec3 wt;
 uniform mat4 bone[3]; uniform mat4 grip; uniform vec3 lo, span; uniform vec4 view;
-out float H;
+out float H; out vec2 G;
 ${corner}
 void main(){
   vec4 p=vec4(lo+span*pos,1.); p.y=-p.y;
   vec4 q=grip*(p*(1.-wt.x-wt.y-wt.z)+(bone[0]*p)*wt.x+(bone[1]*p)*wt.y+(bone[2]*p)*wt.z);
-  H=q.z;
+  H=mix(q.z,min(q.z,-1.),(1.-wt.x-wt.y-wt.z)*smoothstep(90.,150.,q.x));
+  G=vec2(225.,560.)+(q.xy-vec2(225.,560.))*2600./(2600.-q.z);
   // Its shadow is a little towards the light's far side.
   gl_Position=seen(vec3(q.xy+vec2(.16,.2)*max(q.z,0.),0.),view);
 }`
 const shadeInk = `#version 300 es
-precision highp float; in float H; out vec4 ink;
-void main(){ if(H<0.) discard; ink=vec4(exp(-H/70.)); }`
+precision highp float; in float H; in vec2 G; out vec4 ink;
+${glass}
+void main(){ if(H<0.||(G.x>150.&&cover(G)>0.)) discard; ink=vec4(exp(-H/70.)); }`
 const flat = `#version 300 es
 in vec2 at; uniform vec4 view; out vec2 U;
 ${corner}
@@ -363,8 +426,8 @@ export function hold(canvas: HTMLCanvasElement, options: { model: string; skin: 
     gl.linkProgram(program)
     return { program, at: Object.fromEntries(names.map(n => [n, gl.getUniformLocation(program, n)])) }
   }
-  const body = build(skinned, flesh, ["bone", "grip", "lo", "span", "view", "skin", "tint", "dark", "press", "padAt"])
-  const cast = build(shade, shadeInk, ["bone", "grip", "lo", "span", "view"])
+  const body = build(skinned, flesh, ["bone", "grip", "lo", "span", "view", "skin", "tint", "dark", "press", "padAt", "joint", "thick"])
+  const cast = build(shade, shadeInk, ["bone", "grip", "lo", "span", "view", "joint", "thick"])
   const wall = build(flat, none, ["view"])
   const dimmed = build(flat, dim, ["view", "over", "dot"])
 
@@ -393,7 +456,7 @@ export function hold(canvas: HTMLCanvasElement, options: { model: string; skin: 
 
   let hand: { list: WebGLVertexArrayObject; count: number; facts: Facts; thumb: Thumb; picture: WebGLTexture } | null = null
   // At ease the pad is where the model has it, on the phone's edge, for the hold the hand has.
-  const eased = (): V => (hand ? put(gripped(hand.thumb, goal.shift), hand.thumb.pad) : [459, 397, -41])
+  const eased = (): V => (hand ? touched(hand.thumb, gripped(hand.thumb, goal.shift), [0, 0, 0, 0, 0]) : [459, 397, -41])
   let resting = true
   const goal = { tip: eased(), shift: 0 }
   const now = { tip: eased(), shift: 0, speed: [0, 0, 0] as V, slide: 0, q: [0, 0, 0, 0, 0] }
@@ -420,6 +483,8 @@ export function hold(canvas: HTMLCanvasElement, options: { model: string; skin: 
       gl.uniformMatrix4fv(p.at.grip, false, grip)
       gl.uniform3f(p.at.lo, ...hand!.facts.lo)
       gl.uniform3f(p.at.span, ...sub(hand!.facts.hi, hand!.facts.lo))
+      gl.uniform3fv(p.at.joint, parts.flatMap((part, i) => put(grip, put(part, hand!.thumb.joints[i + 1]))))
+      gl.uniform1f(p.at.thick, THICK)
     }
     // What is over the glass, small and out of sight: its shadow is soft.
     const [vw, vh] = [Math.ceil(w / 4), Math.ceil(h / 4)]
@@ -467,7 +532,7 @@ export function hold(canvas: HTMLCanvasElement, options: { model: string; skin: 
     gl.uniform3f(body.at.tint, ...(options.tint ?? [1, 1, 1]))
     gl.uniform1f(body.at.dark, options.dark?.() ? 1 : 0)
     gl.uniform1f(body.at.press, press)
-    gl.uniform3f(body.at.padAt, ...put(grip, put(parts[2], hand.thumb.pad)))
+    gl.uniform3f(body.at.padAt, ...touched(hand.thumb, grip, now.q))
     gl.bindVertexArray(hand.list)
     gl.drawElements(gl.TRIANGLES, hand.count, gl.UNSIGNED_SHORT, 0)
     options.moved?.(ease(459, 200, now.tip[0]), now.shift)
@@ -543,7 +608,7 @@ export function hold(canvas: HTMLCanvasElement, options: { model: string; skin: 
     gl.generateMipmap(gl.TEXTURE_2D)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
     for (const side of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, side, gl.CLAMP_TO_EDGE)
-    const thumb = thumbOf(facts)
+    const thumb = thumbOf(facts, new DataView(data, from))
     hand = { list, count: facts.tris * 3, facts, thumb, picture }
     if (resting) goal.tip = eased()
     else goal.shift = settle(thumb, goal.tip, goal.shift)
@@ -576,7 +641,7 @@ export function hold(canvas: HTMLCanvasElement, options: { model: string; skin: 
       wake()
     },
     redraw: () => frame || draw(),
-    pad: () => (hand ? put(gripped(hand.thumb, now.shift), put(bones(hand.thumb, now.q)[2], hand.thumb.pad)) : [...now.tip]),
+    pad: () => (hand ? touched(hand.thumb, gripped(hand.thumb, now.shift), now.q) : [...now.tip]),
     clip(height) {
       if (Math.abs(height - seen) < 1) return
       seen = height
