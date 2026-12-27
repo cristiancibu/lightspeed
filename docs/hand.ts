@@ -61,10 +61,11 @@ const QUICK = 9
 const CURL = [-0.25, 1.3] as const
 const SWING = 0.95
 /**
- * How high over the glass a thumb that touches it has its last joint and its knuckle, and how far beside the phone its
- * knuckle stays, in points: the thumb comes over the phone's edge, it doesn't come out of the glass.
+ * How high over the glass a thumb that touches it has its last joint, its knuckle and its very end, and how far beside
+ * the phone its knuckle stays, in points: the thumb comes over the phone's edge, it doesn't come out of the glass, and
+ * its end is down at the glass, not in the air beyond the place.
  */
-const ARCH = [55, 60] as const
+const ARCH = [55, 60, 30] as const
 const BESIDE = 25
 /** How thick the thumb is, as half its width seen from the front, in points. */
 const THICK = 60
@@ -98,11 +99,13 @@ export const thumbOf = (facts: Facts, points: DataView): Thumb => {
   }
   const end = unit(sub(joints[3], joints[2]))
   const side = cross(end, nail)
+  // The pad is the outer half of the last bone: nearer the joint the thumb is thick, and it doesn't press with that.
+  const outer = last.filter(point => dot(sub(point, joints[2]), end) > 0.45 * long(sub(joints[3], joints[2])))
   const skin: V[] = []
   for (const tilt of [0, 0.44, 0.87, 1.3, 1.57]) {
     for (const lean of tilt > 1.5 ? [0] : [-0.6, 0, 0.6]) {
       const out = add(add(add([0, 0, 0], nail, -Math.cos(tilt) * Math.cos(lean)), end, Math.sin(tilt) * Math.cos(lean)), side, Math.sin(lean))
-      skin.push(last.reduce((best, point) => (dot(point, out) > dot(best, out) ? point : best)))
+      skin.push(outer.reduce((best, point) => (dot(point, out) > dot(best, out) ? point : best)))
     }
   }
   return { joints, root, pad, nail, hinges: [hinge(joints[1], joints[2]), hinge(joints[2], joints[3])], along, swings: [front, cross(along, front)], skin }
@@ -176,6 +179,7 @@ export const reach = (thumb: Thumb, grip: M, tip: V, q: number[], steps: number)
       over * 0.2 * (short + Math.hypot(short, 10)),
       ...sub(touch(thumb, third, up), goal).map(far => far * 4),
       over * 0.4 * (dot(up, sub(put(second, thumb.joints[2]), goal)) - ARCH[0]),
+      over * 0.4 * (dot(up, sub(put(third, thumb.joints[3]), goal)) - ARCH[2]),
       30 * (q[4] - 1.1 * q[3]),
       6 * q[0],
       6 * q[1],
@@ -556,7 +560,10 @@ export function hold(canvas: HTMLCanvasElement, options: { model: string; skin: 
     // On its way off the glass it stays over it until it is at the edge.
     const high = goal.tip[0] > 441 && now.tip[0] < 436 ? Math.max(goal.tip[2], 24) : goal.tip[2]
     // It aims a little under the glass, so that it is sure to land on it: the glass stops it.
-    const want: V = [goal.tip[0], goal.tip[1], high * (1 - down) - 8 * down]
+    // While the hand is on its way to a new hold the thumb goes with it: it is over its place when the hand is there,
+    // it doesn't stretch for the place from where the hand was. The last of the way is the thumb's own.
+    const behind = now.shift - goal.shift
+    const want: V = [goal.tip[0], goal.tip[1] + behind * ease(40, 120, Math.abs(behind)), high * (1 - down) - 8 * down]
     let moving = since < 440
     // In small steps of time, so that a late frame can't throw the springs.
     const parts = Math.ceil(dt / 0.004)
