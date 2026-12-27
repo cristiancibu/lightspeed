@@ -118,3 +118,4 @@ send a change. [CONTRIBUTING.md](CONTRIBUTING.md) explains how the project is la
 
 The code is under the [MIT licence](LICENSE), so you can use it in any app, including commercial ones. The icons and
 the design it follows have [their own notices](packages/ui/THIRD_PARTY.md). The Lightspeed name and logos are [not covered by it](assets/README.md).
+The hand on the documentation's home page is a MakeHuman model, which is in the public domain: [how it was made](docs/hand/README.md).

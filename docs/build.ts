@@ -365,6 +365,7 @@ ${([["Components", "components", components], ["Blocks", "blocks", blocks]] as c
 for (const name of ["logo-black", "logo-white", "bolt-black", "bolt-white"]) cpSync(join(root, `assets/lightspeed-${name}.svg`), join(out, `assets/lightspeed-${name}.svg`))
 cpSync(join(import.meta.dir, "style.css"), join(out, "style.css"))
 cpSync(join(import.meta.dir, "phone.webp"), join(out, "assets/phone.webp"))
+for (const file of ["hand.bin", "hand.webp"]) cpSync(join(import.meta.dir, file), join(out, "assets", file))
 cpSync(join(import.meta.dir, "fonts"), join(out, "assets/fonts"), { recursive: true, filter: file => !/\/(demo|small)$/.test(file) })
 // The fonts are in a stylesheet, which a browser waits for before it draws. Fetched on their own they come a moment
 // after the text, which then changes size. These hold the common characters. Another one fetches the whole font.

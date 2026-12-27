@@ -79,13 +79,16 @@ function phone({ isDark, onScheme, still }: Page) {
   // The hand, on computers that can draw it. The phone leans a little with its thumb.
   const device = box.querySelector<HTMLElement>(".case")!
   const drawn = box.querySelector<HTMLCanvasElement>(".hand")!
+  const assets = box.querySelector<HTMLImageElement>(".device img")!.getAttribute("src")!.replace(/[^/]*$/, "")
   const hand = hold(drawn, {
+    model: assets + "hand.bin",
+    skin: assets + "hand.webp",
+    ready: () => box.classList.add("held-up"),
     dark: isDark,
     still: () => still.matches,
     moved: (lean, shift) => (device.style.transform = `translate(${(lean * 2.5).toFixed(2)}px,${(shift * 0.02).toFixed(2)}px) rotate(${(lean * 0.9).toFixed(3)}deg)`),
   })
   if (hand) {
-    box.classList.add("held-up")
     // The arm fades out where the section ends, and nothing is drawn below that.
     const hero = box.closest<HTMLElement>(".hero")!
     const cut = () => {
