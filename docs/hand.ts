@@ -164,7 +164,7 @@ float last(vec3 l, float L, float w){
   return (length(vec3(q.x/(.95*w),q.y/wy,q.z/zz))-1.)*min(wy,zz)*.9; }
 // Where a finger's last joint is: it goes along the edge with the hand, and a finger that the hand has taken past the
 // straight of the edge goes under the phone, to carry it.
-vec4 seat(int i){ float y=FY[i]+hook, t=smoothstep(735.,815.,y); return vec4(FX[i]+125.*t,min(y,812.-float(3-i)*14.),-55.*t,t); }
+vec4 seat(int i){ float y=FY[i]+hook, t=smoothstep(800.,880.,y); return vec4(FX[i]+125.*t,min(y,812.-float(3-i)*14.),-55.*t,t); }
 float finger(vec3 q, vec3 at, float s){
   vec3 D=FD+at, r=q-D, P=D+vec3(132.,60.,-54.);
   // Far from a finger there is no need to know its shape: only that it is far.
@@ -417,7 +417,7 @@ export function hold(canvas: HTMLCanvasElement, options: { skin?: V; dark?: () =
   let grain = 1 // How many dots of the canvas there are to one of the page: fewer on a slow computer.
   /** How many dots the picture has: all the screen's when `best`, fewer while it moves. */
   const dots = (best: boolean) => {
-    const fine = best ? Math.min(devicePixelRatio, 2) : Math.max(1, Math.min(devicePixelRatio, 1.4) * grain)
+    const fine = best ? Math.min(devicePixelRatio, 2) : Math.max(1, Math.min(devicePixelRatio, 1.25) * grain)
     return [Math.round(canvas.clientWidth * fine), Math.round(canvas.clientHeight * fine)] as const
   }
   const fit = (w: number, h: number) => {
@@ -451,7 +451,9 @@ export function hold(canvas: HTMLCanvasElement, options: { skin?: V; dark?: () =
     gl.uniform1f(at.girth, 106 + Math.max(...[pose.joints[1], pose.joints[2], pose.web].map(j => long(sub(sub(j, from), add([0, 0, 0], line, dot(sub(j, from), line)))))))
     gl.uniform4f(at.sway, from[0], from[1], Math.cos(pose.turn), Math.sin(pose.turn))
     // The fingers are the hand's: they go along the edge with it, a moment after the palm.
-    gl.uniform1f(at.hook, now.grip)
+    // All four fingers stay on the phone's edge. When the palm goes low, for the foot of the screen, they follow it
+    // only as far as the edge is straight, and reach further round the phone instead, as fingers do.
+    gl.uniform1f(at.hook, now.grip < 40 ? now.grip : 40 + 70 * (1 - Math.exp(-(now.grip - 40) / 70)))
     gl.uniform1f(at.dark, options.dark?.() ? 1 : 0)
     gl.uniform1f(at.press, clamp(1 - Math.abs(performance.now() - pressed - 130) / 150, 0, 1))
     gl.drawArrays(gl.TRIANGLES, 0, 3)
