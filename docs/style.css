@@ -133,8 +133,9 @@ body.home>.logo{position:absolute;z-index:4;top:20px;left:max(20px,6vw)}body.hom
 .screen{position:relative;width:402px;height:788px;overflow:hidden}.screen iframe{display:block;width:402px;height:788px;border:0;transition:opacity .22s}.screen iframe.away,.works iframe.away{opacity:0}
 .line{position:absolute;left:50%;bottom:10px;width:139px;height:5px;margin-left:-69.5px;border-radius:9px;background:var(--ink)}
 /* The hand that holds it: `hand.ts` draws it. Where it can't be drawn, a dot shows the taps. */
-.hand{--fade:linear-gradient(#000 calc(var(--cut,100%) - 70px),transparent var(--cut,100%));-webkit-mask:var(--fade);mask:var(--fade);position:absolute;left:calc(-120px*var(--k));top:calc(40px*var(--k));width:calc(840px*var(--k));height:calc(1460px*var(--k));pointer-events:none;opacity:0;translate:0 90px;transition:opacity .5s,translate .9s cubic-bezier(.2,.8,.2,1)}.held-up .hand{opacity:1;translate:0}.held-up .finger{display:none}
-.case{transform-origin:50% 90%;will-change:transform}.acts{z-index:1}
+.hand{--fade:linear-gradient(#000 calc(var(--cut,100%) - 170px),rgb(0 0 0/.72) calc(var(--cut,100%) - 115px),rgb(0 0 0/.3) calc(var(--cut,100%) - 55px),transparent var(--cut,100%));-webkit-mask:var(--fade);mask:var(--fade);position:absolute;left:calc(-120px*var(--k));top:calc(40px*var(--k));width:calc(840px*var(--k));height:calc(1460px*var(--k));pointer-events:none;opacity:0;translate:0 90px;transition:opacity .5s,translate .9s cubic-bezier(.2,.8,.2,1)}.held-up .hand{opacity:1;translate:0}.held-up .finger{display:none}
+/* What the hand holds leans with its thumb. The bolt behind it stays where it is. */
+.grasp{position:absolute;inset:0;transform-origin:50% 90%;will-change:transform}.acts{z-index:1}
 /* The mark behind it. Its outline is drawn, a lamp in it tries to light, and the bolt comes down from above and stays. */
 .bolt{position:absolute;z-index:-1;left:50%;top:50%;width:var(--bolt);transform:translate(-50%,-50%);--lit:light-dark(#0a0a0a,#fff);--halo:light-dark(rgb(0 0 0/.13),rgb(255 236 190/.3))}
 .bolt svg{display:block;width:100%;overflow:visible}.bolt i{position:absolute;inset:-12% -6%;background:radial-gradient(closest-side,var(--halo),transparent);opacity:0}
