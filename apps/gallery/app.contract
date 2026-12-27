@@ -1,4 +1,4 @@
-use { Accordion, AccordionItem, Alert, AlertDialog, AlertVariant, AspectRatio, Avatar, Badge, BadgeVariant, Button, ButtonVariant, ButtonSize, Card, Checkbox, Collapsible, ColorPicker, ContextMenu, Dialog, EmptyState, ForgotPasswordForm, FormField, Heading, HoverCard, Icon, IconButton, IconName, IconPicker, Input, InputKind, Label, Link, List, ListItem, Menu, Menubar, MenuItem, Popover, Progress, RadioGroup, RadioOption, ResetPasswordForm, Reveal, Select, SelectOption, Separator, SignInForm, SignUpForm, Skeleton, Slider, SocialConnections, Spinner, Switch, TabOption, Table, TableColumn, TableRow, Tabs, Text, TextSize, TextTone, Textarea, Toast, Toggle, ToggleGroup, ToggleOption, Tooltip, UserMenu, VerifyEmailForm } from "@lightspeed/ui"
+use { Accordion, AccordionItem, Alert, AlertDialog, AlertVariant, AspectRatio, Avatar, Badge, BadgeVariant, Button, ButtonSize, ButtonVariant, Calendar, Card, Checkbox, Collapsible, ColorPicker, ContextMenu, Dialog, EmptyState, ForgotPasswordForm, FormField, Heading, HoverCard, Icon, IconButton, IconName, IconPicker, Input, InputKind, Label, Link, List, ListItem, Menu, Menubar, MenuItem, PasswordStrength, Popover, Progress, RadioGroup, RadioOption, ResetPasswordForm, Reveal, Select, SelectOption, Separator, SignInForm, SignUpForm, Skeleton, Slider, SocialConnections, Spinner, Switch, Table, TableColumn, TableRow, TabOption, Tabs, Text, Textarea, TextSize, TextTone, Toast, Toggle, ToggleGroup, ToggleOption, Tooltip, UserMenu, VerifyEmailForm } from "@lightspeed/ui"
 
 // Geist, by Vercel and basement.studio (SIL Open Font License 1.1: see assets).
 font "Geist":
@@ -15,6 +15,7 @@ routes nav:
     badge "/badge" render=build BadgeSection
     card "/card" render=build CardSection
     fields "/fields" render=build FieldsSection
+    calendar "/calendar" render=build CalendarSection
     select "/select" render=build SelectSection
     choices "/choices" render=build ChoicesSection
     slider "/slider" render=build SliderSection
@@ -48,12 +49,14 @@ type Host = { platform: string }
 
 component App:
   resource page = exactPage() as shape Host
+  resource time = exactTime()
   state count = 0
   state message = ""
   state wait = 0
   task countdown when wait > 0:
     every(1000, tick)
   provide:
+    today = formatDate(time.epochAtZero, time.utcOffset, "iso")
     wait = wait
     startWait = startWait
     count = count
@@ -117,6 +120,8 @@ component Overview:
         Link(label="Badge", href="/badge", testId="nav-badge")
         Link(label="Card", href="/card", testId="nav-card")
         Link(label="Input, Textarea and Select", href="/fields", testId="nav-fields")
+        Link(label="Password and its strength", href="/fields", testId="nav-password")
+        Link(label="Calendar", href="/calendar", testId="nav-calendar")
         Link(label="Select with a placeholder", href="/select", testId="nav-select")
         Link(label="Switch, Checkbox and Radio Group", href="/choices", testId="nav-choices")
         Link(label="Slider", href="/slider", testId="nav-slider")
@@ -226,6 +231,7 @@ component FieldsSection:
   state plan = "free"
   state broken = "ada@"
   state locked = "Locked"
+  state secret = ""
   action setPlan(v: string):
     plan = v
   view:
@@ -237,6 +243,27 @@ component FieldsSection:
       Textarea(bind=notes, label="Notes", rows=3, testId="notes")
       Input(bind=broken, label="Email", kind=InputKind.Email, error="Enter a full email address.", testId="wrong")
       Input(bind=locked, label="Disabled", disabled=true, testId="locked")
+      Input(bind=secret, label="Password", kind=InputKind.Password, autocomplete="new-password", reveal=true, testId="secret")
+      PasswordStrength(value=secret, testId="secret-strength")
+
+component CalendarSection:
+  inject:
+    today: string
+  state day = ""
+  state from = ""
+  state to = ""
+  action one(first: string, second: string):
+    day = first
+  action span(first: string, second: string):
+    from = first
+    to = second
+  view:
+    Page(title="Calendar"):
+      column(width="16rem", gap=12):
+        Calendar(label="A day", today=today, from=day, to=day, pick=one, testId="day")
+        Text(value=(day == "" ? "No day yet" : formatDate(day, 0, "medium")), size=TextSize.Small, tone=TextTone.Muted, testId="day-value")
+        Calendar(label="Days in a row", today=today, from=from, to=to, pick=span, range=true, max=today, monday=true, testId="span")
+        Text(value=(from == "" ? "No days yet" : `${from} to ${to}`), size=TextSize.Small, tone=TextTone.Muted, testId="span-value")
 
 component SelectSection:
   state fruit = ""

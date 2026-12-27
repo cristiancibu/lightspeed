@@ -32,7 +32,20 @@ fn iconChoices() -> IconChoice[] = [
   IconChoice(name=IconName.Star, label="Star"),
   IconChoice(name=IconName.Pencil, label="Pencil"),
   IconChoice(name=IconName.Menu, label="Menu"),
-  IconChoice(name=IconName.Link, label="Link")
+  IconChoice(name=IconName.Link, label="Link"),
+  IconChoice(name=IconName.ChevronLeft, label="Chevron left"),
+  IconChoice(name=IconName.ArrowUp, label="Arrow up"),
+  IconChoice(name=IconName.Eye, label="Eye"),
+  IconChoice(name=IconName.EyeOff, label="Eye off"),
+  IconChoice(name=IconName.Calendar, label="Calendar"),
+  IconChoice(name=IconName.Package, label="Package"),
+  IconChoice(name=IconName.Send, label="Send"),
+  IconChoice(name=IconName.Dollar, label="Dollar"),
+  IconChoice(name=IconName.Image, label="Image"),
+  IconChoice(name=IconName.Camera, label="Camera"),
+  IconChoice(name=IconName.Paperclip, label="Paperclip"),
+  IconChoice(name=IconName.Mic, label="Microphone"),
+  IconChoice(name=IconName.AudioLines, label="Audio lines")
 ]
 fn iconLabel(name: IconName) -> string = match iconChoices().find(c => c.name == name) { case some(c) => c.label, case none => "" }
 

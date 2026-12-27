@@ -197,6 +197,31 @@ ButtonSize: ButtonSize.Small | ButtonSize.Medium | ButtonSize.Large
 IconButton(label: string, icon: IconName, press: action() = noop, bordered: bool = false, disabled: bool = false, testId: string = "")
 ```
 
+### Calendar
+
+A month of days, to pick one or a few in a row. It suits a date that people choose by looking, such as a trip, a booking or the days a report covers.
+
+```contract
+resource time = exactTime()
+state leave = ""
+state home = ""
+action travel(first: string, second: string):
+  leave = first
+  home = second
+view:
+  Calendar(label="Trip", today=formatDate(time.epochAtZero, time.utcOffset, "iso"), from=leave, to=home, pick=travel, range=true)
+  Text(value=(leave == "" ? "Pick the day you leave." : leave == home ? "Now the day you come home." : `${formatDate(leave, 0, "month-day")} to ${formatDate(home, 0, "month-day")}`), size=TextSize.Small, tone=TextTone.Muted)
+```
+
+- Days are text, as Exact writes them: `"2026-03-09"`. Without `range`, `pick` gets the same day twice.
+- `today` comes from your app's root, because Exact lets nothing else read the clock. Pass it down as a prop, or with `provide`.
+- `max` is the last day that can be picked. Set `monday` to start the week there.
+- The arrow keys move between days, and Tab goes to the chosen one.
+
+```text
+Calendar(label: string, today: string, from: string, to: string, pick: action(string, string), range: bool = false, max: string = "", monday: bool = false, testId: string = "calendar", style: sizing?)
+```
+
 ### Card
 
 A bordered surface that groups related content. It sets one subject apart from the rest of the page, such as a plan, a project or a short form.
@@ -398,7 +423,7 @@ row(gap=24, flex-wrap="wrap", justify-content="center"):
 
 ```text
 Icon(name: IconName, size: number = 20, label: string = "")
-IconName: IconName.Check | IconName.Close | IconName.Plus | IconName.Minus | IconName.Search | IconName.ChevronDown | IconName.ChevronUp | IconName.ChevronRight | IconName.ArrowLeft | IconName.ArrowRight | IconName.Info | IconName.Settings | IconName.LogOut | IconName.User | IconName.Mail | IconName.Lock | IconName.Alert | IconName.CircleCheck | IconName.CircleX | IconName.More | IconName.Sun | IconName.Moon | IconName.Copy | IconName.Star | IconName.Pencil | IconName.Menu | IconName.Link
+IconName: IconName.Check | IconName.Close | IconName.Plus | IconName.Minus | IconName.Search | IconName.ChevronDown | IconName.ChevronUp | IconName.ChevronRight | IconName.ArrowLeft | IconName.ArrowRight | IconName.Info | IconName.Settings | IconName.LogOut | IconName.User | IconName.Mail | IconName.Lock | IconName.Alert | IconName.CircleCheck | IconName.CircleX | IconName.More | IconName.Sun | IconName.Moon | IconName.Copy | IconName.Star | IconName.Pencil | IconName.Menu | IconName.Link | IconName.ChevronLeft | IconName.ArrowUp | IconName.Eye | IconName.EyeOff | IconName.Calendar | IconName.Package | IconName.Send | IconName.Dollar | IconName.Image | IconName.Camera | IconName.Paperclip | IconName.Mic | IconName.AudioLines
 ```
 
 ### Icon Picker
@@ -432,10 +457,11 @@ view:
 ```
 
 - `kind` picks the keyboard. `autocomplete` takes HTML's names.
+- Set `reveal` on a password to give it a button that shows what was typed.
 - Give it an `id` to move there with `focus("id")`.
 
 ```text
-Input(label: string, value: string, edit: action(string), submit: action() = noop, kind: InputKind = InputKind.Plain, autocomplete: string = "", placeholder: string = "", help: string = "", error: string = "", disabled: bool = false, id: string = "", testId: string = "", style: sizing?)  // bind replaces value and its action
+Input(label: string, value: string, edit: action(string), submit: action() = noop, kind: InputKind = InputKind.Plain, autocomplete: string = "", placeholder: string = "", help: string = "", error: string = "", disabled: bool = false, reveal: bool = false, id: string = "", testId: string = "", style: sizing?)  // bind replaces value and its action
 InputKind: InputKind.Plain | InputKind.Email | InputKind.Password | InputKind.Search | InputKind.Phone | InputKind.Url | InputKind.Code
 ```
 
@@ -548,6 +574,25 @@ view:
 Menubar(label: string, testId: string = "")  // takes indented content
 ```
 
+### Password Strength
+
+How good a password is, while it is typed. It goes under the field of a new password, so that people see what a better one would have before they send it.
+
+```contract
+state secret = ""
+view:
+  Input(bind=secret, label="New password", kind=InputKind.Password, autocomplete="new-password", reveal=true)
+  PasswordStrength(value=secret)
+```
+
+- Length counts most: a long password scores well with letters alone.
+- It refuses nothing. `least` is what your form asks for, and your server must check it again.
+- The sign up and reset password forms already have it.
+
+```text
+PasswordStrength(value: string, least: number = 8, testId: string = "strength", style: sizing?)
+```
+
 ### Popover
 
 A panel under a button, for anything. It holds a few settings or a small form that belong to one button, with the page still in view.
@@ -565,9 +610,10 @@ view:
 - Write the `if` yourself. Exact doesn't let a library hide what you put in it.
 - The button, Escape or a press elsewhere closes it. To close it from inside, set your state to false.
 - `testId` must be unique on the page: the panel uses it to find its place.
+- Set `end` when the button is near the far edge of the window: the panel then opens towards the middle.
 
 ```text
-Popover(label: string, open: bool, change: action(bool), testId: string = "popover")  // bind replaces open and its action, takes indented content
+Popover(label: string, open: bool, change: action(bool), end: bool = false, testId: string = "popover")  // bind replaces open and its action, takes indented content
 ```
 
 ### Progress
@@ -949,6 +995,7 @@ view:
 ```
 
 - `least` is the shortest password it takes. Your server must check it again.
+- Once someone types a password, the form shows how strong it is: see Password Strength.
 
 ```text
 SignUpForm(submit: action(string, string), signIn: action(), social: action(string), title: string = "Create your account", description: string = "Welcome! Please fill in the details to get started.", least: number = 8, busy: bool = false, error: string = "", testId: string = "sign-up", style: sizing?)

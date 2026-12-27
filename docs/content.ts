@@ -126,6 +126,16 @@ row(gap=12, align-items="center"):
   IconButton(label="Bordered", icon=icon, bordered=true)` }
     ],
     notes: ["`IconButton` needs a `label`, which is its name for screen readers."] },
+  { slug: "calendar", title: "Calendar", summary: "A month of days, to pick one or a few in a row.", use: "It suits a date that people choose by looking, such as a trip, a booking or the days a report covers.", width: 280, height: 470, root: true, of: ["Calendar"],
+    state: `resource time = exactTime()
+state leave = ""
+state home = ""
+action travel(first: string, second: string):
+  leave = first
+  home = second`,
+    view: `Calendar(label="Trip", today=formatDate(time.epochAtZero, time.utcOffset, "iso"), from=leave, to=home, pick=travel, range=true)
+Text(value=(leave == "" ? "Pick the day you leave." : leave == home ? "Now the day you come home." : \`\${formatDate(leave, 0, "month-day")} to \${formatDate(home, 0, "month-day")}\`), size=TextSize.Small, tone=TextTone.Muted)`,
+    notes: ["Days are text, as Exact writes them: `\"2026-03-09\"`. Without `range`, `pick` gets the same day twice.", "`today` comes from your app's root, because Exact lets nothing else read the clock. Pass it down as a prop, or with `provide`.", "`max` is the last day that can be picked. Set `monday` to start the week there.", "The arrow keys move between days, and Tab goes to the chosen one."] },
   { slug: "card", title: "Card", summary: "A bordered surface that groups related content.", use: "It sets one subject apart from the rest of the page, such as a plan, a project or a short form.", width: 360, height: 360, of: ["Card"],
     view: `Card(title="Mars, one way", description="Seven months, window seat."):
   column(gap=8):
@@ -208,7 +218,7 @@ row(gap=12, align-items="center"):
   { slug: "input", title: "Input", summary: "One line of text.", use: "It takes a name, an email, a password or a search.", width: 320, height: 280, of: ["Input", "InputKind"],
     state: `state email = ""`,
     view: `Input(bind=email, label="Email", kind=InputKind.Email, autocomplete="email", placeholder="ada@example.com", help="We send your boarding pass here.")`,
-    notes: ["`kind` picks the keyboard. `autocomplete` takes HTML's names.", "Give it an `id` to move there with `focus(\"id\")`."] },
+    notes: ["`kind` picks the keyboard. `autocomplete` takes HTML's names.", "Set `reveal` on a password to give it a button that shows what was typed.", "Give it an `id` to move there with `focus(\"id\")`."] },
   { slug: "label", title: "Label", summary: "The title of a control of your own.", use: "It names a slider, a group of options or anything else that has no title built in.", height: 280, of: ["Label"],
     state: `state suit = "Orange"
 action pick(colour: string):
@@ -253,13 +263,18 @@ action act(value: string):
   Menu(id="plan-file", label="File", select=act, items=[MenuItem(value="New plan", label="New plan"), MenuItem(value="Saved", label="Save")])
   Menu(id="plan-edit", label="Edit", select=act, items=[MenuItem(value="Undone", label="Undo"), MenuItem(value="Cleared", label="Clear", destructive=true)])
 Text(value=did, size=TextSize.Small, tone=TextTone.Muted)`, notes: ["This one sits in the page. For the Mac's own menu bar, put Exact's `-exact-menu` on a button."] },
+  { slug: "password-strength", title: "Password Strength", summary: "How good a password is, while it is typed.", use: "It goes under the field of a new password, so that people see what a better one would have before they send it.", width: 320, height: 400, of: ["PasswordStrength"],
+    state: `state secret = ""`,
+    view: `Input(bind=secret, label="New password", kind=InputKind.Password, autocomplete="new-password", reveal=true)
+PasswordStrength(value=secret)`,
+    notes: ["Length counts most: a long password scores well with letters alone.", "It refuses nothing. `least` is what your form asks for, and your server must check it again.", "The sign up and reset password forms already have it."] },
   { slug: "popover", title: "Popover", summary: "A panel under a button, for anything.", use: "It holds a few settings or a small form that belong to one button, with the page still in view.", open: "Porthole size", height: 380, width: 320, of: ["Popover"],
     state: `state open = false
 state width = "40"`,
     view: `Popover(bind=open, label="Porthole size"):
   if open:
     Input(bind=width, label="Width", help="In centimetres.")
-Text(value=\`\${width} cm wide\`, size=TextSize.Small, tone=TextTone.Muted)`, notes: ["Write the `if` yourself. Exact doesn't let a library hide what you put in it.", "The button, Escape or a press elsewhere closes it. To close it from inside, set your state to false.", "`testId` must be unique on the page: the panel uses it to find its place."] },
+Text(value=\`\${width} cm wide\`, size=TextSize.Small, tone=TextTone.Muted)`, notes: ["Write the `if` yourself. Exact doesn't let a library hide what you put in it.", "The button, Escape or a press elsewhere closes it. To close it from inside, set your state to false.", "`testId` must be unique on the page: the panel uses it to find its place.", "Set `end` when the button is near the far edge of the window: the panel then opens towards the middle."] },
   { slug: "progress", title: "Progress", summary: "How far along something is.", use: "It suits uploads, downloads and steps, where you know how much is left. When you don't, a Spinner is the honest one.", width: 320, height: 280, of: ["Progress"],
     state: `state fuel = 40
 action fill:
@@ -485,13 +500,13 @@ action social(name: string):
   problem = \`\${name} isn't set up yet.\``,
     view: `SignInForm(submit=signIn, forgot=forgot, signUp=signUp, social=social, error=problem)`,
     notes: ["It checks that both fields are filled in, moves to the first one that isn't, and then calls `submit` with the email and the password.", "Set `busy` while your server answers, and `error` when it says no.", "Lightspeed doesn't sign anyone in: your app sends the details to your server."] },
-  { slug: "sign-up-form", title: "Sign up form", summary: "A new account with an email and a password.", width: 400, height: 760, of: ["SignUpForm"],
+  { slug: "sign-up-form", title: "Sign up form", summary: "A new account with an email and a password.", width: 400, height: 880, of: ["SignUpForm"],
     state: `state said = ""
 ${send("email: string, password: string")}
 action signIn:
   said = ""
 action social(name: string):
-  said = name`, view: `SignUpForm(submit=send, signIn=signIn, social=social)`, notes: ["`least` is the shortest password it takes. Your server must check it again."] },
+  said = name`, view: `SignUpForm(submit=send, signIn=signIn, social=social)`, notes: ["`least` is the shortest password it takes. Your server must check it again.", "Once someone types a password, the form shows how strong it is: see Password Strength."] },
   { slug: "verify-email-form", title: "Verify email form", summary: "The code that was sent to an address.", width: 400, height: 460, root: true, of: ["VerifyEmailForm"],
     state: `state said = ""
 state wait = 0
@@ -508,7 +523,7 @@ action cancel:
   { slug: "forgot-password-form", title: "Forgot password form", summary: "Asks where to send a code for a new password.", width: 400, height: 400, of: ["ForgotPasswordForm"],
     state: `state said = ""
 ${send("email: string")}`, view: `ForgotPasswordForm(submit=send)`, notes: ["Give the same answer whether or not the account exists, so that nobody can test for one."] },
-  { slug: "reset-password-form", title: "Reset password form", summary: "A new password and the code from the email.", width: 400, height: 480, of: ["ResetPasswordForm"],
+  { slug: "reset-password-form", title: "Reset password form", summary: "A new password and the code from the email.", width: 400, height: 620, of: ["ResetPasswordForm"],
     state: `state said = ""
 ${send("password: string, code: string")}`, view: `ResetPasswordForm(submit=send)` },
   { slug: "social-connections", title: "Social connections", summary: "Buttons for Apple, Google and GitHub.", width: 400, height: 200, of: ["SocialConnections"],

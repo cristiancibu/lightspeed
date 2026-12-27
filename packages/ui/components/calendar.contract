@@ -1,0 +1,127 @@
+use { FocusInside, FocusRing, Pointer } from "./base.contract"
+use { Icon, IconName } from "./icon.contract"
+
+// Days are written as Exact writes them: "2026-03-09".
+fn plusDays(day: string, n: number) -> string = match calendarAdd(day, n, "days") { case some(d) => d, case none => day }
+fn plusMonths(day: string, n: number) -> string = match calendarAdd(day, n, "months") { case some(d) => d, case none => day }
+fn daysFrom(from: string, to: string) -> number = match calendarDiff(from, to, "days") { case some(n) => n, case none => 0 }
+fn numberOf(day: string) -> string = match parseNumber(day.slice(8, 10)) { case some(n) => `${n}`, case none => "" }
+
+style MonthButton:
+  appearance="none"
+  display="flex"
+  align-items="center"
+  justify-content="center"
+  width="2rem"
+  height="2rem"
+  padding=0
+  border-width=1
+  border-style="solid"
+  border-color="ui.input"
+  border-radius="ui.radius-md"
+  background-color="ui.field"
+  color="ui.foreground"
+  :hover:
+    background-color="ui.field-hover"
+
+// A chosen day is filled, and so are both ends of a range. The mouse tints the rest.
+style DayFace(on: bool, over: bool, dim: bool, now: bool):
+  appearance="none"
+  display="flex"
+  align-items="center"
+  justify-content="center"
+  box-sizing="border-box"
+  width="100%"
+  height="2.25rem"
+  padding=0
+  border-width=1
+  border-style="solid"
+  border-color=(now && !on ? "ui.ring" : "ui.clear")
+  border-radius="ui.radius-md"
+  background-color=(on ? "ui.primary" : over ? "ui.accent" : "ui.clear")
+  color=(on ? "ui.primary-foreground" : dim ? "ui.muted-foreground" : "ui.foreground")
+  opacity=(dim && !on ? 0.6 : 1)
+
+// A month of days to pick from. One press picks a day: `pick` gets it twice.
+// With `range`, the next press picks the day the range ends on, and `pick` gets
+// the earlier day first. Keep both in your state and give them back as `from`
+// and `to`. Days after `max` can't be picked. The arrow keys move between days.
+// Exact lets only an app's root read the clock, so `today` comes from there:
+// `resource time = exactTime()`, then `formatDate(time.epochAtZero, time.utcOffset, "iso")`.
+// A day's testId is the calendar's, a dash and the day.
+component Calendar(label: string, today: string, from: string, to: string, pick: action(string, string), range: bool = false, max: string = "", monday: bool = false, testId: string = "calendar", style: sizing?):
+  state month = ""
+  state anchor = ""
+  derive now = today
+  derive shown = month != "" ? month : `${(to != "" ? to : now).slice(0, 7)}-01`
+  derive lead = daysFrom((monday ? "1970-01-05" : "1970-01-04"), shown) % 7
+  derive first = plusDays(shown, 0 - lead)
+  derive start = from == "" ? -1 : daysFrom(first, from)
+  derive end = to == "" ? -1 : daysFrom(first, to)
+  // Where Tab lands: the chosen day, or today, or the first of the month.
+  derive home = end >= 0 && end < 42 ? end : daysFrom(first, now) >= 0 && daysFrom(first, now) < 42 ? daysFrom(first, now) : lead
+  action back:
+    month = plusMonths(shown, -1)
+  action next:
+    month = plusMonths(shown, 1)
+  action choose(day: string):
+    if day.slice(0, 7) != shown.slice(0, 7):
+      month = `${day.slice(0, 7)}-01`
+    // A first press is waiting for its second only while the range is still that one day.
+    if range && anchor != "" && from == anchor && to == anchor:
+      anchor = ""
+      if daysFrom(from, day) >= 0:
+        pick(from, day)
+      else:
+        pick(day, from)
+    else:
+      anchor = range ? day : ""
+      pick(day, day)
+  action move(i: number, key: string):
+    if key == "ArrowLeft" && i > 0:
+      preventDefault()
+      focus(`${testId}-cell-${i - 1}`)
+    elif key == "ArrowRight" && i < 41:
+      preventDefault()
+      focus(`${testId}-cell-${i + 1}`)
+    elif key == "ArrowUp" && i > 6:
+      preventDefault()
+      focus(`${testId}-cell-${i - 7}`)
+    elif key == "ArrowDown" && i < 35:
+      preventDefault()
+      focus(`${testId}-cell-${i + 7}`)
+  view:
+    column(role="group", aria-label=label, testId=testId, gap="ui.space-md", style=[style]):
+      row(align-items="center", justify-content="space-between", gap="ui.space-md"):
+        button(press=back, aria-label="The month before", title="The month before", testId=`${testId}-back`, style=[MonthButton, FocusRing, Pointer(false)]):
+          Icon(name=IconName.ChevronLeft, size=16)
+        text(formatDate(shown, 0, "month-year"), aria-live="polite", testId=`${testId}-month`, font-size="0.875rem", line-height=1.42857, font-weight=500, color="ui.foreground")
+        button(press=next, aria-label="The month after", title="The month after", testId=`${testId}-next`, style=[MonthButton, FocusRing, Pointer(false)]):
+          Icon(name=IconName.ChevronRight, size=16)
+      column(gap="ui.space-2xs"):
+        row(aria-hidden=true):
+          for d in range(7) key=d:
+            text(formatDate(plusDays(first, d), 0, "weekday-narrow"), flex=1, min-width=0, text-align="center", font-size="0.75rem", line-height=1.6, color="ui.muted-foreground")
+        for week in range(6) key=week:
+          row:
+            for d in range(7) key=d:
+              Day(
+                day=plusDays(first, week * 7 + d), id=`${testId}-cell-${week * 7 + d}`, testId=`${testId}-${plusDays(first, week * 7 + d)}`,
+                on=(week * 7 + d == start || week * 7 + d == end), between=(week * 7 + d > start && week * 7 + d < end && start >= 0),
+                opens=(week * 7 + d == start && end > start), closes=(week * 7 + d == end && end > start && start >= 0),
+                dim=(plusDays(first, week * 7 + d).slice(0, 7) != shown.slice(0, 7)), now=(plusDays(first, week * 7 + d) == now),
+                off=(max != "" && daysFrom(max, plusDays(first, week * 7 + d)) > 0), stop=(week * 7 + d == home),
+                press=choose(plusDays(first, week * 7 + d)), key=move(week * 7 + d)
+              )
+
+// The band of a range runs behind its days, from the middle of the first to the middle of the last.
+component Day(day: string, id: string, testId: string, on: bool, between: bool, opens: bool, closes: bool, dim: bool, now: bool, off: bool, stop: bool, press: action(), key: action(string)):
+  state over = false
+  action hover(is: bool):
+    over = is
+  view:
+    column(flex=1, min-width=0, position="relative"):
+      if between || opens || closes:
+        box(aria-hidden=true, position="absolute", top=0, bottom=0, left=(opens ? "50%" : "0%"), right=(closes ? "50%" : "0%"), background-color="ui.accent")
+      button(id=id, press=press, hover=hover, keydown=key, disabled=off, tabindex=(stop ? 0 : -1), aria-label=`${formatDate(day, 0, "medium")}${now ? ", today" : ""}`, aria-pressed=(on || between), testId=testId, position="relative", opacity=(off ? 0.35 : 1), style=[DayFace(on, over && !off, dim, now), FocusInside, Pointer(off)]):
+        text(numberOf(day), font-size="0.875rem", line-height=1.42857, font-weight=(now || on ? 600 : 400), font-variant-numeric="tabular-nums")

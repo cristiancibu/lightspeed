@@ -1,12 +1,14 @@
 use { Alert, AlertVariant } from "../components/alert.contract"
 use { Button } from "../components/button.contract"
 use { Input, InputKind } from "../components/input.contract"
+use { PasswordStrength } from "../components/password-strength.contract"
 use { Separator } from "../components/layout.contract"
 use { AuthCard, AuthSwitch, emailProblem, characters, passwordProblem } from "./auth-card.contract"
 use { SocialConnections } from "./social-connections.contract"
 
 // A new account. `submit` gets the trimmed email and a password of at least
-// `least` characters. Your server must check both again.
+// `least` characters. Your server must check both again. While the password
+// is typed, the form shows how strong it is.
 component SignUpForm(submit: action(string, string), signIn: action(), social: action(string), title: string = "Create your account", description: string = "Welcome! Please fill in the details to get started.", least: number = 8, busy: bool = false, error: string = "", testId: string = "sign-up", style: sizing?):
   state email = ""
   state password = ""
@@ -28,7 +30,10 @@ component SignUpForm(submit: action(string, string), signIn: action(), social: a
       if error != "":
         Alert(title=error, variant=AlertVariant.Destructive, live=true, testId=`${testId}-problem`)
       Input(bind=email, id="sign-up-email", label="Email", kind=InputKind.Email, autocomplete="email", placeholder="m@example.com", error=emailError, submit=next, testId=`${testId}-email`)
-      Input(bind=password, id="sign-up-password", label="Password", kind=InputKind.Password, autocomplete="new-password", help=`At least ${characters(least)}.`, error=passwordError, submit=send, testId=`${testId}-password`)
+      column(gap="ui.space-lg"):
+        Input(bind=password, id="sign-up-password", label="Password", kind=InputKind.Password, autocomplete="new-password", reveal=true, help=(password == "" ? `At least ${characters(least)}.` : ""), error=passwordError, submit=send, testId=`${testId}-password`)
+        if password != "":
+          PasswordStrength(value=password, least=least, testId=`${testId}-strength`)
       Button(label=(busy ? "Creating your account…" : "Continue"), press=send, disabled=busy, testId=`${testId}-submit`)
       AuthSwitch(question="Already have an account?", label="Sign in", press=signIn, testId=`${testId}-sign-in`)
       Separator(label="or")

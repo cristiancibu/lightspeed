@@ -1,30 +1,70 @@
-use { ControlMedium, FocusEdge } from "./base.contract"
+use { ControlMedium, ControlSquare, FocusEdge, FocusInside, Pointer } from "./base.contract"
 use { FieldBox, FieldStack, TitleText, FieldNote } from "./form-field.contract"
+use { Icon, IconName } from "./icon.contract"
 
 style PlaceholderText:
   ::placeholder:
     color="ui.muted-foreground"
+
+// The eye at the end of a password. It is as tall as the field, and as wide.
+style RevealFace:
+  appearance="none"
+  display="flex"
+  align-items="center"
+  justify-content="center"
+  padding=0
+  border-width=0
+  border-radius="ui.radius-md"
+  background-color="ui.clear"
+  color="ui.muted-foreground"
+  :hover:
+    color="ui.foreground"
 
 enum InputKind = Plain | Email | Password | Search | Phone | Url | Code
 
 // A one-line text field with its title, help and error. `id` is for `focus(id)`.
 // `kind` picks the keyboard. A password is its own branch because the web needs
 // a `type` that is written out. `autocomplete` takes HTML's names, such as "email".
-component Input(label: string, value: string, edit: action(string), submit: action() = noop, kind: InputKind = InputKind.Plain, autocomplete: string = "", placeholder: string = "", help: string = "", error: string = "", disabled: bool = false, id: string = "", testId: string = "", style: sizing?):
+// With `reveal`, a password has a button at its end that shows what was typed;
+// its testId is the field's and "-reveal".
+component Input(label: string, value: string, edit: action(string), submit: action() = noop, kind: InputKind = InputKind.Plain, autocomplete: string = "", placeholder: string = "", help: string = "", error: string = "", disabled: bool = false, reveal: bool = false, id: string = "", testId: string = "", style: sizing?):
   bind value = edit
+  state shown = false
+  action peek:
+    shown = !shown
   view:
     column(gap="ui.space-sm", style=[style]):
       if kind == InputKind.Password:
-        label(style=[FieldStack]):
-          text(label, style=[TitleText])
-          input(
-            type="password",
-            autocapitalize="none",
-            autocomplete=autocomplete,
-            value=value, input=edit, submit=submit, placeholder=placeholder, disabled=disabled, id=id, testId=testId,
-            aria-label=label, aria-description=(error == "" ? help : error), aria-invalid=(error != ""),
-            appearance="none", font-family="inherit", style=[FieldBox(error != "", disabled), PlaceholderText, ControlMedium, FocusEdge], padding-left="ui.space-lg", padding-right="ui.space-lg"
-          )
+        column(position="relative"):
+          if shown:
+            label(style=[FieldStack]):
+              text(label, style=[TitleText])
+              input(
+                type="text",
+                autocapitalize="none",
+                autocomplete=autocomplete,
+                value=value, input=edit, submit=submit, placeholder=placeholder, disabled=disabled, id=id, testId=testId,
+                aria-label=label, aria-description=(error == "" ? help : error), aria-invalid=(error != ""),
+                appearance="none", font-family="inherit", style=[FieldBox(error != "", disabled), PlaceholderText, ControlMedium, FocusEdge], padding-left="ui.space-lg", padding-right="2.75rem"
+              )
+          else:
+            label(style=[FieldStack]):
+              text(label, style=[TitleText])
+              input(
+                type="password",
+                autocapitalize="none",
+                autocomplete=autocomplete,
+                value=value, input=edit, submit=submit, placeholder=placeholder, disabled=disabled, id=id, testId=testId,
+                aria-label=label, aria-description=(error == "" ? help : error), aria-invalid=(error != ""),
+                appearance="none", font-family="inherit", style=[FieldBox(error != "", disabled), PlaceholderText, ControlMedium, FocusEdge], padding-left="ui.space-lg", padding-right=(reveal ? "2.75rem" : "ui.space-lg")
+              )
+          if reveal:
+            // Outside the label, so that a press on the field's title doesn't press it.
+            button(press=peek, disabled=disabled, aria-label=(shown ? "Hide the password" : "Show the password"), title=(shown ? "Hide the password" : "Show the password"), aria-pressed=shown, testId=(testId == "" ? "" : `${testId}-reveal`), position="absolute", right=0, bottom=0, style=[RevealFace, ControlSquare, FocusInside, Pointer(disabled)]):
+              if shown:
+                Icon(name=IconName.EyeOff, size=16)
+              else:
+                Icon(name=IconName.Eye, size=16)
       else:
         label(style=[FieldStack]):
           text(label, style=[TitleText])

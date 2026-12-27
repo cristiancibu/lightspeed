@@ -82,3 +82,17 @@ test "an icon is picked from the panel":
   tap "badge"
   tap "badge-21"
   expect text "badge-value" == "Badge is the moon"
+
+test "a password can be shown, and says how strong it is":
+  at "/fields"
+  expect name "secret-reveal" == "Show the password"
+  expect text "secret-strength-word" == ""
+  type "secret" "password"
+  expect text "secret-strength-word" == "Too common"
+  type "secret" "sunflower"
+  expect text "secret-strength-word" == "Weak"
+  type "secret" "Sunflower field 7!"
+  expect text "secret-strength-word" == "Strong"
+  tap "secret-reveal"
+  expect name "secret-reveal" == "Hide the password"
+  expect text "secret" == "Sunflower field 7!"

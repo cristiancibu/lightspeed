@@ -8,8 +8,9 @@ use { PressAway } from "./press-away.contract"
 // `if` on the state you bind to `open`: Exact lets no library hide what it is
 // given. Set that state to false to close the panel from inside. Escape or a press
 // elsewhere closes it. It is drawn here because iOS refuses a popover in a
-// route's screen. `testId` must be unique on the page.
-component Popover(label: string, open: bool, change: action(bool), testId: string = "popover"):
+// route's screen. With `end`, the panel lines up with the button's far side, for
+// a button near the edge of the window. `testId` must be unique on the page.
+component Popover(label: string, open: bool, change: action(bool), end: bool = false, testId: string = "popover"):
   slot
   bind open = change
   state x = 0
@@ -30,7 +31,7 @@ component Popover(label: string, open: bool, change: action(bool), testId: strin
         text(label, style=[ControlText])
       if open:
         PressAway(x=x, y=y, close=hide, testId=`${testId}-away`)
-      column(role="group", aria-label=label, testId=`${testId}-panel`, style=[FloatingBox], position="absolute", left=0, top="100%", width="18rem", gap="ui.space-xl", margin-top="ui.space-xs", padding=(open ? "ui.space-xl" : "0px"), opacity=(open ? 1 : 0), scale=(open ? 1 : 0.95), transition="opacity 150ms ease-out, scale 150ms ease-out", pointer-events=(open ? "auto" : "none")):
+      column(role="group", aria-label=label, testId=`${testId}-panel`, style=[FloatingBox], position="absolute", left=(end ? "auto" : "0px"), right=(end ? "0px" : "auto"), top="100%", width="18rem", gap="ui.space-xl", margin-top="ui.space-xs", padding=(open ? "ui.space-xl" : "0px"), opacity=(open ? 1 : 0), scale=(open ? 1 : 0.95), transition="opacity 150ms ease-out, scale 150ms ease-out", pointer-events=(open ? "auto" : "none")):
         children
 
 // More about a name: a title, a message and a picture or initials. It opens
