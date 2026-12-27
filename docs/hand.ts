@@ -47,7 +47,8 @@ const turned = (a: V, by: number): V => [a[0] * Math.cos(by) + a[1] * Math.sin(b
  */
 export function settle(tip: V) {
   if (tip[0] > 462) return 0
-  const [far, near, easy] = [0.95 * (BONES[0] + BONES[1] + BONES[2]), 305, 420]
+  // What is by the thumb's own edge of the phone can't be reached by folding: the thumb stays long for it, and the hand goes down.
+  const [far, near, easy] = [0.95 * (BONES[0] + BONES[1] + BONES[2]), 305 + 130 * ease(330, 450, tip[0]), 420]
   const across = (tip[0] - HOME[0]) ** 2 + (tip[2] - HOME[2]) ** 2
   // Where the base would be for a pad at a distance, under it.
   const under = (gap: number) => tip[1] + Math.sqrt(Math.max(gap * gap - across, 150 ** 2)) - HOME[1]
@@ -56,13 +57,13 @@ export function settle(tip: V) {
   const gap = Math.hypot(tip[1] - HOME[1] - shift, Math.sqrt(across))
   if (gap > far) shift = under(far)
   if (gap < near) shift = under(near)
-  return clamp(shift, -TRAVEL * 1.6, TRAVEL * 1.3)
+  return clamp(shift, -TRAVEL * 1.6, TRAVEL * 1.5)
 }
 
 /**
- * The thumb for a pad at `tip`, when the palm has moved `shift` along the phone: its five points (the base at the wrist,
- * the ball of the thumb where it meets the phone's edge, the knuckle, the joint and the pad), the axes of its last bone
- * (along it, across the nail, out of the nail), the way its first bone points, and how bent it is, from 0 to 1.
+ * The thumb for a pad at `tip`, when the palm has moved `shift` along the phone: its four points (the base at the wrist,
+ * the knuckle, the joint and the pad), the axes of its last bone (along it, across the nail, out of the nail), the way
+ * its first bone points and where that bone's back faces, and how bent it is, from 0 to 1.
  */
 export function reach(tip: V, shift: number) {
   const over = ease(470, 400, tip[0]) // 0 beside the phone, 1 over its screen.
@@ -96,10 +97,6 @@ export function reach(tip: V, shift: number) {
     else if (left > BONES[1] + BONES[2] - 3) knuckle = add(knuckle, unit(sub(tip, knuckle)), left - (BONES[1] + BONES[2] - 3))
     knuckle = add(base, unit(sub(knuckle, base)), BONES[0])
   }
-  // The ball of the thumb goes round the phone's edge, not through it.
-  const cross = knuckle[0] < 450 ? clamp((base[0] - 450) / (base[0] - knuckle[0]), 0.25, 0.8) : 0.5
-  const ball = blend(base, knuckle, cross)
-  ball[2] = Math.max(ball[2], 6 + 42 * ease(480, 446, ball[0]))
   const span2 = sub(tip, knuckle)
   const d = Math.min(long(span2), BONES[1] + BONES[2] - 1)
   const on = unit(span2)
@@ -114,12 +111,13 @@ export function reach(tip: V, shift: number) {
   const first = unit(sub(joint, knuckle))
   // The nail is on the outside of the bend, and where there is none, on the side the joint would go to.
   const n = unit(add(add(first, u, -dot(first, u)), unit(add(pole, u, -dot(pole, u))), 0.15))
-  return { joints: [base, ball, knuckle, joint, end], axes: [u, cross3(u, n), n, first], curl: clamp((1 - dot(first, u)) * 2.2, 0, 1), turn }
+  const v = cross3(u, n)
+  return { joints: [base, knuckle, joint, end], axes: [u, v, n, first, unit(cross3(v, first))], curl: clamp((1 - dot(first, u)) * 2.2, 0, 1), turn }
 }
 
 const shader = `#version 300 es
 precision highp float;
-uniform vec2 size; uniform vec4 view; uniform vec3 thumb[5], ax[4], skin; uniform vec4 sway; uniform float hook, dark, press, curl, girth;
+uniform vec2 size; uniform vec4 view; uniform vec3 thumb[4], ax[5], skin; uniform vec4 sway; uniform float hook, dark, press, curl, girth;
 out vec4 ink;
 const vec3 EYE=vec3(225.,560.,2600.), KEY=normalize(vec3(-.38,-.48,.79)), FILL=normalize(vec3(.6,.2,.78));
 // The four fingers: where their last joints are, how big they are, and the axes of their last bones.
@@ -144,7 +142,7 @@ float melt(float a, float b, float k){ float h=max(k-abs(a-b),0.)/k; return min(
 float phone(vec3 p){ vec3 q=abs(p-vec3(225.,460.,-27.))-vec3(217.,452.,26.); float r=84.; vec2 e=q.xy+r; float side=length(max(e,0.))+min(max(e.x,e.y),0.)-r; vec2 w=vec2(side,q.z)+9.; return length(max(w,0.))+min(max(w.x,w.y),0.)-9.; }
 // The last bone of a finger in its own axes: x along it, y across, z out of the nail. L reaches the middle of the pad, w is half its width.
 float last(vec3 l, float L, float w){
-  float h=clamp(l.x/L,0.,1.), wy=w*(1.-.07*h*h), up=w*mix(.78,.60,h), dn=w*(mix(.80,.72,h)+.13*exp(-pow((h-.7)*2.6,2.)));
+  float h=clamp(l.x/L,0.,1.), wy=w*(1.-.07*h*h), up=w*mix(.85,.60,h), dn=w*(mix(.85,.72,h)+.13*exp(-pow((h-.7)*2.6,2.)));
   vec3 q=vec3(l.x-L*h,l.y,l.z); float zz=mix(dn,up,smoothstep(-.4*w,.4*w,q.z));
   return (length(vec3(q.x/(.95*w),q.y/wy,q.z/zz))-1.)*min(wy,zz)*.9; }
 float finger(vec3 q, float x, float y, float s){
@@ -154,23 +152,20 @@ float finger(vec3 q, float x, float y, float s){
   return melt(d,bone(q,P+vec3(150.,60.,-14.),P,46.*s,43.*s),20.); }
 float digits(vec3 q){ vec3 b=abs(q-vec3(100.,515.,-63.))-vec3(190.,285.,125.); float far=max(b.x,max(b.y,b.z)); if(far>46.) return far; float d=1e3; for(int i=0;i<4;i++) d=min(d,finger(q,FX[i],FY[i],FS[i])); return d; }
 float thumbs(vec3 p){
-  float far=bone(p,thumb[0],thumb[4],girth,girth); if(far>64.) return far;
-  vec3 r=p-thumb[3];
-  float d=melt(shaft(p,thumb[2],thumb[3],48.,45.,4.),last(vec3(dot(r,ax[0]),dot(r,ax[1]),dot(r,ax[2])),96.,41.),14.);
-  // From the wrist to the knuckle by way of the phone's edge: wide where it leaves the wrist, with the ball of the
-  // thumb on the palm's side.
-  vec3 ball=vec3(-22.,0.,-26.);
-  float m=melt(cone(p,thumb[0],thumb[1],86.,64.),cone(p,thumb[0]+ball,thumb[1]+ball*.6,62.,44.),40.);
-  // Below the knuckle's bone it lies against the phone's side, and never over its face.
-  if(m<24.) m=-melt(-m,2.+phone(vec3(p.xy,min(p.z,-27.))),12.);
-  m=melt(m,cone(p,thumb[1],thumb[2],62.,49.),36.);
-  return melt(d,m,24.); }
+  float far=bone(p,thumb[0],thumb[3],girth,girth); if(far>64.) return far;
+  vec3 r=p-thumb[2], e=p-thumb[1];
+  float d=last(vec3(dot(r,ax[0]),dot(r,ax[1]),dot(r,ax[2])),96.,44.);
+  // The first bone is wider than it is thick, as the last one is. The bones meet at their own size, with next to no
+  // melting, so that no joint swells as it bends: only the knuckle stands out, and always by as much.
+  d=melt(d,cone(vec3(dot(e,ax[3]),dot(e,ax[1]),dot(e,ax[4])*1.16),vec3(0.),vec3(length(thumb[2]-thumb[1]),0.,0.),50.,45.)*.86,6.);
+  // One straight bone from the wrist to the knuckle, wide where it leaves the wrist.
+  return melt(d,cone(p,thumb[0],thumb[1],86.,51.),8.); }
 float palm(vec3 q){
   if(q.y<290.) return 337.-q.y;
   vec3 b=abs(q-vec3(250.,577.,-125.))-vec3(138.,190.,26.); float d=length(max(b,0.))+min(max(b.x,max(b.y,b.z)),0.)-50.;
   // The heel: the little finger's side, and the base of the thumb's ball.
-  d=melt(d,bone(q,vec3(180.,757.,-112.),vec3(306.,917.,-90.),98.,108.),90.);
-  d=melt(d,bone(q,vec3(476.,796.,-82.),vec3(480.,907.,-80.),60.,102.),80.);
+  d=melt(d,bone(q,vec3(180.,757.,-112.),vec3(306.,917.,-118.),98.,108.),90.);
+  d=melt(d,bone(q,vec3(476.,796.,-82.),vec3(480.,907.,-110.),60.,102.),80.);
   // The wrist and the arm are wider than they are deep.
   vec3 w=q; w.z=(w.z+82.)*1.5-82.;
   return melt(d,bone(w,WRIST,WRIST+ARM*1300.,120.,232.)*.66,80.); }
@@ -178,8 +173,12 @@ float palm(vec3 q){
 vec3 inhand(vec3 p){ vec2 o=p.xy-sway.xy; return vec3(522.+o.x*sway.z-o.y*sway.w,842.+o.x*sway.w+o.y*sway.z,p.z); }
 float flesh(vec3 p){ vec3 q=inhand(p);
   // The palm stays behind the phone, whatever its size.
-  float d=max(palm(q),-2.-phone(vec3(p.xy,min(p.z,-27.))));
-  return melt(melt(d,thumbs(p),60.),digits(p-vec3(0.,hook,0.)),26.)+1.6*sin(q.x*.031+q.y*.017)*sin(q.y*.027-q.z*.021+1.3); }
+  float back=-2.-phone(vec3(p.xy,min(p.z,-27.))), d=max(palm(q),back), t=thumbs(p);
+  // Nor does it show beside the phone above the thumb's base, however the hand has turned.
+  d=max(d,p.x-438.-320.*smoothstep(sway.y-150.,sway.y-10.,p.y));
+  // Where the palm melts into the thumb it is still behind the phone: only the thumb itself comes over its face.
+  d=min(t,max(melt(d,t,60.),back));
+  return melt(d,digits(p-vec3(0.,hook,0.)),26.)+1.6*sin(q.x*.031+q.y*.017)*sin(q.y*.027-q.z*.021+1.3); }
 // The skin gives way to the phone.
 float hand(vec3 p){ return max(flesh(p),-1.5-phone(p)); }
 vec3 normal(vec3 p){ vec2 e=vec2(1.,-1.); return normalize(e.xyy*hand(p+e.xyy)+e.yyx*hand(p+e.yyx)+e.yxy*hand(p+e.yxy)+e.xxx*hand(p+e.xxx)); }
@@ -191,18 +190,23 @@ float fold(float x, float w){ x/=w; return exp(-x*x); }
 vec4 nearest(vec3 p){ vec4 l=vec4(0.); float best=1e9; for(int i=0;i<4;i++){ vec3 e=p-FD-vec3(FX[i],FY[i]+hook,0.); float a=dot(e,FU), d=length(e-FU*clamp(a,0.,70.)); if(d<best){ best=d; l=vec4(a,dot(e,FV),dot(e,FN),FS[i]); } } return l; }
 // The skin's relief, in points: its grain, the folds over joints and the creases under them.
 float relief(vec3 p){
-  vec3 q=inhand(p); float w=noise(q*.05)*6.2832;
-  float g=min(min(abs(sin(dot(q,vec3(.56,.31,.19))+w)),abs(sin(dot(q,vec3(-.28,.54,.25))+w*1.3))),abs(sin(dot(q,vec3(.13,-.25,.59))-w)));
+  vec3 q=inhand(p);
+  vec3 r=p-thumb[2]; float a=dot(r,ax[0]), b=dot(r,ax[1]), c=dot(r,ax[2]);
+  // The skin's grain belongs to the bone under it: on the thumb it goes where the thumb's bones go.
+  vec3 e=p-thumb[1], k=vec3(dot(e,ax[3]),dot(e,ax[1]),dot(e,ax[4])), s=q;
+  s=mix(s,k+vec3(300.,40.,90.),smoothstep(78.,50.,length(k-vec3(clamp(k.x,0.,160.),0.,0.))));
+  s=mix(s,vec3(a,b,c)+vec3(520.,40.,90.),smoothstep(72.,46.,length(vec3(a-clamp(a,0.,110.),b,c))));
+  float w=noise(s*.05)*6.2832;
+  float g=min(min(abs(sin(dot(s,vec3(.56,.31,.19))+w)),abs(sin(dot(s,vec3(-.28,.54,.25))+w*1.3))),abs(sin(dot(s,vec3(.13,-.25,.59))-w)));
   float h=.34*smoothstep(0.,.5,g);
   // Over the thumb's joint, folds that stretch flat as it bends, and the crease under it.
-  vec3 r=p-thumb[3]; float a=dot(r,ax[0]), b=dot(r,ax[1]), c=dot(r,ax[2]);
-  float wob=3.*noise(p*.07)-1.5;
+  float wob=3.*noise(vec3(a,b,c)*.07)-1.5;
   h-=smoothstep(4.,26.,c)*smoothstep(44.,20.,abs(b))*(1.-.8*curl)*(fold(a+17.+b*b/170.+wob,1.4)+1.6*fold(a+6.+b*b/400.-wob,1.6)+1.4*fold(a-5.-b*b/400.+wob,1.6)+.9*fold(a-16.-b*b/170.-wob,1.4)+.5*fold(a+11.+wob*1.5,1.)+.5*fold(a-11.-wob*1.5,1.));
   // Fine lines run across the back of the thumb.
   h-=.3*smoothstep(0.,22.,c)*pow(.5+.5*sin(a*.8+wob*2.),6.)*smoothstep(-150.,-90.,a)*smoothstep(60.,30.,a);
   h-=smoothstep(-4.,-22.,c)*smoothstep(62.,40.,abs(b))*1.6*fold(a+2.,1.8);
   // The same at its knuckle.
-  r=p-thumb[2]; a=dot(r,ax[3]); b=dot(r,ax[1]); c=dot(r,ax[2]);
+  a=k.x; b=k.y; c=k.z;
   h-=smoothstep(6.,28.,c)*smoothstep(46.,22.,abs(b))*(.7*fold(a+8.+b*b/300.,2.)+.9*fold(a-4.-b*b/300.,2.));
   h-=smoothstep(-6.,-26.,c)*smoothstep(-95.,-60.,c)*smoothstep(66.,42.,abs(b))*1.3*fold(a-2.,2.);
   // And at the last joint of the nearest finger.
@@ -238,19 +242,19 @@ vec4 shot(vec2 f){
   // Which part this is: the thumb, a finger, or the palm and the arm.
   float dt=thumbs(p), df=digits(p-vec3(0.,hook,0.)), dp=palm(q), m=min(dt,min(df,dp));
   // Towards the wrist the thumb is the palm's and the arm's, in its colour too.
-  float T=clamp(1.-(dt-m)/40.,0.,1.)*smoothstep(1.05,.5,dot(p-thumb[2],thumb[0]-thumb[2])/dot(thumb[0]-thumb[2],thumb[0]-thumb[2]));
+  float T=clamp(1.-(dt-m)/40.,0.,1.)*smoothstep(1.05,.5,dot(p-thumb[1],thumb[0]-thumb[1])/dot(thumb[0]-thumb[1],thumb[0]-thumb[1]));
   float F=clamp(1.-(df-m)/30.,0.,1.)*(1.-T);
-  vec3 r=p-thumb[3], lt=vec3(dot(r,ax[0]),dot(r,ax[1]),dot(r,ax[2])); vec4 near4=nearest(p); vec3 lf=near4.xyz; float fs=near4.w;
+  vec3 r=p-thumb[2], lt=vec3(dot(r,ax[0]),dot(r,ax[1]),dot(r,ax[2])); vec4 near4=nearest(p); vec3 lf=near4.xyz; float fs=near4.w;
   // The back of a finger is darker than its pad, and the palm is the palest and the pinkest.
-  vec3 wr=normalize(thumb[0]-thumb[2]);
-  float back=T*smoothstep(-.25,.45,dot(n,normalize(mix(ax[2],vec3(.92,0.,-.38),smoothstep(0.,140.,dot(p-thumb[2],wr))))))+F*smoothstep(-.25,.45,dot(n,FN));
+  vec3 wr=normalize(thumb[0]-thumb[1]);
+  float back=T*smoothstep(-.25,.45,dot(n,normalize(mix(ax[2],vec3(.92,0.,-.38),smoothstep(0.,140.,dot(p-thumb[1],wr))))))+F*smoothstep(-.25,.45,dot(n,FN));
   float al=dot(q-WRIST,ARM), ac=dot(q-WRIST,ARX);
   float arm=(1.-T)*(1.-F)*smoothstep(-70.,150.,al);
   vec3 tone=pow(skin,vec3(2.2)), pale=pow(mix(skin,vec3(.95,.74,.66),.45),vec3(2.2)), inner=pow(mix(skin,vec3(.93,.77,.67),.3),vec3(2.2));
   vec3 base=mix(mix(pale,inner,arm),tone,back);
   // Blood shows at the joints, in the pads and at the heel of the palm.
   float h0=relief(p), crease=clamp(-h0*.5,0.,1.);
-  float joint=T*back*(exp(-dot(r,r)/2200.)+exp(-dot(p-thumb[2],p-thumb[2])/3200.))*1.3+F*back*exp(-dot(lf,lf)/1500.);
+  float joint=T*back*(exp(-dot(r,r)/2200.)+exp(-dot(p-thumb[1],p-thumb[1])/3200.))*1.3+F*back*exp(-dot(lf,lf)/1500.);
   float pad=(1.-back)*(1.-arm)*(.3+.5*noise(q*.013))+T*(1.-back)*smoothstep(26.,98.,lt.x)*(.3+.4*press)+F*smoothstep(10.,60.,lf.x)*.5;
   base=mix(base,base*vec3(1.06,.78,.74),clamp(joint*.45+pad*.5,0.,.75));
   // No skin is one colour: it is mottled, and veins show through at the wrist.
@@ -265,7 +269,7 @@ vec4 shot(vec2 f){
   gr-=n*dot(gr,n); vec3 nb=normalize(n-gr), nd=normalize(n-gr*.55);
 
   // The nail: flatter and glossier than skin, pink over its bed, with a pale moon and a white edge.
-  vec2 k=vec2((lt.x-93.)/39.,lt.y/32.); vec3 nu=ax[2]; float on=T*smoothstep(62.,46.,abs(lt.z-22.));
+  vec2 k=vec2((lt.x-94.)/41.,lt.y/34.); vec3 nu=ax[2]; float on=T*smoothstep(62.,46.,abs(lt.z-22.));
   if(F>T){ k=vec2((lf.x-68.*fs)/(31.*fs),lf.y/(29.*fs)); nu=FN; on=F; }
   float oval=pow(pow(abs(k.x),3.)+pow(abs(k.y),3.),1./3.), up=dot(n,nu);
   float nail=smoothstep(1.03,.95,oval)*smoothstep(.12,.38,up)*on;
@@ -359,7 +363,7 @@ export function hold(canvas: HTMLCanvasElement, options: { skin?: V; dark?: () =
   let seen = Infinity // How much of the canvas can be seen, from its top, in the page's dots.
   let grain = 1 // How many dots of the canvas there are to one of the page: fewer on a slow computer.
   const fit = (best: boolean) => {
-    const fine = best && grain === 1 ? Math.min(devicePixelRatio, 2) : Math.min(devicePixelRatio, 1.4) * grain
+    const fine = best ? Math.min(devicePixelRatio, 2) : Math.min(devicePixelRatio, 1.4) * grain
     const [w, h] = [Math.round(canvas.clientWidth * fine), Math.round(canvas.clientHeight * fine)]
     if (canvas.width !== w || canvas.height !== h) Object.assign(canvas, { width: w, height: h })
   }
@@ -375,9 +379,9 @@ export function hold(canvas: HTMLCanvasElement, options: { skin?: V; dark?: () =
     gl.uniform3fv(at.ax, pose.axes.flat())
     gl.uniform1f(at.curl, pose.curl)
     // How far the thumb's flesh can be from the straight line between its ends: far from that, there is none to look for.
-    const [from, , , , to] = pose.joints
+    const [from, , , to] = pose.joints
     const line = unit(sub(to, from))
-    gl.uniform1f(at.girth, 104 + Math.max(...pose.joints.slice(1, 4).map(j => long(sub(sub(j, from), add([0, 0, 0], line, dot(sub(j, from), line)))))))
+    gl.uniform1f(at.girth, 96 + Math.max(...pose.joints.slice(1, 3).map(j => long(sub(sub(j, from), add([0, 0, 0], line, dot(sub(j, from), line)))))))
     gl.uniform4f(at.sway, from[0], from[1], Math.cos(pose.turn), Math.sin(pose.turn))
     // The fingers creep along the edge less than the palm moves behind the phone.
     gl.uniform1f(at.hook, now.shift * 0.6)
