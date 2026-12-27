@@ -547,7 +547,8 @@ export function hold(canvas: HTMLCanvasElement, options: { model: string; skin: 
   let frame = 0
   let last = 0
   const step = (time: number) => {
-    const dt = Math.min(0.05, (time - last) / 1000 || 0.016)
+    // A frame's time can be before the time the hand was woken at: time doesn't go back for that.
+    const dt = Math.min(0.05, Math.max(0, time - last) / 1000 || 0.016)
     last = time
     const since = performance.now() - pressed
     // Down to the glass and up again.
