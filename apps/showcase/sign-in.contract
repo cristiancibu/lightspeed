@@ -61,4 +61,4 @@ component SignIn:
                   Button(label="Sign out", press=toIn, variant=ButtonVariant.Outline, testId="sign-out")
           if wide:
             column(flex=1, min-width=0, position="relative", overflow="hidden"):
-              image("assets/train.jpg", alt="", position="absolute", inset=0, width="100%", height="100%", object-fit="cover")
+              image("assets/forest.jpg", alt="", position="absolute", inset=0, width="100%", height="100%", object-fit="cover")

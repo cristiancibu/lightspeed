@@ -1,16 +1,22 @@
 // An assistant for people who let homes. It shows where each answer comes
 // from, and writes messages that you send yourself.
-use { Badge, BadgeVariant, Button, ButtonSize, ButtonVariant, Input, List, ListItem, Spinner, Table, TableColumn, TableRow, Text, TextSize, TextTone, Textarea } from "@lightspeed/ui"
+use { Badge, BadgeVariant, Button, ButtonSize, ButtonVariant, Icon, IconName, List, ListItem, Spinner, Table, TableColumn, TableRow, Text, TextSize, TextTone, Textarea } from "@lightspeed/ui"
 use { Bar, Panel, Title, arrive } from "./parts.contract"
 
-type Turn = { id: string, mine: bool, body: string, topic: string }
+type Turn = { id: string, mine: bool, body: string, topic: string, photos: string[] }
+type Shot = { id: string, name: string }
 type Fact = { name: string, value: string }
 
-fn topicOf(question: string) -> string = question.toLowerCase().includes("boiler") || question.toLowerCase().includes("mara") || question.toLowerCase().includes("water") ? "boiler" : question.toLowerCase().includes("lease") || question.toLowerCase().includes("rent") ? "lease" : question.toLowerCase().includes("offer") || question.toLowerCase().includes("mill") ? "offers" : "other"
+// A photo of the boiler is a question about the boiler. Any other photo alone gets an honest answer.
+fn topicOf(question: string, photos: string[]) -> string = question.toLowerCase().includes("boiler") || question.toLowerCase().includes("mara") || question.toLowerCase().includes("water") || photos.includes("boiler") ? "boiler" : question.toLowerCase().includes("lease") || question.toLowerCase().includes("rent") ? "lease" : question.toLowerCase().includes("offer") || question.toLowerCase().includes("mill") ? "offers" : photos.isEmpty() ? "other" : "photo"
 
-fn answerTo(topic: string) -> string = topic == "boiler" ? "Mara wrote at 08:12: the boiler at Harbour Street 14 shows E119 and there is no hot water. The lease makes the heating your job (1), and the boiler is under warranty until June (2). Here is a reply for you to check." : topic == "lease" ? "The lease at Harbour Street 14 ends on 30 April. If you want to change the rent, you have to tell Mara by 31 January (1)." : topic == "offers" ? "The second offer for Mill Lane 3 is $6,000 lower, but the buyer has no home to sell and can move in March. The first one waits for two other sales (1)." : "This assistant is a demo, so it knows only three things: the boiler, the lease and the offers for Mill Lane. Ask me about one of those."
+fn answerTo(topic: string) -> string = topic == "boiler" ? "Mara wrote at 08:12: the boiler at Harbour Street 14 shows E119 and there is no hot water. The lease makes the heating your job (1), and the boiler is under warranty until June (2). Here is a reply for you to check." : topic == "lease" ? "The lease at Harbour Street 14 ends on 30 April. If you want to change the rent, you have to tell Mara by 31 January (1)." : topic == "offers" ? "The second offer for Mill Lane 3 is $6,000 lower, but the buyer has no home to sell and can move in March. The first one waits for two other sales (1)." : topic == "photo" ? "A real assistant would look at your photo here. This one is a demo, and the one picture it knows is the boiler's display. Ask me about the boiler, the lease or the offers." : "This assistant is a demo, so it knows only three things: the boiler, the lease and the offers for Mill Lane. Ask me about one of those."
 
 fn factsOf(home: string) -> Fact[] = home == "mill" ? [Fact(name="For sale", value="$418,000"), Fact(name="Offers", value="2"), Fact(name="Viewings", value="9"), Fact(name="Listed", value="3 weeks ago")] : home == "quay" ? [Fact(name="Tenant", value="None yet"), Fact(name="Rent", value="$1,150"), Fact(name="Viewings", value="Thursday, 3"), Fact(name="Free from", value="1 February")] : [Fact(name="Tenant", value="Mara Lindqvist"), Fact(name="Rent", value="$1,480, paid"), Fact(name="Lease ends", value="30 April"), Fact(name="Boiler", value="Under warranty")]
+
+// The photos on this phone. The first is the one Mara sent.
+fn shots() -> Shot[] = [Shot(id="boiler", name="The boiler's display"), Shot(id="shells", name="Shells on a beach"), Shot(id="seeds", name="Seedlings"), Shot(id="sewing", name="A sewing table")]
+fn shotName(id: string) -> string = match shots().find(s => s.id == id) { case some(s) => s.name, case none => "A photo" }
 
 fn nameOf(home: string) -> string = home == "mill" ? "Mill Lane 3" : home == "quay" ? "Quayside 21" : "Harbour Street 14"
 
@@ -22,13 +28,9 @@ component Assistant:
     turns: Turn[]
     thinking: string
     shown: number
-    ask: action(string)
+    ask: action(string, string[])
     startOver: action
-  state draft = ""
   state home = "harbour"
-  action send:
-    ask(draft)
-    draft = ""
   action choose(id: string):
     home = id
   view:
@@ -52,16 +54,20 @@ component Assistant:
                   Suggestion(label="Compare the offers for Mill Lane", ask=ask, testId="ask-offers")
               for turn, i in turns.slice(0, 60) key=turn.id:
                 if turn.mine:
-                  row(justify-content="flex-end", animation="arrive 220ms ease-out"):
-                    text(turn.body, testId=turn.id, max-width="85%", padding="9px 14px", border-radius=18, background-color="ui.primary", color="ui.primary-foreground", font-size="0.9375rem", line-height=1.45)
+                  column(align-items="flex-end", gap=6, animation="arrive 220ms ease-out"):
+                    if !turn.photos.isEmpty():
+                      row(justify-content="flex-end", flex-wrap="wrap", gap=6, testId=`${turn.id}-photos`):
+                        for photo in turn.photos.slice(0, 4) key=photo:
+                          box(width=(turn.photos.length == 1 ? 168 : 104), height=(turn.photos.length == 1 ? 168 : 104), border-radius=18, overflow="hidden", background-color="ui.muted"):
+                            Photo(id=photo)
+                    if turn.body != "":
+                      text(turn.body, testId=turn.id, max-width="85%", padding="9px 14px", border-radius=18, background-color="ui.primary", color="ui.primary-foreground", font-size="0.9375rem", line-height=1.45)
                 else:
                   Answer(turn=turn, shown=(i == turns.length - 1 ? shown : 9999), say=say)
               if thinking != "":
                 row(testId="thinking", animation="arrive 220ms ease-out"):
                   Spinner(label=(thinking == "offers" ? "Reading two offers" : thinking == "other" ? "Looking" : "Reading the lease and three messages"))
-          row(align-items="flex-end", gap=8, box-sizing="border-box", width="100%", max-width="42.5rem", margin-left="auto", margin-right="auto", padding="10px 18px 16px"):
-            Input(bind=draft, label="Ask about a home", placeholder="The boiler, the lease, the offers…", submit=send, testId="question", style=[Grow])
-            Button(label="Send", press=send, disabled=(draft.trim() == "" || thinking != ""), testId="send")
+          Composer(busy=(thinking != ""), ask=ask, say=say)
         if full:
           column(width="17rem", flex-shrink=0, box-sizing="border-box", padding=18, gap=16, border-left-width=1, border-left-style="solid", border-left-color="ui.border"):
             Title(value=nameOf(home))
@@ -71,13 +77,158 @@ component Assistant:
                   text(fact.name, font-size="0.875rem", color="ui.muted-foreground")
                   text(fact.value, font-size="0.875rem", font-weight=500, text-align="right")
 
-style Grow:
+// Where a question is written. The plus opens the phone's photos, and the ones
+// you pick go with the question. The microphone and the voice button are here
+// for the look of it: they say that they aren't part of the demo.
+component Composer(busy: bool, ask: action(string, string[]), say: action(string)):
+  state draft = ""
+  state photos: string[4] = []
+  state picking = false
+  derive ready = draft.trim() != "" || !photos.isEmpty()
+  action edit(text: string):
+    draft = text
+  action send:
+    if ready && !busy:
+      ask(draft, photos)
+      draft = ""
+      photos = []
+      picking = false
+  action browse:
+    picking = !picking
+  action pick(id: string):
+    photos = photos.includes(id) ? photos.filter(p => p != id) : photos.concat([id]).slice(0, 4)
+  action dictate:
+    say("Dictation isn't part of this demo.")
+  action talk:
+    say("Voice isn't part of this demo.")
+  view:
+    column(box-sizing="border-box", width="100%", max-width="42.5rem", margin-left="auto", margin-right="auto", padding="6px 14px 14px", gap=10):
+      if picking:
+        column(role="group", aria-label="Recent photos", testId="photos", gap=8, padding="0 4px", animation="arrive 200ms ease-out"):
+          row(align-items="center", justify-content="space-between", gap=8):
+            text("Recent photos", font-size="0.8125rem", line-height=1.4, font-weight=500, color="ui.muted-foreground")
+            text((photos.isEmpty() ? "Pick up to four" : `${photos.length} chosen`), aria-live="polite", font-size="0.8125rem", line-height=1.4, color="ui.muted-foreground")
+          row(gap=8):
+            for shot in shots() key=shot.id:
+              button(press=pick(shot.id), aria-label=shot.name, title=shot.name, aria-pressed=photos.includes(shot.id), testId=`photo-${shot.id}`, style=[Thumb]):
+                Photo(id=shot.id)
+                if photos.includes(shot.id):
+                  row(aria-hidden=true, position="absolute", inset=0, align-items="center", justify-content="center", background-color="ui.overlay", color="ui.primary-foreground", animation="arrive 140ms ease-out"):
+                    Icon(name=IconName.Check, size=22)
+      column(testId="composer", box-sizing="border-box", gap=6, padding=5, border-width=1, border-style="solid", border-color="ui.input", border-radius=26, background-color="ui.field", box-shadow="0 2px 10px 0 ui.shadow"):
+        if !photos.isEmpty():
+          row(gap=8, padding="5px 5px 0", testId="attached"):
+            for photo in photos.slice(0, 4) key=photo:
+              box(position="relative", width=56, height=56, flex-shrink=0, animation="arrive 180ms ease-out"):
+                box(width=56, height=56, border-radius=14, overflow="hidden", background-color="ui.muted"):
+                  Photo(id=photo)
+                button(press=pick(photo), aria-label=`Remove ${shotName(photo)}`, title="Remove", testId=`remove-${photo}`, position="absolute", top=-6, right=-6, style=[Chip]):
+                  Icon(name=IconName.Close, size=12)
+        row(align-items="center", gap=2):
+          button(press=browse, aria-label="Add photos", title="Add photos", aria-expanded=picking, testId="attach", style=[Round]):
+            Icon(name=IconName.Plus, size=20)
+          input(type="text", value=draft, input=edit, submit=send, enterkeyhint="send", placeholder="Ask about a home", aria-label="Ask about a home", testId="question", style=[Words])
+          button(press=dictate, aria-label="Dictate", title="Dictate", testId="dictate", style=[Round]):
+            Icon(name=IconName.Mic, size=18)
+          if ready:
+            button(press=send, disabled=busy, aria-label="Send", title="Send", testId="send", opacity=(busy ? 0.5 : 1), style=[RoundFilled]):
+              Icon(name=IconName.ArrowUp, size=18)
+          else:
+            button(press=talk, aria-label="Talk", title="Talk", testId="talk", style=[RoundFilled]):
+              Icon(name=IconName.AudioLines, size=18)
+
+// The field takes the box's look, so it has none of its own. Its text is 16px on
+// a phone, because Safari zooms in on anything smaller.
+style Words:
+  appearance="none"
   flex=1
   min-width=0
+  height=36
+  padding="0 6px"
+  border-width=0
+  background-color="ui.clear"
+  color="ui.foreground"
+  font-family="inherit"
+  font-size="clamp(0.9375rem, calc((768px - 100vw) * 1000), 1rem)"
+  ::placeholder:
+    color="ui.muted-foreground"
+  :focus-visible:
+    outline="0px solid transparent"
 
-component Suggestion(label: string, ask: action(string), testId: string):
+style Round:
+  appearance="none"
+  display="flex"
+  align-items="center"
+  justify-content="center"
+  width=36
+  height=36
+  flex-shrink=0
+  padding=0
+  border-width=0
+  border-radius="ui.radius-full"
+  background-color="ui.clear"
+  color="ui.foreground"
+  cursor="pointer"
+  :hover:
+    background-color="ui.accent"
+  :focus-visible:
+    outline="3px solid ui.ring-soft"
+
+style RoundFilled = Round with:
+  background-color="ui.primary"
+  color="ui.primary-foreground"
+  :hover:
+    background-color="ui.primary-hover"
+
+// The cross on a photo that is going with the question.
+style Chip:
+  appearance="none"
+  display="flex"
+  align-items="center"
+  justify-content="center"
+  width=22
+  height=22
+  padding=0
+  border-width=2
+  border-style="solid"
+  border-color="ui.field"
+  border-radius="ui.radius-full"
+  background-color="ui.primary"
+  color="ui.primary-foreground"
+  cursor="pointer"
+  :focus-visible:
+    outline="3px solid ui.ring-soft"
+
+style Thumb:
+  appearance="none"
+  position="relative"
+  flex=1
+  min-width=0
+  height=78
+  padding=0
+  border-width=0
+  border-radius=14
+  overflow="hidden"
+  background-color="ui.muted"
+  cursor="pointer"
+  :focus-visible:
+    outline="3px solid ui.ring-soft"
+
+// A path to a picture is written out, so that the build can find the file.
+component Photo(id: string):
+  view:
+    if id == "boiler":
+      image("assets/boiler.jpg", alt=shotName(id), width="100%", height="100%", object-fit="cover")
+    elif id == "shells":
+      image("assets/shells.jpg", alt=shotName(id), width="100%", height="100%", object-fit="cover")
+    elif id == "seeds":
+      image("assets/seeds.jpg", alt=shotName(id), width="100%", height="100%", object-fit="cover")
+    else:
+      image("assets/sewing.jpg", alt=shotName(id), width="100%", height="100%", object-fit="cover")
+
+component Suggestion(label: string, ask: action(string, string[]), testId: string):
   action go:
-    ask(label)
+    ask(label, [])
   view:
     Button(label=label, variant=ButtonVariant.Outline, press=go, testId=testId)
 

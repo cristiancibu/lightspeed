@@ -38,6 +38,7 @@ type Window = { width: number, height: number }
 component App:
   resource page = exactPage() as shape Host
   resource window = exactViewport() as shape Window
+  resource time = exactTime()
   derive wide = window.width >= 720
   derive full = window.width >= 1000
   state message = ""
@@ -55,6 +56,7 @@ component App:
   provide:
     wide = wide
     full = full
+    today = formatDate(time.epochAtZero, time.utcOffset, "iso")
     say = say
     wait = wait
     startWait = startWait
@@ -71,13 +73,13 @@ component App:
     wait = max(0, wait - 1)
   action startWait:
     wait = 30
-  action ask(question: string):
-    if question.trim() != "" && thinking == "":
-      turns = turns.concat([Turn(id=`t${turns.length}`, mine=true, body=question.trim(), topic="")]).slice(0, 60)
-      thinking = topicOf(question)
+  action ask(question: string, photos: string[]):
+    if (question.trim() != "" || !photos.isEmpty()) && thinking == "":
+      turns = turns.concat([Turn(id=`t${turns.length}`, mine=true, body=question.trim(), topic="", photos=photos.slice(0, 4))]).slice(0, 60)
+      thinking = topicOf(question, photos.slice(0, 4))
   action answer:
     shown = 0
-    turns = turns.concat([Turn(id=`t${turns.length}`, mine=false, body=answerTo(thinking), topic=thinking)]).slice(0, 60)
+    turns = turns.concat([Turn(id=`t${turns.length}`, mine=false, body=answerTo(thinking), topic=thinking, photos=[])]).slice(0, 60)
     thinking = ""
   action more:
     shown = shown + 4

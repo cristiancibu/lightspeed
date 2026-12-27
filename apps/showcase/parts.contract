@@ -31,14 +31,24 @@ component Title(value: string, detail: string = ""):
       if detail != "":
         text(detail, font-size="0.875rem", line-height=1.45, color="ui.muted-foreground")
 
-// One number and what it counts.
+// One number and what it counts. What you indent under it, an icon for one, sits at its top corner.
 component Stat(label: string, value: string, detail: string = "", testId: string = ""):
+  slot
   view:
     column(flex="1 1 8.5rem", min-width=0, box-sizing="border-box", gap=4, padding="14px 16px", background-color="ui.card", border-width=1, border-style="solid", border-color="ui.border", border-radius="ui.radius-xl"):
-      text(label, font-size="0.8125rem", line-height=1.4, color="ui.muted-foreground")
+      row(align-items="flex-start", justify-content="space-between", gap=8):
+        text(label, font-size="0.8125rem", line-height=1.4, color="ui.muted-foreground")
+        children
       text(value, testId=testId, font-size="1.625rem", line-height=1.25, font-weight=600, letter-spacing="-0.03em", white-space="nowrap")
       if detail != "":
         text(detail, font-size="0.8125rem", line-height=1.4, color="ui.muted-foreground")
+
+// An icon on a soft tile, for the corner of a Stat.
+component Tile:
+  slot
+  view:
+    row(aria-hidden=true, align-items="center", justify-content="center", width=28, height=28, flex-shrink=0, margin="-3px -4px 0 0", border-radius="ui.radius-md", background-color="ui.muted", color="ui.foreground"):
+      children
 
 // Seven days as bars. A press on one shows its own number.
 type Day = { id: string, label: string, height: number, text: string }
