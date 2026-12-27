@@ -296,7 +296,9 @@ void main(){
   q=grip*q; P=q.xyz; N=mat3(grip)*m; R=p.xyz; T=uv; A=more;
   gl_Position=seen(P,view);
   // The palm is behind the phone wherever the phone is: only the thumb and the fingertips come round to its front.
-  gl_Position.z=mix(gl_Position.z,max(gl_Position.z,-.665),s*smoothstep(90.,150.,P.x));
+  // The little finger doesn't: it holds the phone's side, and where the hand's turn brings it over the phone it is
+  // behind it. In the model it is what is lowest of the fingers.
+  gl_Position.z=mix(gl_Position.z,max(gl_Position.z,-.665),s*max(smoothstep(90.,150.,P.x),smoothstep(650.,690.,p.y)));
   // And the thumb lies on the glass, not in it: what of it and of its ball would be a little under the glass is seen
   // on it, pressed flat, in the order it had. Only what is well behind the glass is hidden by the phone.
   float on=-.6667-.0004-max(P.z,0.)/1200.-.0004*clamp(P.z/120.,-1.,0.);
@@ -365,7 +367,7 @@ ${corner}
 void main(){
   vec4 p=vec4(lo+span*pos,1.); p.y=-p.y;
   vec4 q=grip*(p*(1.-wt.x-wt.y-wt.z)+(bone[0]*p)*wt.x+(bone[1]*p)*wt.y+(bone[2]*p)*wt.z);
-  H=mix(q.z,min(q.z,-1.),(1.-wt.x-wt.y-wt.z)*smoothstep(90.,150.,q.x));
+  H=mix(q.z,min(q.z,-1.),(1.-wt.x-wt.y-wt.z)*max(smoothstep(90.,150.,q.x),smoothstep(650.,690.,p.y)));
   G=vec2(225.,560.)+(q.xy-vec2(225.,560.))*2600./(2600.-q.z);
   // Its shadow is a little towards the light's far side.
   gl_Position=seen(vec3(q.xy+vec2(.16,.2)*max(q.z,0.),0.),view);

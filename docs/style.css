@@ -125,8 +125,8 @@ body.home>.logo{position:absolute;z-index:4;top:20px;left:max(20px,6vw)}body.hom
 /* A phone with the real app in it. The frame is 450 by 920 points, its screen 402 by 874, and --k makes it fit. `home.ts` moves the finger. */
 .handset{--k:.75;position:relative;z-index:0;flex:none;margin-right:max(0px,7vw);display:grid;justify-items:center;gap:18px}
 .case{position:relative;width:calc(450px*var(--k));height:calc(920px*var(--k))}.device{position:absolute;inset:0 auto auto 0;width:450px;height:920px;transform:scale(var(--k));transform-origin:0 0}
-/* A light edge, so that the black phone stands out from the black bolt. */
-.device::before{content:"";position:absolute;inset:3px 4px 3px 4px;border-radius:84px;background:light-dark(#fff,transparent)}
+/* White under the phone's frame, well inside its outline: nothing of the bolt shows between the frame and the screen. */
+.device::before{content:"";position:absolute;inset:12px 13px;border-radius:74px;background:light-dark(#fff,transparent)}
 .device img{position:absolute;inset:0;width:450px;height:920px;pointer-events:none;user-select:none}
 .display{position:absolute;left:22px;top:21px;width:406px;height:878px;padding:2px 2px 0;border-radius:62px;background:var(--bg);overflow:hidden;isolation:isolate}
 .top{display:flex;align-items:center;justify-content:space-between;height:62px;margin:0!important;padding:2px 29px 0 48px;color:var(--ink)!important;line-height:1}.top b{font-size:17px;font-weight:600;letter-spacing:-.02em}.top svg{display:block}
