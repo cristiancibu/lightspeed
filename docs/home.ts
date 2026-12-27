@@ -78,13 +78,25 @@ function phone({ isDark, onScheme, still }: Page) {
 
   // The hand, on computers that can draw it. The phone leans a little with its thumb.
   const device = box.querySelector<HTMLElement>(".case")!
-  const hand = hold(box.querySelector<HTMLCanvasElement>(".hand")!, {
-    skin: [0.8, 0.56, 0.43],
+  const drawn = box.querySelector<HTMLCanvasElement>(".hand")!
+  const hand = hold(drawn, {
     dark: isDark,
     still: () => still.matches,
-    moved: (lean, shift) => (device.style.transform = `translate(${(lean * 3).toFixed(2)}px,${(shift * 0.03).toFixed(2)}px) rotate(${(lean * 1.1).toFixed(3)}deg)`),
+    moved: (lean, shift) => (device.style.transform = `translate(${(lean * 2.5).toFixed(2)}px,${(shift * 0.02).toFixed(2)}px) rotate(${(lean * 0.9).toFixed(3)}deg)`),
   })
-  if (hand) box.classList.add("held-up")
+  if (hand) {
+    box.classList.add("held-up")
+    // The arm fades out where the section ends, and nothing is drawn below that.
+    const hero = box.closest<HTMLElement>(".hero")!
+    const cut = () => {
+      const top = device.getBoundingClientRect().top + (40 * device.offsetWidth) / 450
+      const height = Math.max(0, Math.min(drawn.offsetHeight, hero.getBoundingClientRect().bottom - top))
+      drawn.style.setProperty("--cut", `${height}px`)
+      hand.clip(height)
+    }
+    new ResizeObserver(cut).observe(hero)
+    cut()
+  }
 
   let run = 0 // Which playing this is. An older one stops at its next step.
   let act = 0
@@ -239,7 +251,7 @@ function phone({ isDark, onScheme, still }: Page) {
     playing = false
     cover.hidden = true
     finger.classList.remove("on")
-    hand?.rest(true)
+    hand?.rest()
     view.classList.remove("away")
     mark()
   }
