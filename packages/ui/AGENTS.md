@@ -1,6 +1,6 @@
 # Lightspeed for coding agents
 
-Components and blocks for Exact apps on web, iOS and macOS. This file is made
+Components and blocks for Exact apps on web, iOS, macOS and Android. This file is made
 from the source: `bun run agents`. Read the rules, then find the component.
 
 ## Rules
@@ -18,6 +18,7 @@ from the source: `bun run agents`. Read the rules, then find the component.
 - A size comes from a `style` of your own: `style=[Wide]`. It takes sizes, not colours.
 - A `task`, and so Toast, belongs in the app's root.
 - Don't build switches, menus or alerts for iOS and macOS. Lightspeed shows the platform's own there.
+- For Android, list it in `app.json` (`"host": { "android": {} }`) and run `sync` again: the app then gets a Slider that Lightspeed draws, on every platform. Android draws text fields over everything else, so keep them out from under a Popover, HoverCard, Tooltip, ContextMenu or UserMenu.
 
 ## Coming from shadcn/ui or React Native Reusables
 
@@ -292,7 +293,8 @@ view:
 ```
 
 - The field takes six hex digits and nothing else. Your state only ever gets a whole colour, such as `#2563eb`.
-- The web draws strips to slide on. iOS and macOS show their own sliders.
+- The web and Android draw strips to slide on. iOS and macOS show their own sliders.
+- On Android the panel opens in the page and moves what follows down, because Android draws text fields over everything else.
 - Give `testId` when there is more than one on a page: it must be unique.
 
 ```text
@@ -546,7 +548,7 @@ view:
 
 - Give `value` to show a tick beside the current choice.
 - `id` must be written out and be unique on the page.
-- iOS and macOS show their own menu. The web draws one: arrow keys move through it, and Escape or a press elsewhere closes it.
+- iOS and macOS show their own menu, and Android opens a list in the middle of the screen. The web draws one: arrow keys move through it, and Escape or a press elsewhere closes it.
 
 ```text
 Menu(id: string, label: string, items: MenuItem[], select: action(string), value: string = "", testId: string = "")
@@ -673,7 +675,7 @@ view:
 ```
 
 - `placeholder` shows while `value` is none of the options.
-- The web draws the list. iOS and macOS open their own menu, with a tick beside the choice.
+- The web draws the list. iOS and macOS open their own menu, with a tick beside the choice. Android opens the list in the middle of the screen.
 - `id` must be written out and be unique on the page.
 
 ```text
@@ -750,6 +752,7 @@ view:
 ```
 
 - This is the platform's own control. On the web it takes your theme's main colour, and elsewhere the accent colour.
+- Android has no slider. For an app that lists Android in `app.json`, `sync` puts in a slider that Lightspeed draws, with a − and a + button beside it. The app gets it on every platform.
 
 ```text
 Slider(label: string, value: number, change: action(number), min: number = 0, max: number = 100, step: number = 1, unit: string = "", help: string = "", disabled: bool = false, testId: string = "", style: sizing?)  // bind replaces value and its action
@@ -782,7 +785,7 @@ view:
   Switch(bind=gravity, label="Artificial gravity")
 ```
 
-- iOS and macOS show their own switch, in its accent colour. Browsers other than Safari have none, so on the web Lightspeed draws it in your theme's colours.
+- iOS and macOS show their own switch, in its accent colour. Browsers other than Safari have none, and neither has Android, so there Lightspeed draws it in your theme's colours.
 - In an app with routes, this and the other components that differ by platform stop `expect text` in Exact 0.1.0's Chrome runner. Plain `exact test` works.
 
 ```text

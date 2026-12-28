@@ -17,9 +17,10 @@ style SelectFace:
 fn labelOf(options: SelectOption[], value: string, placeholder: string) -> string = match options.find(o => o.value == value) { case some(o) => o.label, case none => placeholder }
 
 // One choice from a list. The web draws the list; iOS and macOS open their own
-// menu, with a tick beside the choice. `placeholder` shows while `value` is none
-// of the options. `id` must be a literal, unique on the page. An option's testId
-// is the id, a dash and its value.
+// menu, with a tick beside the choice. Android opens the list in the middle of
+// the screen. `placeholder` shows while `value` is none of the options. `id`
+// must be a literal, unique on the page. An option's testId is the id, a dash
+// and its value.
 component Select(id: string, label: string, options: SelectOption[], value: string, change: action(string), placeholder: string = "Select an option", help: string = "", error: string = "", disabled: bool = false, testId: string = "", style: sizing?):
   bind value = change
   resource page = exactPage() as shape Page

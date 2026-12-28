@@ -1,0 +1,16 @@
+// One part of a colour, as a strip that shows where it leads. The slider on it is
+// the browser's own, unseen, so keys and screen readers work; the thumb is drawn.
+component ColorStrip(label: string, value: number, max: number, change: action(number), thumb: string, testId: string):
+  slot
+  state focused = false
+  action enter:
+    focused = true
+  action leave:
+    focused = false
+  view:
+    box(position="relative", display="block", height=20):
+      box(aria-hidden=true, position="absolute", left=0, right=0, top=4, height=12):
+        children
+      box(aria-hidden=true, position="absolute", left=8, right=8, top=0, height=20, pointer-events="none"):
+        box(position="absolute", left=`${value * 100 / max}%`, top=0, width=20, height=20, margin-left=-10, box-sizing="border-box", border-width=3, border-style="solid", border-color="#ffffff", border-radius=10, background-color=thumb, box-shadow=(focused ? "0 0 0 1px #00000033, 0 0 0 5px ui.ring-soft" : "0 0 0 1px #00000033, 0 1px 3px 0 #00000033"))
+      input(type="range", min=0, max=max, step=1, value=value, input=change, focus=enter, blur=leave, aria-label=label, testId=testId, position="absolute", left=0, top=0, width="100%", height=20, margin=0, opacity=0.01, cursor="grab")

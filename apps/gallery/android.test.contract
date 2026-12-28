@@ -1,0 +1,19 @@
+// For the copy of the gallery that lists Android: `scripts/android.sh` runs it
+// there. That copy has the drawn slider, which the tests in forms.test.contract
+// do not fit.
+test "a drawn slider moves one step at a press":
+  at "/slider"
+  expect text "volume-shown" == "50%"
+  tap "volume-more"
+  expect text "volume-shown" == "55%"
+  expect text "volume-value" == "Volume is 55"
+  tap "volume-less"
+  tap "volume-less"
+  expect text "volume-shown" == "45%"
+
+test "a drawn slider keeps its names and stops at its ends":
+  at "/slider"
+  expect name "volume-less" == "Volume, less"
+  expect name "volume-more" == "Volume, more"
+  expect disabled "slider-off-less"
+  expect disabled "slider-off-more"

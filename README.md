@@ -11,7 +11,8 @@
 </p>
 
 Lightspeed is a design system for [Exact](https://github.com/expo/exact), Expo's new framework. You write a screen
-once, and it runs on the web, iOS and macOS with each platform's own switches, menus and alerts.
+once, and it runs on the web, iOS and macOS with each platform's own switches, menus and alerts. It runs on
+[Android](#android) too.
 
 <picture>
   <source srcset="assets/preview-dark.png" media="(prefers-color-scheme: dark)">
@@ -19,7 +20,7 @@ once, and it runs on the web, iOS and macOS with each platform's own switches, m
 </picture>
 
 > [!NOTE]
-> Lightspeed is experimental. It is tested on the web, an iPhone simulator and macOS, but no app has shipped with it,
+> Lightspeed is experimental. It is tested on the web, an iPhone simulator, macOS and an Android emulator, but no app has shipped with it,
 > and Exact itself is at version 0.1.0.
 
 ## Get started
@@ -48,6 +49,27 @@ component App:
 ```
 
 Run `sync` again after `bun install` in the app, which removes the copy.
+
+## Android
+
+List Android in your app's `app.json`, then run `sync` again:
+
+```json
+"host": { "android": {} }
+```
+
+Exact has no slider on Android, and it compiles one source for every platform. So for an app that lists Android,
+`sync` puts in a `Slider` that Lightspeed draws. You drag it, or press the − and + buttons beside it, which is also how
+a screen reader sets it. The app gets that slider on every platform it runs on.
+
+The rest needs nothing from you. On Android, Lightspeed draws `Switch`, `Checkbox` and `RadioGroup`, `Select` and
+`Menu` open their list in the middle of the screen, and alerts and dialogs are Android's own.
+
+To see the gallery on an emulator or a phone, with the Android SDK set up as Exact asks:
+
+```sh
+bun run android gallery --install
+```
 
 ## Make it yours
 
@@ -94,6 +116,9 @@ code is written for Exact.
 - White text on the standard red is 3.8:1, and field borders are faint, as in React Native Reusables. `--contrast high` raises both.
 - Plain `exact test` refuses a menu opened by a button with its own background or an icon, so the `Menu` and `Select` tests run in Chrome only: `exact test web menu.test.contract`.
 - On iOS and macOS, `Slider`, `Switch`, `Progress`, menus and alerts are the platform's own, and take the accent colour where they have one.
+- On Android, Exact draws text fields over everything else. So the `ColorPicker` and `IconPicker` panels open in the page there and move what follows down. `Popover`, `HoverCard`, `Tooltip`, `ContextMenu` and `UserMenu` still float: keep text fields out from under them.
+- Android sends no key presses or hover and plays no keyframe animations, so panels appear at once there, and the list of a `Select` or `Menu` has no tick beside the current choice.
+- Linux and Windows don't work yet. Exact's Linux host is an alpha that refuses animations, hover and focus looks, radio buttons and drag gestures, and its Windows host is unfinished.
 - `List` draws every row, and has no swipe actions. For long lists, or rows that swipe to delete, use Exact's `list`.
 - On iOS, screen readers get a `Table` as a named group of texts, without rows and columns.
 - Exact's Chrome runner cannot operate a picker or slider, or check names, focus or `disabled`, so some tests fail or are unknown there. They all pass with plain `exact test`.

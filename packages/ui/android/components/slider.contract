@@ -1,0 +1,66 @@
+use { ControlSquare, FocusRing, Pointer } from "./base.contract"
+use { ButtonGhost } from "./button.contract"
+use { TitleText, FieldNote } from "./form-field.contract"
+use { Icon, IconName } from "./icon.contract"
+
+// The slider of an app that also runs on Android. Exact refuses the platform's
+// own slider anywhere in such an app, so this one is drawn: drag along the
+// track, or press less and more to go one step, which is also how a screen
+// reader moves it. Android does not say where on the track a press lands.
+// A slider without a `testId` is told apart by its `label`.
+component Slider(label: string, value: number, change: action(number), min: number = 0, max: number = 100, step: number = 1, unit: string = "", help: string = "", disabled: bool = false, testId: string = "", style: sizing?):
+  bind value = change
+  // A drag: the value it began at, how far the finger has gone since, and the
+  // width of the track, read once, because every move reports only its own part.
+  state held = false
+  state from = 0
+  state gone = 0
+  state wide = 0
+  derive name = testId == "" ? label : testId
+  derive share = max <= min || value <= min ? 0 : value >= max ? 1 : (value - min) / (max - min)
+  action set(next: number):
+    let stepped = min + round((next - min) / step) * step
+    change(stepped < min ? min : stepped > max ? max : stepped)
+  action drag(dx: number, dy: number):
+    let width = held ? wide : frame(`${name}-track`).width - 20
+    let start = held ? from : value
+    let far = (held ? gone : 0) + dx
+    held = true
+    wide = width
+    from = start
+    gone = far
+    if width > 0:
+      set(start + far * (max - min) / width)
+  action drop(vx: number, vy: number):
+    held = false
+  action stop:
+    held = false
+  action less:
+    set(value - step)
+  action more:
+    set(value + step)
+  view:
+    column(role="group", aria-label=label, aria-description=help, gap="ui.space-sm", style=[style]):
+      row(justify-content="space-between", gap="ui.space-md"):
+        text(label, aria-hidden=true, style=[TitleText])
+        text(`${value}${unit}`, aria-live="polite", testId=`${name}-shown`, font-size="0.875rem", line-height=1.42857, color="ui.muted-foreground")
+      row(align-items="center", gap="ui.space-xs", opacity=(disabled ? 0.5 : 1)):
+        button(press=less, disabled=(disabled || value <= min), aria-label=`${label}, less`, testId=`${name}-less`, style=[ButtonGhost, ControlSquare, Pointer(disabled || value <= min)]):
+          Icon(name=IconName.Minus, size=16)
+        row(
+          id=`${name}-track`, testId=testId, aria-hidden=true, position="relative", flex=1, min-width=0, height=44, align-items="center",
+          padding-left=10, padding-right=10, box-sizing="border-box", touch-action="pan-y", pointer-events=(disabled ? "none" : "auto"),
+          pan=drag, panrelease=drop, pancancel=stop
+        ):
+          box(position="absolute", left=0, right=0, top=19, height=6, border-radius="ui.radius-full", background-color="ui.primary-soft")
+          // The filled part starts at the track's edge and ends under the thumb.
+          box(position="relative", flex-grow=share, flex-basis=10, margin-left=-10, height=6, border-radius="ui.radius-full", background-color="ui.primary")
+          box(
+            position="relative", width=20, height=20, margin-left=-10, margin-right=-10, flex-shrink=0, box-sizing="border-box",
+            border-width=2, border-style="solid", border-color="ui.primary", border-radius="ui.radius-full", background-color="ui.background",
+            box-shadow="0 1px 3px 0 ui.shadow", scale=(held ? 1.15 : 1), transition="scale 120ms ease-out"
+          )
+          box(flex-grow=(1 - share), flex-basis=0, height=6)
+        button(press=more, disabled=(disabled || value >= max), aria-label=`${label}, more`, testId=`${name}-more`, style=[ButtonGhost, ControlSquare, Pointer(disabled || value >= max)]):
+          Icon(name=IconName.Plus, size=16)
+      FieldNote(help=help, error="", testId=name)

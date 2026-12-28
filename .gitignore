@@ -7,3 +7,4 @@ dist/
 .exact-build-*.json
 docs/.cache/
 __pycache__/
+.android/

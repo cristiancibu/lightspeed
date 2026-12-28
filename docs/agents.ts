@@ -31,7 +31,7 @@ ${p.of.map(line).join("\n")}
 
 export const guide = () => `# Lightspeed for coding agents
 
-Components and blocks for Exact apps on web, iOS and macOS. This file is made
+Components and blocks for Exact apps on web, iOS, macOS and Android. This file is made
 from the source: \`bun run agents\`. Read the rules, then find the component.
 
 ## Rules
@@ -49,6 +49,7 @@ from the source: \`bun run agents\`. Read the rules, then find the component.
 - A size comes from a \`style\` of your own: \`style=[Wide]\`. It takes sizes, not colours.
 - A \`task\`, and so Toast, belongs in the app's root.
 - Don't build switches, menus or alerts for iOS and macOS. Lightspeed shows the platform's own there.
+- For Android, list it in \`app.json\` (\`"host": { "android": {} }\`) and run \`sync\` again: the app then gets a Slider that Lightspeed draws, on every platform. Android draws text fields over everything else, so keep them out from under a Popover, HoverCard, Tooltip, ContextMenu or UserMenu.
 
 ## Coming from shadcn/ui or React Native Reusables
 

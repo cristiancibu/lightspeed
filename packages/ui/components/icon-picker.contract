@@ -1,4 +1,4 @@
-use { ControlMedium, FloatingBox, FocusEdge, Pointer, appear } from "./base.contract"
+use { ControlMedium, FloatingBox, FocusEdge, PickerPanel, Pointer, appear } from "./base.contract"
 use { FieldBox, FieldNote, TitleText } from "./form-field.contract"
 use { Icon, IconName } from "./icon.contract"
 use { PressAway } from "./press-away.contract"
@@ -107,8 +107,9 @@ component IconPicker(label: string, value: IconName, change: action(IconName), h
           Icon(name=IconName.ChevronDown, size=16)
         if open:
           PressAway(x=x, y=y, close=hide, testId=`${testId}-away`)
-          column(role="group", aria-label=label, testId=`${testId}-panel`, style=[FloatingBox], position="absolute", left=0, top="100%", margin-top="ui.space-xs", padding="ui.space-md", animation="appear 150ms ease-out"):
-            row(width=224, flex-wrap="wrap"):
-              for choice, i in iconChoices() key=choice.label:
-                IconCellButton(choice=choice, on=(choice.name == value), press=pick(choice.name), testId=`${testId}-${i}`)
+          PickerPanel(label=label, testId=`${testId}-panel`):
+            column(padding="ui.space-md"):
+              row(width=224, flex-wrap="wrap"):
+                for choice, i in iconChoices() key=choice.label:
+                  IconCellButton(choice=choice, on=(choice.name == value), press=pick(choice.name), testId=`${testId}-${i}`)
       FieldNote(help=help, error="", testId=testId)

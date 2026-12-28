@@ -25,34 +25,37 @@ style ChoiceText:
 
 // A setting that takes effect at once. iOS and macOS show their own switch, and
 // ignore or spoil any styling of it. Chrome and Firefox have none and would show
-// a checkbox, so on the web the control is drawn as a switch, and its thumb lies
-// over it without taking presses: a label holds only a title and one control.
+// a checkbox, and Android shows nothing for one yet, so everywhere else the
+// switch is drawn: a button that says whether it is on, with the title inside
+// it, so a press on the title counts too. Android refuses a switch in a `label`,
+// so the title sits beside the platform's switch and the switch carries the name.
 // The width is a Mac switch's: Exact reserves less, and it ran past its margin.
 component Switch(label: string, checked: bool, change: action(bool), help: string = "", disabled: bool = false, testId: string = "", style: sizing?):
   bind checked = change
   resource page = exactPage() as shape Page
+  action flip:
+    change(!checked)
   view:
     column(style=[style]):
-      match page.platform:
-        case "web":
-          row(position="relative"):
-            label(display="flex", flex-direction="row", flex=1, align-items="center", justify-content="space-between", gap="ui.space-xl", style=[ControlMedium, Pointer(disabled)]):
-              text(label, style=[ChoiceText], opacity=(disabled ? 0.5 : 1))
-              input(
-                type="checkbox", switch, checked=checked, change=change, disabled=disabled, testId=testId, aria-label=label, aria-description=help,
-                appearance="none", margin=0, width=32, height=18, flex-shrink=0, box-sizing="border-box", border-width=1, border-style="solid", border-color="ui.clear", border-radius="ui.radius-full",
-                background-color=(checked ? "ui.primary" : "ui.switch-off"), box-shadow="0 1px 2px 0 ui.shadow",
-                opacity=(disabled ? 0.5 : 1), transition="background-color 150ms ease-out", style=[FocusRing, Pointer(disabled)]
-              )
-            row(aria-hidden=true, position="absolute", top=0, bottom=0, right=1, width=30, align-items="center", pointer-events="none"):
-              row(
-                width=16, height=16, border-radius="ui.radius-full", background-color=(checked ? "ui.primary-foreground" : "ui.switch-thumb"),
-                translate=(checked ? "14px 0px" : "0px 0px"), transition="translate 150ms ease-out, background-color 150ms ease-out"
-              )
-        case _:
-          label(display="flex", flex-direction="row", align-items="center", justify-content="space-between", gap="ui.space-xl", style=[ControlMedium]):
-            text(label, style=[ChoiceText], opacity=(disabled ? 0.5 : 1))
-            input(type="checkbox", switch, checked=checked, change=change, disabled=disabled, testId=testId, aria-label=label, aria-description=help, flex-shrink=0, min-width=54)
+      if page.platform == "ios" || page.platform == "macos":
+        row(align-items="center", justify-content="space-between", gap="ui.space-xl", style=[ControlMedium]):
+          text(label, aria-hidden=true, style=[ChoiceText], opacity=(disabled ? 0.5 : 1))
+          input(type="checkbox", switch, checked=checked, change=change, disabled=disabled, testId=testId, aria-label=label, aria-description=help, flex-shrink=0, min-width=54)
+      else:
+        button(
+          role="switch", aria-checked=checked, aria-label=label, aria-description=help, press=flip, disabled=disabled, testId=testId,
+          appearance="none", display="flex", flex-direction="row", align-items="center", justify-content="space-between", gap="ui.space-xl", width="100%",
+          padding=0, border-width=0, border-radius="ui.radius-xs", background-color="ui.clear", text-align="start", style=[ControlMedium, FocusRing, Pointer(disabled)]
+        ):
+          text(label, aria-hidden=true, style=[ChoiceText], opacity=(disabled ? 0.5 : 1))
+          row(
+            aria-hidden=true, width=32, height=18, flex-shrink=0, box-sizing="border-box", align-items="center", padding-left=1, border-radius="ui.radius-full",
+            background-color=(checked ? "ui.primary" : "ui.switch-off"), box-shadow="0 1px 2px 0 ui.shadow", opacity=(disabled ? 0.5 : 1), transition="background-color 150ms ease-out"
+          ):
+            row(
+              width=16, height=16, border-radius="ui.radius-full", background-color=(checked ? "ui.primary-foreground" : "ui.switch-thumb"),
+              translate=(checked ? "14px 0px" : "0px 0px"), transition="translate 150ms ease-out, background-color 150ms ease-out"
+            )
       FieldNote(help=help, error="", testId="")
 
 // A choice that takes effect when a form is sent. It is a toggle button drawn

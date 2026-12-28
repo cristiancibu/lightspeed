@@ -4,6 +4,7 @@
   "scripts": {
     "sync": "./scripts/sync.sh",
     "check": "./scripts/check.sh",
+    "android": "./scripts/android.sh",
     "theme": "bun packages/ui/theme/cli.ts",
     "agents": "bun docs/agents.ts",
     "docs:build": "bun docs/build.ts",

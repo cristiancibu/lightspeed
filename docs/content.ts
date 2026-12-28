@@ -1,6 +1,6 @@
 // What the docs say about each component. Each example is also the demo above
 // it: `demo.ts` makes an app of them all. Props come from the source, and
-// `bun run docs:check` compiles every example on web, iOS and macOS.
+// `bun run docs:check` compiles every example on web, iOS, macOS and Android.
 /** A demo of its own further down a page, with its code. */
 export type Example = {
   /** Unique among all demos. */
@@ -166,7 +166,7 @@ Checkbox(bind=pets, label="Travel with a pet", disabled=true)`,
     state: `state hull = "#2563eb"`,
     view: `ColorPicker(bind=hull, label="Hull", testId="hull", swatches=["#2563eb", "#7c3aed", "#e11d48", "#ea580c", "#16a34a"])
 box(height=72, border-radius=12, background-color=hull)`,
-    notes: ["The field takes six hex digits and nothing else. Your state only ever gets a whole colour, such as `#2563eb`.", "The web draws strips to slide on. iOS and macOS show their own sliders.", "Give `testId` when there is more than one on a page: it must be unique."] },
+    notes: ["The field takes six hex digits and nothing else. Your state only ever gets a whole colour, such as `#2563eb`.", "The web and Android draw strips to slide on. iOS and macOS show their own sliders.", "On Android the panel opens in the page and moves what follows down, because Android draws text fields over everything else.", "Give `testId` when there is more than one on a page: it must be unique."] },
   { slug: "context-menu", title: "Context Menu", summary: "Actions for the thing it holds.", use: "It gives files, messages and rows their shortcuts without a button on each one.", open: "Photo actions", width: 320, of: ["ContextMenu", "MenuItem"],
     state: `state done = "Right-click the name"
 action act(value: string):
@@ -260,7 +260,7 @@ action sort(value: string):
   MenuItem(value="size", label="Size"),
   MenuItem(value="moons", label="Moons")
 ])
-Text(value=\`Planets by \${by}\`, size=TextSize.Small, tone=TextTone.Muted)`, notes: ["Give `value` to show a tick beside the current choice.", "`id` must be written out and be unique on the page.", "iOS and macOS show their own menu. The web draws one: arrow keys move through it, and Escape or a press elsewhere closes it."] },
+Text(value=\`Planets by \${by}\`, size=TextSize.Small, tone=TextTone.Muted)`, notes: ["Give `value` to show a tick beside the current choice.", "`id` must be written out and be unique on the page.", "iOS and macOS show their own menu, and Android opens a list in the middle of the screen. The web draws one: arrow keys move through it, and Escape or a press elsewhere closes it."] },
   { slug: "menubar", title: "Menubar", summary: "Menus side by side.", use: "It suits apps with many commands, such as an editor, where people expect File, Edit and View.", height: 340, of: ["Menubar"],
     state: `state did = "Nothing done yet"
 action act(value: string):
@@ -302,7 +302,7 @@ Button(label=(fuel == 100 ? "Empty the tank" : "Add fuel"), variant=ButtonVarian
   SelectOption(value="mars", label="Mars"),
   SelectOption(value="europa", label="Europa"),
   SelectOption(value="titan", label="Titan")
-])`, notes: ["`placeholder` shows while `value` is none of the options.", "The web draws the list. iOS and macOS open their own menu, with a tick beside the choice.", "`id` must be written out and be unique on the page."] },
+])`, notes: ["`placeholder` shows while `value` is none of the options.", "The web draws the list. iOS and macOS open their own menu, with a tick beside the choice. Android opens the list in the middle of the screen.", "`id` must be written out and be unique on the page."] },
   { slug: "separator", title: "Separator", summary: "A line between things.", use: "It splits groups that space alone doesn't keep apart, such as two parts of a menu.", width: 320, of: ["Separator"],
     view: `column(gap=4):
   Text(value="Lightspeed", strong=true)
@@ -405,7 +405,7 @@ Button(label=(landed ? "Load again" : "Finish loading"), variant=ButtonVariant.O
   { slug: "slider", title: "Slider", summary: "A number between two ends.", use: "It suits values that people set by feel, such as volume or brightness.", width: 320, height: 240, of: ["Slider"],
     state: `state thrust = 60`,
     view: `Slider(bind=thrust, label="Thrust", step=5, unit="%")`,
-    notes: ["This is the platform's own control. On the web it takes your theme's main colour, and elsewhere the accent colour."] },
+    notes: ["This is the platform's own control. On the web it takes your theme's main colour, and elsewhere the accent colour.", "Android has no slider. For an app that lists Android in `app.json`, `sync` puts in a slider that Lightspeed draws, with a − and a + button beside it. The app gets it on every platform."] },
   { slug: "spinner", title: "Spinner", summary: "Work of unknown length.", use: "It suits a short wait, such as a button that is saving or a page that is on its way.", height: 220, of: ["Spinner"],
     view: `Spinner(label="Aligning the dish")`,
     notes: ["It turns until you set `still`. To follow Reduce Motion, declare `type Media = { prefersReducedMotion: bool }` and `resource media = exactViewport() as shape Media`, then pass `still=media.prefersReducedMotion`.", "Lightspeed doesn't do that for you, because it stops every `exact test web` in the app with Exact 0.1.0."] },
@@ -414,7 +414,7 @@ Button(label=(landed ? "Load again" : "Finish loading"), variant=ButtonVariant.O
 state gravity = false`,
     view: `Switch(bind=airplane, label="Airplane mode", help="Also works in rockets.")
 Switch(bind=gravity, label="Artificial gravity")`,
-    notes: ["iOS and macOS show their own switch, in its accent colour. Browsers other than Safari have none, so on the web Lightspeed draws it in your theme's colours.", "In an app with routes, this and the other components that differ by platform stop `expect text` in Exact 0.1.0's Chrome runner. Plain `exact test` works."] },
+    notes: ["iOS and macOS show their own switch, in its accent colour. Browsers other than Safari have none, and neither has Android, so there Lightspeed draws it in your theme's colours.", "In an app with routes, this and the other components that differ by platform stop `expect text` in Exact 0.1.0's Chrome runner. Plain `exact test` works."] },
   { slug: "table", title: "Table", summary: "Facts in rows and columns.", use: "It lets people compare things by the same facts, such as invoices, members or prices.", width: 440, of: ["Table", "TableColumn", "TableRow"],
     view: `Table(label="Planets", columns=[
   TableColumn(key="planet", label="Planet"),

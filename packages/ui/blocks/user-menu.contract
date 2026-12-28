@@ -73,6 +73,10 @@ component UserMenu(name: string, detail: string, initials: string, manage: actio
           if addAccount:
             button(press=goAdd, testId=`${testId}-add`, style=[UserMenuAdd, Pointer(false)]):
               row(width=40, align-items="center", justify-content="center"):
-                row(width=28, height=28, box-sizing="border-box", align-items="center", justify-content="center", border-width=1, border-style="dashed", border-color="ui.border", border-radius="ui.radius-full", background-color="ui.accent-soft"):
+                // The dashes are drawn: Android shows a dashed border as a solid line.
+                row(position="relative", width=28, height=28, align-items="center", justify-content="center", border-radius="ui.radius-full", background-color="ui.accent-soft"):
+                  box(aria-hidden=true, position="absolute", inset=0, color="ui.border"):
+                    svg(width=28, height=28, viewBox="0 0 28 28", fill="none", stroke="currentColor", stroke-width=1, stroke-dasharray="3 3"):
+                      circle(cx=14, cy=14, r=13.5)
                   Icon(name=IconName.Plus, size=20)
               text("Add account", style=[ControlText])

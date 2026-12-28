@@ -14,7 +14,8 @@ You need [Exact](https://github.com/expo/exact) built from source, with `EXACT_R
 ## Check your work
 
 ```sh
-bun run check        # checks web, iOS and macOS, and runs the tests
+bun run check        # checks web, iOS, macOS and Android, and runs the tests
+bun run android gallery --install   # builds the gallery for Android and opens it on an emulator or phone
 bun run agents       # writes packages/ui/AGENTS.md again, after a change to a component or its page
 bun run docs:check   # compiles every example in the docs
 bun run docs:build   # builds docs/dist
@@ -35,6 +36,7 @@ The docs are plain HTML that `docs/build.ts` writes, with no framework. Their pr
 - `:hover`, `:active` and `:focus-visible` colours are fixed at build time, so each variant is its own branch.
 - A native control takes a focus outline and no other state. A `box-shadow`, `border-color` or `:hover` on one is refused.
 - `position="fixed"` and `focusout` don't exist on every host. `PressAway` covers the window instead, from a measured place.
+- Every platform compiles every branch, so a component that one platform refuses outright can't be fixed with a branch. Android refuses a slider, so `Slider` has a second file in `packages/ui/android/components/`, which `sync` copies over the first for an app that lists Android. Keep the props of the two the same. The gallery and the showcase don't list Android: `scripts/android.sh` checks them on a copy that does.
 - To ask which platform a component runs on, use `exactPage()` as `Switch` does. iOS and macOS still check the web's branch, so it can't hold what they refuse, such as `position="fixed"`. It also costs an app with routes `expect text` in `exact test web`: Exact 0.1.0's runner stops there.
 - A library cannot give its own drawing `role="checkbox"` or `role="radio"`.
 - A `label` holds one title and one control, as plain elements. A component cannot pass its slot on to another.
