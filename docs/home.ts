@@ -1,5 +1,6 @@
 // The home page: the phone that plays short scenes in the real app, and the screens to choose from under it.
 import { hold } from "./hand.ts"
+import { tile } from "./tile.ts"
 import { command, looks, scenes, type Move } from "./works.ts"
 import { createTheme } from "../packages/ui/theme/theme.ts"
 
@@ -17,6 +18,7 @@ export function home({ isDark, onScheme, still }: Page) {
   }, { rootMargin: "900px 0px" })
   for (const view of document.querySelectorAll("iframe[data-src]")) near.observe(view)
   phone({ isDark, onScheme, still })
+  tile(document.querySelector<HTMLCanvasElement>(".expo canvas")!, still)
   screens()
   carousel({ isDark, onScheme, still })
   glide(document.querySelector<HTMLElement>(".acts")!)
