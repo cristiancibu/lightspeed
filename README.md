@@ -7,6 +7,7 @@
   <a href="https://cristiancibu.github.io/lightspeed/components/accordion"><b>Components</b></a> ·
   <a href="https://cristiancibu.github.io/lightspeed/blocks/sign-in-form"><b>Blocks</b></a> ·
   <a href="https://cristiancibu.github.io/lightspeed/customization"><b>Theme builder</b></a> ·
+  <a href="https://discord.gg/wMwtY6nMa2"><b>Discord</b></a> ·
   <a href="https://ko-fi.com/cristiancibu"><b>Support on Ko-fi</b></a>
 </p>
 
@@ -52,7 +53,8 @@ Run `sync` again after `bun install` in the app, which removes the copy.
 
 > [!NOTE]
 > **Linux and Windows are on the way.** Exact is growing onto both, and Lightspeed will follow as soon as it can.
-> Both projects are young and moving fast, so check back soon.
+> Both projects are young and moving fast. Our Discord, [lightspeed/ui](https://discord.gg/wMwtY6nMa2), is where the news comes first, and a good
+> place to talk about Exact, Lightspeed and what you're making.
 
 ## Android
 
