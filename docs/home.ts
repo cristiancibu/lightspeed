@@ -31,20 +31,40 @@ export function home({ isDark, onScheme, still }: Page) {
   wake.observe(document.querySelector(".case")!)
 }
 
-/** Puts what is chosen in a row of buttons on a piece of its own, which slides to the next choice. */
+/** Puts what is chosen in a row of buttons on a piece of its own, which slides to the next choice. The piece lies over
+ *  the row and holds the row's words in its own colour, cut to the place it has reached: so a word changes colour letter
+ *  by letter as the piece comes over it, and never before. */
 function glide(row: HTMLElement) {
   const glider = document.createElement("span")
   glider.className = "glider"
+  glider.setAttribute("aria-hidden", "true")
+  const pairs = [...row.querySelectorAll<HTMLElement>("button")].filter(button => !button.childElementCount).map(button => {
+    const twin = document.createElement("span")
+    twin.textContent = button.textContent
+    glider.append(twin)
+    return [button, twin] as const
+  })
   row.append(glider)
   const move = () => {
     const on = row.querySelector<HTMLElement>("[aria-current],[aria-selected=true]")
     if (!on) return
     const first = !row.classList.contains("glides")
     if (first) glider.style.transition = "none"
-    glider.style.width = `${on.offsetWidth}px`
-    glider.style.height = `${on.offsetHeight}px`
     row.classList.add("glides")
-    glider.style.translate = `${on.offsetLeft}px ${on.offsetTop}px`
+    const frame = row.getBoundingClientRect()
+    const [left, top] = [frame.left + row.clientLeft - row.scrollLeft, frame.top + row.clientTop - row.scrollTop]
+    let [width, height] = [0, 0]
+    for (const [button, twin] of pairs) {
+      const box = button.getBoundingClientRect()
+      const look = getComputedStyle(button)
+      Object.assign(twin.style, { left: `${box.left - left}px`, top: `${box.top - top}px`, width: `${box.width}px`, height: `${box.height}px`, fontFamily: look.fontFamily, fontSize: look.fontSize, fontWeight: look.fontWeight, lineHeight: look.lineHeight, letterSpacing: look.letterSpacing })
+      width = Math.max(width, box.right - left)
+      height = Math.max(height, box.bottom - top)
+    }
+    const box = on.getBoundingClientRect()
+    glider.style.width = `${width}px`
+    glider.style.height = `${height}px`
+    glider.style.clipPath = `inset(${box.top - top}px ${width - (box.right - left)}px ${height - (box.bottom - top)}px ${box.left - left}px round 99px)`
     if (first) requestAnimationFrame(() => (glider.style.transition = ""))
   }
   new MutationObserver(move).observe(row, { subtree: true, attributes: true, attributeFilter: ["aria-current", "aria-selected"] })

@@ -572,6 +572,95 @@ finder.onkeydown = event => {
     else links[Math.min(next, links.length - 1)]?.focus()
   } else if (event.key === "Enter" && document.activeElement === field && !event.isComposing) latest.then(() => list.querySelector("a")?.click())
 }
+// Glass gives like a drop of water. Pressed, it swells. Held and pulled, it stretches after the pointer, and what is in
+// it with it, less and less the further it goes. Let go, it springs back. A pull is no press: it does nothing more.
+const SLACK = 8 // How far a pointer may move, in pixels, and still be a press.
+const liquid = (pane: HTMLElement, free = () => true) => {
+  const rest = { x: 0, y: 0, w: 1, h: 1 }
+  const [at, to, speed] = [{ ...rest }, { ...rest }, { x: 0, y: 0, w: 0, h: 0 }]
+  const sides = ["x", "y", "w", "h"] as const
+  let [held, pulled, pointer, ended, run, last] = [false, false, -1, -1e9, 0, 0]
+  let from = { x: 0, y: 0 }
+  const give = (far: number, most: number) => Math.sign(far) * most * (1 - 1 / ((Math.abs(far) / most) * 0.6 + 1))
+  const aim = (dx: number, dy: number) => {
+    const [w, h] = [pane.offsetWidth, pane.offsetHeight]
+    const swell = 1 + Math.min(0.07, 6 / Math.sqrt(w * h))
+    const [mx, my] = [12 + w * 0.07, 10 + h * 0.1]
+    const [px, py] = [give(dx, mx), give(dy, my)]
+    Object.assign(to, { x: px * 0.6, y: py * 0.6, w: (swell + Math.abs(px) / w) * (1 - (0.07 * Math.abs(py)) / my), h: (swell + Math.abs(py) / h) * (1 - (0.1 * Math.abs(px)) / mx) })
+  }
+  const draw = (now: number) => {
+    const step = Math.min(32, now - last) / 1000
+    last = now
+    const [pull, drag] = held ? [420, 30] : [250, 13]
+    let moving = held
+    for (const side of sides) {
+      speed[side] += ((to[side] - at[side]) * pull - speed[side] * drag) * step
+      at[side] += speed[side] * step
+      const size = side === "x" || side === "y" ? 1 : 200
+      if (Math.abs(to[side] - at[side]) * size > 0.1 || Math.abs(speed[side]) * size > 3) moving = true
+    }
+    pane.style.transform = moving ? `translate(${at.x.toFixed(2)}px,${at.y.toFixed(2)}px) scale(${at.w.toFixed(4)},${at.h.toFixed(4)})` : ""
+    run = moving ? requestAnimationFrame(draw) : 0
+  }
+  const start = () => {
+    if (run) return
+    last = performance.now()
+    run = requestAnimationFrame(draw)
+  }
+  const drop = (event: Event) => {
+    if (!held || (event instanceof PointerEvent && event.pointerId !== pointer)) return
+    held = false
+    if (pulled) ended = performance.now()
+    pane.classList.remove("held")
+    Object.assign(to, rest)
+    start()
+  }
+  pane.classList.add("liquid")
+  pane.draggable = false
+  pane.addEventListener("pointerdown", event => {
+    if (held || !event.isPrimary || event.button || !free()) return
+    held = true
+    pointer = event.pointerId
+    pulled = false
+    from = { x: event.clientX, y: event.clientY }
+    pane.classList.add("held")
+    aim(0, 0)
+    start()
+  })
+  addEventListener("pointermove", event => {
+    if (!held || event.pointerId !== pointer) return
+    const [dx, dy] = [event.clientX - from.x, event.clientY - from.y]
+    if (Math.hypot(dx, dy) > SLACK) pulled = true
+    aim(dx, dy)
+  }, { passive: true })
+  for (const kind of ["pointerup", "pointercancel", "blur"]) addEventListener(kind, drop)
+  // The press that ends a pull is not a press on what was pulled.
+  pane.addEventListener("click", event => {
+    if (performance.now() - ended > 500) return
+    ended = 0
+    event.preventDefault()
+    event.stopImmediatePropagation()
+  }, true)
+  pane.addEventListener("dragstart", event => event.preventDefault())
+  pane.addEventListener("contextmenu", event => held && (event as PointerEvent).pointerType !== "mouse" && event.preventDefault())
+}
+if (!still.matches) {
+  for (const pane of bar.querySelectorAll<HTMLElement>(".scheme, .round")) liquid(pane)
+  // The field waits for the press to end before it opens, so that it can be pulled first. Open, it is a field and no more.
+  const glass = finder.querySelector<HTMLElement>(".search")!
+  const shutNow = () => !bar.classList.contains("open")
+  let pressed = false
+  liquid(glass, shutNow)
+  glass.addEventListener("mousedown", event => {
+    pressed = shutNow()
+    if (pressed) event.preventDefault()
+  })
+  glass.addEventListener("click", () => {
+    if (pressed) field.focus()
+    pressed = false
+  })
+}
 const shortcut = (event: KeyboardEvent) => {
   const typing = (event.target as Element).closest?.("input, textarea, select, [contenteditable]")
   if ((event.key.toLowerCase() === "k" && (event.metaKey || event.ctrlKey)) || (event.key === "/" && !typing)) {
