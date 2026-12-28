@@ -196,9 +196,23 @@ html{scroll-padding-top:20px}body{padding-bottom:140px}.float{flex-wrap:wrap;jus
 @media(prefers-reduced-motion:reduce){.float,.float *,.float>*,.said,.toc a,.toc ul::before{transition:none!important}.search::after{display:none}}
 
 /* From one page to the next. The old content blurs away, a bright band crosses a rounded box over it, a haze follows,
-   and the new content comes into focus. The sidebar and the glass bar stay as they are. */
+   and the new content comes into focus. The sidebar and the glass bar stay as they are. build.ts has the script for it. */
 .veil{display:none;position:fixed;inset:10px 10px 10px 266px;border-radius:30px;pointer-events:none}
-.leaving .page{view-transition-name:old-page}.coming .page{view-transition-name:new-page}:is(.leaving,.coming) .float{view-transition-name:bar}:is(.leaving,.coming) .float::before{visibility:hidden}
+/* The page itself takes no part, so the sidebar under the change can be scrolled and pressed while it runs. */
+:root{view-transition-name:none}
+.leaving .page{view-transition-name:old-page}.coming .page{view-transition-name:new-page}:is(.leaving,.coming) .float{view-transition-name:bar}:is(.leaving,.coming):not(.wide) .float::before{visibility:hidden}
+/* A press during a change: the page that was coming goes from as far as it had come, not from whole. */
+.hurried.leaving .middle>:is(main,footer),.hurried.leaving .toc{opacity:var(--seen,1);filter:blur(var(--blur,0px))}
+/* Between the home page and the docs the whole window changes. The logo and the pieces of glass move to their new places.
+   A logo that is out of view stays out of it: the other one comes or goes with its page. */
+.wide:is(.leaving,.coming) :is(.page,.float){view-transition-name:none}
+.wide.leaving :is(.shell,body.home>main){view-transition-name:old-page}.wide.coming :is(.shell,body.home>main){view-transition-name:new-page}
+.wide.leaving body.home>footer{view-transition-name:old-foot}.wide.coming body.home>footer{view-transition-name:new-foot}
+.wide:is(.leaving,.coming):not(.unmarked) .logo{view-transition-name:logo}.wide:is(.leaving,.coming) .float>.scheme{view-transition-name:bar-a}.wide:is(.leaving,.coming) .float>.round{view-transition-name:bar-b}.wide:is(.leaving,.coming) .float>.find{view-transition-name:bar-c}
+.wide:is(.leaving,.coming) .search label>svg{view-transition-name:bar-d}.wide:is(.leaving,.coming) .search input{view-transition-name:bar-e}.wide:is(.leaving,.coming) .search kbd{view-transition-name:bar-f}
+/* Glass that is drawn apart from the page has nothing behind it to blur, and Chrome then draws a square round it. */
+.wide:is(.leaving,.coming) .float .glass{-webkit-backdrop-filter:none;backdrop-filter:none}
+html.wide .veil{inset:10px}
 .coming .veil{display:block;view-transition-name:band;background:
   linear-gradient(112deg,transparent 8%,var(--band-soft) 24%,var(--band) 38%,var(--band-core) 47% 53%,var(--band) 62%,var(--band-soft) 76%,transparent 92%);-webkit-mask:linear-gradient(90deg,transparent,#000 26% 74%,transparent);mask:linear-gradient(90deg,transparent,#000 26% 74%,transparent)}
 .coming .haze{view-transition-name:haze;-webkit-mask:none;mask:none;background:radial-gradient(120% 90% at 50% 50%,transparent 30%,var(--band-soft) 100%),var(--fog);box-shadow:inset 0 0 0 1.5px var(--band),inset 0 0 70px 6px var(--band)}
@@ -208,14 +222,30 @@ html.still{overflow:hidden;padding-right:var(--bar,0)}
 ::view-transition{pointer-events:none}
 ::view-transition-group(*),::view-transition-image-pair(*),::view-transition-old(*),::view-transition-new(*){animation:none}
 ::view-transition-old(*),::view-transition-new(*){mix-blend-mode:normal}
-::view-transition-old(root),::view-transition-old(bar){display:none}
+::view-transition-old(bar){display:none}
 ::view-transition-group(band){z-index:2;overflow:clip;border-radius:30px}::view-transition-group(haze){z-index:1;overflow:clip;border-radius:30px}::view-transition-group(bar){z-index:3}
 ::view-transition-old(old-page){animation:go .26s cubic-bezier(.4,0,1,1) both}
 ::view-transition-new(band){animation:cross .62s cubic-bezier(.45,.05,.35,1) both}
 ::view-transition-new(haze){animation:haze .7s .12s ease-in-out both}
 ::view-transition-new(new-page){transform-origin:50% 340px;animation:come .56s .32s cubic-bezier(.2,.7,.2,1) both}
+.hurried::view-transition-new(haze){animation:haze-on .58s ease-in-out both}
+::view-transition-old(old-foot){animation:go .26s cubic-bezier(.4,0,1,1) both}::view-transition-new(new-foot){animation:come .56s .32s cubic-bezier(.2,.7,.2,1) both}
+.wide::view-transition-new(band){animation-duration:.74s}.wide::view-transition-new(haze){animation-duration:.8s}.wide::view-transition-new(new-page),.wide::view-transition-new(new-foot){animation-delay:.38s}
+::view-transition-group(logo),::view-transition-group(bar-a),::view-transition-group(bar-b),::view-transition-group(bar-c),::view-transition-group(bar-d),::view-transition-group(bar-e),::view-transition-group(bar-f){z-index:3;animation-duration:.72s;animation-timing-function:cubic-bezier(.5,0,.15,1);animation-fill-mode:both}
+::view-transition-group(logo){animation-name:-ua-view-transition-group-anim-logo;overflow:clip}::view-transition-group(bar-a){animation-name:-ua-view-transition-group-anim-bar-a}::view-transition-group(bar-b){animation-name:-ua-view-transition-group-anim-bar-b}::view-transition-group(bar-c){animation-name:-ua-view-transition-group-anim-bar-c}
+::view-transition-group(bar-d){z-index:4;animation-name:-ua-view-transition-group-anim-bar-d}::view-transition-group(bar-e){z-index:4;animation-name:-ua-view-transition-group-anim-bar-e}::view-transition-group(bar-f){z-index:4;animation-name:-ua-view-transition-group-anim-bar-f}
+/* The logo is drawn at its own size and the box cuts it, so a folded sidebar's logo opens out and closes up, and is never stretched.
+   Of the search field only the glass is stretched: its icon, its words and its key move as they are. */
+::view-transition-old(logo),::view-transition-new(logo),::view-transition-old(bar-e),::view-transition-new(bar-e){inline-size:auto;block-size:auto;max-inline-size:none}
+::view-transition-old(logo),::view-transition-old(bar-a),::view-transition-old(bar-b),::view-transition-old(bar-c),::view-transition-old(bar-d),::view-transition-old(bar-e),::view-transition-old(bar-f){display:none}
+::view-transition-old(bar-c),::view-transition-new(bar-c){block-size:100%}
+/* With nothing to come from or go to, such as a logo that is out of view, a piece comes and goes as the page does. */
+::view-transition-old(logo):only-child,::view-transition-old(bar-a):only-child,::view-transition-old(bar-b):only-child,::view-transition-old(bar-c):only-child,::view-transition-old(bar-d):only-child,::view-transition-old(bar-e):only-child,::view-transition-old(bar-f):only-child{display:block;animation:go .26s cubic-bezier(.4,0,1,1) both}
+::view-transition-new(logo):only-child,::view-transition-new(bar-a):only-child,::view-transition-new(bar-b):only-child,::view-transition-new(bar-c):only-child,::view-transition-new(bar-d):only-child,::view-transition-new(bar-e):only-child,::view-transition-new(bar-f):only-child{animation:come .56s .38s cubic-bezier(.2,.7,.2,1) both}
 @keyframes go{to{opacity:0;filter:blur(14px)}}
 @keyframes cross{from{transform:translateX(-105%) scaleX(1.3);filter:blur(10px)}to{transform:translateX(105%) scaleX(1.3);filter:blur(26px)}}
-@keyframes haze{0%,100%{opacity:0}45%{opacity:1}}
+@keyframes haze{0%,100%{opacity:0}45%{opacity:1}}@keyframes haze-on{0%{opacity:var(--haze0,0)}40%{opacity:1}100%{opacity:0}}
 @keyframes come{from{opacity:0;filter:blur(20px);transform:scale(1.018)}45%{opacity:1}to{opacity:1;filter:blur(0);transform:none}}
-@media(max-width:860px){.veil{inset:8px;border-radius:24px}}
+@media(max-width:860px){.veil,html.wide .veil{inset:8px;border-radius:24px}}
+/* Coming to a folded sidebar, the logo that leaves is the one drawn, and the box closes on it. */
+@media(min-width:861px){.slim.coming:has(.side)::view-transition-old(logo),.slim.coming:has(.side)::view-transition-new(logo):only-child{display:block}.slim.coming:has(.side)::view-transition-new(logo){display:none}}

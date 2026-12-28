@@ -80,19 +80,30 @@ const carry = `<script>try{const{lamp:l}=JSON.parse(sessionStorage.getItem("ligh
 const stay = `<script>try{document.querySelector(".side details").scrollTop=sessionStorage.getItem("lightspeed-list")||0}catch{}</script>`
 // The page change, in browsers that have one between pages. style.css draws it; these say when the old page goes and the new one comes.
 // On a busy computer the new parts can miss their turn: then the page just changes.
-// From the press on a link until the new page stands, nothing scrolls. A page that takes over 3 seconds to come lets go again.
-const turn = `<style>@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
-<script>{const d=document.documentElement,c=d.classList,no=e=>{if(e.cancelable)e.preventDefault()};let wait;
+// From the press on a link until the new page stands, the page doesn't scroll. The sidebar's list does, and its links can be pressed:
+// a press during a change starts the next one from where this one had come to. A page that takes over 3 seconds to come lets go again.
+// Between the home page and the docs the whole window changes: the page that leaves says so to the one that comes.
+// The pieces that move then are started together here. Left to the browser, the ones that only move and the ones that also change size
+// keep different clocks, and drift apart on the way.
+const turn = (home: boolean) => `<style>@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
+<script>{const d=document.documentElement,c=d.classList,K="lightspeed-turn",home=${home},no=e=>{const t=e.target;if(e.cancelable&&!(t.closest?.(".side details")&&!t.closest("summary")))e.preventDefault()};let wait,began=0,from=0;
 const hold=on=>{clearTimeout(wait);if(on===c.contains("still"))return;if(on)d.style.setProperty("--bar",innerWidth-d.clientWidth+"px");c.toggle("still",on);for(const k of["wheel","touchmove"])(on?addEventListener:removeEventListener)(k,no,{passive:false})};
+const seen=()=>{const r=document.querySelector(".logo")?.getBoundingClientRect();return!!r&&r.bottom>0&&r.top<innerHeight&&r.width>0};const ease=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)},out=x=>1-(1-Math.min(1,Math.max(0,x)))**3;
+const haze=t=>{if(c.contains("hurried")){const q=t/580;return q<.4?from+(1-from)*ease(q/.4):1-ease((q-.4)/.6)}const q=(t-120)/700;return q<.45?ease(q/.45):1-ease((q-.45)/.55)};
 addEventListener("click",e=>{const a=e.target.closest?.("a[href]");if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||a.target||a.origin!==location.origin||a.pathname===location.pathname||!("onpageswap"in window)||matchMedia("(prefers-reduced-motion:reduce)").matches)return;hold(true);wait=setTimeout(hold,3000,false)});
-addEventListener("pageswap",e=>{const v=e.viewTransition;if(v){hold(true);c.add("leaving");for(const p of[v.ready,v.finished])p.catch(()=>{})}});addEventListener("pagereveal",e=>{c.remove("leaving");const v=e.viewTransition;if(!v){hold(false);return}hold(true);c.add("coming");v.ready.then(()=>{if(!document.getAnimations().some(a=>a.animationName==="cross"))v.skipTransition()}).catch(()=>{});v.finished.catch(()=>{}).then(()=>{c.remove("coming");hold(false)})})}</script>
+addEventListener("pageswap",e=>{const v=e.viewTransition;if(!v)return;for(const p of[v.ready,v.finished])p.catch(()=>{});let to;try{to=new URL(e.activation.entry.url).pathname}catch{}
+const note={at:Date.now(),wide:home||to==="${href("")}"};
+if(c.contains("coming")&&!c.contains("wide")){const t=performance.now()-began,p=(t-320)/560;note.haze=+haze(t).toFixed(3);d.style.setProperty("--seen",out(p/.45).toFixed(3));d.style.setProperty("--blur",(20*(1-out(p))).toFixed(1)+"px");c.add("hurried")}else c.remove("hurried");
+c.remove("coming");c.toggle("wide",note.wide);c.toggle("unmarked",!seen());hold(true);c.add("leaving");try{sessionStorage.setItem(K,JSON.stringify(note))}catch{}});
+addEventListener("pagereveal",e=>{c.remove("leaving","hurried","wide","unmarked");const v=e.viewTransition;let note={};try{note=JSON.parse(sessionStorage.getItem(K))||{};sessionStorage.removeItem(K)}catch{}
+if(!v){c.remove("coming");hold(false);return}const fresh=Date.now()-note.at<4000,wide=home||!!(fresh&&note.wide);c.toggle("wide",wide);c.toggle("unmarked",!seen());
+if(fresh&&!wide&&note.haze!=null){from=note.haze;d.style.setProperty("--haze0",from);c.add("hurried")}hold(true);c.add("coming");began=performance.now();
+v.ready.then(()=>{const all=document.getAnimations();if(!all.some(a=>a.animationName==="cross"))return v.skipTransition();for(const a of all){if(!(a.animationName||"").startsWith("-ua-view-transition-group-anim-"))continue;const k=a.effect.getKeyframes()[0];d.animate([{transform:k.transform,width:k.width,height:k.height,outlineOffset:"0px"},{outlineOffset:"1px"}],{pseudoElement:a.effect.pseudoElement,duration:a.effect.getComputedTiming().duration,easing:k.easing,fill:"both"});a.cancel()}}).catch(()=>{});v.finished.catch(()=>{}).then(()=>{if(c.contains("leaving"))return;c.remove("coming","wide","hurried","unmarked");hold(false)})})}</script>
 `
-// The home page has none. It still has to take part, or Chrome logs an error on the way there.
-const noTurn = `<style>@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}::view-transition{display:none}</style>
-<script>addEventListener("pageswap",e=>{const v=e.viewTransition;if(v){for(const p of[v.ready,v.finished])p.catch(()=>{});v.skipTransition()}})</script>
-`
+// GitHub's mark.
+const github = '<path fill="currentColor" stroke="none" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.09 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.24 2.75.12 3.04.74.81 1.18 1.83 1.18 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.2.67.79.56A11.5 11.5 0 0 0 12 .5Z"/>'
 // Three pieces of glass that float over the page.
-const controls = `<div class="float"><button type="button" class="glass scheme" role="switch" aria-checked="false" aria-label="Dark theme"><i></i>${sun}${moon}</button><a class="glass round" href="https://github.com/cristiancibu/lightspeed" aria-label="Lightspeed on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.09 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.24 2.75.12 3.04.74.81 1.18 1.83 1.18 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.2.67.79.56A11.5 11.5 0 0 0 12 .5Z"/></svg></a><div class="find" role="search"><div class="glass search"><label>${icon('<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>')}<span>Search the docs</span><input type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false" enterkeyhint="go" aria-controls="results" aria-keyshortcuts="Meta+K Control+K /"><kbd></kbd></label><button type="button" class="shut" tabindex="-1">Close</button><div class="results" id="results"><p role="status"></p><ul></ul></div></div></div></div>${carry}`
+const controls = `<div class="float"><button type="button" class="glass scheme" role="switch" aria-checked="false" aria-label="Dark theme"><i></i>${sun}${moon}</button><a class="glass round" href="https://github.com/cristiancibu/lightspeed" aria-label="Lightspeed on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true">${github}</svg></a><div class="find" role="search"><div class="glass search"><label>${icon('<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>')}<span>Search the docs</span><input type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false" enterkeyhint="go" aria-controls="results" aria-keyshortcuts="Meta+K Control+K /"><kbd></kbd></label><button type="button" class="shut" tabindex="-1">Close</button><div class="results" id="results"><p role="status"></p><ul></ul></div></div></div></div>${carry}`
 
 // Every heading with an id gets a # that copies its link, and a place in "On this page".
 const heading = /<h([23]) id="([^"]+)"([^>]*)>(.*?)<\/h\1>/g
@@ -147,10 +158,10 @@ const frame = (path: string, title: string, summary: string, main: string, kind 
 <link rel="icon" type="image/svg+xml" href="${href("assets/lightspeed-bolt-white.svg")}" media="(prefers-color-scheme: dark)">
 ${share(path, title, summary)}${about(path)}<script>try{var s=localStorage.getItem("lightspeed-scheme")}catch{}document.documentElement.dataset.scheme=s||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");try{if(localStorage.getItem("lightspeed-side")==="closed")document.documentElement.classList.add("slim");if(localStorage.getItem("lightspeed-star"))document.documentElement.classList.add("starless")}catch{}</script>
 <link rel="stylesheet" href="${href("fonts.css")}"><link rel="stylesheet" href="${href("style.css")}">
-${kind === "home" ? noTurn : turn}</head>
+${turn(kind === "home")}</head>
 <body class="${kind}">
 <a class="skip" href="#main">Skip to the content</a>
-${kind === "home" ? `${logo}${controls}${main}${footer}` : `<div class="shell"><div class="side"><div class="brand">${logo}</div>${fold}${rail(path)}<details open id="pages"><summary aria-label="Menu"><i></i><i></i><i></i></summary><nav aria-label="Pages">${nav(path)}</nav></details></div>${stay}
+${kind === "home" ? `${logo}${controls}${main}${footer}<div class="veil"></div><div class="veil haze"></div>` : `<div class="shell"><div class="side"><div class="brand">${logo}</div>${fold}${rail(path)}<details open id="pages"><summary aria-label="Menu"><i></i><i></i><i></i></summary><nav aria-label="Pages">${nav(path)}</nav></details></div>${stay}
 <div class="page"><div class="middle">${controls}<main id="main"${groupOf(path) ? " data-pagefind-body" : ""}>${titled(path, linked(main))}${steps(path)}</main>${footer}</div>${contents(main)}</div></div><div class="veil"></div><div class="veil haze"></div>`}
 <p class="glass said" role="status"></p>
 <script type="module" src="${href("site.js")}"></script>
@@ -243,7 +254,7 @@ const home = `<main id="main">
 ${demo({ slug: `app-${works[0].slug}`, title: works[0].title, height: 900 }, true, 'class="demo" id="work" role="tabpanel" aria-labelledby="work-examples"').replace("<iframe src=", "<iframe data-src=")}</section>
 ${carousel}
 <section class="facts"><div>${icons.Components}<h2>${components.length} components</h2><p>From buttons and fields to tables, tabs and menus, in light and dark.</p></div><div>${icons.Blocks}<h2>${blocks.length} blocks</h2><p>Sign in, sign up, reset a password, verify an email, and the account menu.</p></div><div>${special.customization}<h2>Your look</h2><p>Paste a shadcn/ui theme, or choose an accent, corners and density. <a href="${href("customization")}">Try it</a> and copy the command.</p></div></section>
-<section class="ask"><div>${icon(star)}<h2>Help other people find it</h2><p>Lightspeed is free, open source and just getting started. If it saved you an evening, a star on GitHub is the best thank you.</p><a class="button" href="https://github.com/cristiancibu/lightspeed">${icon(star)}Star Lightspeed on GitHub</a></div></section></main>`
+<section class="ask"><div>${icon(star)}<h2>Help other people find it</h2><p>Lightspeed is free, open source and just getting started. If it saved you an evening, a star on GitHub is the best thank you.</p><a class="button" href="https://github.com/cristiancibu/lightspeed">${icon(github)}Star Lightspeed on GitHub</a></div></section></main>`
 
 const installation = `<h1>Installation</h1><p class="lead">Lightspeed runs in apps made with Exact. It isn't on npm yet, so you copy it into your app.</p>
 <h2 id="need">What you need</h2><ul><li>An <a href="https://github.com/expo/exact">Exact</a> app. Its folder has an <code>app.contract</code>.</li><li><a href="https://bun.sh">Bun</a>.</li></ul>
