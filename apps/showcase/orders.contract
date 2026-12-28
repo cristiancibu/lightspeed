@@ -135,7 +135,7 @@ component Period(today: string, live: number, open: bool, change: action(bool)):
   derive length = daysFrom(start, end) + 1
   derive total = takings(start, length, today, live)
   derive before = takings(add(start, 0 - length), length, today, live)
-  derive label = named != "" ? named : start == end ? (end == today ? "Today" : end == add(today, -1) ? "Yesterday" : formatDate(end, 0, "medium")) : end == today ? `Last ${length} days` : `${formatDate(start, 0, "month-day")} to ${formatDate(end, 0, "month-day")}`
+  derive label = named != "" ? named : start == end ? (end == today ? "Today" : end == add(today, -1) ? "Yesterday" : formatDate(end, 0, "medium")) : end == today ? `Last ${length} ${length == 1 ? "day" : "days"}` : `${formatDate(start, 0, "month-day")} to ${formatDate(end, 0, "month-day")}`
   action quick(id: string):
     named = id == "month" ? "This month" : ""
     from = id == "today" ? "" : id == "yesterday" ? add(today, -1) : id == "week" ? add(today, -6) : id == "thirty" ? add(today, -29) : `${today.slice(0, 7)}-01`
@@ -199,5 +199,5 @@ component Period(today: string, live: number, open: bool, change: action(bool)):
                 Calendar(label="One day", today=today, from=(start == end ? start : ""), to=(start == end ? end : ""), pick=day, max=today, testId="one")
               else:
                 Calendar(label="From a day to a day", today=today, from=start, to=end, pick=days, range=true, max=today, testId="span")
-                Text(value=(start == end ? "Press a day, then the day it ends on." : `${length} days`), size=TextSize.Small, tone=TextTone.Muted)
+                Text(value=(start == end ? "Press a day, then the day it ends on." : `${length} ${length == 1 ? "day" : "days"}`), size=TextSize.Small, tone=TextTone.Muted)
       text(compared(total, before, length), testId="compared", font-size="0.8125rem", line-height=1.4, color="ui.muted-foreground")

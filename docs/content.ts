@@ -113,6 +113,12 @@ Text(value=\`Launches: \${launches}\`, size=TextSize.Small, tone=TextTone.Muted)
   Button(label="Small", size=ButtonSize.Small)
   Button(label="Medium", size=ButtonSize.Medium)
   Button(label="Large", size=ButtonSize.Large)` },
+      { slug: "button-with-icon", title: "With an icon", height: 200, text: "What you put inside a button goes before its label. An icon of 16 suits every size.",
+        view: `row(gap=12, flex-wrap="wrap", align-items="center", justify-content="center"):
+  Button(label="New chat", variant=ButtonVariant.Outline):
+    Icon(name=IconName.Plus, size=16)
+  Button(label="Send"):
+    Icon(name=IconName.Send, size=16)` },
       { slug: "button-disabled", title: "Disabled", height: 200, text: "It fades, and can't be pressed.",
         view: `row(gap=12, flex-wrap="wrap", align-items="center", justify-content="center"):
   Button(label="Launch", disabled=true)
@@ -463,7 +469,7 @@ action save:
 action dismiss:
   message = ""`,
     view: `Button(label="Save the course", variant=ButtonVariant.Outline, press=save)
-Toast(message=message, dismiss=dismiss)`, notes: ["Put it in the app's root, after the `outlet`: Exact runs its timer only there."] },
+Toast(message=message, dismiss=dismiss)`, notes: ["Put it in the app's root, after the `outlet`: Exact runs its timer only there.", "`above` lifts it by that many pixels, for a screen that keeps a bar or a field at its bottom."] },
   { slug: "toggle", title: "Toggle", summary: "A button that stays pressed.", use: "It suits a state that people flip often, such as bold text, mute or a favourite.", height: 220, of: ["Toggle"],
     state: `state lights = true
 state music = false`,

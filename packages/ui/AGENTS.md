@@ -191,7 +191,7 @@ view:
 - `IconButton` needs a `label`, which is its name for screen readers.
 
 ```text
-Button(label: string, press: action() = noop, variant: ButtonVariant = ButtonVariant.Default, size: ButtonSize = ButtonSize.Medium, disabled: bool = false, testId: string = "", style: sizing?)
+Button(label: string, press: action() = noop, variant: ButtonVariant = ButtonVariant.Default, size: ButtonSize = ButtonSize.Medium, disabled: bool = false, testId: string = "", style: sizing?)  // takes indented content
 ButtonVariant: ButtonVariant.Default | ButtonVariant.Destructive | ButtonVariant.Outline | ButtonVariant.Secondary | ButtonVariant.Ghost | ButtonVariant.Link
 ButtonSize: ButtonSize.Small | ButtonSize.Medium | ButtonSize.Large
 IconButton(label: string, icon: IconName, press: action() = noop, bordered: bool = false, disabled: bool = false, testId: string = "")
@@ -885,9 +885,10 @@ view:
 ```
 
 - Put it in the app's root, after the `outlet`: Exact runs its timer only there.
+- `above` lifts it by that many pixels, for a screen that keeps a bar or a field at its bottom.
 
 ```text
-Toast(message: string, dismiss: action(), dismissLabel: string = "Dismiss", testId: string = "toast")
+Toast(message: string, dismiss: action(), dismissLabel: string = "Dismiss", above: number = 0, testId: string = "toast")
 ```
 
 ### Toggle

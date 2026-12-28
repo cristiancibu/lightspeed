@@ -6,13 +6,14 @@ use { Icon, IconName } from "./icon.contract"
 // out of route screens. It shows while `message` has
 // text, and calls `dismiss` after six seconds or when its button is pressed:
 // clear the message there. End the message with a full stop, so iOS reads it at once.
-component Toast(message: string, dismiss: action(), dismissLabel: string = "Dismiss", testId: string = "toast"):
+// `above` lifts it by that many pixels, over a bar that a screen keeps at its bottom.
+component Toast(message: string, dismiss: action(), dismissLabel: string = "Dismiss", above: number = 0, testId: string = "toast"):
   action leave:
     dismiss()
   task hide when message != "" key=message
     after(6000, leave)
   view:
-    column(position="absolute", left=0, right=0, bottom=0, align-items="center", padding="ui.space-xl", pointer-events="none"):
+    column(position="absolute", left=0, right=0, bottom=above, align-items="center", padding="ui.space-xl", pointer-events="none"):
       row(
         align-items="center", gap="ui.space-md", max-width="30rem", padding-left="ui.space-xl", padding-right="ui.space-xs",
         border-width=1, border-style="solid", border-color="ui.border", border-radius="ui.radius-md", background-color="ui.popover", color="ui.popover-foreground", box-shadow="0 10px 15px -3px ui.shadow",

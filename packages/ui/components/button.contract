@@ -76,7 +76,9 @@ style ButtonMetrics(size: ButtonSize):
 // state's colours must be fixed at build time. These are `if`s because a `match`
 // here fails with "derive owner is outside its lexical scope" once
 // routes share it. The column takes the caller's size.
+// What you put inside it, such as an Icon, goes before its label.
 component Button(label: string, press: action() = noop, variant: ButtonVariant = ButtonVariant.Default, size: ButtonSize = ButtonSize.Medium, disabled: bool = false, testId: string = "", style: sizing?):
+  slot
   state over = false
   action hover(on: bool):
     over = on
@@ -84,21 +86,27 @@ component Button(label: string, press: action() = noop, variant: ButtonVariant =
     column(style=[style]):
       if variant == ButtonVariant.Default:
         button(press=press, disabled=disabled, testId=testId, style=[ButtonDefault, ButtonMetrics(size), Pointer(disabled)]):
+          children
           text(label, style=[ControlText])
       elif variant == ButtonVariant.Destructive:
         button(press=press, disabled=disabled, testId=testId, style=[ButtonDestructive, ButtonMetrics(size), Pointer(disabled)]):
+          children
           text(label, style=[ControlText])
       elif variant == ButtonVariant.Outline:
         button(press=press, disabled=disabled, testId=testId, style=[ButtonOutline, ButtonMetrics(size), Pointer(disabled)]):
+          children
           text(label, style=[ControlText])
       elif variant == ButtonVariant.Secondary:
         button(press=press, disabled=disabled, testId=testId, style=[ButtonSecondary, ButtonMetrics(size), Pointer(disabled)]):
+          children
           text(label, style=[ControlText])
       elif variant == ButtonVariant.Ghost:
         button(press=press, disabled=disabled, testId=testId, style=[ButtonGhost, ButtonMetrics(size), Pointer(disabled)]):
+          children
           text(label, style=[ControlText])
       else:
         button(press=press, hover=hover, disabled=disabled, testId=testId, style=[ButtonLink, ButtonMetrics(size), Pointer(disabled)]):
+          children
           text(label, style=[ControlText], text-decoration-line=(over ? "underline" : "none"))
 
 // A square button that shows an icon. `label` is its name for screen readers.

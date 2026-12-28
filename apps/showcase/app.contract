@@ -46,6 +46,10 @@ component App:
   state turns: Turn[60] = []
   state thinking = ""
   state shown = 0
+  // The photos for the assistant's next question are kept here, so the message at the bottom knows how tall the box under it is.
+  state photos: string[4] = []
+  state picking = false
+  derive lift = top(nav).name != "assistant" ? 0 : 54 + (photos.isEmpty() ? 0 : 67) + (picking ? 114 : 0) + (page.platform == "ios" ? 34 : 0)
   derive length = match turns.at(-1) { case some(t) => t.mine ? 0 : t.body.length, case none => 0 }
   task countdown when wait > 0:
     every(1000, tick)
@@ -65,6 +69,10 @@ component App:
     shown = shown
     ask = ask
     startOver = startOver
+    photos = photos
+    picking = picking
+    pick = pick
+    browse = browse
   action say(text: string):
     message = text
   action dismiss:
@@ -73,10 +81,12 @@ component App:
     wait = max(0, wait - 1)
   action startWait:
     wait = 30
-  action ask(question: string, photos: string[]):
-    if (question.trim() != "" || !photos.isEmpty()) && thinking == "":
-      turns = turns.concat([Turn(id=`t${turns.length}`, mine=true, body=question.trim(), topic="", photos=photos.slice(0, 4))]).slice(0, 60)
-      thinking = topicOf(question, photos.slice(0, 4))
+  action ask(question: string, sent: string[]):
+    if (question.trim() != "" || !sent.isEmpty()) && thinking == "":
+      turns = turns.concat([Turn(id=`t${turns.length}`, mine=true, body=question.trim(), topic="", photos=sent.slice(0, 4))]).slice(0, 60)
+      thinking = topicOf(question, sent.slice(0, 4))
+      photos = []
+      picking = false
   action answer:
     shown = 0
     turns = turns.concat([Turn(id=`t${turns.length}`, mine=false, body=answerTo(thinking), topic=thinking, photos=[])]).slice(0, 60)
@@ -86,10 +96,14 @@ component App:
   action startOver:
     turns = []
     thinking = ""
+  action pick(id: string):
+    photos = photos.includes(id) ? photos.filter(p => p != id) : photos.concat([id]).slice(0, 4)
+  action browse:
+    picking = !picking
   view:
     main(viewport-fit="cover", navigationKey=`${top(nav).id}`, width="100%", height="100%", background-color="ui.background", color="ui.foreground", font-family=(page.platform == "web" ? "Inter, sans-serif" : "system-ui")):
       outlet
-      Toast(message=message, dismiss=dismiss)
+      Toast(message=message, dismiss=dismiss, above=lift)
 
 component Index:
   view:

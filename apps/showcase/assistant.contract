@@ -30,6 +30,10 @@ component Assistant:
     shown: number
     ask: action(string, string[])
     startOver: action
+    photos: string[]
+    picking: bool
+    pick: action(string)
+    browse: action
   state home = "harbour"
   action choose(id: string):
     home = id
@@ -39,7 +43,8 @@ component Assistant:
       row(flex=1, min-height=0):
         if wide:
           column(width="15rem", flex-shrink=0, box-sizing="border-box", padding="16px 12px", gap=12, border-right-width=1, border-right-style="solid", border-right-color="ui.border"):
-            Button(label="New chat", variant=ButtonVariant.Outline, press=startOver, testId="new-chat")
+            Button(label="New chat", variant=ButtonVariant.Outline, press=startOver, testId="new-chat"):
+              Icon(name=IconName.Plus, size=16)
             List(label="Homes", pressable=true, select=choose, testId="homes", items=[ListItem(id="harbour", title="Harbour Street 14", detail="No hot water"), ListItem(id="mill", title="Mill Lane 3", detail="Two offers"), ListItem(id="quay", title="Quayside 21", detail="Viewing on Thursday")])
         column(flex=1, min-width=0):
           scroll(id="thread", testId="thread", flex=1, min-height=0):
@@ -67,7 +72,7 @@ component Assistant:
               if thinking != "":
                 row(testId="thinking", animation="arrive 220ms ease-out"):
                   Spinner(label=(thinking == "offers" ? "Reading two offers" : thinking == "other" ? "Looking" : "Reading the lease and three messages"))
-          Composer(busy=(thinking != ""), ask=ask, say=say)
+          Composer(busy=(thinking != ""), ask=ask, say=say, photos=photos, picking=picking, pick=pick, browse=browse)
         if full:
           column(width="17rem", flex-shrink=0, box-sizing="border-box", padding=18, gap=16, border-left-width=1, border-left-style="solid", border-left-color="ui.border"):
             Title(value=nameOf(home))
@@ -79,24 +84,17 @@ component Assistant:
 
 // Where a question is written. The plus opens the phone's photos, and the ones
 // you pick go with the question. The microphone and the voice button are here
-// for the look of it: they say that they aren't part of the demo.
-component Composer(busy: bool, ask: action(string, string[]), say: action(string)):
+// for the look of it: they say that they aren't part of the demo. The photos
+// are the app's, so that its message can stay clear of this box as it grows.
+component Composer(busy: bool, ask: action(string, string[]), say: action(string), photos: string[], picking: bool, pick: action(string), browse: action()):
   state draft = ""
-  state photos: string[4] = []
-  state picking = false
   derive ready = draft.trim() != "" || !photos.isEmpty()
   action edit(text: string):
     draft = text
   action send:
     if ready && !busy:
-      ask(draft, photos)
+      ask(draft, photos.slice(0, 4))
       draft = ""
-      photos = []
-      picking = false
-  action browse:
-    picking = !picking
-  action pick(id: string):
-    photos = photos.includes(id) ? photos.filter(p => p != id) : photos.concat([id]).slice(0, 4)
   action dictate:
     say("Dictation isn't part of this demo.")
   action talk:
@@ -113,8 +111,9 @@ component Composer(busy: bool, ask: action(string, string[]), say: action(string
               button(press=pick(shot.id), aria-label=shot.name, title=shot.name, aria-pressed=photos.includes(shot.id), testId=`photo-${shot.id}`, style=[Thumb]):
                 Photo(id=shot.id)
                 if photos.includes(shot.id):
-                  row(aria-hidden=true, position="absolute", inset=0, align-items="center", justify-content="center", background-color="ui.overlay", color="ui.primary-foreground", animation="arrive 140ms ease-out"):
-                    Icon(name=IconName.Check, size=22)
+                  row(aria-hidden=true, position="absolute", inset=0, align-items="center", justify-content="center", background-color="ui.overlay", animation="arrive 140ms ease-out"):
+                    row(align-items="center", justify-content="center", width=26, height=26, border-radius="ui.radius-full", background-color="ui.primary", color="ui.primary-foreground"):
+                      Icon(name=IconName.Check, size=16)
       column(testId="composer", box-sizing="border-box", gap=6, padding=5, border-width=1, border-style="solid", border-color="ui.input", border-radius=26, background-color="ui.field", box-shadow="0 2px 10px 0 ui.shadow"):
         if !photos.isEmpty():
           row(gap=8, padding="5px 5px 0", testId="attached"):
@@ -122,8 +121,9 @@ component Composer(busy: bool, ask: action(string, string[]), say: action(string
               box(position="relative", width=56, height=56, flex-shrink=0, animation="arrive 180ms ease-out"):
                 box(width=56, height=56, border-radius=14, overflow="hidden", background-color="ui.muted"):
                   Photo(id=photo)
-                button(press=pick(photo), aria-label=`Remove ${shotName(photo)}`, title="Remove", testId=`remove-${photo}`, position="absolute", top=-6, right=-6, style=[Chip]):
-                  Icon(name=IconName.Close, size=12)
+                button(press=pick(photo), aria-label=`Remove ${shotName(photo)}`, title="Remove", testId=`remove-${photo}`, position="absolute", top=0, right=0, style=[Chip]):
+                  row(align-items="center", justify-content="center", width=18, height=18, border-radius="ui.radius-full", background-color="ui.primary", color="ui.primary-foreground", box-shadow="0 1px 3px 0 ui.overlay"):
+                    Icon(name=IconName.Close, size=11)
         row(align-items="center", gap=2):
           button(press=browse, aria-label="Add photos", title="Add photos", aria-expanded=picking, testId="attach", style=[Round]):
             Icon(name=IconName.Plus, size=20)
@@ -180,22 +180,23 @@ style RoundFilled = Round with:
   :hover:
     background-color="ui.primary-hover"
 
-// The cross on a photo that is going with the question.
+// The cross in the corner of a photo that is going with the question. The
+// button is larger than the dot it shows, so a finger finds it.
 style Chip:
   appearance="none"
   display="flex"
-  align-items="center"
-  justify-content="center"
-  width=22
-  height=22
-  padding=0
-  border-width=2
-  border-style="solid"
-  border-color="ui.field"
-  border-radius="ui.radius-full"
-  background-color="ui.primary"
-  color="ui.primary-foreground"
+  align-items="flex-start"
+  justify-content="flex-end"
+  width=30
+  height=30
+  padding=4
+  border-width=0
+  border-radius=14
+  background-color="ui.clear"
   cursor="pointer"
+  transition="opacity 120ms ease-out"
+  :hover:
+    opacity=0.8
   :focus-visible:
     outline="3px solid ui.ring-soft"
 
