@@ -31,7 +31,7 @@ ${p.of.map(line).join("\n")}
 
 export const guide = () => `# Lightspeed for coding agents
 
-Components and blocks for Exact apps on web, iOS, macOS and Android. This file is made
+The UI system made for Exact, Expo's framework: components and blocks. This file is made
 from the source: \`bun run agents\`. Read the rules, then find the component.
 
 ## Rules

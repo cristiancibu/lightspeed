@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://cristiancibu.github.io/lightspeed/"><img src="assets/banner.png" alt="Lightspeed: one set of components for web, iOS and macOS"></a>
+  <a href="https://cristiancibu.github.io/lightspeed/"><img src="assets/banner.png" alt="Lightspeed: the UI system made for Exact"></a>
 </p>
 
 <p align="center">
@@ -10,9 +10,9 @@
   <a href="https://ko-fi.com/cristiancibu"><b>Support on Ko-fi</b></a>
 </p>
 
-Lightspeed is a design system for [Exact](https://github.com/expo/exact), Expo's new framework. You write a screen
-once, and it runs on the web, iOS and macOS with each platform's own switches, menus and alerts. It runs on
-[Android](#android) too.
+Lightspeed is a UI system made for [Exact](https://github.com/expo/exact), Expo's new framework: the buttons, forms,
+menus and whole screens an app needs, written in Contract like the rest of your app. Exact takes your app to each
+platform, and Lightspeed makes it feel at home there, with the platform's own switches, menus and alerts.
 
 <picture>
   <source srcset="assets/preview-dark.png" media="(prefers-color-scheme: dark)">
@@ -49,6 +49,10 @@ component App:
 ```
 
 Run `sync` again after `bun install` in the app, which removes the copy.
+
+> [!NOTE]
+> **Linux and Windows are on the way.** Exact is growing onto both, and Lightspeed will follow as soon as it can.
+> Both projects are young and moving fast, so check back soon.
 
 ## Android
 
@@ -118,7 +122,6 @@ code is written for Exact.
 - On iOS and macOS, `Slider`, `Switch`, `Progress`, menus and alerts are the platform's own, and take the accent colour where they have one.
 - On Android, Exact draws text fields over everything else. So the `ColorPicker` and `IconPicker` panels open in the page there and move what follows down. `Popover`, `HoverCard`, `Tooltip`, `ContextMenu` and `UserMenu` still float: keep text fields out from under them.
 - Android sends no key presses or hover and plays no keyframe animations, so panels appear at once there, and the list of a `Select` or `Menu` has no tick beside the current choice.
-- Linux and Windows don't work yet. Exact's Linux host is an alpha that refuses animations, hover and focus looks, radio buttons and drag gestures, and its Windows host is unfinished.
 - `List` draws every row, and has no swipe actions. For long lists, or rows that swipe to delete, use Exact's `list`.
 - On iOS, screen readers get a `Table` as a named group of texts, without rows and columns.
 - Exact's Chrome runner cannot operate a picker or slider, or check names, focus or `disabled`, so some tests fail or are unknown there. They all pass with plain `exact test`.

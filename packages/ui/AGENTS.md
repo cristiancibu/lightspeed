@@ -1,6 +1,6 @@
 # Lightspeed for coding agents
 
-Components and blocks for Exact apps on web, iOS, macOS and Android. This file is made
+The UI system made for Exact, Expo's framework: components and blocks. This file is made
 from the source: `bun run agents`. Read the rules, then find the component.
 
 ## Rules
@@ -690,7 +690,7 @@ A line between things. It splits groups that space alone doesn't keep apart, suc
 ```contract
 column(gap=4):
   Text(value="Lightspeed", strong=true)
-  Text(value="One set of components, three platforms.", size=TextSize.Small, tone=TextTone.Muted)
+  Text(value="One set of components, made for Exact.", size=TextSize.Small, tone=TextTone.Muted)
 Separator()
 row(gap=16, align-items="center"):
   Text(value="Web", size=TextSize.Small)

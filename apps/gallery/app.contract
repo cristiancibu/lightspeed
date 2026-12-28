@@ -511,7 +511,7 @@ component PopoverSection:
           Input(bind=width, label="Width", testId="width")
           Button(label="Done", press=done, testId="done")
       Text(value=`Width ${width}`, testId="width-now")
-      HoverCard(label="@lightspeed", title="Lightspeed", description="A design system for web, iOS and macOS.", initials="LS", testId="who")
+      HoverCard(label="@lightspeed", title="Lightspeed", description="The UI system made for Exact.", initials="LS", testId="who")
       Text(value="The panels float over this text.", tone=TextTone.Muted)
 
 component ContextSection:

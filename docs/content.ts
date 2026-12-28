@@ -306,7 +306,7 @@ Button(label=(fuel == 100 ? "Empty the tank" : "Add fuel"), variant=ButtonVarian
   { slug: "separator", title: "Separator", summary: "A line between things.", use: "It splits groups that space alone doesn't keep apart, such as two parts of a menu.", width: 320, of: ["Separator"],
     view: `column(gap=4):
   Text(value="Lightspeed", strong=true)
-  Text(value="One set of components, three platforms.", size=TextSize.Small, tone=TextTone.Muted)
+  Text(value="One set of components, made for Exact.", size=TextSize.Small, tone=TextTone.Muted)
 Separator()
 row(gap=16, align-items="center"):
   Text(value="Web", size=TextSize.Small)
