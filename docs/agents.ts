@@ -131,6 +131,9 @@ if (import.meta.main) {
     const behind = old
     for (const [name, text] of Object.entries(files)) if (!(await Bun.file(join(ui, name)).exists()) || (await Bun.file(join(ui, name)).text()) !== text) behind.push(name)
     if (behind.length) throw new Error(`Behind the source in packages/ui: ${behind.join(", ")}. Run \`bun run agents\`.`)
+    const readme = await Bun.file(join(root, "README.md")).text()
+    const missing = known.filter(k => !readme.includes(`/${k.group}s/${k.slug}"`)).map(k => k.title)
+    if (missing.length) throw new Error(`The README doesn't list ${missing.join(", ")}.`)
   } else {
     mkdirSync(join(ui, "agents"), { recursive: true })
     for (const name of old) rmSync(join(ui, name))

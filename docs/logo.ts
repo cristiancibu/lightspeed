@@ -215,8 +215,8 @@ export type Player = {
   /** Plays one through. `speed` 0.25 is four times slower. */
   play(kind: Kind, speed?: number): Promise<void>
 }
-/** Gets a logo ready. `null` where the browser has no WebGL: the logo then just stands there. */
-export async function player(logo: HTMLElement, file: string): Promise<Player | null> {
+/** Gets a logo ready, with at most `most` dots for each of its pixels in the sidebar. `null` where the browser has no WebGL: the logo then just stands there. */
+export async function player(logo: HTMLElement, file: string, most = 4): Promise<Player | null> {
   const plain = logo.querySelector("span")!
   const canvas = document.createElement("canvas")
   const gl = canvas.getContext("webgl", { antialias: false })
@@ -266,7 +266,7 @@ export async function player(logo: HTMLElement, file: string): Promise<Player | 
   const draw = (kind: Kind, time: number) => {
     // The preview shows the logo larger than the sidebar does.
     const zoom = plain.offsetHeight / high
-    const dots = Math.min(4, devicePixelRatio * zoom)
+    const dots = Math.min(most, devicePixelRatio * zoom)
     const [w, h] = [Math.round(size.w * dots), Math.round(size.h * dots)]
     if (canvas.width !== w || canvas.height !== h) {
       canvas.width = flat.width = w

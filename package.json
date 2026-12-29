@@ -12,6 +12,7 @@
     "docs:build": "bun docs/build.ts",
     "docs:serve": "bun docs/serve.ts",
     "docs:check": "bun docs/check.ts",
+    "docs:readme": "bun docs/readme.ts",
     "docs:publish": "./docs/publish.sh"
   },
   "license": "MIT",

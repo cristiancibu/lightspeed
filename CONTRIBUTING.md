@@ -21,6 +21,7 @@ bun run pack --try   # makes the package, and installs it in a new app
 bun run docs:check   # compiles every example in the docs
 bun run docs:build   # builds docs/dist
 bun run docs:serve   # shows it at http://127.0.0.1:4321/lightspeed/
+bun run docs:readme  # draws the README's pictures from the built docs
 ```
 
 Run `bun run sync` after editing the library while `exact dev` is running. It copies the library into the gallery,

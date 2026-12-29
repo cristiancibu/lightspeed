@@ -1,28 +1,51 @@
+<a href="https://cristiancibu.github.io/lightspeed/">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/banner-still.webp">
+    <img src="assets/banner.webp" width="100%" alt="Lightspeed: the UI system made for Exact">
+  </picture>
+</a>
+
 <p align="center">
-  <a href="https://cristiancibu.github.io/lightspeed/"><img src="assets/banner.png" alt="Lightspeed: the UI system made for Exact"></a>
+  <br>
+  Buttons, forms, menus and whole screens for apps made with <a href="https://github.com/expo/exact">Exact</a>, Expo's new framework.<br>
+  Yours to theme, ready for your coding agent, and at home on each platform.
 </p>
 
 <p align="center">
-  <a href="https://cristiancibu.github.io/lightspeed/"><b>Documentation</b></a> ·
-  <a href="https://cristiancibu.github.io/lightspeed/components/accordion"><b>Components</b></a> ·
-  <a href="https://cristiancibu.github.io/lightspeed/blocks/sign-in-form"><b>Blocks</b></a> ·
-  <a href="https://cristiancibu.github.io/lightspeed/customization"><b>Theme builder</b></a> ·
-  <a href="https://discord.gg/wMwtY6nMa2"><b>Discord</b></a> ·
-  <a href="https://ko-fi.com/cristiancibu"><b>Support on Ko-fi</b></a>
+  <a href="https://cristiancibu.github.io/lightspeed/installation"><b>Get started</b></a> &nbsp;·&nbsp;
+  <a href="https://cristiancibu.github.io/lightspeed/components/accordion"><b>Components</b></a> &nbsp;·&nbsp;
+  <a href="https://cristiancibu.github.io/lightspeed/customization"><b>Theme builder</b></a> &nbsp;·&nbsp;
+  <a href="https://cristiancibu.github.io/lightspeed/ai"><b>Work with AI</b></a> &nbsp;·&nbsp;
+  <a href="https://discord.gg/wMwtY6nMa2"><b>Discord</b></a>
 </p>
 
-Lightspeed is a UI system made for [Exact](https://github.com/expo/exact), Expo's new framework: the buttons, forms,
-menus and whole screens an app needs, written in Contract like the rest of your app. Exact takes your app to each
-platform, and Lightspeed makes it feel at home there, with the platform's own switches, menus and alerts.
+<p align="center">
+  <a href="https://github.com/cristiancibu/lightspeed/releases"><img src="https://img.shields.io/github/v/release/cristiancibu/lightspeed?style=flat-square&label=release&labelColor=171717&color=404040" alt="The newest release"></a>
+  <a href="https://github.com/cristiancibu/lightspeed/actions/workflows/check.yml"><img src="https://img.shields.io/github/actions/workflow/status/cristiancibu/lightspeed/check.yml?branch=main&style=flat-square&label=checks&labelColor=171717" alt="Whether the checks pass"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-404040?style=flat-square&labelColor=171717" alt="MIT licence"></a>
+</p>
 
-<picture>
-  <source srcset="assets/preview-dark.png" media="(prefers-color-scheme: dark)">
-  <img src="assets/preview-light.png" alt="The sign-in form, table and accordion made with Lightspeed">
-</picture>
+<br>
+
+<a href="https://cristiancibu.github.io/lightspeed/#work">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/examples-dark.webp">
+    <img src="assets/examples-light.webp" width="100%" alt="Small pieces of apps made with Lightspeed: an invitation, a train ticket, a label with its own colour and icon, a photo, an upload, a table of invoices, questions, sound settings and a list of stops">
+  </picture>
+</a>
+
+<p align="center"><a href="https://cristiancibu.github.io/lightspeed/#work"><b>Try these examples live</b></a> &nbsp;·&nbsp; <a href="apps/showcase/examples.contract">Read their code</a></p>
+
+## Why Lightspeed
+
+- **Made for Exact.** It is written in Contract, like the rest of your app. There is no React Native code in it.
+- **At home on each platform.** Exact takes your app to each one, and Lightspeed uses the platform's own switches, menus and alerts where they fit best.
+- **Yours to theme.** One command sets the colour, corners and spacing, in light and dark. A shadcn/ui theme works as it is.
+- **Ready for your agent.** Claude Code, Cursor, VS Code and Codex can look up every component, and each one has a prompt to copy.
 
 > [!NOTE]
-> Lightspeed is experimental. It is tested on the web, an iPhone simulator, macOS and an Android emulator, but no app has shipped with it,
-> and Exact itself is at version 0.1.0.
+> Lightspeed is experimental, and Exact itself is at version 0.1.0. Lightspeed is tested on the web, an iPhone simulator, macOS and an
+> Android emulator, but no app has shipped with it yet.
 
 ## Get started
 
@@ -43,9 +66,7 @@ bun run lightspeed new
 exact dev web
 ```
 
-In an app you have, run `bun run lightspeed setup` in place of `new`.
-
-Then use it:
+In an app you have, run `bun run lightspeed setup` in place of `new`. Then use it:
 
 ```text
 use { Button, Heading } from "@lightspeed/ui"
@@ -56,35 +77,97 @@ component App:
     count = count + 1
   view:
     main:
-      Heading(value=`Pressed ${count} times`)
+      Heading(value=`Presses: ${count}`)
       Button(label="Press me", press=add)
 ```
 
-> [!NOTE]
-> **Linux and Windows are on the way.** Exact is growing onto both, and Lightspeed will follow as soon as it can.
-> Both projects are young and moving fast. Our Discord, [lightspeed/ui](https://discord.gg/wMwtY6nMa2), is where the news comes first, and a good
-> place to talk about Exact, Lightspeed and what you're making.
+## What's in it
 
-## Android
+<table>
+  <tr>
+    <th align="left">Actions</th>
+    <td>
+      <a href="https://cristiancibu.github.io/lightspeed/components/button">Button</a>&nbsp;·
+      <a href="https://cristiancibu.github.io/lightspeed/components/toggle">Toggle</a>&nbsp;·
+      <a href="https://cristiancibu.github.io/lightspeed/components/toggle-group">Toggle&nbsp;Group</a>&nbsp;·
+      <a href="https://cristiancibu.github.io/lightspeed/components/link">Link</a>&nbsp;·
+      <a href="https://cristiancibu.github.io/lightspeed/components/menu">Dropdown&nbsp;Menu</a>&nbsp;·
+      <a href="https://cristiancibu.github.io/lightspeed/components/context-menu">Context&nbsp;Menu</a>&nbsp;·
+      <a href="https://cristiancibu.github.io/lightspeed/components/menubar">Menubar</a>
+    </td>
+  </tr>
+  <tr>
+    <th align="left">Forms</th>
+    <td>
+      <a href="https://cristiancibu.github.io/lightspeed/components/input">Input</a>&nbsp;·
+      <a href="https://cristiancibu.github.io/lightspeed/components/textarea">Textarea</a>&nbsp;·
+      <a href="https://cristiancibu.github.io/lightspeed/components/select">Select</a>&nbsp;·
+      <a href="https://cristiancibu.github.io/lightspeed/components/checkbox">Checkbox</a>&nbsp;·
+      <a href="https://cristiancibu.github.io/lightspeed/components/radio-group">Radio&nbsp;Group</a>&nbsp;·
+      <a href="https://cristiancibu.github.io/lightspeed/components/switch">Switch</a>&nbsp;·
+      <a href="https://cristiancibu.github.io/lightspeed/components/slider">Slider</a>&nbsp;·
+      <a href="https://cristiancibu.github.io/lightspeed/components/calendar">Calendar</a>&nbsp;·
+      <a href="https://cristiancibu.github.io/lightspeed/components/color-picker">Color&nbsp;Picker</a>&nbsp;·
+      <a href="https://cristiancibu.github.io/lightspeed/components/icon-picker">Icon&nbsp;Picker</a>&nbsp;·
+      <a href="https://cristiancibu.github.io/lightspeed/components/password-strength">Password&nbsp;Strength</a>&nbsp;·
+      <a href="https://cristiancibu.github.io/lightspeed/components/form-field">Form&nbsp;Field</a>&nbsp;·
+      <a href="https://cristiancibu.github.io/lightspeed/components/label">Label</a>
+    </td>
+  </tr>
+  <tr>
+    <th align="left">Panels and messages</th>
+    <td>
+      <a href="https://cristiancibu.github.io/lightspeed/components/dialog">Dialog</a>&nbsp;·
+      <a href="https://cristiancibu.github.io/lightspeed/components/alert-dialog">Alert&nbsp;Dialog</a>&nbsp;·
+      <a href="https://cristiancibu.github.io/lightspeed/components/popover">Popover</a>&nbsp;·
+      <a href="https://cristiancibu.github.io/lightspeed/components/hover-card">Hover&nbsp;Card</a>&nbsp;·
+      <a href="https://cristiancibu.github.io/lightspeed/components/tooltip">Tooltip</a>&nbsp;·
+      <a href="https://cristiancibu.github.io/lightspeed/components/toast">Toast</a>&nbsp;·
+      <a href="https://cristiancibu.github.io/lightspeed/components/alert">Alert</a>
+    </td>
+  </tr>
+  <tr>
+    <th align="left">Showing things</th>
+    <td>
+      <a href="https://cristiancibu.github.io/lightspeed/components/text">Text&nbsp;and&nbsp;Heading</a>&nbsp;·
+      <a href="https://cristiancibu.github.io/lightspeed/components/icon">Icon</a>&nbsp;·
+      <a href="https://cristiancibu.github.io/lightspeed/components/avatar">Avatar</a>&nbsp;·
+      <a href="https://cristiancibu.github.io/lightspeed/components/badge">Badge</a>&nbsp;·
+      <a href="https://cristiancibu.github.io/lightspeed/components/card">Card</a>&nbsp;·
+      <a href="https://cristiancibu.github.io/lightspeed/components/list">List</a>&nbsp;·
+      <a href="https://cristiancibu.github.io/lightspeed/components/table">Table</a>&nbsp;·
+      <a href="https://cristiancibu.github.io/lightspeed/components/progress">Progress</a>&nbsp;·
+      <a href="https://cristiancibu.github.io/lightspeed/components/spinner">Spinner</a>&nbsp;·
+      <a href="https://cristiancibu.github.io/lightspeed/components/skeleton">Skeleton</a>&nbsp;·
+      <a href="https://cristiancibu.github.io/lightspeed/components/empty-state">Empty&nbsp;State</a>
+    </td>
+  </tr>
+  <tr>
+    <th align="left">Layout</th>
+    <td>
+      <a href="https://cristiancibu.github.io/lightspeed/components/tabs">Tabs</a>&nbsp;·
+      <a href="https://cristiancibu.github.io/lightspeed/components/accordion">Accordion</a>&nbsp;·
+      <a href="https://cristiancibu.github.io/lightspeed/components/collapsible">Collapsible</a>&nbsp;·
+      <a href="https://cristiancibu.github.io/lightspeed/components/separator">Separator</a>&nbsp;·
+      <a href="https://cristiancibu.github.io/lightspeed/components/aspect-ratio">Aspect&nbsp;Ratio</a>
+    </td>
+  </tr>
+  <tr>
+    <th align="left">Blocks</th>
+    <td>
+      <a href="https://cristiancibu.github.io/lightspeed/blocks/sign-in-form">Sign&nbsp;in&nbsp;form</a>&nbsp;·
+      <a href="https://cristiancibu.github.io/lightspeed/blocks/sign-up-form">Sign&nbsp;up&nbsp;form</a>&nbsp;·
+      <a href="https://cristiancibu.github.io/lightspeed/blocks/verify-email-form">Verify&nbsp;email&nbsp;form</a>&nbsp;·
+      <a href="https://cristiancibu.github.io/lightspeed/blocks/forgot-password-form">Forgot&nbsp;password&nbsp;form</a>&nbsp;·
+      <a href="https://cristiancibu.github.io/lightspeed/blocks/reset-password-form">Reset&nbsp;password&nbsp;form</a>&nbsp;·
+      <a href="https://cristiancibu.github.io/lightspeed/blocks/social-connections">Social&nbsp;connections</a>&nbsp;·
+      <a href="https://cristiancibu.github.io/lightspeed/blocks/user-menu">User&nbsp;menu</a>
+    </td>
+  </tr>
+</table>
 
-List Android in your app's `app.json`, then run `bun run lightspeed sync`:
-
-```json
-"host": { "android": {} }
-```
-
-Exact has no slider on Android, and it compiles one source for every platform. So for an app that lists Android,
-`sync` puts in a `Slider` that Lightspeed draws. You drag it, or press the − and + buttons beside it, which is also how
-a screen reader sets it. The app gets that slider on every platform it runs on.
-
-The rest needs nothing from you. On Android, Lightspeed draws `Switch`, `Checkbox` and `RadioGroup`, `Select` and
-`Menu` open their list in the middle of the screen, and alerts and dialogs are Android's own.
-
-To see the gallery on an emulator or a phone, with the Android SDK set up as Exact asks:
-
-```sh
-bun run android gallery --install
-```
+The selection and the look follow [React Native Reusables](https://github.com/founded-labs/react-native-reusables). The
+code is written for Exact.
 
 ## Make it yours
 
@@ -111,17 +194,44 @@ Hover, focus and see-through shades follow from your choices, in light and dark.
 
 [Work with AI](https://cristiancibu.github.io/lightspeed/ai) has all of it.
 
-## What's in it
+## Platforms
 
-**Components:** [Accordion](https://cristiancibu.github.io/lightspeed/components/accordion) · [Alert](https://cristiancibu.github.io/lightspeed/components/alert) · [Alert Dialog](https://cristiancibu.github.io/lightspeed/components/alert-dialog) · [Aspect Ratio](https://cristiancibu.github.io/lightspeed/components/aspect-ratio) · [Avatar](https://cristiancibu.github.io/lightspeed/components/avatar) · [Badge](https://cristiancibu.github.io/lightspeed/components/badge) · [Button](https://cristiancibu.github.io/lightspeed/components/button) · [Calendar](https://cristiancibu.github.io/lightspeed/components/calendar) · [Card](https://cristiancibu.github.io/lightspeed/components/card) · [Checkbox](https://cristiancibu.github.io/lightspeed/components/checkbox) · [Collapsible](https://cristiancibu.github.io/lightspeed/components/collapsible) · [Context Menu](https://cristiancibu.github.io/lightspeed/components/context-menu) · [Dialog](https://cristiancibu.github.io/lightspeed/components/dialog) · [Empty State](https://cristiancibu.github.io/lightspeed/components/empty-state) · [Form Field](https://cristiancibu.github.io/lightspeed/components/form-field) · [Hover Card](https://cristiancibu.github.io/lightspeed/components/hover-card) · [Icon](https://cristiancibu.github.io/lightspeed/components/icon) · [Icon Picker](https://cristiancibu.github.io/lightspeed/components/icon-picker) · [Input](https://cristiancibu.github.io/lightspeed/components/input) · [Label](https://cristiancibu.github.io/lightspeed/components/label) · [Link](https://cristiancibu.github.io/lightspeed/components/link) · [List](https://cristiancibu.github.io/lightspeed/components/list) · [Dropdown Menu](https://cristiancibu.github.io/lightspeed/components/menu) · [Menubar](https://cristiancibu.github.io/lightspeed/components/menubar) · [Password Strength](https://cristiancibu.github.io/lightspeed/components/password-strength) · [Popover](https://cristiancibu.github.io/lightspeed/components/popover) · [Progress](https://cristiancibu.github.io/lightspeed/components/progress) · [Radio Group](https://cristiancibu.github.io/lightspeed/components/radio-group) · [Select](https://cristiancibu.github.io/lightspeed/components/select) · [Separator](https://cristiancibu.github.io/lightspeed/components/separator) · [Skeleton](https://cristiancibu.github.io/lightspeed/components/skeleton) · [Slider](https://cristiancibu.github.io/lightspeed/components/slider) · [Spinner](https://cristiancibu.github.io/lightspeed/components/spinner) · [Switch](https://cristiancibu.github.io/lightspeed/components/switch) · [Table](https://cristiancibu.github.io/lightspeed/components/table) · [Tabs](https://cristiancibu.github.io/lightspeed/components/tabs) · [Text and Heading](https://cristiancibu.github.io/lightspeed/components/text) · [Textarea](https://cristiancibu.github.io/lightspeed/components/textarea) · [Toast](https://cristiancibu.github.io/lightspeed/components/toast) · [Toggle](https://cristiancibu.github.io/lightspeed/components/toggle) · [Toggle Group](https://cristiancibu.github.io/lightspeed/components/toggle-group) · [Tooltip](https://cristiancibu.github.io/lightspeed/components/tooltip)
+| Web | iOS | macOS | Android | Linux and Windows |
+| :-: | :-: | :-: | :-: | :-: |
+| Tested | Tested on a simulator | Tested | Tested on an emulator | On the way |
 
-**Blocks:** [Sign in form](https://cristiancibu.github.io/lightspeed/blocks/sign-in-form) · [Sign up form](https://cristiancibu.github.io/lightspeed/blocks/sign-up-form) · [Verify email form](https://cristiancibu.github.io/lightspeed/blocks/verify-email-form) · [Forgot password form](https://cristiancibu.github.io/lightspeed/blocks/forgot-password-form) · [Reset password form](https://cristiancibu.github.io/lightspeed/blocks/reset-password-form) · [Social connections](https://cristiancibu.github.io/lightspeed/blocks/social-connections) · [User menu](https://cristiancibu.github.io/lightspeed/blocks/user-menu)
+Exact is growing onto Linux and Windows, and Lightspeed will follow as soon as it can. Our Discord,
+[lightspeed/ui](https://discord.gg/wMwtY6nMa2), is where the news comes first, and a good place to talk about Exact,
+Lightspeed and what you're making.
 
-The selection and the look follow [React Native Reusables](https://github.com/founded-labs/react-native-reusables). The
-code is written for Exact.
+<details>
+<summary><b>Set up Android</b></summary>
+<br>
+
+List Android in your app's `app.json`, then run `bun run lightspeed sync`:
+
+```json
+"host": { "android": {} }
+```
+
+Exact has no slider on Android, and it compiles one source for every platform. So for an app that lists Android,
+`sync` puts in a `Slider` that Lightspeed draws. You drag it, or press the − and + buttons beside it, which is also how
+a screen reader sets it. The app gets that slider on every platform it runs on.
+
+The rest needs nothing from you. On Android, Lightspeed draws `Switch`, `Checkbox` and `RadioGroup`, `Select` and
+`Menu` open their list in the middle of the screen, and alerts and dialogs are Android's own.
+
+To see the gallery on an emulator or a phone, with the Android SDK set up as Exact asks:
+
+```sh
+bun run android gallery --install
+```
+
+</details>
 
 <details>
 <summary><b>Known limits</b></summary>
+<br>
 
 - `Checkbox` and `RadioGroup` options are toggle buttons, so screen readers say "pressed" or "selected", not "checkbox" or "radio button". Arrow keys do not move between radio options; Tab does.
 - `Collapsible` and `Popover` need an `if` around their content: Exact lets no library hide what it is given.
@@ -148,7 +258,7 @@ number never does. [How versions work](https://cristiancibu.github.io/lightspeed
 
 ## Support the project
 
-Lightspeed is free. If it helps you, you can support its development on Ko-fi.
+Lightspeed is free. If it helps you, a star helps others find it, and you can support its development on Ko-fi.
 
 <a href="https://ko-fi.com/cristiancibu"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support me on Ko-fi" height="36"></a>
 

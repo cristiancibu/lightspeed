@@ -1,8 +1,8 @@
 // The picture that chat apps and social sites show for a link: one for each
 // page, with its component running. Chrome takes them from the built site.
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
-import { tmpdir } from "node:os"
+import { mkdirSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
+import { withChrome } from "./chrome.ts"
 import { base, serve } from "./serve.ts"
 
 export type Card = {
@@ -24,9 +24,7 @@ export const cardOf = (path: string) => `cards/${path || "home"}.png`
 export const peekOf = (path: string, scheme: "light" | "dark") => `cards/peek/${path}-${scheme}.webp`
 export const peek = { width: 480, height: 320 }
 
-const chrome = process.env.CHROME ?? ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium"].find(existsSync)
 const escape = (s: string) => s.replace(/`/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;")
-const wait = (ms: number) => new Promise(r => setTimeout(r, ms))
 
 // The panel leans like the bars of the logo, which run beside it.
 const page = (card: Card) => {
@@ -115,74 +113,43 @@ const alone = (scheme: string) => `(async () => {
 })()`
 
 export async function drawCards(folder: string, cards: Card[]) {
-  if (!chrome) throw new Error("The link pictures need Chrome. Set CHROME to its path.")
   const server = serve(folder, 0, path => (path.startsWith("/card/") ? page(cards[Number(path.slice(6))]) : undefined))
-  const profile = mkdtempSync(join(tmpdir(), "lightspeed-chrome-"))
-  const browser = Bun.spawn([chrome, "--headless=new", "--hide-scrollbars", "--no-first-run", `--user-data-dir=${profile}`, "--remote-debugging-port=0", "about:blank"], { stdout: "ignore", stderr: "ignore" })
+  const problems: string[] = []
+  const queue = cards.map((card, i) => [card, i] as const)
   try {
-    const file = join(profile, "DevToolsActivePort")
-    let port = ""
-    for (let i = 0; i < 100 && !port; i++) {
-      await wait(100)
-      if (existsSync(file)) port = readFileSync(file, "utf8").split("\n")[0]
-    }
-    if (!port) throw new Error("Chrome didn't start, so there are no link pictures.")
-    const problems: string[] = []
-    const queue = cards.map((card, i) => [card, i] as const)
-    const worker = async () => {
-      const tab = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: "PUT" })).json()
-      const socket = new WebSocket(tab.webSocketDebuggerUrl)
-      await new Promise(r => (socket.onopen = r))
-      let last = 0
-      const waiting = new Map<number, (answer: any) => void>()
-      const events = new Map<string, () => void>()
-      socket.onmessage = event => {
-        const message = JSON.parse(String(event.data))
-        if (message.id) waiting.get(message.id)?.(message.result ?? {})
-        else events.get(message.method)?.()
-      }
-      const send = (method: string, params = {}) => new Promise<any>(done => {
-        waiting.set(++last, done)
-        socket.send(JSON.stringify({ id: last, method, params }))
-      })
-      await send("Page.enable")
-      // A tab behind the others would otherwise not run its animations.
-      await send("Emulation.setFocusEmulationEnabled", { enabled: true })
-      await send("Emulation.setDeviceMetricsOverride", { ...size, deviceScaleFactor: 1, mobile: false })
-      await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "light" }] })
-      for (let next = queue.shift(); next; next = queue.shift()) {
-        const [card, i] = next
-        const loaded = new Promise<void>(r => events.set("Page.loadEventFired", r))
-        await send("Page.navigate", { url: `http://127.0.0.1:${server.port}/card/${i}` })
-        await loaded
-        const { result, exceptionDetails } = await send("Runtime.evaluate", { expression: ready(card.demo?.height, card.demo?.open), awaitPromise: true, returnByValue: true })
-        const answer = result?.value ?? exceptionDetails?.exception?.description
-        if (answer !== "ok") {
-          problems.push(`${card.path || "the home page"}: ${answer}`)
-          continue
+    await withChrome(async open => {
+      const worker = async () => {
+        const tab = await open()
+        await tab.send("Emulation.setDeviceMetricsOverride", { ...size, deviceScaleFactor: 1, mobile: false })
+        await tab.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "light" }] })
+        for (let next = queue.shift(); next; next = queue.shift()) {
+          const [card, i] = next
+          await tab.go(`http://127.0.0.1:${server.port}/card/${i}`)
+          const answer = await tab.run(ready(card.demo?.height, card.demo?.open))
+          if (answer !== "ok") {
+            problems.push(`${card.path || "the home page"}: ${answer}`)
+            continue
+          }
+          const to = join(folder, cardOf(card.path))
+          mkdirSync(dirname(to), { recursive: true })
+          writeFileSync(to, Buffer.from((await tab.send("Page.captureScreenshot", { format: "png" })).data, "base64"))
+          if (!card.demo) continue
+          await tab.send("Emulation.setDefaultBackgroundColorOverride", { color: { r: 0, g: 0, b: 0, a: 0 } })
+          for (const scheme of ["light", "dark"] as const) {
+            await tab.run(alone(scheme))
+            const { data } = await tab.send("Page.captureScreenshot", { format: "webp", quality: 82, clip: { x: 590, y: 115, width: 600, height: 400, scale: peek.width / 600 } })
+            const file = join(folder, peekOf(card.path, scheme))
+            mkdirSync(dirname(file), { recursive: true })
+            writeFileSync(file, Buffer.from(data, "base64"))
+          }
+          await tab.send("Emulation.setDefaultBackgroundColorOverride")
         }
-        const to = join(folder, cardOf(card.path))
-        mkdirSync(dirname(to), { recursive: true })
-        writeFileSync(to, Buffer.from((await send("Page.captureScreenshot", { format: "png" })).data, "base64"))
-        if (!card.demo) continue
-        await send("Emulation.setDefaultBackgroundColorOverride", { color: { r: 0, g: 0, b: 0, a: 0 } })
-        for (const scheme of ["light", "dark"] as const) {
-          await send("Runtime.evaluate", { expression: alone(scheme), awaitPromise: true })
-          const { data } = await send("Page.captureScreenshot", { format: "webp", quality: 82, clip: { x: 590, y: 115, width: 600, height: 400, scale: peek.width / 600 } })
-          const file = join(folder, peekOf(card.path, scheme))
-          mkdirSync(dirname(file), { recursive: true })
-          writeFileSync(file, Buffer.from(data, "base64"))
-        }
-        await send("Emulation.setDefaultBackgroundColorOverride")
+        tab.close()
       }
-      socket.close()
-    }
-    await Promise.all(Array.from({ length: 5 }, worker))
+      await Promise.all(Array.from({ length: 5 }, worker))
+    })
     if (problems.length) throw new Error(`Some link pictures failed.\n${problems.join("\n")}`)
   } finally {
-    browser.kill()
-    await browser.exited
     server.stop(true)
-    rmSync(profile, { recursive: true, force: true })
   }
 }
