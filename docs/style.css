@@ -135,7 +135,8 @@ body.home>.logo{position:absolute;z-index:4;top:20px;left:max(20px,6vw)}body.hom
 .device::before{content:"";position:absolute;inset:12px 13px;border-radius:74px;background:light-dark(#fff,transparent)}
 .device img{position:absolute;inset:0;width:450px;height:920px;pointer-events:none;user-select:none}
 .display{position:absolute;left:22px;top:21px;width:406px;height:878px;padding:2px 2px 0;border-radius:62px;background:var(--bg);overflow:hidden;isolation:isolate}
-.top{display:flex;align-items:center;justify-content:space-between;height:62px;margin:0!important;padding:2px 29px 0 48px;color:var(--ink)!important;line-height:1}.top b{font-size:17px;font-weight:600;letter-spacing:-.02em}.top svg{display:block}
+/* The time and the icons, each in the middle of its side: between the screen's edge and the camera. */
+.top{display:grid;grid-template-columns:145px 145px;justify-content:space-between;place-items:center;height:62px;margin:0!important;padding:2px 9px 0;color:var(--ink)!important;line-height:1}.top b{translate:0 1px;font-size:19px;font-weight:600;letter-spacing:-.02em}.top svg{display:block}
 .screen{position:relative;width:402px;height:788px;overflow:hidden}.screen iframe{display:block;width:402px;height:788px;border:0;transition:opacity .22s}.screen iframe.away,.works iframe.away{opacity:0}
 .line{position:absolute;left:50%;bottom:10px;width:139px;height:5px;margin-left:-69.5px;border-radius:9px;background:var(--ink)}
 /* The hand that holds it: `hand.ts` draws it. Where it can't be drawn, a dot shows the taps. It fades out below the phone, never over it: the phone would show through the thumb. */
