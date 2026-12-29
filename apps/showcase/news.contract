@@ -1,6 +1,6 @@
 // A small front page. Each story says in three lines what happened and how many
 // papers wrote about it, before you read on. The stories are invented.
-use { AspectRatio, Badge, BadgeVariant, Button, ButtonSize, ButtonVariant, EmptyState, IconName, List, ListItem, Text, TextSize, TextTone, Toggle, ToggleGroup, ToggleOption } from "@lightspeed/ui"
+use { AspectRatio, Badge, BadgeVariant, Button, ButtonSize, ButtonVariant, EmptyState, IconName, List, ListItem, Text, TextSize, TextTone, Toggle, ToggleGroup, ToggleOption, tidy } from "@lightspeed/ui"
 use { Panel, Screen, Title, arrive } from "./parts.contract"
 
 type Story = { id: string, topic: string, title: string, line: string, minutes: number, papers: number, brief: string[], body: string[] }
@@ -65,7 +65,7 @@ component Brief(story: Story):
       for line in story.brief.slice(0, 5) key=line:
         row(gap=10, align-items="flex-start"):
           box(aria-hidden=true, width=5, height=5, margin-top=9, flex-shrink=0, border-radius=3, background-color="ui.foreground")
-          text(line, flex=1, min-width=0, font-size="0.9375rem", line-height=1.5)
+          text(tidy(line), flex=1, min-width=0, font-size="0.9375rem", line-height=1.5)
 
 component Lead(story: Story, wide: bool, read: action(string), save: action(string), kept: bool):
   view:
@@ -73,7 +73,7 @@ component Lead(story: Story, wide: bool, read: action(string), save: action(stri
       column(flex=(wide ? 6 : 0), flex-basis=(wide ? "0px" : "auto"), min-width=0):
         Picture(id=story.id)
       column(flex=(wide ? 5 : 0), flex-basis=(wide ? "0px" : "auto"), min-width=0, gap=14):
-        text(story.title, role="heading", aria-level=2, font-size=(wide ? "1.875rem" : "1.5rem"), line-height=1.18, font-weight=600, letter-spacing="-0.035em")
+        text(tidy(story.title), role="heading", aria-level=2, font-size=(wide ? "1.875rem" : "1.5rem"), line-height=1.18, font-weight=600, letter-spacing="-0.035em")
         Brief(story=story)
         Foot(story=story, read=read, save=save, kept=kept)
 
@@ -91,8 +91,8 @@ component Teaser(story: Story, read: action(string), save: action(string), kept:
     column(gap=12, min-width=0, animation="arrive 260ms ease-out"):
       Picture(id=story.id)
       column(gap=5):
-        text(story.title, role="heading", aria-level=2, font-size="1.0625rem", line-height=1.32, font-weight=600, letter-spacing="-0.02em")
-        text(story.line, font-size="0.875rem", line-height=1.5, color="ui.muted-foreground")
+        text(tidy(story.title), role="heading", aria-level=2, font-size="1.0625rem", line-height=1.32, font-weight=600, letter-spacing="-0.02em")
+        text(tidy(story.line), font-size="0.875rem", line-height=1.5, color="ui.muted-foreground")
       Foot(story=story, read=read, save=save, kept=kept)
 
 component Reader(story: Story, close: action(), save: action(string), kept: bool):
@@ -109,11 +109,11 @@ component Reader(story: Story, close: action(), save: action(string), kept: bool
           Toggle(label=(kept ? "Saved" : "Save"), pressed=kept, change=change, testId="save-open")
           ToggleGroup(label="Text size", values=size, change=choose, testId="text-size", options=[ToggleOption(value="m", label="A"), ToggleOption(value="l", label="A+")])
       Picture(id=story.id, ratio="2 / 1")
-      text(story.title, role="heading", aria-level=2, font-size="1.875rem", line-height=1.18, font-weight=600, letter-spacing="-0.035em")
+      text(tidy(story.title), role="heading", aria-level=2, font-size="1.875rem", line-height=1.18, font-weight=600, letter-spacing="-0.035em")
       row(gap=8, align-items="center"):
         Badge(label=story.topic, variant=BadgeVariant.Secondary)
         text(`${story.minutes} min, told by ${story.papers} ${story.papers == 1 ? "paper" : "papers"}`, font-size="0.8125rem", color="ui.muted-foreground")
       Panel(label="In brief"):
         Brief(story=story)
       for line in story.body.slice(0, 12) key=line:
-        text(line, font-size=(size.join("") == "l" ? "1.25rem" : "1.0625rem"), line-height=1.65)
+        text(tidy(line), font-size=(size.join("") == "l" ? "1.25rem" : "1.0625rem"), line-height=1.65)

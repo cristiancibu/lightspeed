@@ -1,3 +1,5 @@
+use { tidy } from "./typography.contract"
+
 // A bordered surface that groups related content, with a title and a line under
 // it when you give them. Its parts sit 24px apart: put things that belong closer
 // together in a `column` of their own.
@@ -17,6 +19,6 @@ component CardHeader(title: string, description: string, large: bool = false):
   view:
     column(gap="ui.space-sm"):
       if title != "":
-        h3(title, margin=0, font-size=(large ? "1.25rem" : "1rem"), line-height=(large ? 1.4 : 1), font-weight=600, color="ui.card-foreground")
+        h3(tidy(title), margin=0, font-size=(large ? "1.25rem" : "1rem"), line-height=(large ? 1.4 : 1), font-weight=600, color="ui.card-foreground")
       if description != "":
-        text(description, font-size="0.875rem", line-height=1.42857, color="ui.muted-foreground")
+        text(tidy(description), font-size="0.875rem", line-height=1.42857, color="ui.muted-foreground")

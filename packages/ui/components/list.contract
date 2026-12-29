@@ -1,5 +1,6 @@
 use { Pointer } from "./base.contract"
 use { Icon, IconName } from "./icon.contract"
+use { tidy } from "./typography.contract"
 
 type ListItem = { id: string, title: string, detail: string = "", value: string = "" }
 
@@ -50,8 +51,8 @@ component List(label: string, items: ListItem[], pressable: bool = false, select
 component ListText(title: string, detail: string, value: string):
   view:
     column(flex=1, min-width=0, align-items="flex-start"):
-      text(title, font-size="0.875rem", line-height=1.42857, font-weight=500, text-align="left")
+      text(tidy(title), font-size="0.875rem", line-height=1.42857, font-weight=500, text-align="left")
       if detail != "":
-        text(detail, font-size="0.875rem", line-height=1.42857, text-align="left", color="ui.muted-foreground")
+        text(tidy(detail), font-size="0.875rem", line-height=1.42857, text-align="left", color="ui.muted-foreground")
     if value != "":
       text(value, font-size="0.875rem", line-height=1.42857, color="ui.muted-foreground")

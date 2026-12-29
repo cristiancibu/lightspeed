@@ -25,7 +25,7 @@ test "a photo goes with a question, and the boiler's is read":
   clock +4000
   expect tree has "reply"
   tap "dictate"
-  expect text "toast" == "Dictation isn't part of this demo."
+  expect text "toast" == "Dictation isn't part of this\u00A0demo."
 
 test "a question of your own is answered honestly":
   at "/assistant"
@@ -33,7 +33,7 @@ test "a question of your own is answered honestly":
   tap "send"
   clock +1600
   clock +4000
-  expect text "t1" == "This assistant is a demo, so it knows only three things: the boiler, the lease and the offers for Mill Lane. Ask me about one of those."
+  expect text "t1" == "This assistant is a demo, so it knows only three things: the boiler, the lease and the offers for Mill Lane. Ask me about one\u00A0of\u00A0those."
 
 test "a message becomes an order, and the numbers follow":
   epoch "2026-12-26T12:00:00Z"
@@ -58,7 +58,7 @@ test "the takings are counted over the days you choose":
   tap "quick-week"
   expect text "period" == "Last 7 days"
   expect text "today" == "$1,010.00"
-  expect text "compared" == "10% less than the 7 days before"
+  expect text "compared" == "10% less than the 7 days\u00A0before"
   tap "period"
   tap "period-kind-last"
   type "back" "3"
@@ -143,7 +143,7 @@ test "the examples answer":
   tap "more"
   expect text "each" == "$24.15"
   tap "invite-send"
-  expect text "invite-email-error" == "Enter an email address with an @ sign."
+  expect text "invite-email-error" == "Enter an email address with an\u00A0@\u00A0sign."
   type "invite-email" "sam@example.com"
   tap "invite-send"
   expect text "toast" == "Invited sam@example.com."

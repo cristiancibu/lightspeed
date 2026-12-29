@@ -1,6 +1,6 @@
 // What you pay for every month, what you don't use, and a way out in two
 // presses. The apps in it are made up.
-use { Alert, AlertVariant, Badge, BadgeVariant, Button, ButtonSize, ButtonVariant, Select, SelectOption, Switch, Text, TextSize, TextTone } from "@lightspeed/ui"
+use { Alert, AlertVariant, Badge, BadgeVariant, Button, ButtonSize, ButtonVariant, Select, SelectOption, Switch, Text, TextSize, TextTone, tidy } from "@lightspeed/ui"
 use { Panel, Screen, Stat, Title, arrive } from "./parts.contract"
 
 type Plan = { id: string, name: string, letter: string, kind: string, cents: number, next: string, day: number, used: string, idle: bool, ended: bool }
@@ -82,6 +82,6 @@ component PlanRow(plan: Plan, wide: bool, times: number, asking: bool, ask: acti
         column(gap=12, padding=14, border-radius="ui.radius-lg", background-color="ui.muted", animation="arrive 200ms ease-out"):
           column(gap=2):
             text(`${plan.used}.`, font-size="0.875rem", font-weight=500, line-height=1.45)
-            text(`It stays yours until ${plan.next}. You keep ${money(plan.cents * 12)} a year.`, font-size="0.875rem", line-height=1.45)
+            text(tidy(`It stays yours until ${plan.next}. You keep ${money(plan.cents * 12)} a year.`), font-size="0.875rem", line-height=1.45)
           row:
             Button(label=`Cancel ${plan.name}`, press=end(plan.id), variant=ButtonVariant.Destructive, size=ButtonSize.Small, testId=`end-${plan.id}`)

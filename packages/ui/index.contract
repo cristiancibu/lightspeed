@@ -28,7 +28,7 @@ use { Tabs, TabOption } from "./components/tabs.contract"
 use { Toast } from "./components/toast.contract"
 use { Toggle, ToggleGroup, ToggleOption } from "./components/toggle-button.contract"
 use { Switch, Checkbox } from "./components/toggle.contract"
-use { Text, TextSize, TextTone, Heading } from "./components/typography.contract"
+use { Text, TextSize, TextTone, Heading, tidy } from "./components/typography.contract"
 use { Tooltip } from "./components/tooltip.contract"
 
 // Blocks: whole pieces of a screen, made of the components above.

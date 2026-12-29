@@ -1,21 +1,21 @@
 test "sign in asks for what is missing, then submits":
   at "/sign-in"
   tap "sign-in-submit"
-  expect text "sign-in-email-error" == "Enter your email address."
-  expect text "sign-in-password-error" == "Enter your password."
+  expect text "sign-in-email-error" == "Enter your email\u00A0address."
+  expect text "sign-in-password-error" == "Enter your\u00A0password."
   expect focused "sign-in-email"
   type "sign-in-email" "ada@example.com"
   type "sign-in-password" "open sesame"
   tap "sign-in-submit"
   expect text "sign-in-email-error" == ""
-  expect text "said" == "Signed in as ada@example.com."
+  expect text "said" == "Signed in as\u00A0ada@example.com."
 
 test "sign in shows the server's answer":
   at "/sign-in"
   type "sign-in-email" "ada@example.com"
   type "sign-in-password" "wrong"
   tap "sign-in-submit"
-  expect text "sign-in-problem-title" == "That email and password don't match."
+  expect text "sign-in-problem-title" == "That email and password don't\u00A0match."
   expect text "said" == ""
 
 test "sign in leads to the other forms":
@@ -25,38 +25,38 @@ test "sign in leads to the other forms":
   tap "sign-in-sign-up"
   expect text "said" == "Sign up"
   tap "sign-in-social-google"
-  expect text "said" == "Continue with google"
+  expect text "said" == "Continue with\u00A0google"
 
 test "sign up wants a long enough password":
   at "/sign-up"
   type "sign-up-email" "ada"
   type "sign-up-password" "short"
   tap "sign-up-submit"
-  expect text "sign-up-email-error" == "Enter an email address with an @ sign."
-  expect text "sign-up-password-error" == "Use at least 8 characters."
+  expect text "sign-up-email-error" == "Enter an email address with an\u00A0@\u00A0sign."
+  expect text "sign-up-password-error" == "Use at least 8\u00A0characters."
   expect text "said" == ""
   type "sign-up-email" "ada@example.com"
   type "sign-up-password" "long enough"
   tap "sign-up-submit"
-  expect text "said" == "Account ready for ada@example.com."
+  expect text "said" == "Account ready for\u00A0ada@example.com."
 
 test "forgot password sends the email":
   at "/forgot"
   tap "forgot-submit"
-  expect text "forgot-email-error" == "Enter your email address."
+  expect text "forgot-email-error" == "Enter your email\u00A0address."
   type "forgot-email" "ada@example.com"
   tap "forgot-submit"
-  expect text "said" == "If ada@example.com has an account, a code is on its way."
+  expect text "said" == "If ada@example.com has an account, a code is on\u00A0its\u00A0way."
 
 test "reset password wants both fields":
   at "/reset"
   type "reset-password" "long enough"
   tap "reset-submit"
-  expect text "reset-code-error" == "Enter the code from the email."
+  expect text "reset-code-error" == "Enter the code from the\u00A0email."
   expect focused "reset-code"
   type "reset-code" "123456"
   tap "reset-submit"
-  expect text "said" == "Password changed with code 123456."
+  expect text "said" == "Password changed with code\u00A0123456."
 
 test "another code can be sent after the wait":
   at "/verify"

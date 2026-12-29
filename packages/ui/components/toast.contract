@@ -1,5 +1,6 @@
 use { ControlText, FocusInside, Pointer } from "./base.contract"
 use { Icon, IconName } from "./icon.contract"
+use { tidy } from "./typography.contract"
 
 // A short message at the bottom of the screen, for a result that needs no
 // answer. Put one after the `outlet` in your app's root: Exact keeps timers
@@ -19,7 +20,7 @@ component Toast(message: string, dismiss: action(), dismissLabel: string = "Dism
         border-width=1, border-style="solid", border-color="ui.border", border-radius="ui.radius-md", background-color="ui.popover", color="ui.popover-foreground", box-shadow="0 10px 15px -3px ui.shadow",
         opacity=(message == "" ? 0 : 1), transition="opacity 160ms ease-out", pointer-events=(message == "" ? "none" : "auto")
       ):
-        text(message, role="status", aria-live="polite", testId=testId, min-width=0, style=[ControlText])
+        text(tidy(message), role="status", aria-live="polite", testId=testId, min-width=0, style=[ControlText])
         if message != "":
           button(press=dismiss, aria-label=dismissLabel, testId=`${testId}-dismiss`, appearance="none", display="flex", align-items="center", justify-content="center", width=44, height=44, border-width=0, background-color="ui.clear", color="ui.muted-foreground", border-radius="ui.radius-md", style=[FocusInside, Pointer(false)]):
             Icon(name=IconName.Close, size=16)

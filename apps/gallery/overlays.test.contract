@@ -12,13 +12,13 @@ test "a panel edits the page's state and reports its close":
   tap "open-panel"
   type "note-name" "Trip"
   tap "rename-close"
-  expect text "panel-state" == "Named Trip, closed 1"
+  expect text "panel-state" == "Named Trip, closed\u00A01"
 
 test "a tooltip opens and closes":
   at "/menus"
   expect text "tip-text" == ""
   tap "tip"
-  expect text "tip-text" == "A seat is one person who can sign in."
+  expect text "tip-text" == "A seat is one person who can\u00A0sign\u00A0in."
   tap "tip"
   expect text "tip-text" == ""
 

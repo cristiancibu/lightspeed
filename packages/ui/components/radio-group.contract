@@ -1,6 +1,7 @@
 use { Pointer } from "./base.contract"
 use { ChoiceRow, ChoiceText } from "./toggle.contract"
 use { FieldTitle, FieldNote } from "./form-field.contract"
+use { tidy } from "./typography.contract"
 
 type RadioOption = { value: string, label: string }
 
@@ -26,5 +27,5 @@ component RadioGroup(label: string, value: string, change: action(string), optio
             ):
               if o.value == value:
                 box(width=8, height=8, border-radius="ui.radius-full", background-color="ui.primary")
-            text(o.label, aria-hidden=true, style=[ChoiceText])
+            text(tidy(o.label), aria-hidden=true, style=[ChoiceText])
       FieldNote(help=help, error=error, testId=testId)

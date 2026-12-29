@@ -1,5 +1,6 @@
 use { ControlSquare, FocusRing, Page, Pointer } from "./base.contract"
 use { Icon, IconName } from "./icon.contract"
+use { tidy } from "./typography.contract"
 
 // A small info button that explains something. A mouse over it or a press opens
 // it, because a phone has no hover. `label` says what it explains, such as
@@ -24,4 +25,4 @@ component Tooltip(label: string, value: string, testId: string = "tooltip"):
         position="absolute", top="100%", left=0, width="max-content", max-width="16rem", box-sizing="border-box", padding-left="ui.space-lg", padding-right="ui.space-lg", padding-top="ui.space-sm", padding-bottom="ui.space-sm", border-radius="ui.radius-md",
         background-color="ui.primary", color="ui.primary-foreground", opacity=(shown ? 1 : 0), scale=(shown ? 1 : 0.95), transition="opacity 120ms ease-out, scale 120ms ease-out", pointer-events="none"
       ):
-        text((shown ? value : ""), role="status", aria-live="polite", testId=`${testId}-text`, font-size="0.75rem", line-height=1.3333)
+        text((shown ? tidy(value) : ""), role="status", aria-live="polite", testId=`${testId}-text`, font-size="0.75rem", line-height=1.3333)

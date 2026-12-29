@@ -3,6 +3,7 @@ use { ControlMedium, ControlSquare, ControlText, FloatingBox, FloatingDanger, Fl
 use { Icon, IconName } from "./icon.contract"
 use { MenuButton, MenuItem } from "./menu.contract"
 use { PressAway } from "./press-away.contract"
+use { tidy } from "./typography.contract"
 
 // A panel under a button, for content of your own. Indent the content inside an
 // `if` on the state you bind to `open`: Exact lets no library hide what it is
@@ -56,9 +57,9 @@ component HoverCard(label: string, title: string, description: string = "", init
           if initials != "":
             Avatar(initials=initials, src=src, size=2.5)
           column(flex=1, min-width=0, gap="ui.space-xs"):
-            text(title, font-size="0.875rem", line-height=1.42857, font-weight=600)
+            text(tidy(title), font-size="0.875rem", line-height=1.42857, font-weight=600)
             if description != "":
-              text(description, font-size="0.875rem", line-height=1.42857, color="ui.foreground")
+              text(tidy(description), font-size="0.875rem", line-height=1.42857, color="ui.foreground")
 
 // Actions for what it holds. They open on a right click, and from the button
 // beside it, which phones and keyboards need: Exact 0.1.0 reports a long press on

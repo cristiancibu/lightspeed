@@ -46,6 +46,7 @@ from the source: \`bun run agents\`. Read the rules, then find the component.
 - One \`Default\` button to a view. Use \`Outline\`, \`Secondary\` or \`Ghost\` for the rest, and \`Destructive\` only for what can't be undone.
 - \`id\` in Menu, Select, Dialog, AlertDialog and Tabs is written out, and unique on the page.
 - Content you want to hide goes in an \`if\` that you write: a library can't hide what it is given.
+- Lightspeed's texts keep their last two or three words together, so no line has one word alone. For a sentence that you draw with \`text\`, do the same: \`text(tidy(body))\`. In a test, those spaces are \`\\u00A0\`: \`"Enter your email\\u00A0address."\`. Texts under 18 characters have none.
 - A size comes from a \`style\` of your own: \`style=[Wide]\`. It takes sizes, not colours.
 - A \`task\`, and so Toast, belongs in the app's root.
 - Don't build switches, menus or alerts for iOS and macOS. Lightspeed shows the platform's own there.

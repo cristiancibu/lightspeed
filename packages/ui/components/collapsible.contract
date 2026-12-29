@@ -1,5 +1,6 @@
 use { ControlText, FocusRing } from "./base.contract"
 use { Icon, IconName } from "./icon.contract"
+use { tidy } from "./typography.contract"
 
 type AccordionItem = { id: string, title: string, body: string }
 
@@ -42,7 +43,7 @@ component Accordion(items: AccordionItem[], multiple: bool = false, start: strin
         column(border-bottom-width=(i == items.length - 1 ? 0 : 1), border-bottom-style="solid", border-bottom-color="ui.border"):
           FoldButton(title=item.title, open=shown.slice(0, 50).includes(item.id), press=flip(item.id), testId=`${testId}-${item.id}`)
           if shown.slice(0, 50).includes(item.id):
-            text(item.body, testId=`${testId}-${item.id}-body`, padding-bottom="ui.space-xl", font-size="0.875rem", line-height=1.42857, color="ui.foreground", animation="unfold 200ms ease-out")
+            text(tidy(item.body), testId=`${testId}-${item.id}-body`, padding-bottom="ui.space-xl", font-size="0.875rem", line-height=1.42857, color="ui.foreground", animation="unfold 200ms ease-out")
 
 keyframes unfold:
   from opacity=0.01 translate="0px -4px"
@@ -54,7 +55,7 @@ component FoldButton(title: string, open: bool, press: action(), testId: string)
     over = on
   view:
     button(press=press, hover=hover, aria-expanded=open, testId=testId, style=[FoldHeader]):
-      text(title, flex=1, min-width=0, text-align="left", style=[ControlText], text-decoration-line=(over ? "underline" : "none"))
+      text(tidy(title), flex=1, min-width=0, text-align="left", style=[ControlText], text-decoration-line=(over ? "underline" : "none"))
       row(color="ui.muted-foreground"):
         if open:
           Icon(name=IconName.ChevronUp, size=16)

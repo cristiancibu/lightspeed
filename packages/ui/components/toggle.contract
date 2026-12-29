@@ -1,6 +1,7 @@
 use { ControlMedium, FocusRing, Page, Pointer } from "./base.contract"
 use { Icon, IconName } from "./icon.contract"
 use { FieldNote } from "./form-field.contract"
+use { tidy } from "./typography.contract"
 
 // A choice with its box or dot in front: Checkbox and RadioGroup.
 style ChoiceRow = FocusRing with:
@@ -39,7 +40,7 @@ component Switch(label: string, checked: bool, change: action(bool), help: strin
     column(style=[style]):
       if page.platform == "ios" || page.platform == "macos":
         row(align-items="center", justify-content="space-between", gap="ui.space-xl", style=[ControlMedium]):
-          text(label, aria-hidden=true, style=[ChoiceText], opacity=(disabled ? 0.5 : 1))
+          text(tidy(label), aria-hidden=true, style=[ChoiceText], opacity=(disabled ? 0.5 : 1))
           input(type="checkbox", switch, checked=checked, change=change, disabled=disabled, testId=testId, aria-label=label, aria-description=help, flex-shrink=0, min-width=54)
       else:
         button(
@@ -47,7 +48,7 @@ component Switch(label: string, checked: bool, change: action(bool), help: strin
           appearance="none", display="flex", flex-direction="row", align-items="center", justify-content="space-between", gap="ui.space-xl", width="100%",
           padding=0, border-width=0, border-radius="ui.radius-xs", background-color="ui.clear", text-align="start", style=[ControlMedium, FocusRing, Pointer(disabled)]
         ):
-          text(label, aria-hidden=true, style=[ChoiceText], opacity=(disabled ? 0.5 : 1))
+          text(tidy(label), aria-hidden=true, style=[ChoiceText], opacity=(disabled ? 0.5 : 1))
           row(
             aria-hidden=true, width=32, height=18, flex-shrink=0, box-sizing="border-box", align-items="center", padding-left=1, border-radius="ui.radius-full",
             background-color=(checked ? "ui.primary" : "ui.switch-off"), box-shadow="0 1px 2px 0 ui.shadow", opacity=(disabled ? 0.5 : 1), transition="background-color 150ms ease-out"
@@ -78,5 +79,5 @@ component Checkbox(label: string, checked: bool, change: action(bool), help: str
         ):
           if checked:
             Icon(name=IconName.Check, size=12)
-        text(label, aria-hidden=true, style=[ChoiceText])
+        text(tidy(label), aria-hidden=true, style=[ChoiceText])
       FieldNote(help=help, error=error, testId=testId)

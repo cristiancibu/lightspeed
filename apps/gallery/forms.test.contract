@@ -13,17 +13,17 @@ test "fields keep their names and disabled state":
 
 test "a field shows its error":
   at "/fields"
-  expect text "wrong-error" == "Enter a full email address."
+  expect text "wrong-error" == "Enter a full email\u00A0address."
 
 test "a switch, a checkbox and a radio group change":
   at "/choices"
-  expect text "choices" == "Wi-Fi off, terms open, size m"
+  expect text "choices" == "Wi-Fi off, terms open,\u00A0size\u00A0m"
   tap "wifi"
   tap "terms"
   tap "size-l"
-  expect text "choices" == "Wi-Fi on, terms accepted, size l"
+  expect text "choices" == "Wi-Fi on, terms accepted,\u00A0size\u00A0l"
   tap "terms"
-  expect text "choices" == "Wi-Fi on, terms open, size l"
+  expect text "choices" == "Wi-Fi on, terms open,\u00A0size\u00A0l"
 
 test "choices keep their names and disabled state":
   at "/choices"
@@ -46,7 +46,7 @@ test "a slider keeps its name and disabled state":
 test "a bad email shows an error, then a good one clears it":
   at "/form"
   tap "send"
-  expect text "email-error" == "Enter an email address with an @ sign."
+  expect text "email-error" == "Enter an email address with an\u00A0@\u00A0sign."
   expect text "done" == ""
   type "email" "ada@example.com"
   tap "send"
@@ -64,7 +64,7 @@ test "a colour takes six hex digits and nothing else":
   expect text "hull-value" == "Hull is #16a34a"
   type "hull" "#12"
   expect text "hull-value" == "Hull is #16a34a"
-  expect text "hull-error" == "Type six digits, from 0 to 9 and a to f."
+  expect text "hull-error" == "Type six digits, from 0 to 9 and a\u00A0to\u00A0f."
   type "hull" "red"
   expect text "hull-value" == "Hull is #16a34a"
   type "hull" "#A1B2C3"
@@ -78,7 +78,7 @@ test "a colour is picked from the panel":
 
 test "an icon is picked from the panel":
   at "/slider"
-  expect text "badge-value" == "Badge is not the moon"
+  expect text "badge-value" == "Badge is not\u00A0the\u00A0moon"
   tap "badge"
   tap "badge-21"
   expect text "badge-value" == "Badge is the moon"

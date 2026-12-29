@@ -24,7 +24,7 @@ test "badges show their words":
 test "a button inside a card presses":
   at "/card"
   tap "manage"
-  expect text "card-count" == "Card button pressed, total 1"
+  expect text "card-count" == "Card button pressed,\u00A0total\u00A01"
 
 test "a link opens its page":
   tap "nav-button"

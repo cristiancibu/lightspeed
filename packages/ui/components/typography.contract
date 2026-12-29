@@ -7,10 +7,21 @@ style HeadingBase:
   color="ui.foreground"
   letter-spacing="-0.025em"
 
+// Keeps the last words of a text on one line, so that no line has one word
+// alone: two words, or three when two are very short. Lightspeed's components do
+// this to their own texts. Use it for a sentence that you draw with `text`.
+// It looks at the end of the text only, leaves long words free to wrap, and
+// leaves a text under 18 characters as it is.
+fn tidy(value: string) -> string:
+  let words = value.slice(-32).split(" ")
+  let two = words.slice(-2).join("\u00a0")
+  let end = two.length < 10 && words.length > 4 ? words.slice(-3).join("\u00a0") : two
+  value.length < 18 || words.length < 3 || end.length > 24 ? value : `${value.slice(0, value.length - end.length)}${end}`
+
 component Text(value: string, size: TextSize = TextSize.Body, tone: TextTone = TextTone.Default, strong: bool = false, testId: string = "", style: sizing?):
   view:
     text(
-      value, testId=testId, style=[style],
+      tidy(value), testId=testId, style=[style],
       font-size=(size == TextSize.Small ? "0.875rem" : size == TextSize.Body ? "1rem" : "1.25rem"),
       line-height=1.5,
       font-weight=(strong ? 500 : 400),
@@ -21,10 +32,10 @@ component Text(value: string, size: TextSize = TextSize.Body, tone: TextTone = T
 component Heading(value: string, level: number = 2, testId: string = ""):
   view:
     if level <= 1:
-      h1(value, testId=testId, class=HeadingBase, font-size="2.25rem", line-height=1.1111, font-weight=800)
+      h1(tidy(value), testId=testId, class=HeadingBase, font-size="2.25rem", line-height=1.1111, font-weight=800)
     elif level == 2:
-      h2(value, testId=testId, class=HeadingBase, font-size="1.875rem", line-height=1.2, font-weight=600, padding-bottom="ui.space-md", border-bottom-width=1, border-bottom-style="solid", border-bottom-color="ui.border")
+      h2(tidy(value), testId=testId, class=HeadingBase, font-size="1.875rem", line-height=1.2, font-weight=600, padding-bottom="ui.space-md", border-bottom-width=1, border-bottom-style="solid", border-bottom-color="ui.border")
     elif level == 3:
-      h3(value, testId=testId, class=HeadingBase, font-size="1.5rem", line-height=1.3333, font-weight=600)
+      h3(tidy(value), testId=testId, class=HeadingBase, font-size="1.5rem", line-height=1.3333, font-weight=600)
     else:
-      h4(value, testId=testId, class=HeadingBase, font-size="1.25rem", line-height=1.4, font-weight=600)
+      h4(tidy(value), testId=testId, class=HeadingBase, font-size="1.25rem", line-height=1.4, font-weight=600)

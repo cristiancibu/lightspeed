@@ -1,5 +1,5 @@
 // Every component at work, each in a small piece of an app.
-use { Accordion, AccordionItem, Alert, AlertDialog, AlertVariant, AspectRatio, Avatar, Badge, BadgeVariant, Button, ButtonSize, ButtonVariant, Card, Checkbox, Collapsible, ColorPicker, ContextMenu, Dialog, EmptyState, FormField, Heading, HoverCard, Icon, IconButton, IconName, IconPicker, Input, InputKind, Label, Link, List, ListItem, Menu, Menubar, MenuItem, Popover, Progress, RadioGroup, RadioOption, Reveal, Select, SelectOption, Separator, Skeleton, Slider, SocialConnections, Spinner, Switch, TabOption, Table, TableColumn, TableRow, Tabs, Text, TextSize, TextTone, Textarea, Toggle, ToggleGroup, ToggleOption, Tooltip, UserMenu } from "@lightspeed/ui"
+use { Accordion, AccordionItem, Alert, AlertDialog, AlertVariant, AspectRatio, Avatar, Badge, BadgeVariant, Button, ButtonSize, ButtonVariant, Card, Checkbox, Collapsible, ColorPicker, ContextMenu, Dialog, EmptyState, FormField, Heading, HoverCard, Icon, IconButton, IconName, IconPicker, Input, InputKind, Label, Link, List, ListItem, Menu, Menubar, MenuItem, Popover, Progress, RadioGroup, RadioOption, Reveal, Select, SelectOption, Separator, Skeleton, Slider, SocialConnections, Spinner, Switch, TabOption, Table, TableColumn, TableRow, Tabs, Text, TextSize, TextTone, Textarea, Toggle, ToggleGroup, ToggleOption, Tooltip, UserMenu, tidy } from "@lightspeed/ui"
 use { Panel, Screen, Side, Title, arrive } from "./parts.contract"
 
 type Guest = { id: string, email: string, role: string }
@@ -171,7 +171,7 @@ component PartRow(part: Part):
       link(href=`https://cristiancibu.github.io/lightspeed/${part.group}/${part.slug}`, testId=`part-${part.slug}`, aria-label=`Open ${part.title}`, flex=1, min-width=0, display="flex", align-items="center", gap=12, padding="10px 12px", border-radius="ui.radius-md", color="ui.foreground", text-decoration-line="none", class=RowFace):
         column(flex=1, min-width=0, gap=1):
           text(part.title, font-size="0.9375rem", line-height=1.4, font-weight=500)
-          text(part.what, font-size="0.8125rem", line-height=1.4, color="ui.muted-foreground")
+          text(tidy(part.what), font-size="0.8125rem", line-height=1.4, color="ui.muted-foreground")
         row(aria-hidden=true, align-items="center", gap=6, flex-shrink=0, padding="5px 10px", border-width=1, border-style="solid", border-color="ui.border", border-radius="ui.radius-md"):
           text("Open", font-size="0.8125rem", line-height=1.4, font-weight=500)
           Icon(name=IconName.ArrowRight, size=14)
@@ -255,7 +255,7 @@ component Reviews:
               row(gap=2, aria-label="Five stars"):
                 for star in range(5) key=star:
                   Icon(name=IconName.Star, size=14)
-              text("Fits in one hand. Finally.", font-size="0.875rem", line-height=1.45)
+              text(tidy("Fits in one hand. Finally."), font-size="0.875rem", line-height=1.45)
       else:
         row(gap=10, align-items="center"):
           Skeleton(round=true, style=[Face])
@@ -309,7 +309,7 @@ component Upload:
           Spinner(label="Uploading 24 photos")
         else:
           Icon(name=IconName.CircleCheck, size=16)
-          text("All 24 photos are safe", font-size="0.875rem", line-height=1.45)
+          text(tidy("All 24 photos are safe"), font-size="0.875rem", line-height=1.45)
       Progress(label="Upload", value=part)
       Button(label=(part < 100 ? "Speed it up" : "Start again"), press=more, variant=ButtonVariant.Outline, size=ButtonSize.Small, testId="upload-more")
 
@@ -361,7 +361,7 @@ component Editor:
           if open:
             Slider(label="Text size", value=(size == "20" ? 20 : size == "18" ? 18 : size == "14" ? 14 : 16), change=resize, min=14, max=20, step=2, unit=" px", testId="note-size-slider")
       Textarea(bind=body, label="Note", rows=3, testId="note")
-      text((body == "" ? "Nothing yet" : body), testId="note-look", font-size=(size == "20" ? "1.25rem" : size == "18" ? "1.125rem" : size == "14" ? "0.875rem" : "1rem"), line-height=1.5, font-weight=(bold ? 600 : 400), font-style=(italic ? "italic" : "normal"))
+      text((body == "" ? "Nothing yet" : tidy(body)), testId="note-look", font-size=(size == "20" ? "1.25rem" : size == "18" ? "1.125rem" : size == "14" ? "0.875rem" : "1rem"), line-height=1.5, font-weight=(bold ? 600 : 400), font-style=(italic ? "italic" : "normal"))
       Text(value=`${words} ${words == 1 ? "word" : "words"}`, size=TextSize.Small, tone=TextTone.Muted, testId="words-count")
   action resize(value: number):
     size = value == 20 ? "20" : value == 18 ? "18" : value == 14 ? "14" : "16"

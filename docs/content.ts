@@ -435,7 +435,7 @@ Switch(bind=gravity, label="Artificial gravity")`,
   { slug: "text", title: "Text and Heading", summary: "Words, in sizes that follow the reader's settings.", use: "They carry everything people read, from a page's title to the small print.", width: 380, height: 280, of: ["Text", "TextSize", "TextTone", "Heading"],
     view: `Heading(value="Seat 4A", level=2)
 Text(value="Your seat faces the Earth for most of the flight.")
-Text(value="Boards at 08:40.", size=TextSize.Small, tone=TextTone.Muted)`, notes: ["Sizes are in rem, so text follows the reader's own text size.", "`Heading` has no `tone` or `style`: its level sets how it looks.", "Give either a `testId` to find it in a test. It changes nothing on the page."],
+Text(value="Boards at 08:40.", size=TextSize.Small, tone=TextTone.Muted)`, notes: ["Sizes are in rem, so text follows the reader's own text size.", "`Heading` has no `tone` or `style`: its level sets how it looks.", "Give either a `testId` to find it in a test. It changes nothing on the page.", "Both keep the last words of a text together, so that no line has one word alone. `tidy` does that for a text you draw yourself: `text(tidy(body))`."],
     more: [
       { slug: "text-levels", title: "Heading levels", width: 420, height: 300, text: "`level` is the heading's place in the page's outline, from 1 to 4, and screen readers use it to move around. Use one level 1 on a page. Level 2 is the standard, and has a line under it.",
         view: `Heading(value="Level 1", level=1)

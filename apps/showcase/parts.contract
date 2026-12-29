@@ -1,5 +1,5 @@
 // What the screens share.
-use { Avatar } from "@lightspeed/ui"
+use { Avatar, tidy } from "@lightspeed/ui"
 
 // A screen with its title above and its content in a scroller. iOS shows the
 // title in its own navigation bar.
@@ -15,7 +15,7 @@ component Screen(title: string, level: number = 1, gap: number = 20):
 component Bar(title: string, level: number = 1):
   view:
     header(padding-top="calc(14px + var(--exact-safe-area-inset-top))", padding-right=20, padding-bottom=14, padding-left=20, border-bottom-width=1, border-bottom-style="solid", border-bottom-color="ui.border"):
-      text(title, role="heading", aria-level=level, font-size="1.125rem", line-height=1.4, font-weight=600, letter-spacing="-0.02em", testId="title")
+      text(tidy(title), role="heading", aria-level=level, font-size="1.125rem", line-height=1.4, font-weight=600, letter-spacing="-0.02em", testId="title")
 
 // A bordered surface with less room inside than a Card has.
 component Panel(label: string = "", testId: string = "", gap: number = 14):
@@ -27,9 +27,9 @@ component Panel(label: string = "", testId: string = "", gap: number = 14):
 component Title(value: string, detail: string = ""):
   view:
     column(gap=3):
-      text(value, role="heading", aria-level=2, font-size="1rem", line-height=1.4, font-weight=600, letter-spacing="-0.01em")
+      text(tidy(value), role="heading", aria-level=2, font-size="1rem", line-height=1.4, font-weight=600, letter-spacing="-0.01em")
       if detail != "":
-        text(detail, font-size="0.875rem", line-height=1.45, color="ui.muted-foreground")
+        text(tidy(detail), font-size="0.875rem", line-height=1.45, color="ui.muted-foreground")
 
 // One number and what it counts. What you indent under it, an icon for one, sits at its top corner.
 component Stat(label: string, value: string, detail: string = "", testId: string = ""):
@@ -41,7 +41,7 @@ component Stat(label: string, value: string, detail: string = "", testId: string
         children
       text(value, testId=testId, font-size="1.625rem", line-height=1.25, font-weight=600, letter-spacing="-0.03em", white-space="nowrap")
       if detail != "":
-        text(detail, font-size="0.8125rem", line-height=1.4, color="ui.muted-foreground")
+        text(tidy(detail), font-size="0.8125rem", line-height=1.4, color="ui.muted-foreground")
 
 // An icon on a soft tile, for the corner of a Stat.
 component Tile:
@@ -80,9 +80,9 @@ component Person(initials: string, name: string, detail: string = ""):
     row(align-items="center", gap=10, flex=1, min-width=0):
       Avatar(initials=initials)
       column(flex=1, min-width=0, gap=1):
-        text(name, font-size="0.875rem", line-height=1.4, font-weight=500)
+        text(tidy(name), font-size="0.875rem", line-height=1.4, font-weight=500)
         if detail != "":
-          text(detail, font-size="0.8125rem", line-height=1.4, color="ui.muted-foreground")
+          text(tidy(detail), font-size="0.8125rem", line-height=1.4, color="ui.muted-foreground")
 
 keyframes arrive:
   from opacity=0.01 translate="0px 8px"

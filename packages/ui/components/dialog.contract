@@ -1,6 +1,7 @@
 use { FocusRing, Page, Pointer } from "./base.contract"
 use { Button, ButtonSize, ButtonVariant } from "./button.contract"
 use { Icon, IconName } from "./icon.contract"
+use { tidy } from "./typography.contract"
 
 // On the web a dialog fills the window. The cover inside it dims the page and
 // takes presses: no other host can paint a `::backdrop`.
@@ -53,9 +54,9 @@ keyframes arrive:
 component PanelTitle(title: string, description: string):
   view:
     column(gap="ui.space-md", padding-right="ui.space-2xl"):
-      h2(title, margin=0, font-size="1.125rem", line-height=1, font-weight=600, color="ui.foreground")
+      h2(tidy(title), margin=0, font-size="1.125rem", line-height=1, font-weight=600, color="ui.foreground")
       if description != "":
-        text(description, font-size="0.875rem", line-height=1.42857, color="ui.muted-foreground")
+        text(tidy(description), font-size="0.875rem", line-height=1.42857, color="ui.muted-foreground")
 
 // A yes or no question. iOS and macOS show their own alert; the web draws one.
 // Open it with `showModal("the id")`. Cancel and Escape close it without calling

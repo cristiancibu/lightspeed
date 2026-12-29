@@ -1,3 +1,5 @@
+use { tidy } from "./typography.contract"
+
 // The parts around a control: a title above it, help or an error below.
 style FieldStack:
   display="flex"
@@ -50,8 +52,8 @@ component FieldNote(help: string, error: string, testId: string):
     // An empty note takes no room: it gives back the gap above it.
     column(margin-top=(help == "" && error == "" ? "calc(0px - ui.space-sm)" : "0px")):
       if help != "" && error == "":
-        text(help, font-size="0.875rem", line-height=1.5, color="ui.muted-foreground")
+        text(tidy(help), font-size="0.875rem", line-height=1.5, color="ui.muted-foreground")
       text(
-        error, role="alert", aria-live="assertive", testId=(testId == "" ? "" : `${testId}-error`),
+        tidy(error), role="alert", aria-live="assertive", testId=(testId == "" ? "" : `${testId}-error`),
         font-size="0.875rem", line-height=1.5, height=(error == "" ? 0 : "auto"), overflow="hidden", color="ui.destructive"
       )

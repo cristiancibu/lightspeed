@@ -1,6 +1,6 @@
 // A food diary that doesn't judge: no red numbers, no streaks to lose, and
 // one line without numbers counts as well.
-use { Badge, BadgeVariant, Button, ButtonSize, ButtonVariant, Checkbox, IconButton, IconName, Input, Progress, Text, TextSize, TextTone, ToggleGroup, ToggleOption } from "@lightspeed/ui"
+use { Badge, BadgeVariant, Button, ButtonSize, ButtonVariant, Checkbox, IconButton, IconName, Input, Progress, Text, TextSize, TextTone, ToggleGroup, ToggleOption, tidy } from "@lightspeed/ui"
 use { Day, Panel, Screen, Side, Title, Week, arrive } from "./parts.contract"
 
 type Meal = { id: string, name: string, time: string, protein: number, fibre: number }
@@ -12,7 +12,7 @@ component Nutrition:
   inject:
     wide: bool
     say: action(string)
-  state meals: Meal[40] = [Meal(id="m1", name="Yoghurt with berries", time="07:50", protein=18, fibre=4), Meal(id="m2", name="Eggs on rye toast", time="10:30", protein=20, fibre=5)]
+  state meals: Meal[40] = [Meal(id="m1", name="Yoghurt with berries", time="07:50", protein=18, fibre=4), Meal(id="m2", name="Eggs on rye\u00A0toast", time="10:30", protein=20, fibre=5)]
   state count = 2
   state words = ""
   state water = 3
@@ -60,7 +60,7 @@ component Nutrition:
             Measure(label="Fibre", value=`${fibre} g`, part=min(25, fibre), whole=25)
             row(align-items="center", gap=10):
               column(flex=1, min-width=0):
-                Measure(label="Water", value=`${water} ${water == 1 ? "glass" : "glasses"}`, part=min(8, water), whole=8)
+                Measure(label="Water", value=`${water}\u00A0${water == 1 ? "glass" : "glasses"}`, part=min(8, water), whole=8)
               IconButton(label="One glass less", icon=IconName.Minus, bordered=true, press=undrink, disabled=(water == 0), testId="water-less")
               IconButton(label="One glass more", icon=IconName.Plus, bordered=true, press=drink, testId="water-more")
           Panel(label="How do you feel?"):
@@ -76,12 +76,12 @@ component Nutrition:
               Button(label="Lentil soup", variant=ButtonVariant.Outline, size=ButtonSize.Small, press=soup, testId="log-soup")
               Button(label="Small shake", variant=ButtonVariant.Outline, size=ButtonSize.Small, press=shake, testId="log-shake")
             row(align-items="flex-end", gap=8):
-              Input(bind=words, label="In your own words", placeholder="Half a sandwich", submit=write, testId="words", style=[Grow])
+              Input(bind=words, label="In your own\u00A0words", placeholder="Half a sandwich", submit=write, testId="words", style=[Grow])
               Button(label="Log it", press=write, disabled=(words.trim() == ""), testId="log-words")
             for meal in meals.slice(0, 40) key=meal.id:
               row(align-items="center", gap=10, padding-top=10, border-top-width=1, border-top-style="solid", border-top-color="ui.border", animation="arrive 260ms ease-out"):
                 text(meal.time, font-size="0.8125rem", color="ui.muted-foreground", width="2.75rem")
-                text(meal.name, flex=1, min-width=0, font-size="0.875rem", line-height=1.4, font-weight=500)
+                text(tidy(meal.name), flex=1, min-width=0, font-size="0.875rem", line-height=1.4, font-weight=500)
                 if meal.protein > 0:
                   Side():
                     Badge(label=`${meal.protein} g`, variant=BadgeVariant.Secondary)

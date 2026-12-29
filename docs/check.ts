@@ -9,7 +9,8 @@ import { entry, example, exported, root } from "./source.ts"
 
 const pages = [...components, ...blocks]
 const documented = new Set(pages.flatMap(p => p.of))
-const hidden = ["BrandIcon", "BrandName"]
+// `tidy` is a function: the page of Text and the guide tell about it.
+const hidden = ["BrandIcon", "BrandName", "tidy"]
 const missing = exported.filter(n => !documented.has(n) && !hidden.includes(n))
 if (missing.length) throw new Error(`These have no page: ${missing.join(", ")}`)
 for (const name of documented) entry(name)
