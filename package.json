@@ -7,6 +7,8 @@
     "android": "./scripts/android.sh",
     "theme": "bun packages/ui/theme/cli.ts",
     "agents": "bun docs/agents.ts",
+    "pack": "./scripts/pack.sh",
+    "release": "./scripts/release.sh",
     "docs:build": "bun docs/build.ts",
     "docs:serve": "bun docs/serve.ts",
     "docs:check": "bun docs/check.ts",

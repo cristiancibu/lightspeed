@@ -17,6 +17,7 @@ You need [Exact](https://github.com/expo/exact) built from source, with `EXACT_R
 bun run check        # checks web, iOS, macOS and Android, and runs the tests
 bun run android gallery --install   # builds the gallery for Android and opens it on an emulator or phone
 bun run agents       # writes packages/ui/AGENTS.md again, after a change to a component or its page
+bun run pack --try   # makes the package, and installs it in a new app
 bun run docs:check   # compiles every example in the docs
 bun run docs:build   # builds docs/dist
 bun run docs:serve   # shows it at http://127.0.0.1:4321/lightspeed/
@@ -29,6 +30,21 @@ Exact's Chrome runner can't check everything, so many tests fail or are unknown 
 They all pass with `exact test`, except the menu test, which runs in Chrome only.
 
 The docs are plain HTML that `docs/build.ts` writes, with no framework. Their props come from the source. `bun run docs:publish` replaces the live site, and is for maintainers.
+
+## What agents read
+
+`bun run agents` writes `packages/ui/AGENTS.md` and `packages/ui/agents/` from `docs/content.ts`, `docs/prompts.ts` and the
+source, so don't edit those by hand. A new component needs a line in `docs/prompts.ts` that says what to ask for with it.
+The server for agents is `packages/ui/cli/mcp.ts`.
+
+## Releases
+
+One version covers the whole library, and is in `packages/ui/package.json`. Before 1.0, raise the last number for fixes, and
+the middle one for new things or for anything that asks people to change their code. A change that people will notice goes in
+`CHANGELOG.md`, under the next version. The Exact it was tested with is beside the version.
+
+Maintainers run `bun run release`, then `bun run docs:publish`. The first checks everything, tags the version and puts the
+package on GitHub, and asks before it does. The docs name the package's address, so they come second.
 
 ## Rules the compiler enforces
 

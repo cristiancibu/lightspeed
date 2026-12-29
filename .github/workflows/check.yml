@@ -1,0 +1,23 @@
+# The parts that need only Bun. The rest needs Exact, which builds from source: run `bun run check` for those.
+name: Check
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.5
+      - name: Theme, command and the server for agents
+        run: bun test packages/ui
+      - name: What agents read is up to date
+        run: bun docs/agents.ts --check
+      - name: The package installs in a new app
+        run: ./scripts/pack.sh --try

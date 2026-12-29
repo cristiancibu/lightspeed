@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Ask a question
+    url: https://discord.gg/wMwtY6nMa2
+    about: lightspeed/ui on Discord is the quickest place for help.
+  - name: Something in Exact itself
+    url: https://github.com/expo/exact/issues
+    about: For Exact's compiler, commands and platforms.

@@ -26,13 +26,24 @@ platform, and Lightspeed makes it feel at home there, with the platform's own sw
 
 ## Get started
 
-You need an Exact app and [Bun](https://bun.sh). Lightspeed isn't on npm yet, so you copy it into your app:
+**With your coding agent.** Paste this, with your idea in the first line:
+
+```text
+Make an app with Exact and Lightspeed: <your idea, and the platforms it runs on>.
+
+Read https://cristiancibu.github.io/lightspeed/installation.md and follow it. It sets up Exact if this computer doesn't
+have it, makes the app and adds Lightspeed. Ask me before you install anything on my computer.
+```
+
+**By hand.** With [Exact](https://exact.expo.dev/docs/start) and [Bun](https://bun.sh) installed, in an empty folder:
 
 ```sh
-git clone https://github.com/cristiancibu/lightspeed.git
-cd lightspeed
-bun run sync ../my-app
+bun add https://github.com/cristiancibu/lightspeed/releases/download/v0.1.0/lightspeed-ui-0.1.0.tgz
+bun run lightspeed new
+exact dev web
 ```
+
+In an app you have, run `bun run lightspeed setup` in place of `new`.
 
 Then use it:
 
@@ -49,8 +60,6 @@ component App:
       Button(label="Press me", press=add)
 ```
 
-Run `sync` again after `bun install` in the app, which removes the copy.
-
 > [!NOTE]
 > **Linux and Windows are on the way.** Exact is growing onto both, and Lightspeed will follow as soon as it can.
 > Both projects are young and moving fast. Our Discord, [lightspeed/ui](https://discord.gg/wMwtY6nMa2), is where the news comes first, and a good
@@ -58,7 +67,7 @@ Run `sync` again after `bun install` in the app, which removes the copy.
 
 ## Android
 
-List Android in your app's `app.json`, then run `sync` again:
+List Android in your app's `app.json`, then run `bun run lightspeed sync`:
 
 ```json
 "host": { "android": {} }
@@ -80,13 +89,13 @@ bun run android gallery --install
 ## Make it yours
 
 ```sh
-bun run theme ../my-app --accent "#2563eb" --radius large --density comfortable
+bun run lightspeed theme --accent "#2563eb" --radius large --density comfortable
 ```
 
 Already have a [shadcn/ui](https://ui.shadcn.com) theme? Use it as it is, since the names are the same:
 
 ```sh
-bun run theme ../my-app --from theme.css
+bun run lightspeed theme --from theme.css
 ```
 
 Hover, focus and see-through shades follow from your choices, in light and dark. Try both in the
@@ -94,14 +103,13 @@ Hover, focus and see-through shades follow from your choices, in light and dark.
 
 ## Made for agents
 
-Your copy comes with [AGENTS.md](packages/ui/AGENTS.md): the rules, and every component with an example and its props,
-made from the source. Point your agent to it with one line in your project's `AGENTS.md` or `CLAUDE.md`:
+`new` and `setup` connect Claude Code, and with `--cursor`, `--vscode` or `--codex` those too. Your agent then has:
 
-```text
-Before writing UI, read node_modules/@lightspeed/ui/AGENTS.md.
-```
+- **A short guide**, [AGENTS.md](packages/ui/AGENTS.md), and a small file for each component with an example and every prop. It reads what it needs, not everything.
+- **A server (MCP)** that finds components, gives their props and tries themes. It runs on your computer and always knows the version your app has.
+- **Prompts** for whole tasks, such as a new screen, a theme from your brand or a review of your UI. Each component's page has one to copy as well.
 
-The docs have an [llms.txt](https://cristiancibu.github.io/lightspeed/llms.txt) too, and each page as Markdown.
+[Work with AI](https://cristiancibu.github.io/lightspeed/ai) has all of it.
 
 ## What's in it
 
@@ -132,6 +140,11 @@ code is written for Exact.
 Type sizes are in `rem`, so text follows the reader's text-size setting.
 
 </details>
+
+## Versions
+
+[CHANGELOG.md](CHANGELOG.md) says what changed. Before 1.0, a new middle number may ask you to change code, and the last
+number never does. [How versions work](https://cristiancibu.github.io/lightspeed/releases).
 
 ## Support the project
 
