@@ -1,0 +1,22 @@
+# Changelog
+
+What changed in Lightspeed, newest first. [How versions work](https://cristiancibu.github.io/lightspeed/releases).
+
+## 0.1.0
+
+The first version with a number. If you copied Lightspeed into your app before, see "Changed".
+
+### Added
+
+- 43 components and 7 blocks, for the web, iOS, macOS and Android.
+- `bun add` installs Lightspeed from its release. You no longer clone the repository.
+- A command in your app, `bun run lightspeed`: `new`, `setup`, `sync`, `theme`, `agents` and `version`.
+- A server for coding agents (MCP) that comes with the package. It finds components, gives their props and examples, and tries themes. It works without the internet, and always knows the version your app has.
+- A small file for each component, so an agent reads what it needs and not the whole guide.
+- Prompts to copy: one for each component and block, some for whole tasks, and one for what you made in the theme builder.
+- `tidy`, which keeps the last words of a sentence together.
+
+### Changed
+
+- The theme command runs in your app: `bun run lightspeed theme`. From a clone, `bun run theme ../my-app` still works.
+- `AGENTS.md` in the package is short now, and lists the files with the rest.

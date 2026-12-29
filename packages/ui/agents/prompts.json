@@ -1,0 +1,80 @@
+[
+ {
+  "name": "start-an-app",
+  "title": "Start an app",
+  "about": "From nothing to a running app with Exact and Lightspeed.",
+  "asks": [
+   {
+    "name": "idea",
+    "about": "your idea, and the platforms it runs on"
+   }
+  ],
+  "text": "Make an app with Exact and Lightspeed: <your idea, and the platforms it runs on>.\n\nRead https://cristiancibu.github.io/lightspeed/installation.md and follow it. It sets up Exact if this computer doesn't have it, makes the app and adds Lightspeed. Ask me before you install anything on my computer.\n\nThen read the app's AGENTS.md and the short guide it names. Start from a Lightspeed block or component wherever one fits, and read a component's own file before you use it.\n\nBuild one screen at a time. After each one, run exact check and exact test, and fix what they report. At the end, show me how to open the app on each platform."
+ },
+ {
+  "name": "add-lightspeed",
+  "title": "Add it to an app you have",
+  "about": "Installs Lightspeed and connects your agent.",
+  "text": "Add Lightspeed, the UI system made for Exact, to this app.\n\nRead https://cristiancibu.github.io/lightspeed/installation.md and follow \"Add it to an app\". Commit nothing yet. Then tell me which files changed, and which three screens of mine would gain the most from Lightspeed's components."
+ },
+ {
+  "name": "build-a-screen",
+  "title": "Build a screen",
+  "about": "A new screen from Lightspeed's blocks and components.",
+  "asks": [
+   {
+    "name": "screen",
+    "about": "what the screen is for, and what people do on it"
+   }
+  ],
+  "text": "Build a screen in this Exact app with Lightspeed: <what the screen is for, and what people do on it>.\n\nRead node_modules/@lightspeed/ui/AGENTS.md first, then only the files of the components you use. Start from a block if one fits.\n\nInclude what is easy to forget: what it shows while it loads, when there is nothing yet, and when something fails. One main button to the screen. Give controls a testId.\n\nThen test what people do on it, run exact check and exact test, and fix what they report."
+ },
+ {
+  "name": "use-lightspeed-here",
+  "title": "Move your own UI over",
+  "about": "Swaps hand-made controls for Lightspeed's.",
+  "asks": [
+   {
+    "name": "place",
+    "about": "a file or a screen"
+   }
+  ],
+  "text": "Move <a file or a screen> over to Lightspeed.\n\nRead node_modules/@lightspeed/ui/AGENTS.md first, then only the files of the components you use. Swap hand-made buttons, fields, menus, dialogs and lists for Lightspeed's, and colours, corners and gaps for ui. tokens. Leave what the screen does as it is, and keep every testId.\n\nWork in small steps, and run exact check and exact test after each one. At the end, list what you left alone and why."
+ },
+ {
+  "name": "come-from-shadcn",
+  "title": "Bring a screen from shadcn/ui",
+  "about": "Rewrites a React screen in Contract. It also works for React Native Reusables.",
+  "asks": [
+   {
+    "name": "screen",
+    "about": "paste the React code, or name its file"
+   }
+  ],
+  "text": "Rewrite this screen for my Exact app with Lightspeed: <paste the React code, or name its file>.\n\nIt uses shadcn/ui or React Native Reusables. Read \"Coming from shadcn/ui\" in node_modules/@lightspeed/ui/AGENTS.md first: the colours have the same names, and a component's parts are props here. Then read the files of the components you use.\n\nIf it has a theme in CSS, save that as theme.css and run: bun run lightspeed theme --from theme.css\n\nKeep the words, the order and what each thing does. Run exact check and exact test, and tell me what has no counterpart."
+ },
+ {
+  "name": "make-a-theme",
+  "title": "Make it look like your brand",
+  "about": "A theme from a colour, a site or a description.",
+  "asks": [
+   {
+    "name": "brand",
+    "about": "a colour, your website, or a few words"
+   }
+  ],
+  "text": "Give this app the look of <a colour, your website, or a few words>, with Lightspeed's theme.\n\nChoose an accent, a neutral, corners and density. `bun run lightspeed theme --help` lists the choices. If you are connected to Lightspeed, try them with check_theme first. Tell me in a sentence why they fit, then apply them.\n\nDon't edit files in node_modules or write ui. tokens in app.forma. Swap any colour written in hex in my own views for the ui. token that means the same. Then run exact check."
+ },
+ {
+  "name": "review-my-ui",
+  "title": "Review your UI",
+  "about": "Finds what people would trip over, and changes nothing yet.",
+  "text": "Review the UI of this Exact app. Change nothing yet.\n\nRead node_modules/@lightspeed/ui/AGENTS.md, then look for: controls without a label, more than one main button on a screen, colours or sizes written by hand where a ui. token fits, hand-made controls that Lightspeed has, missing loading, empty and error states, and steps that can't be undone without a question first.\n\nGive me a list with the file and line, what is wrong and the fix, with what hurts people most at the top. Then ask me which ones to do."
+ },
+ {
+  "name": "update-lightspeed",
+  "title": "Update Lightspeed",
+  "about": "Moves the app to the newest version, and fixes what changed.",
+  "text": "Update Lightspeed in this app.\n\nRun `bun run lightspeed version`, then read https://cristiancibu.github.io/lightspeed/releases.md for what changed since then. Tell me what affects this app before you change anything.\n\nThen install the newest version with the command on that page, fix what changed, and run exact check and exact test."
+ }
+]

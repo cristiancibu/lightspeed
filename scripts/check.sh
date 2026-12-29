@@ -4,7 +4,7 @@
 set -eu
 root=$(cd "$(dirname "$0")/.." && pwd)
 "$root/scripts/sync.sh"
-bun test "$root/packages/ui/theme"
+bun test "$root/packages/ui"
 bun "$root/docs/agents.ts" --check
 "$root/scripts/sync.sh" "$root/apps/showcase"
 cd "$root/apps/showcase"

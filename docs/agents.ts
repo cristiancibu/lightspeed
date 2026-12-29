@@ -1,8 +1,13 @@
-// The guide for coding agents. `bun docs/agents.ts` writes it into the package,
-// so that it is in every app beside the code it describes. The docs site has it too.
+// What coding agents read. `bun docs/agents.ts` writes it into the package, so that it is in every app beside the code it
+// describes: a short guide with a list, a small file for each component, and what the server in `cli/mcp.ts` answers from.
+// An agent reads the guide and the two or three files it needs, not everything. The docs site has it all in one file too.
+import { mkdirSync, readdirSync, rmSync } from "node:fs"
 import { join } from "node:path"
 import { blocks, components, type Page } from "./content.ts"
+import { tasks } from "./prompts.ts"
 import { entry, example, root } from "./source.ts"
+import { words } from "./words.ts"
+import type { Known } from "../packages/ui/cli/mcp.ts"
 
 const line = (name: string) => {
   const e = entry(name)
@@ -29,13 +34,9 @@ ${p.of.map(line).join("\n")}
 `
 }
 
-export const guide = () => `# Lightspeed for coding agents
+const rules = `## Rules
 
-The UI system made for Exact, Expo's framework: components and blocks. This file is made
-from the source: \`bun run agents\`. Read the rules, then find the component.
-
-## Rules
-
+- Read a component's own file before you use it. Don't guess props.
 - Import from the package: \`use { Button, Card } from "@lightspeed/ui"\`.
 - Look here before you draw something yourself. If a block fits, start from it.
 - Pass arguments by name: \`Button(label="Save", press=save)\`. Variants are enums: \`ButtonVariant.Outline\`, not a string.
@@ -58,16 +59,17 @@ from the source: \`bun run agents\`. Read the rules, then find the component.
 - Parts are props: \`CardTitle\` and \`CardDescription\` are \`Card(title=…, description=…)\`, and \`SelectItem\` is \`SelectOption(value="free", label="Free")\`.
 - DropdownMenu is \`Menu\`. \`className\` has no counterpart.
 - Spaces: ${["2xs", "xs", "sm", "md", "lg", "xl", "2xl"].map((n, i) => `\`ui.space-${n}\` ${[3, 4, 6, 8, 12, 16, 24][i]}px`).join(", ")}. Corners: \`ui.radius-xs\` 4px to \`ui.radius-xl\` 12px, and \`ui.radius-full\`.
+`
 
-## Theme
+const look = `## Theme
 
 Never edit files in \`node_modules/@lightspeed/ui\`, and don't redefine \`ui.\` tokens in \`app.forma\`.
-The app's look is in \`lightspeed.theme.json\`. In the \`lightspeed\` folder:
+The app's look is in \`lightspeed.theme.json\`. In the app's folder:
 
 \`\`\`sh
-bun run theme ../my-app --from theme.css      # any shadcn/ui theme: CSS with :root and .dark
-bun run theme ../my-app --accent "#2563eb" --neutral zinc --radius large --density compact --contrast high
-bun run theme ../my-app --reset
+bun run lightspeed theme --from theme.css      # any shadcn/ui theme: CSS with :root and .dark
+bun run lightspeed theme --accent "#2563eb" --neutral zinc --radius large --density compact --contrast high
+bun run lightspeed theme --reset
 \`\`\`
 
 It works out hover, focus and see-through shades, and says which pairs are hard to read.
@@ -75,6 +77,36 @@ It works out hover, focus and see-through shades, and says which pairs are hard 
 ## Check your work
 
 Run \`exact check web\`, \`exact check ios\` and \`exact check macos\`, then \`exact test\`. Find things in tests by \`testId\`.
+Exact's own docs: https://exact.expo.dev/llms.txt, or the \`exact-docs\` server.`
+
+const lines = (list: Page[]) => list.map(p => `- [${p.title}](agents/${p.slug}.md): ${p.summary}`).join("\n")
+/** The guide in the package: what to know, and where the rest is. */
+export const guide = () => `# Lightspeed for coding agents
+
+The UI system made for Exact, Expo's framework: components and blocks. Read the rules, then open only the files of the
+components you need. Each has an example that compiles, notes and every prop.
+
+${rules}
+${look}
+
+## Components
+
+${lines(components)}
+
+## Blocks
+
+${lines(blocks)}
+
+<!-- Made from the source by \`bun run agents\`. -->
+`
+/** All of it in one file, for the docs site. */
+export const everything = () => `# Lightspeed for coding agents
+
+The UI system made for Exact, Expo's framework: components and blocks, all in one file. It is long. In an app that has
+Lightspeed, node_modules/@lightspeed/ui/AGENTS.md is the short way in.
+
+${rules}
+${look}
 
 ## Components
 
@@ -83,9 +115,25 @@ ${components.map(p => pageText(p, 3)).join("\n")}
 
 ${blocks.map(p => pageText(p, 3)).join("\n")}`
 
+const known: Known[] = ([["component", components], ["block", blocks]] as const).flatMap(([group, list]) =>
+  list.map(p => ({ slug: p.slug, title: p.title, group, summary: told(p), names: p.of, words: words[p.slug] ?? "" })))
+const files: Record<string, string> = {
+  "AGENTS.md": guide(),
+  "agents/index.json": `${JSON.stringify(known, null, 1)}\n`,
+  "agents/prompts.json": `${JSON.stringify(tasks, null, 1)}\n`,
+  ...Object.fromEntries([...components, ...blocks].map(p => [`agents/${p.slug}.md`, pageText(p)])),
+  "CHANGELOG.md": await Bun.file(join(root, "CHANGELOG.md")).text(),
+}
 if (import.meta.main) {
-  const file = join(root, "packages/ui/AGENTS.md")
+  const ui = join(root, "packages/ui")
+  const old = readdirSync(ui, { recursive: true }).map(String).filter(f => f.startsWith("agents/") && !files[f])
   if (process.argv.includes("--check")) {
-    if ((await Bun.file(file).text()) !== guide()) throw new Error("packages/ui/AGENTS.md is behind the source. Run `bun run agents`.")
-  } else await Bun.write(file, guide())
+    const behind = old
+    for (const [name, text] of Object.entries(files)) if (!(await Bun.file(join(ui, name)).exists()) || (await Bun.file(join(ui, name)).text()) !== text) behind.push(name)
+    if (behind.length) throw new Error(`Behind the source in packages/ui: ${behind.join(", ")}. Run \`bun run agents\`.`)
+  } else {
+    mkdirSync(join(ui, "agents"), { recursive: true })
+    for (const name of old) rmSync(join(ui, name))
+    for (const [name, text] of Object.entries(files)) await Bun.write(join(ui, name), text)
+  }
 }

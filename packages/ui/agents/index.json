@@ -1,0 +1,523 @@
+[
+ {
+  "slug": "accordion",
+  "title": "Accordion",
+  "group": "component",
+  "summary": "Titles that each open their own text. It suits questions and answers, or details that most people skip.",
+  "names": [
+   "Accordion",
+   "AccordionItem"
+  ],
+  "words": "faq expand disclosure"
+ },
+ {
+  "slug": "alert",
+  "title": "Alert",
+  "group": "component",
+  "summary": "A message that stays in the page. It suits news that someone needs while they work, such as a failed payment or a trial that is about to end.",
+  "names": [
+   "Alert",
+   "AlertVariant"
+  ],
+  "words": ""
+ },
+ {
+  "slug": "alert-dialog",
+  "title": "Alert Dialog",
+  "group": "component",
+  "summary": "A yes or no question that must be answered. Keep it for steps that can't be undone, such as deleting an account.",
+  "names": [
+   "AlertDialog"
+  ],
+  "words": "confirm confirmation modal sure question delete undo"
+ },
+ {
+  "slug": "aspect-ratio",
+  "title": "Aspect Ratio",
+  "group": "component",
+  "summary": "Keeps its content in one shape at any width. With it, pictures, videos and maps keep their place while they load.",
+  "names": [
+   "AspectRatio"
+  ],
+  "words": ""
+ },
+ {
+  "slug": "avatar",
+  "title": "Avatar",
+  "group": "component",
+  "summary": "A person's picture, or their initials. It goes wherever a person appears: beside a comment, in a list, or in the corner of an app.",
+  "names": [
+   "Avatar"
+  ],
+  "words": ""
+ },
+ {
+  "slug": "badge",
+  "title": "Badge",
+  "group": "component",
+  "summary": "A short status label. It marks one thing among others, such as a new message, a paid invoice or a beta feature.",
+  "names": [
+   "Badge",
+   "BadgeVariant"
+  ],
+  "words": "tag chip pill"
+ },
+ {
+  "slug": "button",
+  "title": "Button",
+  "group": "component",
+  "summary": "Runs an action. It saves, sends, adds or deletes. To take someone to another page, a Link is the better choice.",
+  "names": [
+   "Button",
+   "ButtonVariant",
+   "ButtonSize",
+   "IconButton"
+  ],
+  "words": ""
+ },
+ {
+  "slug": "calendar",
+  "title": "Calendar",
+  "group": "component",
+  "summary": "A month of days, to pick one or a few in a row. It suits a date that people choose by looking, such as a trip, a booking or the days a report covers.",
+  "names": [
+   "Calendar"
+  ],
+  "words": "date picker datepicker range day month week"
+ },
+ {
+  "slug": "card",
+  "title": "Card",
+  "group": "component",
+  "summary": "A bordered surface that groups related content. It sets one subject apart from the rest of the page, such as a plan, a project or a short form.",
+  "names": [
+   "Card"
+  ],
+  "words": "panel surface"
+ },
+ {
+  "slug": "checkbox",
+  "title": "Checkbox",
+  "group": "component",
+  "summary": "A choice that takes effect when a form is sent. It suits terms to agree to, and lists where people tick as many as they like.",
+  "names": [
+   "Checkbox"
+  ],
+  "words": "tick check"
+ },
+ {
+  "slug": "collapsible",
+  "title": "Collapsible",
+  "group": "component",
+  "summary": "A title that opens and closes the content under it. It keeps extra settings or details out of the way until someone asks for them.",
+  "names": [
+   "Collapsible"
+  ],
+  "words": "expand disclosure"
+ },
+ {
+  "slug": "color-picker",
+  "title": "Color Picker",
+  "group": "component",
+  "summary": "A colour, picked on strips or typed as hex. It suits a brand colour, a label or a theme that people make their own.",
+  "names": [
+   "ColorPicker"
+  ],
+  "words": "colour hex accent palette swatch"
+ },
+ {
+  "slug": "context-menu",
+  "title": "Context Menu",
+  "group": "component",
+  "summary": "Actions for the thing it holds. It gives files, messages and rows their shortcuts without a button on each one.",
+  "names": [
+   "ContextMenu",
+   "MenuItem"
+  ],
+  "words": "right click long press"
+ },
+ {
+  "slug": "dialog",
+  "title": "Dialog",
+  "group": "component",
+  "summary": "A panel over the page. On iOS it is a sheet. It suits a short task that shouldn't take people away from where they are, such as renaming a project.",
+  "names": [
+   "Dialog"
+  ],
+  "words": "modal sheet drawer popup"
+ },
+ {
+  "slug": "empty-state",
+  "title": "Empty State",
+  "group": "component",
+  "summary": "What to show in place of an empty list. It tells people why nothing is there and gives them a first step, on a new account or after a search with no results.",
+  "names": [
+   "EmptyState"
+  ],
+  "words": "placeholder blank"
+ },
+ {
+  "slug": "form-field",
+  "title": "Form Field",
+  "group": "component",
+  "summary": "A title, help and error around a control of your own. It gives a slider, a switch or a control you made the same frame as the library's own fields.",
+  "names": [
+   "FormField"
+  ],
+  "words": "validation error"
+ },
+ {
+  "slug": "hover-card",
+  "title": "Hover Card",
+  "group": "component",
+  "summary": "More about a name, on hover or press. It gives a quick look at a person or a project without leaving the page.",
+  "names": [
+   "HoverCard"
+  ],
+  "words": ""
+ },
+ {
+  "slug": "icon",
+  "title": "Icon",
+  "group": "component",
+  "summary": "Line icons from Lucide, in the text colour. It helps people find an action or a row at a glance, best with words beside it.",
+  "names": [
+   "Icon",
+   "IconName"
+  ],
+  "words": "lucide svg"
+ },
+ {
+  "slug": "icon-picker",
+  "title": "Icon Picker",
+  "group": "component",
+  "summary": "One of the icons, picked from a panel of them all. It lets people give a project, a list or a folder a face of its own.",
+  "names": [
+   "IconPicker"
+  ],
+  "words": "chooser symbol emoji"
+ },
+ {
+  "slug": "input",
+  "title": "Input",
+  "group": "component",
+  "summary": "One line of text. It takes a name, an email, a password or a search.",
+  "names": [
+   "Input",
+   "InputKind"
+  ],
+  "words": "text field textfield password email"
+ },
+ {
+  "slug": "label",
+  "title": "Label",
+  "group": "component",
+  "summary": "The title of a control of your own. It names a slider, a group of options or anything else that has no title built in.",
+  "names": [
+   "Label"
+  ],
+  "words": ""
+ },
+ {
+  "slug": "link",
+  "title": "Link",
+  "group": "component",
+  "summary": "Goes to a route or a web address. It takes people somewhere, from a menu or in the middle of a page. To do something in place, a Button is the better choice.",
+  "names": [
+   "Link"
+  ],
+  "words": ""
+ },
+ {
+  "slug": "list",
+  "title": "List",
+  "group": "component",
+  "summary": "Rows of one kind. It suits settings, contacts and other short sets that people read from top to bottom.",
+  "names": [
+   "List",
+   "ListItem"
+  ],
+  "words": ""
+ },
+ {
+  "slug": "menu",
+  "title": "Dropdown Menu",
+  "group": "component",
+  "summary": "A button that opens a menu. It keeps the actions people need less often behind one button, such as Rename, Duplicate and Delete.",
+  "names": [
+   "Menu",
+   "MenuItem"
+  ],
+  "words": "dropdown"
+ },
+ {
+  "slug": "menubar",
+  "title": "Menubar",
+  "group": "component",
+  "summary": "Menus side by side. It suits apps with many commands, such as an editor, where people expect File, Edit and View.",
+  "names": [
+   "Menubar"
+  ],
+  "words": ""
+ },
+ {
+  "slug": "password-strength",
+  "title": "Password Strength",
+  "group": "component",
+  "summary": "How good a password is, while it is typed. It goes under the field of a new password, so that people see what a better one would have before they send it.",
+  "names": [
+   "PasswordStrength"
+  ],
+  "words": "meter secure security strong weak"
+ },
+ {
+  "slug": "popover",
+  "title": "Popover",
+  "group": "component",
+  "summary": "A panel under a button, for anything. It holds a few settings or a small form that belong to one button, with the page still in view.",
+  "names": [
+   "Popover"
+  ],
+  "words": ""
+ },
+ {
+  "slug": "progress",
+  "title": "Progress",
+  "group": "component",
+  "summary": "How far along something is. It suits uploads, downloads and steps, where you know how much is left. When you don't, a Spinner is the honest one.",
+  "names": [
+   "Progress"
+  ],
+  "words": "loading bar"
+ },
+ {
+  "slug": "radio-group",
+  "title": "Radio Group",
+  "group": "component",
+  "summary": "One choice out of a few. It shows every option at once, so people can compare them, such as delivery times or plans.",
+  "names": [
+   "RadioGroup",
+   "RadioOption"
+  ],
+  "words": "option"
+ },
+ {
+  "slug": "select",
+  "title": "Select",
+  "group": "component",
+  "summary": "One choice from a list. It saves room when there are more options than you want to show, such as countries or time zones.",
+  "names": [
+   "Select",
+   "SelectOption"
+  ],
+  "words": "picker dropdown combobox"
+ },
+ {
+  "slug": "separator",
+  "title": "Separator",
+  "group": "component",
+  "summary": "A line between things. It splits groups that space alone doesn't keep apart, such as two parts of a menu.",
+  "names": [
+   "Separator"
+  ],
+  "words": "divider"
+ },
+ {
+  "slug": "skeleton",
+  "title": "Skeleton",
+  "group": "component",
+  "summary": "A grey shape in the place of loading content. It suits a first load when you know the layout that is coming, such as a profile or a list, so the page doesn't jump when the content lands.",
+  "names": [
+   "Skeleton",
+   "Reveal"
+  ],
+  "words": "loading placeholder"
+ },
+ {
+  "slug": "slider",
+  "title": "Slider",
+  "group": "component",
+  "summary": "A number between two ends. It suits values that people set by feel, such as volume or brightness.",
+  "names": [
+   "Slider"
+  ],
+  "words": ""
+ },
+ {
+  "slug": "spinner",
+  "title": "Spinner",
+  "group": "component",
+  "summary": "Work of unknown length. It suits a short wait, such as a button that is saving or a page that is on its way.",
+  "names": [
+   "Spinner"
+  ],
+  "words": "loading loader activity indicator"
+ },
+ {
+  "slug": "switch",
+  "title": "Switch",
+  "group": "component",
+  "summary": "A setting that takes effect at once. It turns something on or off with no Save button, such as notifications or dark mode.",
+  "names": [
+   "Switch"
+  ],
+  "words": "toggle"
+ },
+ {
+  "slug": "table",
+  "title": "Table",
+  "group": "component",
+  "summary": "Facts in rows and columns. It lets people compare things by the same facts, such as invoices, members or prices.",
+  "names": [
+   "Table",
+   "TableColumn",
+   "TableRow"
+  ],
+  "words": "data grid"
+ },
+ {
+  "slug": "tabs",
+  "title": "Tabs",
+  "group": "component",
+  "summary": "Views that share one place. It suits a few parts of one subject that people look at one at a time, such as Account and Password.",
+  "names": [
+   "Tabs",
+   "TabOption"
+  ],
+  "words": "segmented control"
+ },
+ {
+  "slug": "text",
+  "title": "Text and Heading",
+  "group": "component",
+  "summary": "Words, in sizes that follow the reader's settings. They carry everything people read, from a page's title to the small print.",
+  "names": [
+   "Text",
+   "TextSize",
+   "TextTone",
+   "Heading"
+  ],
+  "words": "typography heading title"
+ },
+ {
+  "slug": "textarea",
+  "title": "Textarea",
+  "group": "component",
+  "summary": "Several lines of text. It gives people room for a message, a note or a bio.",
+  "names": [
+   "Textarea"
+  ],
+  "words": "multiline"
+ },
+ {
+  "slug": "toast",
+  "title": "Toast",
+  "group": "component",
+  "summary": "A short message that leaves by itself. It confirms something that just happened and needs no answer, such as a saved change.",
+  "names": [
+   "Toast"
+  ],
+  "words": "notification snackbar"
+ },
+ {
+  "slug": "toggle",
+  "title": "Toggle",
+  "group": "component",
+  "summary": "A button that stays pressed. It suits a state that people flip often, such as bold text, mute or a favourite.",
+  "names": [
+   "Toggle"
+  ],
+  "words": ""
+ },
+ {
+  "slug": "toggle-group",
+  "title": "Toggle Group",
+  "group": "component",
+  "summary": "Toggles that belong together. It suits a small set in a toolbar, such as left, centre and right.",
+  "names": [
+   "ToggleGroup",
+   "ToggleOption"
+  ],
+  "words": ""
+ },
+ {
+  "slug": "tooltip",
+  "title": "Tooltip",
+  "group": "component",
+  "summary": "A small info button that explains something. It explains a word or a setting that might puzzle someone, without filling the page with help.",
+  "names": [
+   "Tooltip"
+  ],
+  "words": "hint help"
+ },
+ {
+  "slug": "sign-in-form",
+  "title": "Sign in form",
+  "group": "block",
+  "summary": "Email and password, with ways to the other forms.",
+  "names": [
+   "SignInForm"
+  ],
+  "words": "login log in auth authentication"
+ },
+ {
+  "slug": "sign-up-form",
+  "title": "Sign up form",
+  "group": "block",
+  "summary": "A new account with an email and a password.",
+  "names": [
+   "SignUpForm"
+  ],
+  "words": "register create account auth"
+ },
+ {
+  "slug": "verify-email-form",
+  "title": "Verify email form",
+  "group": "block",
+  "summary": "The code that was sent to an address.",
+  "names": [
+   "VerifyEmailForm"
+  ],
+  "words": "otp code auth"
+ },
+ {
+  "slug": "forgot-password-form",
+  "title": "Forgot password form",
+  "group": "block",
+  "summary": "Asks where to send a code for a new password.",
+  "names": [
+   "ForgotPasswordForm"
+  ],
+  "words": "auth"
+ },
+ {
+  "slug": "reset-password-form",
+  "title": "Reset password form",
+  "group": "block",
+  "summary": "A new password and the code from the email.",
+  "names": [
+   "ResetPasswordForm"
+  ],
+  "words": "auth"
+ },
+ {
+  "slug": "social-connections",
+  "title": "Social connections",
+  "group": "block",
+  "summary": "Buttons for Apple, Google and GitHub.",
+  "names": [
+   "SocialConnections"
+  ],
+  "words": "oauth apple google github"
+ },
+ {
+  "slug": "user-menu",
+  "title": "User menu",
+  "group": "block",
+  "summary": "A picture that opens a panel about the account.",
+  "names": [
+   "UserMenu"
+  ],
+  "words": "account profile log out logout"
+ }
+]

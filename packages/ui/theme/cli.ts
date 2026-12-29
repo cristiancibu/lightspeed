@@ -2,11 +2,12 @@
 // Writes a theme into an app's own copy of Lightspeed. The choices stay in the
 // app's lightspeed.theme.json. Only AccentColor goes in app.forma: an override of
 // a `ui.` token there stops Exact 0.1.0's web preview ("corrupt table").
-import { existsSync, readFileSync, writeFileSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
+import { replace } from "../cli/files.ts"
 import { accentInto, applyTo, checkTheme, choices, fromShadcn, themeOf, type ThemeFile } from "./theme.ts"
 
-const usage = `Usage: lightspeed-theme [app folder] [options]
+const usage = `Usage: bun run lightspeed theme [options]
 
   --accent <hex>      the colour of main buttons, switches and focus rings
   --neutral <name>    ${choices.neutral.join(", ")}
@@ -18,7 +19,7 @@ const usage = `Usage: lightspeed-theme [app folder] [options]
 
 Choices add to those in lightspeed.theme.json. With no options it applies that file.`
 
-function run(args: string[]) {
+export function run(args: string[]) {
   const options: Record<string, string> = {}
   let folder = "."
   let reset = false
@@ -42,14 +43,14 @@ function run(args: string[]) {
   if (from) chosen.tokens = { ...chosen.tokens, ...fromShadcn(readFileSync(from, "utf8")) }
   // `ui.base.forma` keeps the original, so that a theme never builds on another.
   const base = join(dirname(installed), "theme/ui.base.forma")
-  if (!existsSync(base)) writeFileSync(base, readFileSync(installed, "utf8"))
+  if (!existsSync(base)) replace(base, readFileSync(installed, "utf8"))
   const original = readFileSync(base, "utf8")
   const own = join(folder, "app.forma")
   const brand = existsSync(own) ? readFileSync(own, "utf8") : ""
   if (!Object.keys(chosen).length) {
-    writeFileSync(installed, original)
-    if (brand) writeFileSync(own, accentInto(brand, {}))
-    if (reset && existsSync(file)) writeFileSync(file, "{}\n")
+    replace(installed, original)
+    if (brand) replace(own, accentInto(brand, {}))
+    if (reset && existsSync(file)) replace(file, "{}\n")
     return console.log("Lightspeed has its own look.")
   }
   const theme = themeOf(chosen)
@@ -59,15 +60,15 @@ function run(args: string[]) {
   if (bad.length && !from) throw new Error(complaint)
   if (bad.length) console.warn(`This theme is hard to read in places:\n${complaint}`)
   const forma = applyTo(original, theme)
-  writeFileSync(file, `${JSON.stringify(chosen, null, 2)}\n`)
-  writeFileSync(installed, forma)
+  replace(file, `${JSON.stringify(chosen, null, 2)}\n`)
+  replace(installed, forma)
   const branded = accentInto(brand, theme)
-  if (branded !== brand) writeFileSync(own, branded)
+  if (branded !== brand) replace(own, branded)
   const least = Math.min(...checkTheme(theme).filter(c => c.least === 4.5).map(c => c.ratio))
   console.log(`Themed ${resolve(folder)}. The lowest text contrast is ${least.toFixed(1)}:1.`)
 }
 
-try {
+if (import.meta.main) try {
   run(process.argv.slice(2))
 } catch (error) {
   console.error((error as Error).message)
