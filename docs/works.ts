@@ -75,4 +75,4 @@ export const looks: { name: string; theme: ThemeOptions }[] = [
   { name: "Violet", theme: { accent: "#7c3aed", radius: "none" } },
 ]
 /** The line that gives an app one of them. */
-export const command = ({ accent, radius }: ThemeOptions) => `bun run theme ../my-app \\\n  --accent "${accent}" \\\n  --radius ${radius}`
+export const command = ({ accent, radius }: ThemeOptions) => `bun run lightspeed theme \\\n  --accent "${accent}" \\\n  --radius ${radius}`

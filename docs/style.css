@@ -91,7 +91,7 @@ a{color:inherit;text-underline-offset:3px}
 .hash{display:inline-grid;place-items:center;flex:none;width:28px;height:28px;border-radius:7px;color:var(--muted);font-weight:500;text-decoration:none;opacity:0}.hash::before{content:"#"}.hash:hover{color:var(--ink);background:var(--soft)}:is(h1,h2,h3,li):hover>.hash,.hash:focus-visible{opacity:1}:is(main h1,main h2,main h3)>.hash{margin-left:6px;font-size:18px;letter-spacing:0;vertical-align:middle}main h1>.hash{font-size:22px}@media(hover:none){main .hash{opacity:1}}
 .middle main{padding:18px 0 64px}
 h1{margin:0 0 10px;font-size:32px;line-height:1.2;letter-spacing:-.03em;font-weight:600;text-wrap:balance}
-main h2{margin:44px 0 12px;font-size:20px;line-height:1.3;letter-spacing:-.02em;font-weight:600}main h3{margin:28px 0 8px;font-size:16px;font-weight:600}
+main h2{margin:44px 0 12px;font-size:20px;line-height:1.3;letter-spacing:-.02em;font-weight:600}main :is(p,li){text-wrap:pretty}main h3{margin:28px 0 8px;font-size:16px;font-weight:600}
 /* As on Exact's site: text is a step softer than the headings, links and code in it. */
 main :is(p,ul,ol){max-width:68ch;margin:0 0 14px;color:var(--muted)}:is(main p,main li)>:is(a,code,strong){color:var(--ink)}:is(main p,main li,footer) a{text-decoration-thickness:1px;text-decoration-color:var(--edge)}:is(main p,main li,footer) a:hover{text-decoration-color:currentColor}main :is(ul,ol){padding-left:20px}main li{margin-bottom:8px}
 .lead{font-size:16px;line-height:1.55;color:var(--muted)}
@@ -100,6 +100,12 @@ main :is(p,ul,ol){max-width:68ch;margin:0 0 14px;color:var(--muted)}:is(main p,m
 code{font:.86em var(--mono);overflow-wrap:anywhere}p code,li code{padding:2px 5px;border:1px solid var(--line);border-radius:5px;background:var(--soft)}
 .code{position:relative;margin:12px 0 18px;background:var(--soft);border:1px solid var(--line);border-radius:12px}
 .code pre{margin:0;padding:18px 112px 18px 18px;overflow-x:auto;font-size:14px;line-height:1.7}.code code{display:block;font-size:14px;line-height:inherit;overflow-wrap:normal}
+/* Words for an agent: they wrap, and their button says what it copies. */
+.code.prompt{overflow:hidden}.code.prompt>p{display:flex;align-items:center;gap:8px;margin:0;padding:12px 150px 12px 18px;border-bottom:1px solid var(--line);font-size:14px;font-weight:500;color:var(--ink)}.code.prompt>p .icon{width:15px;height:15px}.code.prompt pre{max-height:340px;padding:16px 18px;overflow:auto;white-space:pre-wrap}.code.prompt code{font-family:var(--font);overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.6}.code.prompt .copy{top:6px;right:6px;box-shadow:none}.whole-word{white-space:nowrap}
+/* The prompt under the home page's two buttons. */
+.say{display:flex;align-items:center;gap:8px;margin:14px 0 0;padding:6px 2px;font:500 15px var(--font);color:var(--muted);background:none;border:0;cursor:pointer}.say:hover{color:var(--ink)}.say .icon{width:16px;height:16px}.say .icon+.icon,.say.done .icon:first-child{display:none}.say.done .icon+.icon{display:block}@media(scripting:none){.say{display:none}}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}.tools button{display:flex;align-items:center;gap:7px;min-height:34px;padding:0 12px;font:500 13.5px var(--font);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;cursor:pointer}.tools button:hover{background:var(--soft)}.tools .icon{width:15px;height:15px}.tools .icon+.icon,.tools .done .icon:first-child{display:none}.tools .done .icon+.icon{display:block}@media(scripting:none){.tools{display:none}}
+.hand-made{margin:18px 0}.hand-made summary{font-weight:500;cursor:pointer}
 .code i{font-style:normal}.code .k{color:light-dark(#8a2d8f,#e59ae8)}.code .s{color:light-dark(#176b3a,#86d9a3)}.code .n{color:light-dark(#1b4fb8,#93b9ff)}.code .d{color:light-dark(#9a4a00,#f2b36b)}.code .c{color:var(--muted)}
 .copy{position:absolute;top:9px;right:9px;display:flex;align-items:center;gap:7px;min-height:36px;padding:0 12px 0 10px;font:600 14px var(--font);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;box-shadow:0 0 0 9px var(--soft),-10px 0 10px 6px var(--soft);cursor:pointer}.copy:hover{border-color:var(--edge)}.copy .icon{width:15px;height:15px}.copy .icon+.icon,.done.copy .icon:first-child{display:none}.done.copy .icon+.icon{display:block}
 .demo{margin:22px 0 8px;border:1px solid var(--line);border-radius:14px;background:var(--soft);overflow:hidden}.demo iframe{display:block;width:100%;margin:0 auto;border:0;background:var(--bg);transition:max-width .3s cubic-bezier(.2,.8,.2,1);max-width:100%}.demo.phone iframe{max-width:390px}/* The bar works only with the script. Its place is kept until that has run. */
@@ -186,6 +192,14 @@ body.home>.logo{position:absolute;z-index:4;top:20px;left:max(20px,6vw)}body.hom
 .ask>div>.icon{width:52px;height:52px;margin-bottom:18px;stroke-width:1.4;color:light-dark(#d81e2c,#ff6a6a);fill:transparent;transition:fill .35s,transform .6s cubic-bezier(.2,1.5,.4,1)}.ask>div:has(.button:hover,.button:focus-visible)>.icon{fill:currentColor;transform:rotate(72deg) scale(1.12)}
 .ask h2{margin:0 0 10px;font-size:clamp(28px,3vw,38px);line-height:1.15;letter-spacing:-.035em;text-wrap:balance}.ask p{max-width:46ch;margin:0 0 24px;font-size:17px;line-height:1.5;color:light-dark(#4b4b52,#c9c9d0)}.ask .button{gap:9px}.ask .button .icon{width:17px;height:17px}
 #wrong{color:light-dark(#b91c1c,#fca5a5)}#wrong:empty{display:none}#ratio{font-size:14px}#code pre{max-height:420px;overflow-y:auto}
+/* The X is there only while the builder fills the window, in place of the button that made it so. */
+.demo .bar [data-do=close]{display:none}.demo.full .bar [data-do=close]{display:grid;place-items:center;width:32px;padding:0}.demo.full .bar [data-do=full]{display:none}.demo.full .bar [data-do=close] .icon{width:18px;height:18px;color:var(--ink)}
+/* From the page to the whole window and back. Only the box moves, and it is solid. What is in it isn't stretched: the
+   way it was fades to the way it will be, both held at the top left, where the builder's own choices are. */
+.place{margin:22px 0 8px}.growing .builder{view-transition-name:builder}
+.growing::view-transition-group(builder){animation:-ua-view-transition-group-anim-builder .42s cubic-bezier(.3,.9,.25,1) both;overflow:clip;border-radius:14px;background:var(--bg);box-shadow:0 0 0 1px var(--line),0 24px 60px -20px light-dark(rgb(0 0 0/.3),#000)}
+.growing::view-transition-old(builder),.growing::view-transition-new(builder){width:100%;height:100%;object-fit:none;object-position:0 0}
+.growing::view-transition-new(builder){animation:fade-in .24s ease-out both}@keyframes fade-in{from{opacity:0}}
 .demo.full{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;margin:0;border:0;border-radius:0}.demo.full iframe{flex:1}.held{overflow:hidden}
 /* A demo's frame while its dialog covers the page, and what holds its place. */
 .demo iframe.lifted{position:fixed;inset:0;z-index:30;width:100vw;max-width:none;height:100vh!important;height:100dvh!important;background:none}.works .hold{background:var(--bg)}

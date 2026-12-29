@@ -11,7 +11,10 @@ import { demoApp, pascal } from "./demo.ts"
 import { command, looks, scenes, slides, works } from "./works.ts"
 import { escape, paint } from "./paint.ts"
 import { entry, example, root } from "./source.ts"
-import { guide as agents, pageText, told } from "./agents.ts"
+import { everything, guide as guideText, pageText, told } from "./agents.ts"
+import { words } from "./words.ts"
+import { promptFor, start, tasks } from "./prompts.ts"
+import { releases, tarball, version } from "./releases.ts"
 
 const base = (process.env.BASE ?? "/lightspeed").replace(/\/$/, "")
 const dist = join(import.meta.dir, "dist")
@@ -20,6 +23,8 @@ const icon = (inside: string) => `<svg class="icon" viewBox="0 0 24 24" aria-hid
 // Lucide's icons for the buttons of a demo and of code.
 const [sun, moon] = ['<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>', '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>'].map(icon)
 const small = {
+  spark: icon('<path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0l1.58 6.14a2 2 0 0 0 1.44 1.44l6.14 1.58a.5.5 0 0 1 0 .96l-6.14 1.58a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0z"/>'),
+  close: icon('<path d="M18 6 6 18M6 6l12 12"/>'),
   copy: icon('<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>'),
   check: icon('<path d="M20 6 9 17l-5-5"/>'),
   phone: icon('<rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/>'),
@@ -44,8 +49,11 @@ const href = (path: string) => `${base}/${path}`
 
 const code = (text: string, plain = false) => `<div class="code" data-pagefind-ignore><button type="button" class="copy">${small.copy}${small.check}<span>Copy</span></button><pre tabindex="0"><code>${plain ? escape(text) : paint(text)}</code></pre></div>`
 
+/** Words for a coding agent, to copy whole. */
+const prompt = (text: string, name = "Prompt") => `<div class="code prompt" data-pagefind-ignore><p>${small.spark}${name}</p><button type="button" class="copy" data-word="Copy prompt">${small.copy}${small.check}<span>Copy prompt</span></button><pre tabindex="0"><code>${escape(text)}</code></pre></div>`
+
 const groups: [string, { path: string; title: string }[]][] = [
-  ["Start", [{ path: "installation", title: "Installation" }, { path: "customization", title: "Customization" }, { path: "guide", title: "Good to know" }, { path: "contributing", title: "Contributing" }]],
+  ["Start", [{ path: "installation", title: "Installation" }, { path: "ai", title: "Work with AI" }, { path: "customization", title: "Customization" }, { path: "guide", title: "Good to know" }, { path: "releases", title: "Releases" }, { path: "contributing", title: "Contributing" }]],
   ["Blocks", blocks.map(p => ({ path: `blocks/${p.slug}`, title: p.title }))],
   ["Components", components.map(p => ({ path: `components/${p.slug}`, title: p.title }))],
 ]
@@ -57,9 +65,11 @@ const icons: Record<string, string> = {
   Components: icon('<path d="M15.536 11.293a1 1 0 0 0 0 1.414l2.376 2.377a1 1 0 0 0 1.414 0l2.377-2.377a1 1 0 0 0 0-1.414l-2.377-2.377a1 1 0 0 0-1.414 0z"/><path d="M2.297 11.293a1 1 0 0 0 0 1.414l2.377 2.377a1 1 0 0 0 1.414 0l2.377-2.377a1 1 0 0 0 0-1.414L6.088 8.916a1 1 0 0 0-1.414 0z"/><path d="M8.916 17.912a1 1 0 0 0 0 1.415l2.377 2.376a1 1 0 0 0 1.414 0l2.377-2.376a1 1 0 0 0 0-1.415l-2.377-2.376a1 1 0 0 0-1.414 0z"/><path d="M8.916 4.674a1 1 0 0 0 0 1.414l2.377 2.376a1 1 0 0 0 1.414 0l2.377-2.376a1 1 0 0 0 0-1.414l-2.377-2.377a1 1 0 0 0-1.414 0z"/>'),
   Blocks: icon('<rect width="7" height="7" x="14" y="3" rx="1"/><path d="M10 21V8a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5a1 1 0 0 0-1-1H3"/>'),
 }
-// Lucide's download, palette, lightbulb and git-pull-request, for the pages to start with.
+// Lucide's download, sparkles, tag, palette, lightbulb and git-pull-request, for the pages to start with.
 const special: Record<string, string> = {
   installation: icon('<path d="M12 15V3M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5"/>'),
+  ai: icon('<path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0l1.58 6.14a2 2 0 0 0 1.44 1.44l6.14 1.58a.5.5 0 0 1 0 .96l-6.14 1.58a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0zM20 3v4M22 5h-4"/>'),
+  releases: icon('<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><path d="M7.5 7.5h.01"/>'),
   customization: icon('<path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><path d="M13.5 6.5h.01M17.5 10.5h.01M6.5 12.5h.01M8.5 7.5h.01"/>'),
   guide: icon('<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5M9 18h6M10 22h4"/>'),
   contributing: icon('<circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7M6 9v12"/>'),
@@ -116,15 +126,6 @@ const contents = (main: string) => {
   return found.length ? `<nav class="toc" aria-labelledby="toc"><h2 id="toc">${icon('<path d="M16 6H3M16 12H3M16 18H3M21 6h.01M21 12h.01M21 18h.01"/>')}On this page</h2><ul>${found.map(([, level, id, , text]) => `<li${level === "3" ? ' class="sub"' : ""}><a href="#${id}">${text}</a>${hash(id, text)}</li>`).join("")}</ul>${early}${starred}</nav>` : ""
 }
 
-// Other words people search for.
-const words: Record<string, string> = {
-  "alert-dialog": "confirm confirmation modal", accordion: "faq expand disclosure", badge: "tag chip pill", calendar: "date picker datepicker range day month week", card: "panel surface", "color-picker": "colour hex accent palette swatch", checkbox: "tick check", collapsible: "expand disclosure",
-  "context-menu": "right click long press", dialog: "modal sheet drawer popup", "empty-state": "placeholder blank", "form-field": "validation error", icon: "lucide svg", "icon-picker": "chooser symbol emoji", input: "text field textfield password email",
-  menu: "dropdown", "password-strength": "meter secure security strong weak", progress: "loading bar", "radio-group": "option", select: "picker dropdown combobox", separator: "divider", skeleton: "loading placeholder", spinner: "loading loader activity indicator",
-  switch: "toggle", table: "data grid", tabs: "segmented control", text: "typography heading title", textarea: "multiline", toast: "notification snackbar", tooltip: "hint help",
-  "sign-in-form": "login log in auth authentication", "sign-up-form": "register create account auth", "verify-email-form": "otp code auth", "forgot-password-form": "auth", "reset-password-form": "auth",
-  "social-connections": "oauth apple google github", "user-menu": "account profile log out logout", contributing: "contribute contribution github pull request issue bug help", customization: "theme theming dark mode color colors colour colours font tokens", installation: "install setup get started",
-}
 const groupOf = (path: string) => groups.find(([, links]) => links.some(l => l.path === path))?.[0]
 /** What the search knows about a page besides its text: its group and those words. */
 const about = (path: string) =>
@@ -146,7 +147,7 @@ const share = (path: string, title: string, summary: string) => {
 `
 }
 
-const footer = `<footer><p>Lightspeed is experimental, like Exact itself. The code is under the MIT licence. Icons are from <a href="https://lucide.dev">Lucide</a>.</p><p class="out"><a href="https://github.com/cristiancibu/lightspeed">GitHub</a><a href="https://ko-fi.com/cristiancibu">Support on Ko-fi</a></p></footer>`
+const footer = `<footer><p>Lightspeed ${version} is experimental, like Exact itself. The code is under the MIT licence. Icons are from <a href="https://lucide.dev">Lucide</a>.</p><p class="out"><a href="https://github.com/cristiancibu/lightspeed">GitHub</a><a href="https://ko-fi.com/cristiancibu">Support on Ko-fi</a></p></footer>`
 const frame = (path: string, title: string, summary: string, main: string, kind = "") => `<!doctype html>
 <html lang="en">
 <head>
@@ -169,7 +170,7 @@ ${kind === "home" ? `${logo}${controls}${main}${footer}<div class="veil"></div><
 </html>
 `
 // The # beside a page's title copies the link to the page.
-const titled = (path: string, main: string) =>
+const titled = (path: string, text: string, main = text.replace(/<code>(--[\w-]+)<\/code>/g, '<code class="whole-word">$1</code>')) =>
   path === "404" ? main : main.replace(/<h1>(.*?)<\/h1>/, (_, title) => `<h1>${title}<a class="hash" href="${href(path)}" aria-label="Copy the link to this page"></a></h1>`)
 const steps = (path: string) => {
   const at = order.findIndex(l => l.path === path)
@@ -182,7 +183,7 @@ const steps = (path: string) => {
 // Where a demo runs. Native ones are to come.
 const platform = `<div class="platform"><button type="button" data-do="platform" aria-haspopup="menu" aria-expanded="false" aria-label="Platform: Web">${small.web}<span><b>Platform</b> Web</span>${small.down}</button><div role="menu" aria-label="Platform" hidden><button type="button" role="menuitemradio" aria-checked="true" tabindex="-1">${small.web}<span>Web</span>${small.check}</button><button type="button" role="menuitemradio" aria-checked="false" aria-disabled="true" tabindex="-1">${small.phone}<span>Native</span><em>Soon</em></button></div></div>`
 const demo = (p: { slug: string; title: string; height?: number }, full = false, extra = full ? "class=\"demo builder\"" : "class=\"demo\"") =>
-  `<figure ${extra} data-pagefind-ignore><div class="bar" inert><button type="button" data-do="phone" aria-pressed="false">${small.phone}<span>Phone width</span></button><button type="button" data-do="scheme" aria-pressed="false">${sun}${moon}<span>Other scheme</span></button>${full ? `<button type="button" data-do="full" aria-pressed="false">${small.full}<span>Full window</span></button>` : ""}${platform}<button type="button" data-do="restart">${small.restart}<span>${p.slug === "builder" ? "Start over" : "Restart"}</span></button></div><iframe src="${href(`demo/${p.slug}`)}" title="${escape(p.title)}, running" height="${p.height ?? 320}"></iframe></figure>`
+  `<figure ${extra} data-pagefind-ignore><div class="bar" inert><button type="button" data-do="phone" aria-pressed="false">${small.phone}<span>Phone width</span></button><button type="button" data-do="scheme" aria-pressed="false">${sun}${moon}<span>Other scheme</span></button>${full ? `<button type="button" data-do="full" aria-pressed="false">${small.full}<span>Full window</span></button>` : ""}${platform}<button type="button" data-do="restart">${small.restart}<span>${p.slug === "builder" ? "Start over" : "Restart"}</span></button>${full ? `<button type="button" data-do="close" aria-label="Leave the full window" title="Leave the full window (Esc)">${small.close}</button>` : ""}</div><iframe src="${href(`demo/${p.slug}`)}" title="${escape(p.title)}, running" height="${p.height ?? 320}"></iframe></figure>`
 
 /** A type on a ground of its own colour: text, numbers, yes or no, actions, and the library's own types. */
 const typed = (type: string) => {
@@ -201,9 +202,12 @@ const propsTable = (name: string) => {
 
 const pageOf = (p: Page) => {
   const { use, body } = example(p)
+  const path = `${components.includes(p) ? "components" : "blocks"}/${p.slug}`
   return `<h1>${escape(p.title)}</h1><p class="lead">${prose(told(p))}</p>
+<p class="tools" data-pagefind-ignore><button type="button" data-copy="#prompt-text code">${small.spark}${small.check}<span>Copy prompt</span></button><button type="button" data-fetch="${href(`${path}.md`)}">${small.copy}${small.check}<span>Copy page for AI</span></button></p>
 ${demo(p)}
 <h2 id="use" data-pagefind-ignore>Use</h2>${code(`${use}\n\n${body}`)}
+<h2 id="prompt" data-pagefind-ignore>Ask your AI</h2><p>Say what you want in your own words. The rest tells your agent where to look, so that it doesn't guess.</p>${prompt(promptFor(p)).replace('class="code prompt"', 'class="code prompt" id="prompt-text"')}
 ${(p.more ?? []).map(m => {
     const own = example(m)
     return `<h2 id="${m.slug.replace(`${p.slug}-`, "")}">${m.title}</h2>${m.text ? `<p>${prose(m.text)}</p>` : ""}${demo(m)}${code(`${own.use}\n\n${own.body}`)}`
@@ -212,9 +216,13 @@ ${p.notes ? `<h2 id="notes" data-pagefind-ignore>Good to know</h2><ul>${p.notes.
 <h2 id="props" data-pagefind-ignore>Props</h2>${p.of.map(propsTable).join("")}`
 }
 
-const install = `git clone https://github.com/cristiancibu/lightspeed.git
-cd lightspeed
-bun run sync ../my-app`
+const add = `bun add ${tarball}`
+const fromNothing = `mkdir my-app && cd my-app
+${add}
+bun run lightspeed new
+exact dev web`
+const toAnApp = `${add}
+bun run lightspeed setup`
 
 // The mark behind the phone: its outline, the lamp that tries to light in it, and the bolt that comes down. style.css plays them.
 const pieces = mark.map(d => `<path pathLength="1" d="${d}"/>`).join("")
@@ -235,7 +243,7 @@ SignInForm(
 )`) },
   { title: "Your look, in one command", text: "Choose a colour and corners, and every component follows, in light and in dark. An accent that would make text hard to read is shifted until it isn't.", link: `<a href="${href("customization")}">Open the theme builder</a>`,
     live: live("slide-look", "A plan, in your colours"), side: `<div class="looks" role="group" aria-label="Look">${looks.map((l, i) => `<button type="button" aria-pressed="${!i}" style="--dot:${l.theme.accent}">${l.name}</button>`).join("")}</div>${code(command(looks[0].theme), true)}` },
-  { title: "Your coding agent knows it too", text: "The copy in your app comes with a file for agents: the rules, and every component with an example. So you ask for a screen, and it uses what is really there.", link: `<a href="${href("installation")}#agents">Set it up</a>`,
+  { title: "Your coding agent knows it too", text: "Lightspeed comes with a server that your agent can ask about any component. So you ask for a screen, and it uses what is really there, without reading everything first.", link: `<a href="${href("ai")}">Connect your agent</a>`,
     live: live("slide-agent", agent.title), side: `<p class="asked"><span>You</span>Ask people how the trip was, with room for a note.</p>${code(`${agent.state}\nview:\n${agent.view.replace(/^/gm, "  ")}`)}` },
 ]
 const carousel = `<section class="show" aria-roledescription="carousel" aria-label="What Lightspeed gives you"><div class="says">${turns.map((t, i) => `<div class="turn"${i ? " inert" : ""}><h2>${t.title}</h2><p>${t.text}</p>${t.link}</div>`).join("")}</div>
@@ -247,7 +255,8 @@ const expo = '<svg viewBox="0 0 26 22" fill="#fff"><path d="m13.7431 0h-2.1422c-
 const home = `<main id="main">
 <section class="hero"><div class="pitch"><h1>The UI system made for Exact</h1>
 <p>Exact is <a class="expo" href="https://expo.dev"><span class="expo-tile" aria-hidden="true"><canvas></canvas>${expo}</span>Expo's</a> new framework. Lightspeed gives it the buttons, forms, menus and whole screens an app needs, with each platform's own controls where they fit best. Its look was inspired by React Native Reusables.</p>
-<p class="go"><a class="button" href="${href("installation")}">Get started</a><a class="button quiet" href="${href("components/accordion")}">See the components</a></p></div>
+<p class="go"><a class="button" href="${href("installation")}">Get started</a><a class="button quiet" href="${href("components/accordion")}">See the components</a></p>
+<button type="button" class="say" data-say="${escape(start.text)}">${small.spark}${small.check}<span>Copy the prompt for your coding agent</span></button></div>
 <div class="handset"><div class="case">${bolt}<div class="grasp"><div class="device"><div class="display"><p class="top" aria-hidden="true"><b>9:41</b><span>${status}</span></p><div class="screen"><iframe src="${href(`demo/app-${scenes[0].work}`)}" title="The components in five apps, one after another"></iframe><div class="cover"><i class="finger"></i></div></div><i class="line"></i></div><img src="${href("assets/phone.webp")}" width="450" height="920" alt="" decoding="sync"></div><canvas class="hand" aria-hidden="true"></canvas></div></div>
 <div class="acts"><button type="button" class="play" hidden>${small.pause}${small.play}<span>Pause</span></button>${scenes.map(s => `<button type="button">${s.title}</button>`).join("")}</div></div></section>
 <section class="works"><h2>Whole screens, ready to use</h2>
@@ -262,10 +271,17 @@ ${carousel}
 const discord = "https://discord.gg/wMwtY6nMa2"
 const soon = `<div class="note" id="soon" role="note">${icon('<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>')}<div><strong>Linux and Windows are on the way</strong><p>Exact is growing onto both, and Lightspeed will follow as soon as it can. Both projects are young and moving fast. Our Discord, <b>lightspeed/ui</b>, is where the news comes first, and a good place to talk about Exact, Lightspeed and what you're making.</p><a href="${discord}">Join lightspeed/ui on Discord</a></div></div>`
 
-const installation = `<h1>Installation</h1><p class="lead">Lightspeed runs in apps made with Exact. It isn't on npm yet, so you copy it into your app.</p>
-<h2 id="need">What you need</h2><ul><li>An <a href="https://github.com/expo/exact">Exact</a> app. Its folder has an <code>app.contract</code>.</li><li><a href="https://bun.sh">Bun</a>.</li></ul>
-${soon}
-<h2 id="copy">Copy it into your app</h2>${code(install, true)}<p>This puts Lightspeed in your app's <code>node_modules</code>. Run the last line again after <code>bun install</code>, which removes it, and to get a newer version.</p>
+const exactInstall = `git clone https://github.com/expo/exact.git
+cd exact
+bun install --frozen-lockfile
+cargo install --locked --path cli
+exact setup`
+const installation = `<h1>Installation</h1><p class="lead">Exact builds the app, and Lightspeed gives it its UI. Let your coding agent set up both, or do it yourself in a few commands.</p>
+<h2 id="agent">With your coding agent</h2><p>Copy this, put your idea in the first line, and paste it into Claude Code, Codex, Cursor or another agent that works on your computer.</p>${prompt(start.text, "Start an app with Exact and Lightspeed")}
+<p>For an app you have already, there is <a href="${href("ai")}#add-lightspeed">another prompt</a>.</p>
+<h2 id="exact">1. Exact</h2><p>Skip this if <code>exact</code> runs on your computer. You need <a href="https://git-scm.com">Git</a>, <a href="https://rustup.rs">Rust</a> and <a href="https://bun.sh">Bun</a>. Exact builds from source, which takes several minutes. Keep the folder: <code>exact</code> uses it.</p>${code(exactInstall, true)}<p>iOS and macOS also need a Mac with Xcode. <a href="https://exact.expo.dev/docs/start">Exact's own guide</a> has the rest.</p>
+<h2 id="new">2. A new app with Lightspeed</h2>${code(fromNothing, true)}<p>You get a small app that runs, with a test. It opens in your browser, and <code>exact dev ios</code> opens it in the iPhone simulator.</p>
+<h2 id="copy">Or add it to an app you have</h2><p>In your app's folder, the one with <code>app.contract</code>:</p>${code(toAnApp, true)}<p><code>setup</code> adds Lightspeed to your <code>package.json</code> scripts, so that your theme goes back in after each install. It also <a href="${href("ai")}#connect">connects your coding agent</a>. To leave agents out, add <code>--no-agents</code>.</p>
 <h2 id="first">Use a component</h2>${code(`use { Button, Heading } from "@lightspeed/ui"
 
 component App:
@@ -276,8 +292,66 @@ component App:
     main:
       Heading(value=\`Pressed \${count} times\`)
       Button(label="Press me", press=add)`)}
-<h2 id="agents">Working with an agent</h2><p>The copy in your app has a file for coding agents, <code>node_modules/@lightspeed/ui/AGENTS.md</code>: the rules, and every component with an example and its props. Add a line to your project's <code>AGENTS.md</code> or <code>CLAUDE.md</code>:</p>${code("Before writing UI, read node_modules/@lightspeed/ui/AGENTS.md.", true)}<p>On the web the same text is at <a href="${href("llms-full.txt")}">llms-full.txt</a>, with a list of pages at <a href="${href("llms.txt")}">llms.txt</a>. Each component's page is also there as Markdown: add <code>.md</code> to its address.</p>
+<h2 id="commands">The command</h2><p>In your app's folder, <code>bun run lightspeed</code> takes one of these.</p><div class="wide"><table><thead><tr><th scope="col">Command</th><th scope="col">What it does</th></tr></thead><tbody>${[["new", "Makes a small app in a folder that has only Lightspeed in it."], ["setup", "Gets an app you have ready. You can run it again at any time."], ["theme", `Changes <a href="${href("customization")}">the look</a>.`], ["agents", `Connects <a href="${href("ai")}">your coding agent</a>.`], ["sync", `Fits Lightspeed to your app again, after you list <a href="${href("guide")}#android">Android</a>. It runs by itself after each install.`], ["version", "Says which version you have, and the Exact it was tested with."]].map(([name, text]) => `<tr><th scope="row"><code>${name}</code></th><td>${text}</td></tr>`).join("")}</tbody></table></div>
+<h2 id="update">Update</h2><p>Read <a href="${href("releases")}">what changed</a>, then run the same <code>bun add</code> line with the new version in it. Your theme stays.</p>
+${soon}
 <h2 id="next">Next</h2><p>Give it <a href="${href("customization")}">your own look</a>, or start from a <a href="${href("blocks/sign-in-form")}">block</a>.</p>`
+const installationText = `# Install Exact and Lightspeed
+
+Lightspeed is the UI system for apps made with Exact, Expo's framework. This page is for coding agents.
+
+## 1. Exact
+
+Run \`exact --version\`. If it works, go to the next step. If not, ask before you install anything. It needs Git, Rust (https://rustup.rs) and Bun (https://bun.sh), builds from source and takes several minutes:
+
+\`\`\`sh
+${exactInstall}
+\`\`\`
+
+Keep the clone: \`exact\` uses it. iOS and macOS also need a Mac with Xcode. More: https://exact.expo.dev/docs/start.md
+
+## 2. A new app
+
+\`\`\`sh
+mkdir my-app && cd my-app
+${add}
+bun run lightspeed new
+\`\`\`
+
+This makes app.json, app.contract, a test, AGENTS.md and .mcp.json. Give the app its own name and id in app.json.
+
+## Add it to an app
+
+In the folder with app.contract:
+
+\`\`\`sh
+${toAnApp}
+\`\`\`
+
+\`setup\` adds \`lightspeed sync\` to the postinstall script, a few lines to AGENTS.md and CLAUDE.md, and two servers to .mcp.json. Add --cursor, --vscode or --codex for those, or --no-agents to leave them all out. It keeps what is in those files.
+
+## Then
+
+1. Read node_modules/@lightspeed/ui/AGENTS.md. It is short: the rules, and a list of the components.
+2. Before you use a component, read its own file: node_modules/@lightspeed/ui/agents/<name>.md.
+3. Run \`exact check web\`, \`exact check ios\`, \`exact check macos\` and \`exact test\`. \`exact dev web\` opens the app.
+
+Android: add \`"android": {}\` to \`host\` in app.json, then run \`bun run lightspeed sync\`.
+`
+
+const servers = JSON.stringify({ mcpServers: { lightspeed: { command: "bun", args: ["node_modules/@lightspeed/ui/cli/index.ts", "mcp"] }, "exact-docs": { type: "http", url: "https://exact.expo.dev/mcp" } } }, null, 2)
+const kb = (text: string) => Math.round(Buffer.byteLength(text) / 1000)
+const typical = pageText(components.find(p => p.slug === "input")!)
+const ai = `<h1>Work with AI</h1><p class="lead">Exact is made for agents, and so is Lightspeed. Connect yours once, and it knows every component in the version you have. Or copy a prompt and go.</p>
+<h2 id="connect">Connect your agent</h2><p>If you ran <code>lightspeed new</code> or <code>setup</code>, this is done. Otherwise, in your app's folder:</p>${code("bun run lightspeed agents", true)}
+<p>Claude Code asks once whether it may use the servers. For other tools, add their name: <code>--cursor</code>, <code>--vscode</code> or <code>--codex</code>. The command writes to these files, and keeps what you have in them:</p>
+<ul><li><code>AGENTS.md</code> and <code>CLAUDE.md</code>: three lines that say where Lightspeed's guide is.</li><li><code>.mcp.json</code>: two servers (MCP) that your agent can ask. <strong>lightspeed</strong> comes with the package, and <strong>exact-docs</strong> is Exact's own.</li></ul>
+<h2 id="tokens">Why it saves tokens</h2><p>An agent that doesn't know Lightspeed would have to read all of it, or guess. Everything together is ${kb(everything())} KB of text. The guide is ${kb(guideText())} KB, and a component such as Input adds ${kb(typical)} KB. So your agent reads the guide and the few components it needs.</p>
+<h2 id="server">What your agent can ask</h2><p>The server runs on your computer. It only reads Lightspeed's own files, changes nothing and doesn't use the internet.</p><div class="wide"><table><thead><tr><th scope="col">Tool</th><th scope="col">What it answers</th></tr></thead><tbody><tr><th scope="row"><code>get_guide</code></th><td>The rules, and the list of components.</td></tr><tr><th scope="row"><code>find_components</code></th><td>What fits "pick a date" or "sign in".</td></tr><tr><th scope="row"><code>get_components</code></th><td>An example that compiles, the notes and every prop, for up to six at once.</td></tr><tr><th scope="row"><code>check_theme</code></th><td>Whether a theme is easy to read, and the command that applies it.</td></tr></tbody></table></div><p>The prompts below come with it too. In Claude Code, type <code>/</code> and look for lightspeed.</p>
+<details class="hand-made"><summary>Connect a tool by hand</summary><p>Most tools take these settings. Some want them under another name, such as <code>servers</code>. The path starts at your app's folder.</p>${code(servers, true)}</details>
+<h2 id="prompts">Prompts for whole tasks</h2><p>Change what is between the angle brackets, then send it. Each <a href="${href("components/button")}">component's page</a> has a prompt of its own, and <a href="${href("customization")}#ask">the theme builder</a> writes one for what you made there.</p>
+${tasks.map(t => `<h3 id="${t.name}">${t.title}</h3><p>${t.about}</p>${prompt(t.text)}`).join("\n")}
+<h2 id="text">Pages as plain text</h2><p>Add <code>.md</code> to the address of a component, a block, <a href="${href("installation.md")}">Installation</a> or <a href="${href("releases.md")}">Releases</a>. <a href="${href("llms.txt")}">llms.txt</a> lists them all, and <a href="${href("llms-full.txt")}">llms-full.txt</a> has everything in one file, for a chat that can't see your app.</p>`
 
 /** What the builder needs to write out the code of a view. */
 const recipes = Object.fromEntries(parts.map(p => [p.slug, { name: `${pascal(p.slug)}Example`, used: example(p).used, state: p.state, view: p.view }]))
@@ -285,13 +359,14 @@ const customization = `<h1>Customization</h1><p class="lead">Make Lightspeed you
 ${demo({ slug: "builder", title: "Theme builder", height: 760 }, true)}
 <p id="wrong" role="alert"></p><p id="ratio" role="status"></p>
 <script type="application/json" id="recipes">${JSON.stringify(recipes).replace(/</g, "\\u003c")}</script>
-<h2 id="apply">Apply the theme</h2><p>Run this in the <code>lightspeed</code> folder, with the path to your app:</p><div id="command">${code('bun run theme ../my-app --accent "#2563eb"', true)}</div>
-<p>Your choices are kept in the app's <code>lightspeed.theme.json</code>, so <code>bun run sync ../my-app</code> puts them back each time. Commit that file. <code>--reset</code> goes back to Lightspeed's own look.</p>
+<h2 id="apply">Apply the theme</h2><p>Run this in your app's folder:</p><div id="command">${code('bun run lightspeed theme --accent "#2563eb"', true)}</div>
+<p>Your choices are kept in the app's <code>lightspeed.theme.json</code>, and go back in after each install. Commit that file. <code>--reset</code> goes back to Lightspeed's own look.</p>
+<h2 id="ask">Hand it to your AI</h2><p>This prompt has the look you chose and the view you built. It changes as you work in the builder.</p><div id="handover">${prompt("Choose a look in the builder to write this prompt.")}</div>
 <h2 id="view">Take the view</h2><p>This is the view you built, ready for an <code>app.contract</code>. Each component is an example to change.</p><div id="code">${code("// Add a component in the builder to see its code here.")}</div>
-<h2 id="shadcn">Use a shadcn/ui theme</h2><p>Lightspeed's colours have the names that shadcn/ui gives them, so its themes work here. Copy any theme written for shadcn/ui, from its own site or from a theme editor, and save it as a file. It is the CSS with <code>:root</code> and <code>.dark</code>, in <code>oklch</code>, <code>hsl</code> or hex.</p>${code("bun run theme ../my-app --from theme.css", true)}<p>Lightspeed reads its colours and corners, and works out hover, focus and see-through shades from them. If part of the theme is hard to read, the command says so and uses it anyway.</p>
-<h2 id="exact">Exact's own colours</h2><p><code>--neutral exact</code> uses the greys of <a href="https://exact.expo.dev/docs">Exact's docs</a>, in light and in dark. Add <code>--accent</code> if you want colour on the main buttons.</p>${code("bun run theme ../my-app --neutral exact", true)}
+<h2 id="shadcn">Use a shadcn/ui theme</h2><p>Lightspeed's colours have the names that shadcn/ui gives them, so its themes work here. Copy any theme written for shadcn/ui, from its own site or from a theme editor, and save it as a file. It is the CSS with <code>:root</code> and <code>.dark</code>, in <code>oklch</code>, <code>hsl</code> or hex.</p>${code("bun run lightspeed theme --from theme.css", true)}<p>Lightspeed reads its colours and corners, and works out hover, focus and see-through shades from them. If part of the theme is hard to read, the command says so and uses it anyway.</p>
+<h2 id="exact">Exact's own colours</h2><p><code>--neutral exact</code> uses the greys of <a href="https://exact.expo.dev/docs">Exact's docs</a>, in light and in dark. Add <code>--accent</code> if you want colour on the main buttons.</p>${code("bun run lightspeed theme --neutral exact", true)}
 <h2 id="contrast">Contrast</h2><p>The standard look has thin, light borders. White on its red is 3.8 to 1, which is under the 4.5 that WCAG asks for small text. <code>--contrast high</code> makes edges, greys and reds pass.</p>
-<h2 id="tokens">Change a single value</h2><p>Add <code>tokens</code> to <code>lightspeed.theme.json</code>, then run <code>bun run theme ../my-app</code>. A size is one value. A colour is two, for light and dark.</p>
+<h2 id="tokens">Change a single value</h2><p>Add <code>tokens</code> to <code>lightspeed.theme.json</code>, then run <code>bun run lightspeed theme</code>. A size is one value. A colour is two, for light and dark.</p>
 ${code(`{
   "accent": "#2563eb",
   "radius": "large",
@@ -328,20 +403,20 @@ const guide = `<h1>Good to know</h1><p class="lead">What Exact asks of an app th
 text(tidy("Yes, 14 days, and you don't need a card."))`)}<p>The spaces between those words are non-breaking ones, in texts of 18 characters or more. A test that compares such a text writes them as <code>\\u00A0</code>: <code>"Enter your email\\u00A0address."</code></p>
 <h2 id="timers">Timers</h2><p>A <code>task</code> must be in the app's root, not in a route's screen. That goes for Toast and for the countdown of the verify email form.</p>
 <h2 id="testing">Testing</h2><p>Give a component a <code>testId</code> to find it with <code>exact test</code>. Rows and options add their own id to it, such as <code>notes-trip</code>. Exact's Chrome runner can't use a picker or a slider yet, or read names, focus or <code>disabled</code>. Plain <code>exact test</code> can.</p>
-<h2 id="android">Android</h2><p>List Android in your app's <code>app.json</code> with <code>"host": { "android": {} }</code>, then run <code>sync</code> again. Exact has no slider on Android and compiles one source for every platform, so for such an app <code>sync</code> puts in a Slider that Lightspeed draws, with a − and a + button beside it. The app gets it on every platform.</p><p>Android draws text fields over everything else. The panels of Color Picker and Icon Picker open in the page there. Popover, Hover Card, Tooltip, Context Menu and User Menu still float, so keep text fields out from under them. Android sends no key presses or hover, and plays no keyframe animations.</p><p>Linux and Windows are <a href="${href("installation")}#soon">on the way</a>.</p>
+<h2 id="android">Android</h2><p>List Android in your app's <code>app.json</code> with <code>"host": { "android": {} }</code>, then run <code>bun run lightspeed sync</code>. Exact has no slider on Android and compiles one source for every platform, so for such an app <code>sync</code> puts in a Slider that Lightspeed draws, with a − and a + button beside it. The app gets it on every platform.</p><p>Android draws text fields over everything else. The panels of Color Picker and Icon Picker open in the page there. Popover, Hover Card, Tooltip, Context Menu and User Menu still float, so keep text fields out from under them. Android sends no key presses or hover, and plays no keyframe animations.</p><p>Linux and Windows are <a href="${href("installation")}#soon">on the way</a>.</p>
 <h2 id="check">Check, then run</h2><p><code>exact check</code> doesn't find everything. An app can pass it on macOS and then refuse to start, so also run it on each platform.</p>
 <h2 id="from">Coming from React Native Reusables</h2><p>Lightspeed has the same components, account blocks, look and theme names, written for Exact. Dropdown Menu is <code>Menu</code> here, and a component's parts are props or records, not components of their own.</p>`
 
 const repo = "https://github.com/cristiancibu/lightspeed"
 const contributing = `<h1>Contributing</h1><p class="lead">Lightspeed is open source, and help is welcome: a bug report, a clearer sentence, a fix or a whole component.</p>
-<h2 id="ways">Ways to help</h2><ul><li><strong>Report a bug.</strong> <a href="${repo}/issues/new">Open an issue</a> with the platform, what you did, what you expected and what happened. A few lines of Contract that show it help most.</li><li><strong>Suggest something.</strong> Open an issue before you build a new component or change how one looks, so that no work is wasted.</li><li><strong>Improve the docs.</strong> Every page here comes from the repository. Small fixes can go straight to a pull request.</li><li><strong>Try it on a real device.</strong> It is tested on an iPhone simulator, and not yet on a phone.</li></ul>
+<h2 id="ways">Ways to help</h2><ul><li><strong>Report a bug.</strong> <a href="${repo}/issues/new">Open an issue</a> with the platform, what you did, what you expected and what happened. A few lines of Contract that show it help most.</li><li><strong>Suggest something.</strong> Open an issue before you build a new component or change how one looks, so that no work is wasted.</li><li><strong>Improve the docs.</strong> Every page here comes from the repository. Small fixes can go straight to a pull request.</li><li><strong>Try it on a real device.</strong> It is tested on an iPhone simulator, and not yet on a phone.</li></ul><p>Found a security problem? <a href="${repo}/security/advisories/new">Report it in private</a>, please. Our <a href="${repo}/blob/main/CODE_OF_CONDUCT.md">code of conduct</a> is short.</p>
 <h2 id="setup">Set it up</h2><p>You need <a href="https://bun.sh">Bun</a>, and <a href="https://github.com/expo/exact">Exact</a> built from source. Checking for iOS and macOS needs a Mac. Fork the repository, then:</p>${code(`git clone https://github.com/YOUR-NAME/lightspeed.git
 cd lightspeed
 bun install
 export EXACT_ROOT=/path/to/exact
 bun run check`, true)}<p>If <code>bun run check</code> passes before you change anything, you are ready.</p>
 <h2 id="where">Where things are</h2><div class="wide"><table><thead><tr><th scope="col">Folder</th><th scope="col">What it holds</th></tr></thead><tbody><tr><th scope="row"><code>packages/ui</code></th><td>The library. Tokens are in <code>ui.forma</code>, and the theme generator is in <code>theme/</code>.</td></tr><tr><th scope="row"><code>apps/gallery</code></th><td>An app that shows every component, and the tests.</td></tr><tr><th scope="row"><code>apps/showcase</code></th><td>Whole screens, as in real apps. The home page runs them.</td></tr><tr><th scope="row"><code>docs</code></th><td>This site. The example on each page is in <code>content.ts</code>, and is also the live demo.</td></tr></tbody></table></div>
-<h2 id="component">Add or change a component</h2><ol><li>Write it in <code>packages/ui/components</code>, and export it from <code>index.contract</code>.</li><li>Show it in <code>apps/gallery/app.contract</code>, and add a test beside it.</li><li>Give it a page in <code>docs/content.ts</code>: one sentence on what it is, one on where it fits, and an example.</li><li>Run <code>bun run agents</code>, which writes the file that coding agents read.</li></ol>
+<h2 id="component">Add or change a component</h2><ol><li>Write it in <code>packages/ui/components</code>, and export it from <code>index.contract</code>.</li><li>Show it in <code>apps/gallery/app.contract</code>, and add a test beside it.</li><li>Give it a page in <code>docs/content.ts</code>: one sentence on what it is, one on where it fits, and an example.</li><li>Say in <code>docs/prompts.ts</code> what to ask an agent for with it, and run <code>bun run agents</code>, which writes the files that agents read.</li><li>Add a line to <code>CHANGELOG.md</code>.</li></ol>
 <h2 id="rules">What every component follows</h2><ul><li>It works everywhere <code>bun run check</code> looks, in light and dark.</li><li>Colours, corners and spacing are tokens, so that themes reach them.</li><li>It uses the platform's own control where there is a good one.</li><li>It has a name for screen readers, and works with a keyboard on the web.</li><li>It is written for Exact alone, with no React Native code.</li></ul><p>Exact's compiler has rules of its own. <a href="${repo}/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a> lists the ones we ran into, and saves you finding them again.</p>
 <h2 id="send">Before you send it</h2>${code(`bun run check        # every platform we support, and the tests
 bun run docs:check   # every example in the docs
@@ -366,6 +441,10 @@ const tokenTable = `<div class="wide" tabindex="0" role="region" aria-label="Tok
 
 write("index.html", frame("", "Lightspeed", "Components, blocks and themes for apps made with Exact, Expo's new framework.", home, "home"))
 write("installation.html", frame("installation", "Installation", "How to add Lightspeed to an Exact app.", installation))
+write("ai.html", frame("ai", "Work with AI", "Connect your coding agent to Lightspeed, and prompts to copy.", ai))
+write("releases.html", frame("releases", "Releases", "How Lightspeed's versions work, and what changed in each.", releases(code, prose)))
+write("installation.md", installationText)
+write("releases.md", await Bun.file(join(root, "CHANGELOG.md")).text().then(t => `${t}\n## Install the newest version\n\n\`\`\`sh\n${add}\n\`\`\`\n`))
 write("customization.html", frame("customization", "Customization", "Build your own theme on real components, then copy it into your app.", customization.replace("TOKENS", tokenTable)))
 write("guide.html", frame("guide", "Good to know", "What Exact asks of an app that uses Lightspeed.", guide))
 write("contributing.html", frame("contributing", "Contributing", "How to report a bug, set up the project and send a change to Lightspeed.", contributing))
@@ -375,12 +454,16 @@ write("404.html", frame("404", "Not found", "There is no page here.", `<h1>Not f
 write(".nojekyll", "")
 // The same pages for agents: plain text beside each page, one list of them, and one file with it all.
 for (const [folder, list] of [["components", components], ["blocks", blocks]] as const) for (const p of list) write(`${folder}/${p.slug}.md`, pageText(p))
-write("llms-full.txt", agents())
+write("llms-full.txt", everything())
 write("llms.txt", `# Lightspeed
 
 > The UI system made for Exact, Expo's framework: components, blocks and themes, with the look of React Native Reusables and the theme names of shadcn/ui.
 
 - [Everything in one file](${site}/llms-full.txt): rules, theming, and every component with an example and its props
+- [Installation](${site}/installation.md): Exact and Lightspeed, for a new app or one you have
+- [Releases](${site}/releases.md): what changed in each version
+
+In an app that has Lightspeed, read node_modules/@lightspeed/ui/AGENTS.md instead: it is short, and fits the version of the app.
 
 ${([["Components", "components", components], ["Blocks", "blocks", blocks]] as const).map(([title, folder, list]) => `## ${title}\n\n${list.map(p => `- [${p.title}](${site}/${folder}/${p.slug}.md): ${p.summary}`).join("\n")}`).join("\n\n")}
 `)

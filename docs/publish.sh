@@ -6,6 +6,12 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 remote=$(git -C "$root" remote get-url origin)
 name=$(git -C "$root" config user.name)
 email=$(git -C "$root" config user.email)
+# The docs tell people to install the package from its release, so that has to be there first.
+package=$(bun -e 'console.log((await import(process.argv[1])).tarball)' "$root/docs/releases.ts")
+if ! curl -fsIL -o /dev/null "$package"; then
+  echo "$package isn't there yet. Release it first: bun run release" >&2
+  exit 1
+fi
 BASE=/lightspeed bun "$root/docs/build.ts"
 site=$(mktemp -d)
 trap 'rm -rf "$site"' EXIT

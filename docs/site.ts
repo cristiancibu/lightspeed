@@ -2,24 +2,36 @@
 import { player, type Kind, type Player } from "./logo.ts"
 import { checkTheme, fromShadcn, themeOf, type ThemeFile, type Tokens } from "../packages/ui/theme/theme.ts"
 import { paint } from "./paint.ts"
+import { themePrompt } from "./prompts.ts"
 import { home } from "./home.ts"
 
 /** Changes the words of a button and leaves its icon. */
 const label = (button: Element, text: string) => (button.querySelector("span")!.textContent = text)
-for (const button of document.querySelectorAll<HTMLButtonElement>(".copy"))
+/** Copies what `text` gives, and says so on the button for a moment. */
+const copies = (button: HTMLButtonElement, text: () => string | Promise<string>) => {
+  const word = button.querySelector("span")!.textContent!
+  let back = 0
   button.onclick = async () => {
     try {
-      await navigator.clipboard.writeText(button.parentElement!.querySelector("code")!.textContent!)
+      // Safari only lets a page copy what it fetches when the promise is handed over during the press.
+      const what = text()
+      await (typeof what === "string" ? navigator.clipboard.writeText(what) : navigator.clipboard.write([new ClipboardItem({ "text/plain": what.then(t => new Blob([t], { type: "text/plain" })) })]))
       button.classList.add("done")
       label(button, "Copied")
     } catch {
-      label(button, "Select it to copy")
+      label(button, button.matches(".copy") ? "Select it to copy" : "Couldn't copy")
     }
-    setTimeout(() => {
+    clearTimeout(back)
+    back = window.setTimeout(() => {
       button.classList.remove("done")
-      label(button, "Copy")
+      label(button, word)
     }, 1600)
   }
+}
+for (const button of document.querySelectorAll<HTMLButtonElement>(".copy")) copies(button, () => button.parentElement!.querySelector("code")!.textContent!)
+for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy]")) copies(button, () => document.querySelector(button.dataset.copy!)!.textContent!)
+for (const button of document.querySelectorAll<HTMLButtonElement>("[data-say]")) copies(button, () => button.dataset.say!)
+for (const button of document.querySelectorAll<HTMLButtonElement>("[data-fetch]")) copies(button, () => fetch(button.dataset.fetch!).then(answer => (answer.ok ? answer.text() : Promise.reject())))
 
 const said = document.querySelector<HTMLElement>(".said")!
 let hush = 0
@@ -106,17 +118,48 @@ for (const figure of document.querySelectorAll<HTMLElement>("figure.demo")) {
   schemeListeners.push(tone)
   if (full) {
     // It fills the window rather than the screen: iPhones have no full screen for pages.
+    const shut = figure.querySelector<HTMLButtonElement>("[data-do=close]")!
+    const calm = matchMedia("(prefers-reduced-motion: reduce)")
+    let round = 0
+    // Stays in the page while the builder is out of it, so that nothing behind it moves.
+    const place = document.createElement("div")
+    place.className = "place"
     const fill = (on: boolean) => {
-      figure.classList.toggle("full", on)
-      root.classList.toggle("held", on)
-      full.setAttribute("aria-pressed", String(on))
-      label(full, on ? "Close" : "Full window")
+      if (on === figure.classList.contains("full")) return
+      const turn = () => {
+        if (on) {
+          place.style.height = `${figure.offsetHeight}px`
+          figure.before(place)
+        } else place.remove()
+        figure.classList.toggle("full", on)
+        root.classList.toggle("held", on)
+        // The button that was pressed leaves, and the one that undoes it takes over.
+        ;(on ? shut : full).focus({ preventScroll: true })
+      }
+      if (calm.matches || !document.startViewTransition) return turn()
+      // The browser draws the box as it was and as it will be, and grows one into the other. The builder itself is laid
+      // out once, not at every step. A press on the way there turns it round.
+      const mine = ++round
+      root.classList.add("growing")
+      document.startViewTransition(turn).finished.finally(() => {
+        if (mine === round) root.classList.remove("growing")
+      })
     }
-    full.onclick = () => fill(!figure.classList.contains("full"))
+    full.onclick = () => fill(true)
+    shut.onclick = () => fill(false)
     const leave = (event: KeyboardEvent) => {
       if (event.key === "Escape" && !event.defaultPrevented) fill(false)
     }
     addEventListener("keydown", leave)
+    // Inside the builder, Escape first closes what is open there.
+    const inside = () => {
+      const page = view.contentDocument
+      page?.addEventListener("keydown", event => {
+        if (!page.querySelector("dialog[open],:popover-open,[aria-expanded=true]")) leave(event)
+      }, true)
+    }
+    view.addEventListener("load", inside)
+    if (view.contentDocument?.readyState === "complete") inside()
   }
   // The choice of platform. There is one for now, so it only opens and closes.
   const place = figure.querySelector<HTMLElement>(".platform")!
@@ -742,7 +785,8 @@ ${inset(p.view, 6)}`).join("\n\n")}`
     const text = (id: string) => page.querySelector(`[data-testid=${id}]`)?.textContent ?? ""
     const [accent, neutral, radius, density, contrast, shown] = text("choices").split("|")
     if (shown === undefined) return
-    show("code", paint(write(shown.split(","))))
+    const built = write(shown.split(","))
+    show("code", paint(built))
     const options = { neutral, radius, density, contrast } as ThemeFile
     const css = text("pasted").trim()
     get("wrong").textContent = ""
@@ -765,7 +809,11 @@ ${inset(p.view, 6)}`).join("\n\n")}`
     const moved = !!options.accent && [theme["ui.primary"][0], theme["ui.primary"][1]].some(c => c !== options.accent)
     get("ratio").textContent = `The lowest text contrast is ${least.toFixed(1)} to 1, and 4.5 is the least for reading.${least < 4.5 ? " This theme is hard to read in places." : ""}${moved ? " The accent is shifted where text on it would be hard to read." : ""}`
     const extra = (Object.keys(defaults) as (keyof typeof defaults)[]).filter(k => options[k] !== defaults[k] && !(css && (k === "neutral" || k === "radius"))).map(k => ` --${k} ${options[k]}`).join("")
-    show("command", `bun run theme ../my-app${css ? " --from theme.css" : accent ? ` --accent "${accent}"` : ""}${extra}`)
+    const command = `bun run lightspeed theme${css ? " --from theme.css" : accent ? ` --accent "${accent}"` : ""}${extra}`
+    // With nothing chosen, the command goes back to the standard look.
+    const whole = css || accent || extra ? command : `${command} --reset`
+    get("command").querySelector("code")!.textContent = whole
+    get("handover").querySelector("code")!.textContent = themePrompt({ command: whole, css, code: built.startsWith("//") ? "" : built })
   }
   const watch = () => {
     const page = frame.contentDocument
