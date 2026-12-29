@@ -12,7 +12,11 @@ export type Card = {
   summary: string
   /** A demo to show. Without one, the card shows the bolt. */
   demo?: { slug: string; height: number; open?: string }
+  /** Whether it shows the wall of examples, from the app in apps/showcase. */
+  wall?: boolean
 }
+/** What Lightspeed is, in a few words: under the logo on every card but the one that has it as its title. */
+export const motto = "The UI system made for Exact"
 export const size = { width: 1200, height: 630 }
 export const cardOf = (path: string) => `cards/${path || "home"}.png`
 
@@ -31,17 +35,25 @@ ${[["Regular", 400], ["SemiBold", 600]].map(([name, weight]) => `@font-face{font
 *{box-sizing:border-box}:root{color-scheme:light}
 body{position:relative;width:1200px;height:630px;margin:0;overflow:hidden;background:#000;color:#fff;font-family:Inter}
 .words{position:absolute;inset:60px auto 60px 60px;width:372px;display:flex;flex-direction:column}
-.words img{width:270px}h1{margin:auto 0 18px;font-size:${/\w{11}/.test(card.title) ? 45 : 53}px;line-height:1.02;letter-spacing:-.04em;font-weight:600;text-wrap:balance}
+.words img{width:270px}.words small{margin-top:14px;font-size:19px;line-height:1.3;color:#8f8f98}h1{margin:auto 0 18px;font-size:${/\w{11}/.test(card.title) ? 45 : 53}px;line-height:1.02;letter-spacing:-.04em;font-weight:600;text-wrap:balance}
 p{width:350px;margin:0 0 4px;font-size:24px;line-height:1.35;color:#c9c9d0;text-wrap:pretty}
 .bar,.panel{position:absolute;inset:0;background:#fff}
 .bar.a{clip-path:polygon(585px 0,597px 0,447px 100%,435px 100%)}.bar.b{clip-path:polygon(611px 0,633px 0,483px 100%,461px 100%)}
 .panel{clip-path:polygon(647px 0,100% 0,100% 100%,497px 100%);background:radial-gradient(closest-side,#fff 60%,transparent) 583px 0/617px 630px no-repeat,radial-gradient(#c8c8c8 1.2px,transparent 1.2px) 0 0/22px 22px #fff}
 iframe{position:absolute;left:590px;top:0;width:600px;height:630px;border:0;transform-origin:0 0}
+.all{background:#f1f1f3}iframe.wall{left:707px;top:-172px;width:920px;height:1600px;transform:rotate(13.4deg) scale(.62)}
 .bolt{position:absolute;left:660px;top:75px;width:480px}
 .peek,.peek .panel{background:none}.peek .panel{clip-path:none}.peek :is(.bar,.words){display:none}
-</style><div class="bar a"></div><div class="bar b"></div><div class="panel">${card.demo ? `<iframe src="${base}/demo/${card.demo.slug}"></iframe>` : `<img class="bolt" src="${base}/assets/lightspeed-bolt-black.svg">`}</div>
-<div class="words"><img src="${base}/assets/lightspeed-logo-white.svg"><h1>${escape(card.title)}</h1><p>${escape(card.summary)}</p></div>`
+</style><div class="bar a"></div><div class="bar b"></div><div class="panel${card.wall ? " all" : ""}">${card.wall ? `<iframe class="wall" src="${base}/demo/app-examples"></iframe>` : card.demo ? `<iframe src="${base}/demo/${card.demo.slug}"></iframe>` : `<img class="bolt" src="${base}/assets/lightspeed-bolt-black.svg">`}</div>
+<div class="words"><img src="${base}/assets/lightspeed-logo-white.svg">${card.title === motto ? "" : `<small>${motto}</small>`}<h1>${escape(card.title)}</h1><p>${escape(card.summary)}</p></div>`
 }
+
+// The examples on the home page's card, column by column. The first and the last of a column are partly out of the picture.
+const wall = [
+  ["profile", "ticket", "upload", "files", "sound", "welcome"],
+  ["bill", "invoices", "tag", "danger", "questions"],
+  ["reviews", "editor", "trip", "invite", "finder"],
+]
 
 // Waits for the demo, then opens what the page is about.
 const ready = (height = 630, open?: string) => `(async () => {
@@ -54,6 +66,21 @@ const ready = (height = 630, open?: string) => `(async () => {
   page().body.style.setProperty("background", "transparent", "important")
   page().documentElement.style.background = "transparent"
   await page().fonts.ready
+  if (frame.className === "wall") {
+    // The examples alone, without the app's bar and the round buttons on their corners, in columns that lean like the bars.
+    const order = ${JSON.stringify(wall)}
+    const example = id => page().querySelector("[data-testid=look-" + id + "]")?.parentElement.parentElement
+    if (!(await until(() => order.flat().every(example)))) return "an example is missing: " + order.flat().filter(id => !example(id)).join(", ")
+    page().head.insertAdjacentHTML("beforeend", "<style>header,[data-testid^=look-]{display:none!important}*{animation:none!important}#page,[data-testid=content]{overflow:visible!important;padding:0!important}.example>:first-child{background:#fff!important;box-shadow:0 1px 2px rgb(0 0 0/.05),0 10px 24px rgb(0 0 0/.06)!important}</style>")
+    const row = example(order[0][0]).parentElement.parentElement
+    row.style.flexWrap = "nowrap"
+    for (const [i, column] of [...row.children].entries()) {
+      if (!order[i]) column.style.display = "none"
+      else for (const id of order[i]) { example(id).classList.add("example"); column.append(example(id)) }
+    }
+    await new Promise(r => setTimeout(r, 900))
+    return "ok"
+  }
   // Small components are drawn larger, up to twice their size.
   const middle = [...page().querySelectorAll("main *")].find(e => frame.contentWindow.getComputedStyle(e).justifyContent === "center")
   const box = middle.firstElementChild.getBoundingClientRect()

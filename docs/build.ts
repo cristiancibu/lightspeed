@@ -4,7 +4,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, renameSync, rm
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { close, createIndex } from "pagefind"
-import { cardOf, drawCards, peek, peekOf, size, type Card } from "./cards.ts"
+import { cardOf, drawCards, motto, peek, peekOf, size, type Card } from "./cards.ts"
 import { blocks, components, type Page } from "./content.ts"
 import { builderApp, marked, parts, unmark } from "./builder.ts"
 import { demoApp, pascal } from "./demo.ts"
@@ -135,13 +135,13 @@ const cards: Card[] = []
 const share = (path: string, title: string, summary: string) => {
   if (path === "404") return '<meta name="robots" content="noindex">\n'
   const page = [...components, ...blocks].find(p => path.endsWith(`/${p.slug}`))
-  cards.push({ path, title: path ? title : "The UI system made for Exact", summary: page?.summary ?? summary, demo: page && { slug: page.slug, height: page.height ?? 320, open: page.open } })
+  cards.push({ path, title: path ? title : motto, wall: !path, summary: page?.summary ?? summary, demo: page && { slug: page.slug, height: page.height ?? 320, open: page.open } })
   const [name, text] = [path ? `${title} · Lightspeed` : "Lightspeed", escape(summary.replace(/`/g, ""))]
   return `<link rel="canonical" href="${site}/${path}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Lightspeed"><meta property="og:url" content="${site}/${path}">
 <meta property="og:title" content="${escape(name)}"><meta property="og:description" content="${text}">
 <meta property="og:image" content="${site}/${cardOf(path)}"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="${size.width}"><meta property="og:image:height" content="${size.height}">
-<meta property="og:image:alt" content="${escape(page ? `${title}, as it looks in an app` : `${name}, with its bolt`)}">
+<meta property="og:image:alt" content="${escape(page ? `${title}, as it looks in an app` : path ? `${name}, with its bolt` : "Lightspeed's components in small pieces of an app: a form, a ticket, a table, a menu and more")}">
 <meta name="twitter:card" content="summary_large_image">
 `
 }
