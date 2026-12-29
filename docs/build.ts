@@ -555,6 +555,14 @@ for (const name of readdirSync(join(out, "demo"))) {
 }
 writeFileSync(join(out, "demo/builder.html"), fonts(unmark(await Bun.file(join(builder, "index.html")).text(), found)).replace("</head>", `${sheet}</head>`))
 await drawCards(out, cards)
+// Discord and others keep a picture by its address. This one changes with the picture, so they fetch the new one.
+for (const { path } of cards) {
+  const file = join(out, `${path || "index"}.html`)
+  const sum = new Bun.CryptoHasher("sha256").update(await Bun.file(join(out, cardOf(path))).arrayBuffer()).digest("hex").slice(0, 8)
+  const [html, address] = [await Bun.file(file).text(), `${site}/${cardOf(path)}"`]
+  if (!html.includes(address)) throw new Error(`${file} doesn't name its link picture.`)
+  writeFileSync(file, html.replaceAll(address, `${address.slice(0, -1)}?v=${sum}"`))
+}
 write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${cards.map(c => `<url><loc>${site}/${c.path}</loc></url>`).join("\n")}\n</urlset>\n`)
 // The search index. Pagefind also writes ready-made interfaces, which the site doesn't use.
 const { index: search } = await createIndex({})

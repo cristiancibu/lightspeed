@@ -101,6 +101,10 @@ const ready = (height = 630, open?: string) => `(async () => {
     }
     await new Promise(r => setTimeout(r, 500))
   }
+  // Pictures that load, and what fades or slides in. A spinner never ends, so it isn't waited for.
+  const moving = () => page().getAnimations().filter(a => a.effect.getComputedTiming().endTime !== Infinity && a.playState !== "finished")
+  if (!(await until(() => [...page().images].every(i => i.complete) && !moving().length))) return "it didn't finish appearing"
+  await new Promise(r => frame.contentWindow.requestAnimationFrame(() => frame.contentWindow.requestAnimationFrame(r)))
   return "ok"
 })()`
 
