@@ -279,7 +279,7 @@ exact setup`
 const installation = `<h1>Installation</h1><p class="lead">Exact builds the app, and Lightspeed gives it its UI. Let your coding agent set up both, or do it yourself in a few commands.</p>
 <h2 id="agent">With your coding agent</h2><p>Copy this, put your idea in the first line, and paste it into Claude Code, Codex, Cursor or another agent that works on your computer.</p>${prompt(start.text, "Start an app with Exact and Lightspeed")}
 <p>For an app you have already, there is <a href="${href("ai")}#add-lightspeed">another prompt</a>.</p>
-<h2 id="exact">1. Exact</h2><p>Skip this if <code>exact</code> runs on your computer. You need <a href="https://git-scm.com">Git</a>, <a href="https://rustup.rs">Rust</a> and <a href="https://bun.sh">Bun</a>. Exact builds from source, which takes several minutes. Keep the folder: <code>exact</code> uses it.</p>${code(exactInstall, true)}<p>iOS and macOS also need a Mac with Xcode. <a href="https://exact.expo.dev/docs/start">Exact's own guide</a> has the rest.</p>
+<h2 id="exact">1. Exact</h2><p>Skip this if <code>exact</code> runs on your computer. You need <a href="https://git-scm.com">Git</a>, <a href="https://rustup.rs">Rust</a> and <a href="https://bun.sh">Bun</a>. Exact builds from source, which takes several minutes. Keep the folder: <code>exact</code> uses it.</p>${code(exactInstall, true)}<p>iOS and macOS also need a Mac with Xcode. For iOS, the newest Exact needs Xcode 27.1 or&nbsp;later. <a href="https://exact.expo.dev/docs/start">Exact's own guide</a> has the rest.</p>
 <h2 id="new">2. A new app with Lightspeed</h2>${code(fromNothing, true)}<p>You get a small app that runs, with a test. It opens in your browser, and <code>exact dev ios</code> opens it in the iPhone simulator.</p>
 <h2 id="copy">Or add it to an app you have</h2><p>In your app's folder, the one with <code>app.contract</code>:</p>${code(toAnApp, true)}<p><code>setup</code> adds Lightspeed to your <code>package.json</code> scripts, so that your theme goes back in after each install. It also <a href="${href("ai")}#connect">connects your coding agent</a>. To leave agents out, add <code>--no-agents</code>.</p>
 <h2 id="first">Use a component</h2>${code(`use { Button, Heading } from "@lightspeed/ui"
@@ -308,7 +308,7 @@ Run \`exact --version\`. If it works, go to the next step. If not, ask before yo
 ${exactInstall}
 \`\`\`
 
-Keep the clone: \`exact\` uses it. iOS and macOS also need a Mac with Xcode. More: https://exact.expo.dev/docs/start.md
+Keep the clone: \`exact\` uses it. iOS and macOS also need a Mac with Xcode. For iOS, the newest Exact needs Xcode 27.1 or later. More: https://exact.expo.dev/docs/start.md
 
 ## 2. A new app
 
