@@ -14,8 +14,6 @@ view:
   Checkbox(bind=pets, label="Travel with a pet", disabled=true)
 ```
 
-- Screen readers say "pressed" rather than "checkbox": Exact reserves that role for native controls, and iOS has none.
-
 ```text
 Checkbox(label: string, checked: bool, change: action(bool), help: string = "", error: string = "", disabled: bool = false, testId: string = "", style: sizing?)  // bind replaces checked and its action
 ```

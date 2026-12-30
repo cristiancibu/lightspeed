@@ -55,7 +55,6 @@ package on GitHub, and asks before it does. The docs name the package's address,
 - `position="fixed"` and `focusout` don't exist on every host. `PressAway` covers the window instead, from a measured place.
 - Every platform compiles every branch, so a component that one platform refuses outright can't be fixed with a branch. Android refuses a slider, so `Slider` has a second file in `packages/ui/android/components/`, which `sync` copies over the first for an app that lists Android. Keep the props of the two the same. The gallery and the showcase don't list Android: `scripts/android.sh` checks them on a copy that does.
 - To ask which platform a component runs on, use `exactPage()` as `Switch` does. iOS and macOS still check the web's branch, so it can't hold what they refuse, such as `position="fixed"`. It also costs an app with routes `expect text` in `exact test web`: Exact 0.1.0's runner stops there.
-- A library cannot give its own drawing `role="checkbox"` or `role="radio"`.
 - A `label` holds one title and one control, as plain elements. A component cannot pass its slot on to another.
 - `Input` writes its `type` out: without routes, the web build refuses one that changes.
 - `exact check macos` can pass and the app still refuse to start, as with `enterkeyhint`. Run it too.

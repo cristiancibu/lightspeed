@@ -5,19 +5,19 @@ use { tidy } from "./typography.contract"
 
 type RadioOption = { value: string, label: string }
 
-// One choice from a few, all in view. The options are toggle buttons drawn as
-// radio buttons, each with its own Tab stop: no Exact host draws a native radio,
-// and a library may not give its own drawing `role="radio"`.
+// One choice from a few, all in view. The options are buttons drawn as radio
+// buttons, with that role for screen readers: iOS and macOS refuse Exact's own
+// `input type="radio"`. Tab goes to the group, and arrow keys move the choice.
 // An option's testId is the group's, a dash and the option's value.
 component RadioGroup(label: string, value: string, change: action(string), options: RadioOption[], help: string = "", error: string = "", disabled: bool = false, testId: string = "", style: sizing?):
   bind value = change
   view:
     column(gap="ui.space-lg", style=[style]):
       FieldTitle(value=label)
-      column(role="group", aria-label=label, aria-description=(error == "" ? help : error), gap="ui.space-xs"):
+      column(role="radiogroup", aria-label=label, aria-description=(error == "" ? help : error), gap="ui.space-xs"):
         for o in options key=o.value:
           button(
-            testId=`${testId}-${o.value}`, aria-pressed=(o.value == value), aria-label=o.label, press=change(o.value), disabled=disabled,
+            testId=`${testId}-${o.value}`, role="radio", aria-checked=(o.value == value), aria-label=o.label, press=change(o.value), disabled=disabled,
             style=[ChoiceRow, Pointer(disabled)]
           ):
             row(

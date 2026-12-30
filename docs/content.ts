@@ -153,8 +153,7 @@ state window = false
 state pets = false`,
     view: `Checkbox(bind=terms, label="Accept the flight rules", help="You can read them again on board.")
 Checkbox(bind=window, label="I'd like a window seat")
-Checkbox(bind=pets, label="Travel with a pet", disabled=true)`,
-    notes: ["Screen readers say \"pressed\" rather than \"checkbox\": Exact reserves that role for native controls, and iOS has none."] },
+Checkbox(bind=pets, label="Travel with a pet", disabled=true)` },
   { slug: "collapsible", title: "Collapsible", summary: "A title that opens and closes the content under it.", use: "It keeps extra settings or details out of the way until someone asks for them.", width: 320, of: ["Collapsible"],
     state: `state open = true`,
     view: `Collapsible(bind=open, title="Jupiter's largest moons"):
@@ -294,7 +293,7 @@ Button(label=(fuel == 100 ? "Empty the tank" : "Add fuel"), variant=ButtonVarian
   RadioOption(value="window", label="Window"),
   RadioOption(value="aisle", label="Aisle"),
   RadioOption(value="wing", label="On the wing")
-])`, notes: ["Tab moves between the options, and arrow keys don't.", "Screen readers say \"selected\" rather than \"radio button\"."] },
+])`, notes: ["Tab goes to the group, and arrow keys move the choice."] },
   { slug: "select", title: "Select", summary: "One choice from a list.", use: "It saves room when there are more options than you want to show, such as countries or time zones.", open: "Destination, Where to?", width: 240, height: 400, of: ["Select", "SelectOption"],
     state: `state place = ""`,
     view: `Select(bind=place, id="place", label="Destination", placeholder="Where to?", options=[

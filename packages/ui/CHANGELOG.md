@@ -2,6 +2,13 @@
 
 What changed in Lightspeed, newest first. [How versions work](https://cristiancibu.github.io/lightspeed/releases).
 
+## 0.1.1
+
+### Changed
+
+- Screen readers now call a `Checkbox` a checkbox, and the options of a `RadioGroup` radio buttons. Before, they were toggle buttons.
+- On the web, Tab goes to a `RadioGroup` once, and arrow keys move the choice. Before, Tab stopped at each option.
+
 ## 0.1.0
 
 The first version with a number. If you copied Lightspeed into your app before, see "Changed".

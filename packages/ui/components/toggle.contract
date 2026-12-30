@@ -59,9 +59,8 @@ component Switch(label: string, checked: bool, change: action(bool), help: strin
             )
       FieldNote(help=help, error="", testId="")
 
-// A choice that takes effect when a form is sent. It is a toggle button drawn
-// as a checkbox: iOS has no checkbox, and Exact refuses `role="checkbox"` on a
-// control that a library draws. Screen readers say pressed or selected.
+// A choice that takes effect when a form is sent. It is a button drawn as a
+// checkbox, with that role for screen readers: iOS has no checkbox of its own.
 component Checkbox(label: string, checked: bool, change: action(bool), help: string = "", error: string = "", disabled: bool = false, testId: string = "", style: sizing?):
   bind checked = change
   action flip:
@@ -69,7 +68,7 @@ component Checkbox(label: string, checked: bool, change: action(bool), help: str
   view:
     column(gap="ui.space-xs", style=[style]):
       button(
-        aria-pressed=checked, aria-label=label, aria-description=(error == "" ? help : error), press=flip, disabled=disabled, testId=testId,
+        role="checkbox", aria-checked=checked, aria-label=label, aria-description=(error == "" ? help : error), press=flip, disabled=disabled, testId=testId,
         style=[ChoiceRow, Pointer(disabled)]
       ):
         row(

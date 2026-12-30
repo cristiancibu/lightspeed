@@ -14,8 +14,7 @@ view:
   ])
 ```
 
-- Tab moves between the options, and arrow keys don't.
-- Screen readers say "selected" rather than "radio button".
+- Tab goes to the group, and arrow keys move the choice.
 
 ```text
 RadioGroup(label: string, value: string, change: action(string), options: RadioOption[], help: string = "", error: string = "", disabled: bool = false, testId: string = "", style: sizing?)  // bind replaces value and its action

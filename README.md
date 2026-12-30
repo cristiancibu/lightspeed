@@ -61,7 +61,7 @@ have it, makes the app and adds Lightspeed. Ask me before you install anything o
 **By hand.** With [Exact](https://exact.expo.dev/docs/start) and [Bun](https://bun.sh) installed, in an empty folder:
 
 ```sh
-bun add https://github.com/cristiancibu/lightspeed/releases/download/v0.1.0/lightspeed-ui-0.1.0.tgz
+bun add https://github.com/cristiancibu/lightspeed/releases/download/v0.1.1/lightspeed-ui-0.1.1.tgz
 bun run lightspeed new
 exact dev web
 ```
@@ -233,7 +233,6 @@ bun run android gallery --install
 <summary><b>Known limits</b></summary>
 <br>
 
-- `Checkbox` and `RadioGroup` options are toggle buttons, so screen readers say "pressed" or "selected", not "checkbox" or "radio button". Arrow keys do not move between radio options; Tab does.
 - `Collapsible` and `Popover` need an `if` around their content: Exact lets no library hide what it is given.
 - `ContextMenu` opens on a right click or from its button. iOS reports a long press for route links only.
 - `Tooltip` opens on a press as well as on hover, because phones have no hover.
