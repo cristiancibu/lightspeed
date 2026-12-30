@@ -1,6 +1,7 @@
 use { ControlSquare, FocusRing, Pointer } from "./base.contract"
 use { ButtonGhost } from "./button.contract"
 use { TitleText, FieldNote } from "./form-field.contract"
+use { notchOf } from "./haptics.contract"
 use { Icon, IconName } from "./icon.contract"
 
 // The slider of an app that also runs on Android. Exact refuses the platform's
@@ -10,6 +11,8 @@ use { Icon, IconName } from "./icon.contract"
 // A slider without a `testId` is told apart by its `label`.
 component Slider(label: string, value: number, change: action(number), min: number = 0, max: number = 100, step: number = 1, unit: string = "", help: string = "", disabled: bool = false, testId: string = "", style: sizing?):
   bind value = change
+  inject:
+    haptics: bool = true
   // A drag: the value it began at, how far the finger has gone since, and the
   // width of the track, read once, because every move reports only its own part.
   state held = false
@@ -20,7 +23,10 @@ component Slider(label: string, value: number, change: action(number), min: numb
   derive share = max <= min || value <= min ? 0 : value >= max ? 1 : (value - min) / (max - min)
   action set(next: number):
     let stepped = min + round((next - min) / step) * step
-    change(stepped < min ? min : stepped > max ? max : stepped)
+    let kept = stepped < min ? min : stepped > max ? max : stepped
+    if haptics && notchOf(kept, min, max, step) != notchOf(value, min, max, step):
+      haptic(kept == min || kept == max ? "impact-light" : "selection")
+    change(kept)
   action drag(dx: number, dy: number):
     let width = held ? wide : frame(`${name}-track`).width - 20
     let start = held ? from : value

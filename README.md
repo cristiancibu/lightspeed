@@ -61,7 +61,7 @@ have it, makes the app and adds Lightspeed. Ask me before you install anything o
 **By hand.** With [Exact](https://exact.expo.dev/docs/start) and [Bun](https://bun.sh) installed, in an empty folder:
 
 ```sh
-bun add https://github.com/cristiancibu/lightspeed/releases/download/v0.1.1/lightspeed-ui-0.1.1.tgz
+bun add https://github.com/cristiancibu/lightspeed/releases/download/v0.2.0/lightspeed-ui-0.2.0.tgz
 bun run lightspeed new
 exact dev web
 ```

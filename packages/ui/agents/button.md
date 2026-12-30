@@ -63,6 +63,20 @@ row(gap=12, flex-wrap="wrap", align-items="center", justify-content="center"):
     Icon(name=IconName.Send, size=16)
 ```
 
+## Feedback
+
+What a press feels like on a phone. Buttons are still unless you give them one. Keep it for a press that matters, such as a payment.
+
+```contract
+use { Button, ButtonVariant, Haptic } from "@lightspeed/ui"
+
+row(gap=12, flex-wrap="wrap", align-items="center", justify-content="center"):
+  Button(label="Light", variant=ButtonVariant.Outline, feedback=Haptic.Light)
+  Button(label="Heavy", variant=ButtonVariant.Outline, feedback=Haptic.Heavy)
+  Button(label="Success", variant=ButtonVariant.Outline, feedback=Haptic.Success)
+  Button(label="Error", variant=ButtonVariant.Outline, feedback=Haptic.Error)
+```
+
 ## Disabled
 
 It fades, and can't be pressed.
@@ -94,8 +108,9 @@ view:
 - `IconButton` needs a `label`, which is its name for screen readers.
 
 ```text
-Button(label: string, press: action() = noop, variant: ButtonVariant = ButtonVariant.Default, size: ButtonSize = ButtonSize.Medium, disabled: bool = false, testId: string = "", style: sizing?)  // takes indented content
+Button(label: string, press: action() = noop, variant: ButtonVariant = ButtonVariant.Default, size: ButtonSize = ButtonSize.Medium, disabled: bool = false, feedback: Haptic = Haptic.None, testId: string = "", style: sizing?)  // takes indented content
 ButtonVariant: ButtonVariant.Default | ButtonVariant.Destructive | ButtonVariant.Outline | ButtonVariant.Secondary | ButtonVariant.Ghost | ButtonVariant.Link
 ButtonSize: ButtonSize.Small | ButtonSize.Medium | ButtonSize.Large
-IconButton(label: string, icon: IconName, press: action() = noop, bordered: bool = false, disabled: bool = false, testId: string = "")
+IconButton(label: string, icon: IconName, press: action() = noop, bordered: bool = false, disabled: bool = false, feedback: Haptic = Haptic.None, testId: string = "")
+Haptic: Haptic.None | Haptic.Selection | Haptic.Light | Haptic.Medium | Haptic.Heavy | Haptic.Soft | Haptic.Rigid | Haptic.Success | Haptic.Warning | Haptic.Error
 ```

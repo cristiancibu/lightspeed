@@ -50,6 +50,7 @@ const rules = `## Rules
 - Lightspeed's texts keep their last two or three words together, so no line has one word alone. For a sentence that you draw with \`text\`, do the same: \`text(tidy(body))\`. In a test, those spaces are \`\\u00A0\`: \`"Enter your email\\u00A0address."\`. Texts under 18 characters have none.
 - A size comes from a \`style\` of your own: \`style=[Wide]\`. It takes sizes, not colours.
 - A \`task\`, and so Toast, belongs in the app's root.
+- Controls that change a value vibrate by themselves, so don't add \`haptic(…)\` to their actions. Give a Button that matters a \`feedback\`, such as \`Haptic.Success\`, and leave the rest still. An app with \`app App uses [...]\` needs \`haptics\` in that list. \`haptics = false\` under \`provide:\` in the root turns them all off.
 - Don't build switches, menus or alerts for iOS and macOS. Lightspeed shows the platform's own there.
 - For Android, list it in \`app.json\` (\`"host": { "android": {} }\`) and run \`sync\` again: the app then gets a Slider that Lightspeed draws, on every platform. Android draws text fields over everything else, so keep them out from under a Popover, HoverCard, Tooltip, ContextMenu or UserMenu.
 

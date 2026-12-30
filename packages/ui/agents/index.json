@@ -71,7 +71,8 @@
    "Button",
    "ButtonVariant",
    "ButtonSize",
-   "IconButton"
+   "IconButton",
+   "Haptic"
   ],
   "words": ""
  },

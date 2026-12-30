@@ -1,4 +1,4 @@
-use { Accordion, AccordionItem, Alert, AlertDialog, AlertVariant, AspectRatio, Avatar, Badge, BadgeVariant, Button, ButtonSize, ButtonVariant, Calendar, Card, Checkbox, Collapsible, ColorPicker, ContextMenu, Dialog, EmptyState, ForgotPasswordForm, FormField, Heading, HoverCard, Icon, IconButton, IconName, IconPicker, Input, InputKind, Label, Link, List, ListItem, Menu, Menubar, MenuItem, PasswordStrength, Popover, Progress, RadioGroup, RadioOption, ResetPasswordForm, Reveal, Select, SelectOption, Separator, SignInForm, SignUpForm, Skeleton, Slider, SocialConnections, Spinner, Switch, Table, TableColumn, TableRow, TabOption, Tabs, Text, Textarea, TextSize, TextTone, Toast, Toggle, ToggleGroup, ToggleOption, Tooltip, UserMenu, VerifyEmailForm } from "@lightspeed/ui"
+use { Accordion, AccordionItem, Alert, AlertDialog, AlertVariant, AspectRatio, Avatar, Badge, BadgeVariant, Button, ButtonSize, ButtonVariant, Calendar, Card, Checkbox, Collapsible, ColorPicker, ContextMenu, Dialog, EmptyState, ForgotPasswordForm, FormField, Haptic, Heading, HoverCard, Icon, IconButton, IconName, IconPicker, Input, InputKind, Label, Link, List, ListItem, Menu, Menubar, MenuItem, PasswordStrength, Popover, Progress, RadioGroup, RadioOption, ResetPasswordForm, Reveal, Select, SelectOption, Separator, SignInForm, SignUpForm, Skeleton, Slider, SocialConnections, Spinner, Switch, Table, TableColumn, TableRow, TabOption, Tabs, Text, Textarea, TextSize, TextTone, Toast, Toggle, ToggleGroup, ToggleOption, Tooltip, UserMenu, VerifyEmailForm } from "@lightspeed/ui"
 
 // Geist, by Vercel and basement.studio (SIL Open Font License 1.1: see assets).
 font "Geist":
@@ -53,6 +53,7 @@ component App:
   state count = 0
   state message = ""
   state wait = 0
+  state haptics = true
   task countdown when wait > 0:
     every(1000, tick)
   provide:
@@ -65,6 +66,10 @@ component App:
     light = light
     dark = dark
     save = save
+    haptics = haptics
+    turnHaptics = turnHaptics
+  action turnHaptics(on: bool):
+    haptics = on
   action tick:
     wait = max(0, wait - 1)
   action startWait:
@@ -158,6 +163,8 @@ component ButtonSection:
     count: number
     add: action
     reset: action
+    haptics: bool
+    turnHaptics: action(bool)
   view:
     Page(title="Button"):
       Text(value=`Pressed ${count} ${count == 1 ? "time" : "times"}`, testId="count")
@@ -174,6 +181,12 @@ component ButtonSection:
         Button(label="Small", press=add, size=ButtonSize.Small, testId="small")
         Button(label="Medium", press=add, testId="medium")
         Button(label="Large", press=add, size=ButtonSize.Large, testId="large")
+      row(gap=12, flex-wrap="wrap"):
+        Button(label="Light", press=add, variant=ButtonVariant.Outline, feedback=Haptic.Light, testId="feel-light")
+        Button(label="Heavy", press=add, variant=ButtonVariant.Outline, feedback=Haptic.Heavy, testId="feel-heavy")
+        Button(label="Success", press=add, variant=ButtonVariant.Outline, feedback=Haptic.Success, testId="feel-success")
+        Button(label="Error", press=add, variant=ButtonVariant.Outline, feedback=Haptic.Error, testId="feel-error")
+      Switch(checked=haptics, change=turnHaptics, label="Haptics", testId="haptics")
 
 component TextSection:
   view:

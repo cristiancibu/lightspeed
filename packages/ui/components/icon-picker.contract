@@ -78,6 +78,8 @@ component IconCellButton(choice: IconChoice, on: bool, press: action(), testId: 
 // unique on the page. An icon's testId is the picker's, a dash and its place.
 component IconPicker(label: string, value: IconName, change: action(IconName), help: string = "", disabled: bool = false, testId: string = "icon", style: sizing?):
   bind value = change
+  inject:
+    haptics: bool = true
   state open = false
   state x = 0
   state y = 0
@@ -93,6 +95,8 @@ component IconPicker(label: string, value: IconName, change: action(IconName), h
       open = false
       focus(`${testId}-button`)
   action pick(name: IconName):
+    if haptics:
+      haptic("selection")
     open = false
     change(name)
     focus(`${testId}-button`)

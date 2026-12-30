@@ -1,0 +1,11 @@
+// What a press or a drag feels like, on a device that can vibrate. The controls
+// that change a value do this by themselves. An app turns it off for all of
+// them at its root, with `provide:` and `haptics = false` under it.
+enum Haptic = None | Selection | Light | Medium | Heavy | Soft | Rigid | Success | Warning | Error
+
+fn hapticKind(feel: Haptic) -> string = match feel { case Haptic.Light => "impact-light", case Haptic.Medium => "impact-medium", case Haptic.Heavy => "impact-heavy", case Haptic.Soft => "impact-soft", case Haptic.Rigid => "impact-rigid", case Haptic.Success => "success", case Haptic.Warning => "warning", case Haptic.Error => "error", case _ => "selection" }
+
+// Which notch of a slider a value is in. A slider ticks when this changes: at
+// every step, or twenty times from end to end when it has more steps than that,
+// because a hundred ticks under one finger feel like a buzz.
+fn notchOf(value: number, min: number, max: number, step: number) -> number = max <= min ? 0 : round((value - min) / max(step, (max - min) / 20))

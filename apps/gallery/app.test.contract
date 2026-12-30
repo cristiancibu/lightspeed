@@ -29,3 +29,12 @@ test "a button inside a card presses":
 test "a link opens its page":
   tap "nav-button"
   expect text "count" == "Pressed 0 times"
+
+test "a button with feedback presses, with haptics on and off":
+  at "/button"
+  tap "feel-success"
+  expect text "count" == "Pressed 1 time"
+  tap "haptics"
+  tap "feel-light"
+  tap "feel-error"
+  expect text "count" == "Pressed 3 times"

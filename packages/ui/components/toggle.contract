@@ -30,11 +30,16 @@ style ChoiceText:
 // switch is drawn: a button that says whether it is on, with the title inside
 // it, so a press on the title counts too. Android refuses a switch in a `label`,
 // so the title sits beside the platform's switch and the switch carries the name.
+// An iPhone's switch vibrates by itself, so only the drawn one is told to.
 // The width is a Mac switch's: Exact reserves less, and it ran past its margin.
 component Switch(label: string, checked: bool, change: action(bool), help: string = "", disabled: bool = false, testId: string = "", style: sizing?):
   bind checked = change
+  inject:
+    haptics: bool = true
   resource page = exactPage() as shape Page
   action flip:
+    if haptics:
+      haptic("selection")
     change(!checked)
   view:
     column(style=[style]):
@@ -63,7 +68,11 @@ component Switch(label: string, checked: bool, change: action(bool), help: strin
 // checkbox, with that role for screen readers: iOS has no checkbox of its own.
 component Checkbox(label: string, checked: bool, change: action(bool), help: string = "", error: string = "", disabled: bool = false, testId: string = "", style: sizing?):
   bind checked = change
+  inject:
+    haptics: bool = true
   action flip:
+    if haptics:
+      haptic("selection")
     change(!checked)
   view:
     column(gap="ui.space-xs", style=[style]):

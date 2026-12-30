@@ -1,15 +1,23 @@
+use { notchOf } from "./haptics.contract"
+
 // One part of a colour, as a strip that shows where it leads, for an app that
 // also runs on Android. Exact refuses the platform's own slider anywhere in
 // such an app, so the strip is dragged. A screen reader has the field and the
 // swatches of the picker instead: Android does not send keys to a drawn control.
 component ColorStrip(label: string, value: number, max: number, change: action(number), thumb: string, testId: string):
   slot
+  inject:
+    haptics: bool = true
   // A drag: the value it began at, how far the finger has gone since, and the
   // width of the strip, read once, because every move reports only its own part.
   state held = false
   state from = 0
   state gone = 0
   state wide = 0
+  action slide(next: number):
+    if haptics && notchOf(next, 0, max, 1) != notchOf(value, 0, max, 1):
+      haptic("selection")
+    change(next)
   action drag(dx: number, dy: number):
     let width = held ? wide : frame(`${testId}-track`).width - 16
     let start = held ? from : value
@@ -20,7 +28,7 @@ component ColorStrip(label: string, value: number, max: number, change: action(n
     gone = far
     if width > 0:
       let next = round(start + far * max / width)
-      change(next < 0 ? 0 : next > max ? max : next)
+      slide(next < 0 ? 0 : next > max ? max : next)
   action drop(vx: number, vy: number):
     held = false
   action stop:

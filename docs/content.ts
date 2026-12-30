@@ -86,7 +86,7 @@ AlertDialog(id="abort-launch", title="Abort the launch?", description="The next 
   Badge(label="Delayed", variant=BadgeVariant.Warning)
   Badge(label="Cancelled", variant=BadgeVariant.Destructive)`,
     notes: ["The words must carry the meaning. Colour only supports it."] },
-  { slug: "button", title: "Button", summary: "Runs an action.", use: "It saves, sends, adds or deletes. To take someone to another page, a Link is the better choice.", height: 280, of: ["Button", "ButtonVariant", "ButtonSize", "IconButton"],
+  { slug: "button", title: "Button", summary: "Runs an action.", use: "It saves, sends, adds or deletes. To take someone to another page, a Link is the better choice.", height: 280, of: ["Button", "ButtonVariant", "ButtonSize", "IconButton", "Haptic"],
     state: `state launches = 0
 action launch:
   launches = launches + 1
@@ -119,6 +119,12 @@ Text(value=\`Launches: \${launches}\`, size=TextSize.Small, tone=TextTone.Muted)
     Icon(name=IconName.Plus, size=16)
   Button(label="Send"):
     Icon(name=IconName.Send, size=16)` },
+      { slug: "button-feedback", title: "Feedback", height: 200, text: "What a press feels like on a phone. Buttons are still unless you give them one. Keep it for a press that matters, such as a payment.",
+        view: `row(gap=12, flex-wrap="wrap", align-items="center", justify-content="center"):
+  Button(label="Light", variant=ButtonVariant.Outline, feedback=Haptic.Light)
+  Button(label="Heavy", variant=ButtonVariant.Outline, feedback=Haptic.Heavy)
+  Button(label="Success", variant=ButtonVariant.Outline, feedback=Haptic.Success)
+  Button(label="Error", variant=ButtonVariant.Outline, feedback=Haptic.Error)` },
       { slug: "button-disabled", title: "Disabled", height: 200, text: "It fades, and can't be pressed.",
         view: `row(gap=12, flex-wrap="wrap", align-items="center", justify-content="center"):
   Button(label="Launch", disabled=true)
@@ -404,7 +410,7 @@ Button(label=(landed ? "Load again" : "Finish loading"), variant=ButtonVariant.O
   { slug: "slider", title: "Slider", summary: "A number between two ends.", use: "It suits values that people set by feel, such as volume or brightness.", width: 320, height: 240, of: ["Slider"],
     state: `state thrust = 60`,
     view: `Slider(bind=thrust, label="Thrust", step=5, unit="%")`,
-    notes: ["This is the platform's own control. On the web it takes your theme's main colour, and elsewhere the accent colour.", "Android has no slider. For an app that lists Android in `app.json`, `sync` puts in a slider that Lightspeed draws, with a − and a + button beside it. The app gets it on every platform."] },
+    notes: ["This is the platform's own control. On the web it takes your theme's main colour, and elsewhere the accent colour.", "It ticks under the finger at each step. With more than 20 steps, it ticks 20 times from end to end.", "Android has no slider. For an app that lists Android in `app.json`, `sync` puts in a slider that Lightspeed draws, with a − and a + button beside it. The app gets it on every platform."] },
   { slug: "spinner", title: "Spinner", summary: "Work of unknown length.", use: "It suits a short wait, such as a button that is saving or a page that is on its way.", height: 220, of: ["Spinner"],
     view: `Spinner(label="Aligning the dish")`,
     notes: ["It turns until you set `still`. To follow Reduce Motion, declare `type Media = { prefersReducedMotion: bool }` and `resource media = exactViewport() as shape Media`, then pass `still=media.prefersReducedMotion`.", "Lightspeed doesn't do that for you, because it stops every `exact test web` in the app with Exact 0.1.0."] },

@@ -2,7 +2,15 @@
 
 What changed in Lightspeed, newest first. [How versions work](https://cristiancibu.github.io/lightspeed/releases).
 
-## 0.1.1
+## 0.2.0
+
+If your app has an `app` line with `uses [...]`, add `haptics` to that list: `app App uses [haptics, timers]`. Exact asks for it because the controls can vibrate now. An app without such a line needs no change.
+
+### Added
+
+- Haptics on iPhones, on Android and in browsers that can vibrate. Slider and the strips of ColorPicker tick as they move. Checkbox, RadioGroup, Switch, Toggle, ToggleGroup, Tabs, Select, Calendar and IconPicker give a light tick when you choose.
+- `feedback` on Button and IconButton, for a button that should be felt: `Button(label="Pay", feedback=Haptic.Success)`.
+- One setting for the whole app: `haptics = false` under `provide:` in its root turns them all off.
 
 ### Changed
 

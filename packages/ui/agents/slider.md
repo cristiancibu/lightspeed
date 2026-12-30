@@ -11,6 +11,7 @@ view:
 ```
 
 - This is the platform's own control. On the web it takes your theme's main colour, and elsewhere the accent colour.
+- It ticks under the finger at each step. With more than 20 steps, it ticks 20 times from end to end.
 - Android has no slider. For an app that lists Android in `app.json`, `sync` puts in a slider that Lightspeed draws, with a − and a + button beside it. The app gets it on every platform.
 
 ```text

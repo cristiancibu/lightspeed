@@ -27,10 +27,14 @@ style ToggleWords(dim: bool):
 // A button that stays pressed. For a setting use Switch.
 component Toggle(label: string, pressed: bool, change: action(bool), bordered: bool = false, disabled: bool = false, testId: string = ""):
   bind pressed = change
+  inject:
+    haptics: bool = true
   state over = false
   action hover(on: bool):
     over = on
   action flip:
+    if haptics:
+      haptic("selection")
     change(!pressed)
   view:
     button(press=flip, hover=hover, aria-pressed=pressed, disabled=disabled, testId=testId, border-width=1, border-style="solid", border-color=(bordered ? "ui.input" : "ui.clear"), border-radius="ui.radius-md", box-shadow=(bordered ? "0 1px 2px 0 ui.shadow" : "none"), style=[ToggleFace(pressed, over), ControlMedium, FocusRing, Pointer(disabled)]):
@@ -41,7 +45,11 @@ component Toggle(label: string, pressed: bool, change: action(bool), bordered: b
 // dash and its value. It shows 50 options at most.
 component ToggleGroup(label: string, options: ToggleOption[], values: string[], change: action(string[]), multiple: bool = false, disabled: bool = false, testId: string = "toggles"):
   bind values = change
+  inject:
+    haptics: bool = true
   action flip(value: string):
+    if haptics:
+      haptic("selection")
     let now = values.slice(0, 50)
     change(now.includes(value) ? now.filter(x => x != value) : multiple ? now.concat([value]).slice(0, 50) : [value])
   view:

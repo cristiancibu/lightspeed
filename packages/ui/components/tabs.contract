@@ -8,12 +8,18 @@ type TabOption = { value: string, label: string }
 component Tabs(id: string, label: string, tabs: TabOption[], value: string, change: action(string), style: sizing?):
   bind value = change
   slot
+  inject:
+    haptics: bool = true
+  action pick(next: string):
+    if haptics && next != value:
+      haptic("selection")
+    change(next)
   view:
     column(gap="ui.space-md", style=[style]):
       row(role="tablist", aria-label=label, align-self="flex-start", max-width="100%", box-sizing="border-box", padding="ui.space-2xs", border-radius="ui.radius-lg", background-color="ui.muted"):
         for tab in tabs key=tab.value:
           button(
-            role="tab", aria-selected=(tab.value == value), aria-controls=id, press=change(tab.value), testId=`${id}-${tab.value}`,
+            role="tab", aria-selected=(tab.value == value), aria-controls=id, press=pick(tab.value), testId=`${id}-${tab.value}`,
             appearance="none", display="flex", align-items="center", justify-content="center", box-sizing="border-box",
             min-height="calc(ui.control-md + clamp(0px, calc((640px - 100vw) * 1000), 4px) - 6px)", padding-left="ui.space-md", padding-right="ui.space-md",
             border-width=1, border-style="solid", border-radius="ui.radius-md", border-color=(tab.value == value ? "ui.tab-border" : "ui.clear"),

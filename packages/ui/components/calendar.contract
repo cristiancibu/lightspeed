@@ -52,6 +52,8 @@ style DayFace(on: bool, over: bool, dim: bool, now: bool):
 component Calendar(label: string, today: string, from: string, to: string, pick: action(string, string), range: bool = false, max: string = "", monday: bool = false, testId: string = "calendar", style: sizing?):
   state month = ""
   state anchor = ""
+  inject:
+    haptics: bool = true
   derive now = today
   derive shown = month != "" ? month : `${(to != "" ? to : now).slice(0, 7)}-01`
   derive lead = daysFrom((monday ? "1970-01-05" : "1970-01-04"), shown) % 7
@@ -65,6 +67,8 @@ component Calendar(label: string, today: string, from: string, to: string, pick:
   action next:
     month = plusMonths(shown, 1)
   action choose(day: string):
+    if haptics:
+      haptic("selection")
     if day.slice(0, 7) != shown.slice(0, 7):
       month = `${day.slice(0, 7)}-01`
     // A first press is waiting for its second only while the range is still that one day.

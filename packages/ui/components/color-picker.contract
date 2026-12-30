@@ -40,6 +40,8 @@ fn digitsOf(text: string) -> string? :
 // must be unique on the page. It shows 12 swatches at most.
 component ColorPicker(label: string, value: string, change: action(string), swatches: string[] = [], help: string = "", disabled: bool = false, testId: string = "color", style: sizing?):
   bind value = change
+  inject:
+    haptics: bool = true
   resource page = exactPage() as shape Page
   state open = false
   state x = 0
@@ -63,6 +65,8 @@ component ColorPicker(label: string, value: string, change: action(string), swat
     draft = ""
     change(hexOf(Hsv(h=h, s=s, v=v)))
   action pick(hex: string):
+    if haptics:
+      haptic("selection")
     draft = ""
     change(hex)
   action type(text: string):

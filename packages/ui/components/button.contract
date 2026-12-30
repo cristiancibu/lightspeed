@@ -1,4 +1,5 @@
 use { ControlSquare, ControlText, FocusEdge, Pointer } from "./base.contract"
+use { Haptic, hapticKind } from "./haptics.contract"
 use { Icon, IconName } from "./icon.contract"
 
 // A branded button. `disabled` blocks the press and fades the button.
@@ -76,45 +77,58 @@ style ButtonMetrics(size: ButtonSize):
 // state's colours must be fixed at build time. These are `if`s because a `match`
 // here fails with "derive owner is outside its lexical scope" once
 // routes share it. The column takes the caller's size.
-// What you put inside it, such as an Icon, goes before its label.
-component Button(label: string, press: action() = noop, variant: ButtonVariant = ButtonVariant.Default, size: ButtonSize = ButtonSize.Medium, disabled: bool = false, testId: string = "", style: sizing?):
+// What you put inside it, such as an Icon, goes before its label. It vibrates
+// only when you give it a `feedback`: most buttons should not.
+component Button(label: string, press: action() = noop, variant: ButtonVariant = ButtonVariant.Default, size: ButtonSize = ButtonSize.Medium, disabled: bool = false, feedback: Haptic = Haptic.None, testId: string = "", style: sizing?):
   slot
+  inject:
+    haptics: bool = true
   state over = false
   action hover(on: bool):
     over = on
+  action go:
+    if haptics && feedback != Haptic.None:
+      haptic(hapticKind(feedback))
+    press()
   view:
     column(style=[style]):
       if variant == ButtonVariant.Default:
-        button(press=press, disabled=disabled, testId=testId, style=[ButtonDefault, ButtonMetrics(size), Pointer(disabled)]):
+        button(press=go, disabled=disabled, testId=testId, style=[ButtonDefault, ButtonMetrics(size), Pointer(disabled)]):
           children
           text(label, style=[ControlText])
       elif variant == ButtonVariant.Destructive:
-        button(press=press, disabled=disabled, testId=testId, style=[ButtonDestructive, ButtonMetrics(size), Pointer(disabled)]):
+        button(press=go, disabled=disabled, testId=testId, style=[ButtonDestructive, ButtonMetrics(size), Pointer(disabled)]):
           children
           text(label, style=[ControlText])
       elif variant == ButtonVariant.Outline:
-        button(press=press, disabled=disabled, testId=testId, style=[ButtonOutline, ButtonMetrics(size), Pointer(disabled)]):
+        button(press=go, disabled=disabled, testId=testId, style=[ButtonOutline, ButtonMetrics(size), Pointer(disabled)]):
           children
           text(label, style=[ControlText])
       elif variant == ButtonVariant.Secondary:
-        button(press=press, disabled=disabled, testId=testId, style=[ButtonSecondary, ButtonMetrics(size), Pointer(disabled)]):
+        button(press=go, disabled=disabled, testId=testId, style=[ButtonSecondary, ButtonMetrics(size), Pointer(disabled)]):
           children
           text(label, style=[ControlText])
       elif variant == ButtonVariant.Ghost:
-        button(press=press, disabled=disabled, testId=testId, style=[ButtonGhost, ButtonMetrics(size), Pointer(disabled)]):
+        button(press=go, disabled=disabled, testId=testId, style=[ButtonGhost, ButtonMetrics(size), Pointer(disabled)]):
           children
           text(label, style=[ControlText])
       else:
-        button(press=press, hover=hover, disabled=disabled, testId=testId, style=[ButtonLink, ButtonMetrics(size), Pointer(disabled)]):
+        button(press=go, hover=hover, disabled=disabled, testId=testId, style=[ButtonLink, ButtonMetrics(size), Pointer(disabled)]):
           children
           text(label, style=[ControlText], text-decoration-line=(over ? "underline" : "none"))
 
 // A square button that shows an icon. `label` is its name for screen readers.
-component IconButton(label: string, icon: IconName, press: action() = noop, bordered: bool = false, disabled: bool = false, testId: string = ""):
+component IconButton(label: string, icon: IconName, press: action() = noop, bordered: bool = false, disabled: bool = false, feedback: Haptic = Haptic.None, testId: string = ""):
+  inject:
+    haptics: bool = true
+  action go:
+    if haptics && feedback != Haptic.None:
+      haptic(hapticKind(feedback))
+    press()
   view:
     if bordered:
-      button(press=press, disabled=disabled, aria-label=label, title=label, testId=testId, style=[ButtonOutline, ControlSquare, Pointer(disabled)]):
+      button(press=go, disabled=disabled, aria-label=label, title=label, testId=testId, style=[ButtonOutline, ControlSquare, Pointer(disabled)]):
         Icon(name=icon, size=16)
     else:
-      button(press=press, disabled=disabled, aria-label=label, title=label, testId=testId, style=[ButtonGhost, ControlSquare, Pointer(disabled)]):
+      button(press=go, disabled=disabled, aria-label=label, title=label, testId=testId, style=[ButtonGhost, ControlSquare, Pointer(disabled)]):
         Icon(name=icon, size=16)

@@ -1,15 +1,23 @@
 use { Page } from "./base.contract"
 use { FieldStack, TitleText, FieldNote } from "./form-field.contract"
+use { notchOf } from "./haptics.contract"
 
-// The platform's own slider, with its value beside the title.
+// The platform's own slider, with its value beside the title. It ticks as it
+// moves. An iPhone's slider marks its two ends by itself.
 component Slider(label: string, value: number, change: action(number), min: number = 0, max: number = 100, step: number = 1, unit: string = "", help: string = "", disabled: bool = false, testId: string = "", style: sizing?):
   bind value = change
   resource page = exactPage() as shape Page
+  inject:
+    haptics: bool = true
+  action slide(next: number):
+    if haptics && notchOf(next, min, max, step) != notchOf(value, min, max, step) && (page.platform != "ios" || next > min && next < max):
+      haptic("selection")
+    change(next)
   view:
     column(gap="ui.space-sm", style=[style]):
       label(style=[FieldStack]):
         row(aria-hidden=true, justify-content="space-between", gap="ui.space-md"):
           text(label, style=[TitleText])
           text(`${value}${unit}`, font-size="0.875rem", line-height=1.42857, color="ui.muted-foreground")
-        input(type="range", min=min, max=max, step=step, value=value, input=change, cursor="grab", pointer-events=(disabled ? "none" : "auto"), disabled=disabled, testId=testId, aria-label=label, aria-description=help, width="100%", min-height=44, accent-color=(page.platform == "web" ? "ui.primary" : "AccentColor"))
+        input(type="range", min=min, max=max, step=step, value=value, input=slide, cursor="grab", pointer-events=(disabled ? "none" : "auto"), disabled=disabled, testId=testId, aria-label=label, aria-description=help, width="100%", min-height=44, accent-color=(page.platform == "web" ? "ui.primary" : "AccentColor"))
       FieldNote(help=help, error="", testId=testId)

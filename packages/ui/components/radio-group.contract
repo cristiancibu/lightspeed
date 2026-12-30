@@ -11,13 +11,19 @@ type RadioOption = { value: string, label: string }
 // An option's testId is the group's, a dash and the option's value.
 component RadioGroup(label: string, value: string, change: action(string), options: RadioOption[], help: string = "", error: string = "", disabled: bool = false, testId: string = "", style: sizing?):
   bind value = change
+  inject:
+    haptics: bool = true
+  action pick(next: string):
+    if haptics && next != value:
+      haptic("selection")
+    change(next)
   view:
     column(gap="ui.space-lg", style=[style]):
       FieldTitle(value=label)
       column(role="radiogroup", aria-label=label, aria-description=(error == "" ? help : error), gap="ui.space-xs"):
         for o in options key=o.value:
           button(
-            testId=`${testId}-${o.value}`, role="radio", aria-checked=(o.value == value), aria-label=o.label, press=change(o.value), disabled=disabled,
+            testId=`${testId}-${o.value}`, role="radio", aria-checked=(o.value == value), aria-label=o.label, press=pick(o.value), disabled=disabled,
             style=[ChoiceRow, Pointer(disabled)]
           ):
             row(
