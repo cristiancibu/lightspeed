@@ -6,6 +6,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { blocks, components, type Example } from "./content.ts"
 import { slides } from "./works.ts"
+import { samples, tabsCode } from "./tabs.ts"
 import { entry, example, exported, root } from "./source.ts"
 
 const pages = [...components, ...blocks]
@@ -25,14 +26,14 @@ let failed = false
 const next = process.argv.includes("--next")
 /** What stands in the way on Linux and Windows, by example. */
 const waiting: Record<string, Record<string, string[]>> = { linux: {}, windows: {} }
-const run = async (page: Example) => {
+const run = async (page: Example & { whole?: string }) => {
   const dir = join(folder, page.slug)
   mkdirSync(dir)
   const { use, body } = example(page)
   const lines = (page.state ? body : `view:\n${body.split("\n").map(l => "  " + l).join("\n")}`).replace(/view:\n([\s\S]*)$/, (_, view: string) =>
     `view:\n  main:\n${view.split("\n").map(l => "  " + l).join("\n")}`)
   writeFileSync(join(dir, "app.json"), app)
-  writeFileSync(join(dir, "app.contract"), `${use}\n\ncomponent App:\n${lines.split("\n").map(l => "  " + l).join("\n")}\n`)
+  writeFileSync(join(dir, "app.contract"), page.whole ?? `${use}\n\ncomponent App:\n${lines.split("\n").map(l => "  " + l).join("\n")}\n`)
   await Bun.$`${join(root, "scripts/sync.sh")} ${dir}`.quiet()
   const check = async (host: string) => {
     const out = await Bun.$`exact check ${host}`.cwd(dir).quiet().nothrow()
@@ -55,7 +56,12 @@ const run = async (page: Example) => {
   await check("android")
 }
 const examples = [...pages.flatMap((p): Example[] => [p, ...(p.more ?? [])]), ...slides]
-const queue = [...examples]
+// What "Create your tabs" writes, as a whole app.
+const written = next ? [] : samples.map((made, i) => {
+  const text = tabsCode(made)
+  return { slug: `made-tabs-${i}`, title: "", view: "", whole: `${text}\n\ncomponent App:\n  view:\n    main:\n      ${text.match(/^component (\w+)/m)![1]}()\n` }
+})
+const queue: (Example & { whole?: string })[] = [...examples, ...written]
 await Promise.all(Array.from({ length: 6 }, async () => { for (let p; (p = queue.shift()); ) await run(p) }))
 if (next) {
   for (const [host, those] of Object.entries(waiting)) {
@@ -69,4 +75,4 @@ if (next) {
   process.exit(0)
 }
 if (failed) process.exit(1)
-console.log(`${examples.length} examples pass on web, iOS, macOS and Android.`)
+console.log(`${examples.length} examples and ${written.length} sets of tabs that the docs write pass on web, iOS, macOS and Android.`)

@@ -13,6 +13,8 @@ import { escape, paint } from "./paint.ts"
 import { entry, example, root } from "./source.ts"
 import { everything, guide as guideText, pageText, told } from "./agents.ts"
 import { words } from "./words.ts"
+import { tabMaker } from "./tabmaker.ts"
+import { first, tabsCode, tabsPrompt } from "./tabs.ts"
 import { roadmap, roadmapText } from "./roadmap.ts"
 import { hello, places, promptFor, start, tasks } from "./prompts.ts"
 import { releases, tarball, version } from "./releases.ts"
@@ -185,7 +187,7 @@ const steps = (path: string) => {
 // Where a demo runs. Native ones are to come.
 const platform = `<div class="platform"><button type="button" data-do="platform" aria-haspopup="menu" aria-expanded="false" aria-label="Platform: Web">${small.web}<span><b>Platform</b> Web</span>${small.down}</button><div role="menu" aria-label="Platform" hidden><button type="button" role="menuitemradio" aria-checked="true" tabindex="-1">${small.web}<span>Web</span>${small.check}</button><button type="button" role="menuitemradio" aria-checked="false" aria-disabled="true" tabindex="-1">${small.phone}<span>Native</span><em>Soon</em></button></div></div>`
 const demo = (p: { slug: string; title: string; height?: number }, full = false, extra = full ? "class=\"demo builder\"" : "class=\"demo\"") =>
-  `<figure ${extra} data-pagefind-ignore><div class="bar" inert><button type="button" data-do="phone" aria-pressed="false">${small.phone}<span>Phone width</span></button><button type="button" data-do="scheme" aria-pressed="false">${sun}${moon}<span>Other scheme</span></button>${full ? `<button type="button" data-do="full" aria-pressed="false">${small.full}<span>Full window</span></button>` : ""}${platform}<button type="button" data-do="restart">${small.restart}<span>${p.slug === "builder" ? "Start over" : "Restart"}</span></button>${full ? `<button type="button" data-do="close" aria-label="Leave the full window" title="Leave the full window (Esc)">${small.close}</button>` : ""}</div><iframe src="${href(`demo/${p.slug}`)}" title="${escape(p.title)}, running" height="${p.height ?? 320}"></iframe></figure>`
+  `<figure ${extra} data-pagefind-ignore><div class="bar" inert><button type="button" data-do="phone" aria-pressed="false">${small.phone}<span>Phone width</span></button><button type="button" data-do="scheme" aria-pressed="false">${sun}${moon}<span>Other scheme</span></button>${full ? `<button type="button" data-do="full" aria-pressed="false">${small.full}<span>Full window</span></button>` : ""}${platform}<button type="button" data-do="restart">${small.restart}<span>${p.slug === "builder" || p.slug === "tab-maker" ? "Start over" : "Restart"}</span></button>${full ? `<button type="button" data-do="close" aria-label="Leave the full window" title="Leave the full window (Esc)">${small.close}</button>` : ""}</div><iframe src="${href(`demo/${p.slug}`)}" title="${escape(p.title)}, running" height="${p.height ?? 320}"></iframe></figure>`
 
 /** A type on a ground of its own colour: text, numbers, yes or no, actions, and the library's own types. */
 const typed = (type: string) => {
@@ -202,6 +204,11 @@ const propsTable = (name: string) => {
   return `<h3 id="${name}">${name}</h3>${extra ? `<p>${extra}</p>` : ""}${rows.length ? `<div class="wide" tabindex="0" role="region" aria-label="${name}"><table><thead data-pagefind-ignore><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>` : ""}`
 }
 
+/** Where people put a component together by hand. */
+const makers: Record<string, string> = {
+  tabs: `<h2 id="create">Create your tabs</h2><p>Name your tabs, give them icons and choose how the content moves. The tab that is open is the one you change. The prompt and the code follow what you make.</p>${demo({ slug: "tab-maker", title: "Create your tabs", height: 640 })}<div id="made-prompt">${prompt(tabsPrompt(first), "Prompt for your tabs")}</div><div id="made-code">${code(tabsCode(first))}</div>`,
+}
+
 const pageOf = (p: Page) => {
   const { use, body } = example(p)
   const path = `${components.includes(p) ? "components" : "blocks"}/${p.slug}`
@@ -210,6 +217,7 @@ const pageOf = (p: Page) => {
 ${demo(p)}
 <h2 id="use" data-pagefind-ignore>Use</h2>${code(`${use}\n\n${body}`)}
 <h2 id="prompt" data-pagefind-ignore>Ask your AI</h2><p>Say what you want in your own words. The rest tells your agent where to look, so that it doesn't guess.</p>${prompt(promptFor(p)).replace('class="code prompt"', 'class="code prompt" id="prompt-text"')}
+${makers[p.slug] ?? ""}
 ${(p.more ?? []).map(m => {
     const own = example(m)
     return `<h2 id="${m.slug.replace(`${p.slug}-`, "")}">${m.title}</h2>${m.text ? `<p>${prose(m.text)}</p>` : ""}${demo(m)}${code(`${own.use}\n\n${own.body}`)}`
@@ -553,11 +561,12 @@ const themed = async (library: string) => {
   found = theme.found
   writeFileSync(forma, theme.text)
 }
-const [demos, builder, looked, showcase] = await Promise.all([
+const [demos, builder, looked, showcase, maker] = await Promise.all([
   make("demo", demoApp(place)),
   make("builder", builderApp(), themed),
   make("slides", demoApp(place, slides), themed),
   make("showcase", (await Bun.file(join(root, "apps/showcase/app.contract")).text()).replace(/^(    \w+|  home) "\/([\w-]*)" render/gm, (_, name: string, path: string) => `${name} "${place}/app-${path || "index"}" render`).replace(/href="\/([\w-]+)"/g, `href="${place}/app-$1"`), undefined, join(root, "apps/showcase")),
+  make("tabmaker", tabMaker()),
 ])
 for (const app of [demos, showcase]) cpSync(join(app, place), join(out, "demo"), { recursive: true })
 for (const { slug } of slides) {
@@ -568,7 +577,7 @@ for (const { slug } of slides) {
 const ground = "<style>body{background:radial-gradient(closest-side,light-dark(#fff,#0a0a0a) 72%,transparent) 50% 50%/min(100%,680px) 100% no-repeat,radial-gradient(light-dark(#d4d4d4,#333) 1px,transparent 1px) 50% 50%/20px 20px light-dark(#fff,#0a0a0a)!important}</style>"
 // Exact writes the address of a font from the top of the server, without the site's folder.
 cpSync(join(demos, "assets"), join(out, "demo/assets"), { recursive: true })
-for (const app of [builder, looked, showcase]) cpSync(join(app, "assets"), join(out, "demo/assets"), { recursive: true })
+for (const app of [builder, looked, showcase, maker]) cpSync(join(app, "assets"), join(out, "demo/assets"), { recursive: true })
 const sheet = `<link rel="stylesheet" href="${href("fonts.css")}">`
 const fonts = (html: string) => html.replace(/(["(])\/assets\//g, `$1${place}/assets/`)
 for (const file of new Bun.Glob("**/*.html").scanSync(join(out, "demo"))) {
@@ -583,6 +592,7 @@ for (const name of readdirSync(join(out, "demo"))) {
     rmSync(join(out, "demo", name), { recursive: true })
   }
 }
+writeFileSync(join(out, "demo/tab-maker.html"), fonts(await Bun.file(join(maker, "index.html")).text()).replace("</head>", `${sheet}</head>`))
 writeFileSync(join(out, "demo/builder.html"), fonts(unmark(await Bun.file(join(builder, "index.html")).text(), found)).replace("</head>", `${sheet}</head>`))
 await drawCards(out, cards)
 // Discord and others keep a picture by its address. This one changes with the picture, so they fetch the new one.

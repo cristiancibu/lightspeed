@@ -3,6 +3,7 @@ import { player, type Kind, type Player } from "./logo.ts"
 import { checkTheme, fromShadcn, themeOf, type ThemeFile, type Tokens } from "../packages/ui/theme/theme.ts"
 import { paint } from "./paint.ts"
 import { startWith, themePrompt } from "./prompts.ts"
+import { readMade, tabsCode, tabsPrompt } from "./tabs.ts"
 import { home } from "./home.ts"
 
 /** Changes the words of a button and leaves its icon. */
@@ -850,6 +851,37 @@ ${inset(p.view, 6)}`).join("\n\n")}`
   }
   frame.addEventListener("load", watch)
   if (frame.contentDocument?.readyState === "complete") watch()
+}
+
+// The tabs that people put together on the Tabs page. This is an app in a frame too.
+const making = document.querySelector<HTMLIFrameElement>('iframe[src$="/tab-maker"]')
+if (making) {
+  const watch = () => {
+    const page = making.contentDocument
+    if (!page?.body) return
+    let last = ""
+    // Side by side it has room for everything. One above the other, the frame is as tall as what is in it, or as the open icons.
+    const fit = () => {
+      const end = (id: string) => page.querySelector(`[data-testid=${id}]`)?.getBoundingClientRect().bottom ?? 0
+      const height = making.clientWidth >= 600 ? 640 : Math.ceil(Math.max(end("maker"), end("icon-panel") + 16) + (page.scrollingElement?.scrollTop ?? 0))
+      if (height > 300 && making.height !== `${height}`) making.height = `${height}`
+    }
+    new ResizeObserver(fit).observe(page.querySelector("[data-testid=maker]") ?? page.body)
+    const check = () => {
+      fit()
+      const now = page.querySelector("[data-testid=made]")?.textContent ?? ""
+      if (now === last) return
+      last = now
+      const made = readMade(now)
+      if (!made) return
+      document.querySelector("#made-prompt code")!.textContent = tabsPrompt(made)
+      document.querySelector("#made-code code")!.innerHTML = paint(tabsCode(made))
+    }
+    new MutationObserver(check).observe(page.body, { subtree: true, childList: true, characterData: true })
+    check()
+  }
+  making.addEventListener("load", watch)
+  if (making.contentDocument?.readyState === "complete") watch()
 }
 
 if (document.querySelector(".handset")) home({ isDark, onScheme: listener => schemeListeners.push(listener), still })
