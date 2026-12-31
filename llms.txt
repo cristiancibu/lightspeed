@@ -1,0 +1,66 @@
+# Lightspeed
+
+> The UI system made for Exact, Expo's framework: components, blocks and themes, with the look of React Native Reusables and the theme names of shadcn/ui.
+
+- [Everything in one file](https://cristiancibu.github.io/lightspeed/llms-full.txt): rules, theming, and every component with an example and its props
+- [Installation](https://cristiancibu.github.io/lightspeed/installation.md): Exact and Lightspeed, for a new app or one you have
+- [Releases](https://cristiancibu.github.io/lightspeed/releases.md): what changed in each version
+- [Roadmap](https://cristiancibu.github.io/lightspeed/roadmap.md): what comes next, and what doesn't exist yet
+
+In an app that has Lightspeed, read node_modules/@lightspeed/ui/AGENTS.md instead: it is short, and fits the version of the app.
+
+## Components
+
+- [Accordion](https://cristiancibu.github.io/lightspeed/components/accordion.md): Titles that each open their own text.
+- [Alert](https://cristiancibu.github.io/lightspeed/components/alert.md): A message that stays in the page.
+- [Alert Dialog](https://cristiancibu.github.io/lightspeed/components/alert-dialog.md): A yes or no question that must be answered.
+- [Aspect Ratio](https://cristiancibu.github.io/lightspeed/components/aspect-ratio.md): Keeps its content in one shape at any width.
+- [Avatar](https://cristiancibu.github.io/lightspeed/components/avatar.md): A person's picture, or their initials.
+- [Badge](https://cristiancibu.github.io/lightspeed/components/badge.md): A short status label.
+- [Button](https://cristiancibu.github.io/lightspeed/components/button.md): Runs an action.
+- [Calendar](https://cristiancibu.github.io/lightspeed/components/calendar.md): A month of days, to pick one or a few in a row.
+- [Card](https://cristiancibu.github.io/lightspeed/components/card.md): A bordered surface that groups related content.
+- [Checkbox](https://cristiancibu.github.io/lightspeed/components/checkbox.md): A choice that takes effect when a form is sent.
+- [Collapsible](https://cristiancibu.github.io/lightspeed/components/collapsible.md): A title that opens and closes the content under it.
+- [Color Picker](https://cristiancibu.github.io/lightspeed/components/color-picker.md): A colour, picked on strips or typed as hex.
+- [Context Menu](https://cristiancibu.github.io/lightspeed/components/context-menu.md): Actions for the thing it holds.
+- [Dialog](https://cristiancibu.github.io/lightspeed/components/dialog.md): A panel over the page. On iOS it is a sheet.
+- [Empty State](https://cristiancibu.github.io/lightspeed/components/empty-state.md): What to show in place of an empty list.
+- [Form Field](https://cristiancibu.github.io/lightspeed/components/form-field.md): A title, help and error around a control of your own.
+- [Hover Card](https://cristiancibu.github.io/lightspeed/components/hover-card.md): More about a name, on hover or press.
+- [Icon](https://cristiancibu.github.io/lightspeed/components/icon.md): Line icons from Lucide, in the text colour.
+- [Icon Picker](https://cristiancibu.github.io/lightspeed/components/icon-picker.md): One of the icons, picked from a panel of them all.
+- [Input](https://cristiancibu.github.io/lightspeed/components/input.md): One line of text.
+- [Label](https://cristiancibu.github.io/lightspeed/components/label.md): The title of a control of your own.
+- [Link](https://cristiancibu.github.io/lightspeed/components/link.md): Goes to a route or a web address.
+- [List](https://cristiancibu.github.io/lightspeed/components/list.md): Rows of one kind.
+- [Dropdown Menu](https://cristiancibu.github.io/lightspeed/components/menu.md): A button that opens a menu.
+- [Menubar](https://cristiancibu.github.io/lightspeed/components/menubar.md): Menus side by side.
+- [Password Strength](https://cristiancibu.github.io/lightspeed/components/password-strength.md): How good a password is, while it is typed.
+- [Popover](https://cristiancibu.github.io/lightspeed/components/popover.md): A panel under a button, for anything.
+- [Progress](https://cristiancibu.github.io/lightspeed/components/progress.md): How far along something is.
+- [Radio Group](https://cristiancibu.github.io/lightspeed/components/radio-group.md): One choice out of a few.
+- [Select](https://cristiancibu.github.io/lightspeed/components/select.md): One choice from a list.
+- [Separator](https://cristiancibu.github.io/lightspeed/components/separator.md): A line between things.
+- [Skeleton](https://cristiancibu.github.io/lightspeed/components/skeleton.md): A grey shape in the place of loading content.
+- [Slider](https://cristiancibu.github.io/lightspeed/components/slider.md): A number between two ends.
+- [Spinner](https://cristiancibu.github.io/lightspeed/components/spinner.md): Work of unknown length.
+- [Switch](https://cristiancibu.github.io/lightspeed/components/switch.md): A setting that takes effect at once.
+- [Table](https://cristiancibu.github.io/lightspeed/components/table.md): Facts in rows and columns.
+- [Tabs](https://cristiancibu.github.io/lightspeed/components/tabs.md): Views that share one place.
+- [Text and Heading](https://cristiancibu.github.io/lightspeed/components/text.md): Words, in sizes that follow the reader's settings.
+- [Textarea](https://cristiancibu.github.io/lightspeed/components/textarea.md): Several lines of text.
+- [Toast](https://cristiancibu.github.io/lightspeed/components/toast.md): A short message that leaves by itself.
+- [Toggle](https://cristiancibu.github.io/lightspeed/components/toggle.md): A button that stays pressed.
+- [Toggle Group](https://cristiancibu.github.io/lightspeed/components/toggle-group.md): Toggles that belong together.
+- [Tooltip](https://cristiancibu.github.io/lightspeed/components/tooltip.md): A small info button that explains something.
+
+## Blocks
+
+- [Sign in form](https://cristiancibu.github.io/lightspeed/blocks/sign-in-form.md): Email and password, with ways to the other forms.
+- [Sign up form](https://cristiancibu.github.io/lightspeed/blocks/sign-up-form.md): A new account with an email and a password.
+- [Verify email form](https://cristiancibu.github.io/lightspeed/blocks/verify-email-form.md): The code that was sent to an address.
+- [Forgot password form](https://cristiancibu.github.io/lightspeed/blocks/forgot-password-form.md): Asks where to send a code for a new password.
+- [Reset password form](https://cristiancibu.github.io/lightspeed/blocks/reset-password-form.md): A new password and the code from the email.
+- [Social connections](https://cristiancibu.github.io/lightspeed/blocks/social-connections.md): Buttons for Apple, Google and GitHub.
+- [User menu](https://cristiancibu.github.io/lightspeed/blocks/user-menu.md): A picture that opens a panel about the account.
