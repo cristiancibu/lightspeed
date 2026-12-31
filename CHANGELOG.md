@@ -12,6 +12,10 @@ If your app has an `app` line with `uses [...]`, add `haptics` to that list: `ap
 - `feedback` on Button and IconButton, for a button that should be felt: `Button(label="Pay", feedback=Haptic.Success)`.
 - One setting for the whole app: `haptics = false` under `provide:` in its root turns them all off.
 
+### Fixed
+
+- On iOS, the options of a ToggleGroup and a Toggle with a border looked pressed when they were off.
+
 ### Changed
 
 - Screen readers now call a `Checkbox` a checkbox, and the options of a `RadioGroup` radio buttons. Before, they were toggle buttons.

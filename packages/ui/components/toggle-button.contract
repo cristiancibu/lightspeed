@@ -4,7 +4,9 @@ type ToggleOption = { value: string, label: string }
 
 // The mouse over one that is off tints it faintly and dims its words. Holding it
 // down shows it as it will be when pressed, and one that is on stays as it is.
-style ToggleFace(on: bool, over: bool):
+// What has a shadow is filled: an iPhone shows a shadow through a clear box, and
+// one that is off then looks pressed.
+style ToggleFace(on: bool, over: bool, filled: bool):
   appearance="none"
   display="flex"
   align-items="center"
@@ -13,7 +15,7 @@ style ToggleFace(on: bool, over: bool):
   min-width=36
   padding-left="ui.space-md"
   padding-right="ui.space-md"
-  background-color=(on ? "ui.accent" : over ? "ui.accent-faint" : "ui.clear")
+  background-color=(on ? "ui.accent" : over ? "ui.accent-faint" : filled ? "ui.background" : "ui.clear")
   color="ui.foreground"
   transition="background-color 200ms ease-out"
   :active:
@@ -37,7 +39,7 @@ component Toggle(label: string, pressed: bool, change: action(bool), bordered: b
       haptic("selection")
     change(!pressed)
   view:
-    button(press=flip, hover=hover, aria-pressed=pressed, disabled=disabled, testId=testId, border-width=1, border-style="solid", border-color=(bordered ? "ui.input" : "ui.clear"), border-radius="ui.radius-md", box-shadow=(bordered ? "0 1px 2px 0 ui.shadow" : "none"), style=[ToggleFace(pressed, over), ControlMedium, FocusRing, Pointer(disabled)]):
+    button(press=flip, hover=hover, aria-pressed=pressed, disabled=disabled, testId=testId, border-width=1, border-style="solid", border-color=(bordered ? "ui.input" : "ui.clear"), border-radius="ui.radius-md", box-shadow=(bordered ? "0 1px 2px 0 ui.shadow" : "none"), style=[ToggleFace(pressed, over, bordered), ControlMedium, FocusRing, Pointer(disabled)]):
       text(label, style=[ControlText, ToggleWords(over && !pressed)])
 
 // Toggles that belong together. `values` holds the ones that are pressed. One
@@ -53,7 +55,7 @@ component ToggleGroup(label: string, options: ToggleOption[], values: string[], 
     let now = values.slice(0, 50)
     change(now.includes(value) ? now.filter(x => x != value) : multiple ? now.concat([value]).slice(0, 50) : [value])
   view:
-    row(role="group", aria-label=label, testId=testId, align-self="flex-start", flex-wrap="wrap", overflow="hidden", border-width=1, border-style="solid", border-color="ui.input", border-radius="ui.radius-md", box-shadow="0 1px 2px 0 ui.shadow"):
+    row(role="group", aria-label=label, testId=testId, align-self="flex-start", flex-wrap="wrap", overflow="hidden", border-width=1, border-style="solid", border-color="ui.input", border-radius="ui.radius-md", background-color="ui.background", box-shadow="0 1px 2px 0 ui.shadow"):
       for option, i in options.slice(0, 50) key=option.value:
         ToggleChoice(label=option.label, on=values.slice(0, 50).includes(option.value), first=(i == 0), press=flip(option.value), disabled=disabled, testId=`${testId}-${option.value}`)
 
@@ -62,5 +64,5 @@ component ToggleChoice(label: string, on: bool, first: bool, press: action(), di
   action hover(now: bool):
     over = now
   view:
-    button(press=press, hover=hover, aria-pressed=on, disabled=disabled, testId=testId, border-width=0, border-left-width=(first ? 0 : 1), border-style="solid", border-color="ui.input", border-radius=0, style=[ToggleFace(on, over), FocusInside, Pointer(disabled)], min-height="calc(ui.control-md + clamp(0px, calc((640px - 100vw) * 1000), 4px) - 2px)"):
+    button(press=press, hover=hover, aria-pressed=on, disabled=disabled, testId=testId, border-width=0, border-left-width=(first ? 0 : 1), border-style="solid", border-color="ui.input", border-radius=0, style=[ToggleFace(on, over, false), FocusInside, Pointer(disabled)], min-height="calc(ui.control-md + clamp(0px, calc((640px - 100vw) * 1000), 4px) - 2px)"):
       text(label, style=[ControlText])

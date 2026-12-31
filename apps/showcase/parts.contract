@@ -8,7 +8,7 @@ component Screen(title: string, level: number = 1, gap: number = 20):
   view:
     column(navigationScroll="page", position="absolute", inset=0, background-color="ui.background", padding-right="var(--exact-safe-area-inset-right)", padding-bottom="var(--exact-safe-area-inset-bottom)", padding-left="var(--exact-safe-area-inset-left)"):
       Bar(title=title, level=level)
-      scroll(id="page", flex=1, min-height=0):
+      scroll(id="page", flex=1, min-height=0, overflow-x="hidden"):
         column(testId="content", gap=gap, box-sizing="border-box", width="100%", max-width="80rem", margin-left="auto", margin-right="auto", padding="20px 20px 28px"):
           children
 
