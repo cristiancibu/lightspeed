@@ -84,3 +84,43 @@ test "a calendar picks a day, a range, and turns its pages":
   tap "span-2026-03-01"
   expect text "span-value" == "2026-02-27 to\u00A02026-03-01"
   expect text "span-month" == "March 2026"
+
+test "a toast has a kind, a second line and a button that answers":
+  at "/toast"
+  tap "say-warning"
+  expect tree has "toast-detail"
+  tap "say-undo"
+  expect tree has "toast-action"
+  tap "toast-action"
+  expect text "toast" == ""
+  expect text "answered" == "Answered 1 time"
+
+test "a loading toast stays until the work is done":
+  at "/button"
+  tap "send-file"
+  expect text "send-file" == "Sending…"
+  expect text "toast" == "Sending the file."
+  clock +2000
+  expect text "send-file" == "Send file"
+  expect text "toast" == "File sent."
+
+test "tabs change with a motion, and with one of the app's own":
+  at "/tabs"
+  tap "motion-rise"
+  tap "part-alerts"
+  expect tree has "part-card"
+  expect name "part-alerts" == "Alerts"
+  tap "motion-zoom"
+  tap "part-people"
+  expect tree has "part-card"
+  expect name "part-people" == "People"
+  tap "motion-own"
+  tap "part-home"
+  expect tree has "part-card"
+  expect name "part-home" == "Home"
+
+test "a toast at the top takes the place of the one before":
+  at "/toast"
+  tap "say-undo"
+  tap "say-top"
+  expect text "toast" == "You're back\u00A0online."

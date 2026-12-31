@@ -1,18 +1,78 @@
 use { ControlText, FocusEdge, Pointer } from "./base.contract"
+use { Icon, IconName } from "./icon.contract"
 
-type TabOption = { value: string, label: string }
+type TabOption = { value: string, label: string, icon: IconName? = none }
+type Motion = { prefersReducedMotion: bool }
+
+// How the content comes in when the tab changes. `Slide` follows the way you
+// go: from the right for a later tab, and from the left for an earlier one.
+// `Custom` leaves it to you: put an `animation` on the box inside the tabs.
+enum TabMotion = None | Slide | Fade | Rise | Zoom | Custom
+
+// They start just above 0: Exact's Chrome runner takes a control at 0 for hidden.
+keyframes marknext:
+  from opacity=0.2 translate="-40px 0px"
+  to opacity=1 translate="0px 0px"
+
+keyframes markback:
+  from opacity=0.2 translate="40px 0px"
+  to opacity=1 translate="0px 0px"
+
+keyframes tabnext:
+  from opacity=0.01 translate="28px 0px"
+  to opacity=1 translate="0px 0px"
+
+keyframes tabback:
+  from opacity=0.01 translate="-28px 0px"
+  to opacity=1 translate="0px 0px"
+
+keyframes tabfade:
+  from opacity=0.01
+  to opacity=1
+
+keyframes tabrise:
+  from opacity=0.01 translate="0px 14px"
+  to opacity=1 translate="0px 0px"
+
+keyframes tabzoom:
+  from opacity=0.01 scale=0.94
+  to opacity=1 scale=1
+
+style TabMark:
+  box-sizing="border-box"
+  border-width=1
+  border-style="solid"
+  border-radius="ui.radius-md"
+  border-color="ui.tab-border"
+  background-color="ui.tab"
+  box-shadow="0 1px 2px 0 ui.shadow"
 
 // Views that share one place. Indent the content for the current `value`.
 // `id` names the panel and must be unique on the page. A tab's testId is the
-// id, a dash and the tab's value.
-component Tabs(id: string, label: string, tabs: TabOption[], value: string, change: action(string), style: sizing?):
+// id, a dash and the tab's value. Give one an icon with `icon=some(IconName.Star)`.
+// The mark behind the chosen tab slides over from the
+// one before. `motion` brings the content in too: the content is then made anew
+// each time the tab changes, so keep what people type in your own state. For
+// readers who ask for less motion, `motion` moves nothing.
+component Tabs(id: string, label: string, tabs: TabOption[], value: string, change: action(string), motion: TabMotion = TabMotion.None, style: sizing?):
   bind value = change
   slot
   inject:
     haptics: bool = true
+  resource media = exactViewport() as shape Motion
+  state forward = true
+  state moved = false
+  state turn = false
+  derive still = media.prefersReducedMotion
   action pick(next: string):
-    if haptics && next != value:
-      haptic("selection")
+    if next != value:
+      if haptics:
+        haptic("selection")
+      let order = tabs.slice(0, 50).map(t => t.value)
+      moved = true
+      forward = order.indexOf(next) >= order.indexOf(value)
+      if motion != TabMotion.None:
+        turn = !turn
     change(next)
   view:
     column(gap="ui.space-md", style=[style]):
@@ -20,11 +80,21 @@ component Tabs(id: string, label: string, tabs: TabOption[], value: string, chan
         for tab in tabs key=tab.value:
           button(
             role="tab", aria-selected=(tab.value == value), aria-controls=id, press=pick(tab.value), testId=`${id}-${tab.value}`,
-            appearance="none", display="flex", align-items="center", justify-content="center", box-sizing="border-box",
+            appearance="none", position="relative", display="flex", align-items="center", justify-content="center", gap="ui.space-sm", box-sizing="border-box",
             min-height="calc(ui.control-md + clamp(0px, calc((640px - 100vw) * 1000), 4px) - 6px)", padding-left="ui.space-md", padding-right="ui.space-md",
-            border-width=1, border-style="solid", border-radius="ui.radius-md", border-color=(tab.value == value ? "ui.tab-border" : "ui.clear"),
-            background-color=(tab.value == value ? "ui.tab" : "ui.clear"), box-shadow=(tab.value == value ? "0 1px 2px 0 ui.shadow" : "none"), style=[FocusEdge, Pointer(false)]
+            border-width=1, border-style="solid", border-radius="ui.radius-md", border-color="ui.clear",
+            background-color="ui.clear", color=(tab.value == value ? "ui.foreground" : "ui.tab-quiet"), style=[FocusEdge, Pointer(false)]
           ):
-            text(tab.label, style=[ControlText], color=(tab.value == value ? "ui.foreground" : "ui.tab-quiet"))
-      column(id=id, role="tabpanel", aria-label=label, gap="ui.space-xl"):
-        children
+            if tab.value == value:
+              box(aria-hidden=true, position="absolute", inset=-1, style=[TabMark], animation=(still || !moved ? "none" : forward ? "marknext 200ms ease-out" : "markback 200ms ease-out"))
+            row(position="relative", align-items="center", gap="ui.space-sm"):
+              if tab.icon != none:
+                Icon(name=(match tab.icon { case some(i) => i, case none => IconName.Check }), size=16)
+              text(tab.label, style=[ControlText])
+      // Two places that take turns, so that the animation starts again each time.
+      if turn:
+        column(id=id, role="tabpanel", aria-label=label, gap="ui.space-xl", animation=(still ? "none" : motion == TabMotion.Slide ? (forward ? "tabnext 240ms ease-out" : "tabback 240ms ease-out") : motion == TabMotion.Fade ? "tabfade 200ms ease-out" : motion == TabMotion.Rise ? "tabrise 240ms ease-out" : motion == TabMotion.Zoom ? "tabzoom 200ms ease-out" : "none")):
+          children
+      else:
+        column(id=id, role="tabpanel", aria-label=label, gap="ui.space-xl", animation=(still ? "none" : motion == TabMotion.Slide ? (forward ? "tabnext 240ms ease-out" : "tabback 240ms ease-out") : motion == TabMotion.Fade ? "tabfade 200ms ease-out" : motion == TabMotion.Rise ? "tabrise 240ms ease-out" : motion == TabMotion.Zoom ? "tabzoom 200ms ease-out" : "none")):
+          children

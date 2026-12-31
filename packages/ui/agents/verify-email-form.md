@@ -11,14 +11,20 @@ task countdown when wait > 0:
   every(1000, tick)
 action tick:
   wait = max(0, wait - 1)
+state busy = false
+task answer when busy
+  after(1800, answered)
 action send(code: string):
+  busy = true
+action answered:
+  busy = false
   said = "Sent"
 action resend:
   wait = 30
 action cancel:
   said = ""
 view:
-  VerifyEmailForm(email="ada@example.com", submit=send, resend=resend, cancel=cancel, wait=wait)
+  VerifyEmailForm(email="ada@example.com", submit=send, busy=busy, resend=resend, cancel=cancel, wait=wait)
 ```
 
 - `wait` is how many seconds must pass before another code can be sent. Your app counts it down as shown here.

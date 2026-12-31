@@ -1,26 +1,75 @@
 use { ControlText, FocusInside, Pointer } from "./base.contract"
 use { Icon, IconName } from "./icon.contract"
+use { Turning } from "./progress.contract"
 use { tidy } from "./typography.contract"
 
-// A short message at the bottom of the screen, for a result that needs no
+// What a message is about. It sets the mark in front of it. `Loading` turns
+// until you change the message or the variant: it doesn't leave by itself.
+enum ToastVariant = Default | Success | Info | Warning | Destructive | Loading
+enum ToastPlace = Bottom | Top
+
+style ToastColour(variant: ToastVariant):
+  color=(variant == ToastVariant.Success ? "ui.success" : variant == ToastVariant.Info ? "ui.info" : variant == ToastVariant.Warning ? "ui.warning" : variant == ToastVariant.Destructive ? "ui.destructive" : "ui.muted-foreground")
+
+// A short message at an edge of the screen, for a result that needs no
 // answer. Put one after the `outlet` in your app's root: Exact keeps timers
 // out of route screens. It shows while `message` has
-// text, and calls `dismiss` after six seconds or when its button is pressed:
-// clear the message there. End the message with a full stop, so iOS reads it at once.
-// `above` lifts it by that many pixels, over a bar that a screen keeps at its bottom.
-component Toast(message: string, dismiss: action(), dismissLabel: string = "Dismiss", above: number = 0, testId: string = "toast"):
+// text, and calls `dismiss` after `lasts` milliseconds or when its button is
+// pressed: clear the message there. With `lasts=0` it stays. End the message
+// with a full stop, so iOS reads it at once.
+// `detail` adds a second line, and `actionLabel` with `action` adds a button,
+// such as Undo; pressing it calls `dismiss` too. What you put inside it goes
+// under the words. `above` lifts it by that many pixels, over a bar that a
+// screen keeps at its bottom. It stays clear of the keyboard by itself.
+component Toast(message: string, dismiss: action(), variant: ToastVariant = ToastVariant.Default, detail: string = "", actionLabel: string = "", action: action() = noop, lasts: number = 6000, closable: bool = true, place: ToastPlace = ToastPlace.Bottom, dismissLabel: string = "Dismiss", above: number = 0, testId: string = "toast"):
+  slot
+  derive shown = message != ""
+  derive tall = detail != ""
+  derive away = place == ToastPlace.Top ? "0px -12px" : "0px 12px"
   action leave:
     dismiss()
-  task hide when message != "" key=message
-    after(6000, leave)
+  action answer:
+    action()
+    dismiss()
+  task hide when shown && lasts > 0 && variant != ToastVariant.Loading key=`${message}${detail}`
+    after(max(1, lasts), leave)
   view:
-    column(position="absolute", left=0, right=0, bottom=above, align-items="center", padding="ui.space-xl", pointer-events="none"):
+    column(position="absolute", left=0, right=0, top=0, bottom=0, align-items="center", justify-content=(place == ToastPlace.Top ? "flex-start" : "flex-end"), padding-left=16, padding-right=16, padding-top="calc(16px + var(--exact-safe-area-inset-top))", padding-bottom=`calc(${16 + above}px + var(--exact-keyboard-inset-bottom, 0px))`, pointer-events="none"):
       row(
-        align-items="center", gap="ui.space-md", max-width="30rem", padding-left="ui.space-xl", padding-right="ui.space-xs",
+        align-items=(tall ? "flex-start" : "center"), gap="ui.space-md", max-width="30rem", box-sizing="border-box", padding-left="ui.space-xl", padding-right=(closable ? "ui.space-xs" : "ui.space-xl"),
         border-width=1, border-style="solid", border-color="ui.border", border-radius="ui.radius-md", background-color="ui.popover", color="ui.popover-foreground", box-shadow="0 10px 15px -3px ui.shadow",
-        opacity=(message == "" ? 0 : 1), transition="opacity 160ms ease-out", pointer-events=(message == "" ? "none" : "auto")
+        opacity=(shown ? 1 : 0), translate=(shown ? "0px 0px" : away), transition="opacity 160ms ease-out, translate 220ms ease-out", pointer-events=(shown ? "auto" : "none")
       ):
-        text(tidy(message), role="status", aria-live="polite", testId=testId, min-width=0, style=[ControlText])
-        if message != "":
-          button(press=dismiss, aria-label=dismissLabel, testId=`${testId}-dismiss`, appearance="none", display="flex", align-items="center", justify-content="center", width=44, height=44, border-width=0, background-color="ui.clear", color="ui.muted-foreground", border-radius="ui.radius-md", style=[FocusInside, Pointer(false)]):
+        if shown && variant != ToastVariant.Default:
+          row(aria-hidden=true, min-height=44, align-items="center", flex-shrink=0, style=[ToastColour(variant)]):
+            if variant == ToastVariant.Loading:
+              Turning()
+            elif variant == ToastVariant.Success:
+              Icon(name=IconName.CircleCheck, size=16)
+            elif variant == ToastVariant.Info:
+              Icon(name=IconName.Info, size=16)
+            elif variant == ToastVariant.Warning:
+              Icon(name=IconName.Alert, size=16)
+            else:
+              Icon(name=IconName.CircleX, size=16)
+        column(min-width=0, flex-shrink=1, padding=(tall ? "12px 0px" : "0px"), gap="ui.space-2xs"):
+          text(tidy(message), role="status", aria-live="polite", testId=testId, min-width=0, style=[ControlText])
+          if shown && tall:
+            text(tidy(detail), testId=`${testId}-detail`, font-size="0.875rem", line-height=1.42857, color="ui.muted-foreground")
+          if shown:
+            children
+        if shown && actionLabel != "":
+          row(min-height=44, align-items="center", flex-shrink=0):
+            button(press=answer, aria-label=(actionLabel == "" ? "Answer" : actionLabel), testId=`${testId}-action`, appearance="none", display="flex", align-items="center", justify-content="center", min-height=32, padding-left="ui.space-lg", padding-right="ui.space-lg", border-width=1, border-style="solid", border-color="ui.input", border-radius="ui.radius-sm", background-color="ui.field", color="ui.accent-foreground", style=[ToastPress, Pointer(false)]):
+              text(actionLabel, style=[ControlText], white-space="nowrap")
+        if shown && closable:
+          button(press=dismiss, aria-label=dismissLabel, testId=`${testId}-dismiss`, appearance="none", display="flex", align-items="center", justify-content="center", width=44, height=44, flex-shrink=0, border-width=0, background-color="ui.clear", color="ui.muted-foreground", border-radius="ui.radius-md", style=[FocusInside, Pointer(false)]):
             Icon(name=IconName.Close, size=16)
+
+style ToastPress:
+  :hover:
+    background-color="ui.field-hover"
+  :active:
+    background-color="ui.field-hover"
+  :focus-visible:
+    outline="2px solid ui.ring"

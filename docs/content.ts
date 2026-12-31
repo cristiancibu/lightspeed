@@ -100,6 +100,18 @@ action reset:
   IconButton(label="Clear the count", icon=IconName.Close, press=reset)
 Text(value=\`Launches: \${launches}\`, size=TextSize.Small, tone=TextTone.Muted)`,
     more: [
+      { slug: "button-busy", title: "While it works", root: true, height: 200, text: "Set `busy` while your server answers. The button can't be pressed again, a turning mark takes the place of its icon, and it says `busyLabel`.",
+        state: `state joining = false
+task join when joining
+  after(2200, joined)
+action register:
+  joining = true
+action joined:
+  joining = false`,
+        view: `row(gap=8, flex-wrap="wrap", justify-content="center"):
+  Button(label="Register", press=register, busy=joining, busyLabel="Registering…"):
+    Icon(name=IconName.User, size=16)
+  Button(label="Save", variant=ButtonVariant.Outline, press=register, busy=joining, busyLabel="Saving…")` },
       { slug: "button-variants", title: "Variants", height: 200, text: "Six looks. Use one `Default` to a view, for its main action, and `Destructive` only for what can't be undone.",
         view: `row(gap=12, flex-wrap="wrap", align-items="center", justify-content="center"):
   Button(label="Default")
@@ -183,14 +195,53 @@ action act(value: string):
 ]):
   Text(value="Saturn, from the window")
 Text(value=done, size=TextSize.Small, tone=TextTone.Muted)`, notes: ["It opens on a right click, and from the button beside it.", "A long press does nothing on iOS: Exact 0.1.0 reports one for route links only. That is why the button is there."] },
-  { slug: "dialog", title: "Dialog", summary: "A panel over the page. On iOS it is a sheet.", use: "It suits a short task that shouldn't take people away from where they are, such as renaming a project.", open: "Rename the ship", height: 400, of: ["Dialog"],
-    state: `state ship = "Swift"
+  { slug: "dialog", title: "Dialog", summary: "A panel over the page. On iOS it is a sheet.", use: "It suits a short task that shouldn't take people away from where they are, such as inviting someone to a project.", open: "Invite people", height: 640, width: 400, of: ["Dialog"],
+    state: `state email = ""
+state role = "edit"
+state anyone = false
+state guests: string[8] = []
+derive ready = email.includes("@")
+action open:
+  showModal("invite")
+action add:
+  if ready:
+    guests = guests.concat([email.trim()]).slice(0, 8)
+    email = ""
+action done:
+  close("invite")`,
+    view: `Card(title="Mission to Mars", description="Launches in 212 days."):
+  row(gap=8, align-items="center"):
+    Avatar(initials="AL")
+    Avatar(initials="GH")
+    Text(value=(guests.isEmpty() ? "Two people" : \`\${guests.length + 2} people\`), size=TextSize.Small, tone=TextTone.Muted)
+  Button(label="Invite people", press=open):
+    Icon(name=IconName.Users, size=16)
+Dialog(id="invite", title="Invite people", description="They get an email with a link to the mission."):
+  row(gap=8, align-items="flex-end"):
+    column(flex=1, min-width=0):
+      Input(bind=email, label="Email", kind=InputKind.Email, placeholder="sam@example.com", submit=add)
+    Button(label="Add", press=add, variant=ButtonVariant.Secondary, disabled=!ready)
+  Select(bind=role, id="invite-role", label="They can", options=[
+    SelectOption(value="edit", label="Edit"),
+    SelectOption(value="view", label="Only look")
+  ])
+  List(label="People", items=[
+    ListItem(id="ada", title="Ada Lovelace", detail="ada@example.com", value="Owner"),
+    ListItem(id="grace", title="Grace Hopper", detail="grace@example.com", value="Can edit")
+  ].concat(guests.map(g => ListItem(id=g, title=g, detail="Invited", value=(role == "edit" ? "Can edit" : "Can look")))))
+  Switch(bind=anyone, label="Anyone with the link can look")
+  row(justify-content="flex-end", gap=8):
+    Button(label="Done", press=done)`, notes: ["Open it with `showModal(\"id\")` and close it with `close(\"id\")`. It has a Close button, and Escape or a press outside closes it too.", "Anything can go in it. Put your buttons last, in a `row` with `justify-content=\"flex-end\"`.", "`id` must be written out and be unique on the page. In a route, the web build needs `\"web_mounted_references\": true` in `app.json`."],
+    more: [
+      { slug: "dialog-small", title: "One question", width: 400, height: 360, text: "A single field is often enough.",
+        state: `state ship = "Swift"
 action edit:
   showModal("rename-ship")`,
-    view: `Heading(value=ship, level=3)
+        view: `Heading(value=ship, level=3)
 Button(label="Rename the ship", variant=ButtonVariant.Outline, press=edit)
 Dialog(id="rename-ship", title="Rename the ship", description="The crew sees the new name at once."):
-  Input(bind=ship, label="Name")`, notes: ["Open it with `showModal(\"id\")` and close it with `close(\"id\")`. It has a Close button, and Escape or a press outside closes it too.", "`id` must be written out and be unique on the page. In a route, the web build needs `\"web_mounted_references\": true` in `app.json`."] },
+  Input(bind=ship, label="Name")` }
+    ] },
   { slug: "empty-state", title: "Empty State", summary: "What to show in place of an empty list.", use: "It tells people why nothing is there and gives them a first step, on a new account or after a search with no results.", width: 420, of: ["EmptyState"],
     state: `state signals = 0
 action listen:
@@ -430,13 +481,57 @@ Switch(bind=gravity, label="Artificial gravity")`,
   TableRow(id="mars", cells=["Mars", "2", "25 h"]),
   TableRow(id="jupiter", cells=["Jupiter", "95", "10 h"])
 ])`, notes: ["`cells` follow the order of `columns`. The first cell names its row.", "A table that is too wide scrolls sideways.", "On iOS, screen readers get a named group of texts, without rows and columns."] },
-  { slug: "tabs", title: "Tabs", summary: "Views that share one place.", use: "It suits a few parts of one subject that people look at one at a time, such as Account and Password.", width: 340, of: ["Tabs", "TabOption"],
+  { slug: "tabs", title: "Tabs", summary: "Views that share one place.", use: "It suits a few parts of one subject that people look at one at a time, such as Account and Password.", width: 340, height: 280, of: ["Tabs", "TabOption", "TabMotion"],
     state: `state tab = "crew"`,
-    view: `Tabs(bind=tab, id="flight", label="Flight", tabs=[
-  TabOption(value="crew", label="Crew"),
-  TabOption(value="cargo", label="Cargo")
+    view: `Tabs(bind=tab, id="flight", label="Flight", motion=TabMotion.Slide, tabs=[
+  TabOption(value="crew", label="Crew", icon=some(IconName.Users)),
+  TabOption(value="cargo", label="Cargo", icon=some(IconName.Package)),
+  TabOption(value="fuel", label="Fuel", icon=some(IconName.Fuel))
 ]):
-  Card(title=(tab == "crew" ? "Two on board" : "Forty kilos"), description=(tab == "crew" ? "Ada flies, Grace navigates." : "Mostly snacks."))` },
+  Card(title=(tab == "crew" ? "Two on board" : tab == "cargo" ? "Forty kilos" : "Half full"), description=(tab == "crew" ? "Ada flies, Grace navigates." : tab == "cargo" ? "Mostly snacks." : "Enough to come back."))`,
+    more: [
+      { slug: "tabs-plain", title: "Without icons", width: 340, height: 240, text: "An icon is optional. Write it as `icon=some(IconName.Star)`, or leave it out.",
+        state: `state view = "day"`,
+        view: `Tabs(bind=view, id="plan-view", label="Plan", tabs=[
+  TabOption(value="day", label="Day"),
+  TabOption(value="week", label="Week"),
+  TabOption(value="month", label="Month")
+]):
+  Text(value=(view == "day" ? "Pack the snacks." : view == "week" ? "Test the engine." : "Launch."))` },
+      { slug: "tabs-motion", title: "Motion", width: 380, height: 320, text: "`motion` moves the content when the tab changes. `Slide` comes from the side you are going to, `Rise` from below, `Zoom` from a little smaller, and `Fade` stays in place. Without it, the content changes at once.",
+        state: `state motion = TabMotion.Slide
+state stop = "moon"
+action slide:
+  motion = TabMotion.Slide
+action rise:
+  motion = TabMotion.Rise
+action zoom:
+  motion = TabMotion.Zoom
+action fade:
+  motion = TabMotion.Fade`,
+        view: `row(gap=8, flex-wrap="wrap"):
+  Button(label="Slide", press=slide, size=ButtonSize.Small, variant=ButtonVariant.Outline)
+  Button(label="Rise", press=rise, size=ButtonSize.Small, variant=ButtonVariant.Outline)
+  Button(label="Zoom", press=zoom, size=ButtonSize.Small, variant=ButtonVariant.Outline)
+  Button(label="Fade", press=fade, size=ButtonSize.Small, variant=ButtonVariant.Outline)
+Tabs(bind=stop, id="stops", label="Stops", motion=motion, tabs=[
+  TabOption(value="moon", label="Moon", icon=some(IconName.Moon)),
+  TabOption(value="sun", label="Sun", icon=some(IconName.Sun)),
+  TabOption(value="star", label="Star", icon=some(IconName.Star))
+]):
+  Card(title=(stop == "moon" ? "Three days" : stop == "sun" ? "Too warm" : "Very far"), description="Press a motion, then another tab.")` },
+      { slug: "tabs-custom", title: "A motion of your own", width: 380, height: 280, text: "With `TabMotion.Custom` the content is made anew at each change, so an `animation` on a box inside it plays each time. Write the `keyframes` in your app.",
+        styles: `keyframes tumble:
+  from opacity=0.01 rotate="-6deg" scale=0.9
+  to opacity=1 rotate="0deg" scale=1`,
+        state: `state side = "heads"`,
+        view: `Tabs(bind=side, id="coin", label="Coin", motion=TabMotion.Custom, tabs=[
+  TabOption(value="heads", label="Heads"),
+  TabOption(value="tails", label="Tails")
+]):
+  column(animation="tumble 320ms ease-out"):
+    Card(title=(side == "heads" ? "You go first" : "They go first"), description="Toss it again.")` }
+    ], notes: ["With a `motion`, keep what people type inside the tabs in your own state: the content is made anew when the tab changes.", "For people who ask their device for less motion, nothing moves. Exact doesn't play these on Android yet, so there the content changes at once."] },
   { slug: "text", title: "Text and Heading", summary: "Words, in sizes that follow the reader's settings.", use: "They carry everything people read, from a page's title to the small print.", width: 380, height: 280, of: ["Text", "TextSize", "TextTone", "Heading"],
     view: `Heading(value="Seat 4A", level=2)
 Text(value="Your seat faces the Earth for most of the flight.")
@@ -467,14 +562,65 @@ Text(value="Two seats left", size=TextSize.Small, tone=TextTone.Destructive, str
   { slug: "textarea", title: "Textarea", summary: "Several lines of text.", use: "It gives people room for a message, a note or a bio.", width: 360, of: ["Textarea"],
     state: `state log = ""`,
     view: `Textarea(bind=log, label="Captain's log", placeholder="Quiet day. Saw a comet.", rows=4)` },
-  { slug: "toast", title: "Toast", summary: "A short message that leaves by itself.", use: "It confirms something that just happened and needs no answer, such as a saved change.", open: "Save the course", root: true, of: ["Toast"],
+  { slug: "toast", title: "Toast", summary: "A short message that leaves by itself.", use: "It confirms something that just happened and needs no answer, such as a saved change.", open: "Success", root: true, width: 440, height: 340, of: ["Toast", "ToastVariant", "ToastPlace"],
     state: `state message = ""
-action save:
-  message = "Course saved."
+state detail = ""
+state kind = ToastVariant.Default
+action say(text: string, more: string, variant: ToastVariant):
+  message = text
+  detail = more
+  kind = variant
 action dismiss:
   message = ""`,
-    view: `Button(label="Save the course", variant=ButtonVariant.Outline, press=save)
-Toast(message=message, dismiss=dismiss)`, notes: ["Put it in the app's root, after the `outlet`: Exact runs its timer only there.", "`above` lifts it by that many pixels, for a screen that keeps a bar or a field at its bottom."] },
+    view: `row(gap=8, flex-wrap="wrap", justify-content="center"):
+  Button(label="Success", variant=ButtonVariant.Outline, press=say("Course saved.", "", ToastVariant.Success))
+  Button(label="Info", variant=ButtonVariant.Outline, press=say("A new map is ready.", "Restart to use it.", ToastVariant.Info))
+  Button(label="Warning", variant=ButtonVariant.Outline, press=say("Fuel is low.", "Enough for two more hours.", ToastVariant.Warning))
+  Button(label="Danger", variant=ButtonVariant.Outline, press=say("The door is open.", "Close it before you leave.", ToastVariant.Destructive))
+Toast(message=message, detail=detail, variant=kind, dismiss=dismiss)`,
+    more: [
+      { slug: "toast-undo", title: "With a button", root: true, width: 440, height: 240, text: "`actionLabel` and `action` add one button, such as Undo. Pressing it closes the message too.",
+        state: `state parcels = 3
+state gone = ""
+action drop:
+  parcels = max(0, parcels - 1)
+  gone = "Parcel dropped."
+action fetch:
+  parcels = parcels + 1
+action hide:
+  gone = ""`,
+        view: `Text(value=\`\${parcels} \${parcels == 1 ? "parcel" : "parcels"} on board\`)
+Button(label="Drop one", variant=ButtonVariant.Outline, press=drop, disabled=(parcels == 0))
+Toast(message=gone, dismiss=hide, actionLabel="Undo", action=fetch, testId="dropped")` },
+      { slug: "toast-loading", title: "While something loads", root: true, width: 440, height: 240, text: "`ToastVariant.Loading` stays until you change it. Give the same Toast a new message and variant when the work is done.",
+        state: `state sending = false
+state news = ""
+task land when sending
+  after(2000, landed)
+action signal:
+  sending = true
+  news = "Sending the signal."
+action landed:
+  sending = false
+  news = "They heard you."
+action clear:
+  news = ""`,
+        view: `Button(label="Send a signal", press=signal, busy=sending, busyLabel="Sending…")
+Toast(message=news, dismiss=clear, variant=(sending ? ToastVariant.Loading : ToastVariant.Success), closable=!sending, testId="signal")` },
+      { slug: "toast-more", title: "At the top, with more inside", root: true, width: 440, height: 300, text: "`place` puts it at the top, `lasts` sets how many milliseconds it stays, and 0 keeps it until someone closes it. What you indent under it goes below the words.",
+        state: `state loaded = 40
+state note = ""
+action start:
+  note = "Loading the ship."
+action further:
+  loaded = min(100, loaded + 20)
+action finish:
+  note = ""`,
+        view: `Button(label="Load the ship", press=start)
+Button(label="One more crate", press=further, variant=ButtonVariant.Outline)
+Toast(message=note, detail="Five crates to go in.", dismiss=finish, place=ToastPlace.Top, lasts=0, variant=ToastVariant.Info, testId="loading-ship"):
+  Progress(label="Crates", value=loaded)` }
+    ], notes: ["Put it in the app's root, after the `outlet`: Exact runs its timer only there.", "`above` lifts it by that many pixels, for a screen that keeps a bar or a field at its bottom.", "Use it for news, not for what people must read or answer. For that, use Alert or Alert Dialog."] },
   { slug: "toggle", title: "Toggle", summary: "A button that stays pressed.", use: "It suits a state that people flip often, such as bold text, mute or a favourite.", height: 220, of: ["Toggle"],
     state: `state lights = true
 state music = false`,
@@ -496,12 +642,26 @@ state music = false`,
     notes: ["A mouse over it opens it on the web, and a press opens it everywhere, because phones have no hover.", "A second press or Escape closes it."] },
 ]
 
-const send = (args: string) => `action send(${args}):
+// The docs have no server, so each form waits a moment as if it had one.
+const send = (args: string) => `state busy = false
+task answer when busy
+  after(1800, answered)
+action send(${args}):
+  busy = true
+action answered:
+  busy = false
   said = "Sent"`
 export const blocks: Page[] = [
-  { slug: "sign-in-form", title: "Sign in form", summary: "Email and password, with ways to the other forms.", width: 400, height: 760, of: ["SignInForm"],
+  { slug: "sign-in-form", title: "Sign in form", summary: "Email and password, with ways to the other forms.", width: 400, height: 760, root: true, of: ["SignInForm"],
     state: `state problem = ""
+state busy = false
+task answer when busy
+  after(1800, answered)
 action signIn(email: string, password: string):
+  busy = true
+  problem = ""
+action answered:
+  busy = false
   problem = "That email and password don't match."
 action forgot:
   problem = ""
@@ -509,15 +669,15 @@ action signUp:
   problem = ""
 action social(name: string):
   problem = \`\${name} isn't set up yet.\``,
-    view: `SignInForm(submit=signIn, forgot=forgot, signUp=signUp, social=social, error=problem)`,
-    notes: ["It checks that both fields are filled in, moves to the first one that isn't, and then calls `submit` with the email and the password.", "Set `busy` while your server answers, and `error` when it says no.", "Lightspeed doesn't sign anyone in: your app sends the details to your server."] },
-  { slug: "sign-up-form", title: "Sign up form", summary: "A new account with an email and a password.", width: 400, height: 880, of: ["SignUpForm"],
+    view: `SignInForm(submit=signIn, forgot=forgot, signUp=signUp, social=social, busy=busy, error=problem)`,
+    notes: ["It checks that both fields are filled in, moves to the first one that isn't, and then calls `submit` with the email and the password.", "Set `busy` while your server answers: the button turns and says \"Signing in…\". Set `error` when it says no.", "Lightspeed doesn't sign anyone in: your app sends the details to your server."] },
+  { slug: "sign-up-form", title: "Sign up form", summary: "A new account with an email and a password.", width: 400, height: 880, root: true, of: ["SignUpForm"],
     state: `state said = ""
 ${send("email: string, password: string")}
 action signIn:
   said = ""
 action social(name: string):
-  said = name`, view: `SignUpForm(submit=send, signIn=signIn, social=social)`, notes: ["`least` is the shortest password it takes. Your server must check it again.", "Once someone types a password, the form shows how strong it is: see Password Strength."] },
+  said = name`, view: `SignUpForm(submit=send, busy=busy, signIn=signIn, social=social)`, notes: ["`least` is the shortest password it takes. Your server must check it again.", "Once someone types a password, the form shows how strong it is: see Password Strength."] },
   { slug: "verify-email-form", title: "Verify email form", summary: "The code that was sent to an address.", width: 400, height: 460, root: true, of: ["VerifyEmailForm"],
     state: `state said = ""
 state wait = 0
@@ -529,14 +689,14 @@ ${send("code: string")}
 action resend:
   wait = 30
 action cancel:
-  said = ""`, view: `VerifyEmailForm(email="ada@example.com", submit=send, resend=resend, cancel=cancel, wait=wait)`,
+  said = ""`, view: `VerifyEmailForm(email="ada@example.com", submit=send, busy=busy, resend=resend, cancel=cancel, wait=wait)`,
     notes: ["`wait` is how many seconds must pass before another code can be sent. Your app counts it down as shown here.", "The `task` must be in the app's root, not in a route's screen. Pass `wait` down with `provide` and `inject`.", "Phones can offer the code from a message above the keyboard."] },
-  { slug: "forgot-password-form", title: "Forgot password form", summary: "Asks where to send a code for a new password.", width: 400, height: 400, of: ["ForgotPasswordForm"],
+  { slug: "forgot-password-form", title: "Forgot password form", summary: "Asks where to send a code for a new password.", width: 400, height: 400, root: true, of: ["ForgotPasswordForm"],
     state: `state said = ""
-${send("email: string")}`, view: `ForgotPasswordForm(submit=send)`, notes: ["Give the same answer whether or not the account exists, so that nobody can test for one."] },
-  { slug: "reset-password-form", title: "Reset password form", summary: "A new password and the code from the email.", width: 400, height: 620, of: ["ResetPasswordForm"],
+${send("email: string")}`, view: `ForgotPasswordForm(submit=send, busy=busy)`, notes: ["Give the same answer whether or not the account exists, so that nobody can test for one."] },
+  { slug: "reset-password-form", title: "Reset password form", summary: "A new password and the code from the email.", width: 400, height: 620, root: true, of: ["ResetPasswordForm"],
     state: `state said = ""
-${send("password: string, code: string")}`, view: `ResetPasswordForm(submit=send)` },
+${send("password: string, code: string")}`, view: `ResetPasswordForm(submit=send, busy=busy)` },
   { slug: "social-connections", title: "Social connections", summary: "Buttons for Apple, Google and GitHub.", width: 400, height: 200, of: ["SocialConnections"],
     state: `state said = ""
 action pick(name: string):

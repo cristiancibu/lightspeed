@@ -20,6 +20,27 @@ view:
   Text(value=`Launches: ${launches}`, size=TextSize.Small, tone=TextTone.Muted)
 ```
 
+## While it works
+
+Set `busy` while your server answers. The button can't be pressed again, a turning mark takes the place of its icon, and it says `busyLabel`.
+
+```contract
+use { Button, ButtonVariant, Icon, IconName } from "@lightspeed/ui"
+
+state joining = false
+task join when joining
+  after(2200, joined)
+action register:
+  joining = true
+action joined:
+  joining = false
+view:
+  row(gap=8, flex-wrap="wrap", justify-content="center"):
+    Button(label="Register", press=register, busy=joining, busyLabel="Registering…"):
+      Icon(name=IconName.User, size=16)
+    Button(label="Save", variant=ButtonVariant.Outline, press=register, busy=joining, busyLabel="Saving…")
+```
+
 ## Variants
 
 Six looks. Use one `Default` to a view, for its main action, and `Destructive` only for what can't be undone.
@@ -108,7 +129,7 @@ view:
 - `IconButton` needs a `label`, which is its name for screen readers.
 
 ```text
-Button(label: string, press: action() = noop, variant: ButtonVariant = ButtonVariant.Default, size: ButtonSize = ButtonSize.Medium, disabled: bool = false, feedback: Haptic = Haptic.None, testId: string = "", style: sizing?)  // takes indented content
+Button(label: string, press: action() = noop, variant: ButtonVariant = ButtonVariant.Default, size: ButtonSize = ButtonSize.Medium, disabled: bool = false, busy: bool = false, busyLabel: string = "", feedback: Haptic = Haptic.None, testId: string = "", style: sizing?)  // takes indented content
 ButtonVariant: ButtonVariant.Default | ButtonVariant.Destructive | ButtonVariant.Outline | ButtonVariant.Secondary | ButtonVariant.Ghost | ButtonVariant.Link
 ButtonSize: ButtonSize.Small | ButtonSize.Medium | ButtonSize.Large
 IconButton(label: string, icon: IconName, press: action() = noop, bordered: bool = false, disabled: bool = false, feedback: Haptic = Haptic.None, testId: string = "")

@@ -20,6 +20,11 @@ components you need. Each has an example that compiles, notes and every prop.
 - A size comes from a `style` of your own: `style=[Wide]`. It takes sizes, not colours.
 - A `task`, and so Toast, belongs in the app's root.
 - Controls that change a value vibrate by themselves, so don't add `haptic(…)` to their actions. Give a Button that matters a `feedback`, such as `Haptic.Success`, and leave the rest still. An app with `app App uses [...]` needs `haptics` in that list. `haptics = false` under `provide:` in the root turns them all off.
+- While something is sent, set `busy` on the Button or the block, with a `busyLabel` such as "Saving…". Don't put a Spinner beside it or disable it yourself.
+- Say how something went with one Toast: `variant=ToastVariant.Success`, `Info`, `Warning` or `Destructive`, and `Loading` while it lasts. Give it `actionLabel="Undo"` when people can take it back.
+- `icon` in a TabOption is optional, so write `icon=some(IconName.Star)`.
+- A page with fields: `interactive-widget="resizes-visual"` on the root `main`, and `keyboardDismissMode="interactive"` on the scroller. A bar at the bottom needs `padding-bottom="var(--exact-keyboard-inset-bottom, 0px)"`. Without these, iOS shows a plain strip behind the keys.
+- For content that blurs softly under the bars of iOS, put `-exact-scroll-edge-effect-style="top bottom soft"` on the scroller.
 - Don't build switches, menus or alerts for iOS and macOS. Lightspeed shows the platform's own there.
 - For Android, list it in `app.json` (`"host": { "android": {} }`) and run `sync` again: the app then gets a Slider that Lightspeed draws, on every platform. Android draws text fields over everything else, so keep them out from under a Popover, HoverCard, Tooltip, ContextMenu or UserMenu.
 

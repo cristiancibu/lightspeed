@@ -14,7 +14,7 @@ const asks: Record<string, string> = {
   "aspect-ratio": "photos in the gallery that keep a 4 by 3 shape at any width",
   avatar: "each person's picture beside their name in the team list, or their initials when there is no picture",
   badge: "a label on each order that says Paid, Waiting or Refunded",
-  button: "a Save button under the form that can't be pressed while it saves, with a quieter Cancel beside it",
+  button: "a Save button under the form that turns and says \"Saving…\" while it saves, with a quieter Cancel beside it",
   calendar: "a way to pick the first and last day of a stay, with days in the past turned off",
   card: "a summary of each plan with its name, its price and one button",
   checkbox: "a box to agree to the terms, which has to be ticked before the form is sent",
@@ -44,10 +44,10 @@ const asks: Record<string, string> = {
   spinner: "a sign that the search is running, with a name for screen readers",
   switch: "switches for push, email and weekly summary notifications that take effect at once",
   table: "the invoices with number, date, status and amount, and amounts lined up on the right",
-  tabs: "Overview, Activity and Files on the project screen, in one place",
+  tabs: "Overview, Activity and Files on the project screen, each with an icon, where the content slides over when I change the tab",
   text: "a heading, an introduction and a quieter note for the welcome screen",
   textarea: "a field for feedback with room for a few lines and a limit of 500 characters",
-  toast: "a short \"Saved\" message after the profile is saved, which leaves by itself",
+  toast: "a message after a note is deleted, with an Undo button, and one that says what went wrong when it can't be",
   toggle: "a button that marks a note as a favourite and stays pressed",
   "toggle-group": "bold, italic and underline buttons above the editor, where several can be on",
   tooltip: "a small info button beside \"Service fee\" that explains it",
@@ -70,20 +70,40 @@ Read ${guide}/agents/${p.slug}.md first. It has an example that compiles and eve
 Keep the state in my app, use ui. tokens for any colour or space you add, and give what you add a testId. Then add a test for it, run exact check and exact test, and fix what they report.`
 }
 
-export const start: Prompt = {
-  name: "start-an-app", title: "Start an app", about: "From nothing to a running app with Exact and Lightspeed.",
-  asks: [{ name: "idea", about: "your idea, and the platforms it runs on" }],
-  text: `Make an app with Exact and Lightspeed: <your idea, and the platforms it runs on>.
+/** From nothing to an app that runs and says hello, and no further. */
+export const hello: Prompt = {
+  name: "ready-to-start", title: "Ready to start", about: "Exact, Lightspeed and a small app that says hello. The rest is up to you.",
+  text: `Set up Exact and Lightspeed on this computer, and make a small app that is ready to develop.
+
+Read ${site}/installation.md and follow it. It sets up Exact if this computer doesn't have it, makes the app and adds Lightspeed. Ask me before you install anything on my computer. Call the folder hello-lightspeed, unless I say otherwise.
+
+Keep the app that "bun run lightspeed new" makes: one screen that says hello, a button that counts, and a test. Don't add screens or ideas of your own.
+
+Run exact check and exact test, and fix what they report. Then start exact dev web and open the app.
+
+At the end, tell me in a few lines where the app is, how to open it on each platform, which file to change first, and how to change its look.`,
+}
+
+/** The places an app can run, as the installation page offers them. */
+export const places = ["iPhone", "Android", "Mac", "Web"]
+/** The prompt for someone's own idea. Without one, it shows what to fill in. */
+export const startWith = (idea = "", places: string[] = [], on = places.map(p => (p === "Web" ? "the web" : p))) => `Make an app with Exact and Lightspeed: ${idea.trim() ? `${idea.trim().replace(/[.\s]+$/, "")}.${on.length ? ` It runs on ${on.length > 1 ? `${on.slice(0, -1).join(", ")} and ${on.at(-1)}` : on[0]}.` : ""}` : "<your idea, and the platforms it runs on>."}
 
 Read ${site}/installation.md and follow it. It sets up Exact if this computer doesn't have it, makes the app and adds Lightspeed. Ask me before you install anything on my computer.
 
-Then read the app's AGENTS.md and the short guide it names. Start from a Lightspeed block or component wherever one fits, and read a component's own file before you use it.
+Then read the app's AGENTS.md and the short guide it names. Before you build, tell me in a few lines which screens you'd make and what people do on each. Start from a Lightspeed block or component wherever one fits, and read a component's own file before you use it.
 
-Build one screen at a time. After each one, run exact check and exact test, and fix what they report. At the end, show me how to open the app on each platform.`,
+Build one screen at a time. Show what happens while it loads, when there is nothing yet and when something fails. After each screen, run exact check and exact test, and fix what they report. At the end, show me how to open the app on each platform.`
+
+export const start: Prompt = {
+  name: "start-an-app", title: "Start with an idea", about: "From your idea to a running app with Exact and Lightspeed.",
+  asks: [{ name: "idea", about: "your idea, and the platforms it runs on" }],
+  text: startWith(),
 }
 
 /** Whole tasks. Agents that are connected to Lightspeed offer them as commands. */
 export const tasks: Prompt[] = [
+  hello,
   start,
   {
     name: "add-lightspeed", title: "Add it to an app you have", about: "Installs Lightspeed and connects your agent.",

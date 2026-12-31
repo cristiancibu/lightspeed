@@ -13,7 +13,7 @@ import { escape, paint } from "./paint.ts"
 import { entry, example, root } from "./source.ts"
 import { everything, guide as guideText, pageText, told } from "./agents.ts"
 import { words } from "./words.ts"
-import { promptFor, start, tasks } from "./prompts.ts"
+import { hello, places, promptFor, start, tasks } from "./prompts.ts"
 import { releases, tarball, version } from "./releases.ts"
 
 const base = (process.env.BASE ?? "/lightspeed").replace(/\/$/, "")
@@ -256,7 +256,7 @@ const home = `<main id="main">
 <section class="hero"><div class="pitch"><h1>The UI system made for Exact</h1>
 <p>Exact is <a class="expo" href="https://expo.dev"><span class="expo-tile" aria-hidden="true"><canvas></canvas>${expo}</span>Expo's</a> new framework. Lightspeed gives it the buttons, forms, menus and whole screens an app needs, with each platform's own controls where they fit best. Its look was inspired by React Native Reusables.</p>
 <p class="go"><a class="button" href="${href("installation")}">Get started</a><a class="button quiet" href="${href("components/accordion")}">See the components</a></p>
-<button type="button" class="say" data-say="${escape(start.text)}">${small.spark}${small.check}<span>Copy the prompt for your coding agent</span></button></div>
+<button type="button" class="say" data-say="${escape(hello.text)}">${small.spark}${small.check}<span>Copy the prompt for your coding agent</span></button></div>
 <div class="handset"><div class="case">${bolt}<div class="grasp"><div class="device"><div class="display"><p class="top" aria-hidden="true"><b>9:41</b><span>${status}</span></p><div class="screen"><iframe src="${href(`demo/app-${scenes[0].work}`)}" title="The components in five apps, one after another"></iframe><div class="cover"><i class="finger"></i></div></div><i class="line"></i></div><img src="${href("assets/phone.webp")}" width="450" height="920" alt="" decoding="sync"></div><canvas class="hand" aria-hidden="true"></canvas></div></div>
 <div class="acts"><button type="button" class="play" hidden>${small.pause}${small.play}<span>Pause</span></button>${scenes.map(s => `<button type="button">${s.title}</button>`).join("")}</div></div></section>
 <section class="works"><h2>Whole screens, ready to use</h2>
@@ -276,8 +276,20 @@ cd exact
 bun install --frozen-lockfile
 cargo install --locked --path cli
 exact setup`
+/** Ideas to press on the installation page, for people who are only looking around. */
+const seeds = [
+  ["Habit tracker", "A calm habit tracker for one person: a few habits a day, a week at a glance, and no guilt about missed days"],
+  ["Small shop", "An app for my pottery shop: orders from messages, what to pack next, and what I earned this week"],
+  ["Recipe book", "A family recipe book: photos, a shopping list from any recipe, and a cooking view with large steps"],
+  ["Dashboard", "A dashboard for a small team: who is working today, what is late, and one number that matters on top"],
+]
 const installation = `<h1>Installation</h1><p class="lead">Exact builds the app, and Lightspeed gives it its UI. Let your coding agent set up both, or do it yourself in a few commands.</p>
-<h2 id="agent">With your coding agent</h2><p>Copy this, put your idea in the first line, and paste it into Claude Code, Codex, Cursor or another agent that works on your computer.</p>${prompt(start.text, "Start an app with Exact and Lightspeed")}
+<h2 id="agent">With your coding agent</h2><p>Copy one of these two and paste it into Claude Code, Codex, Cursor or another agent that works on your computer. Both install Exact and Lightspeed, and ask you first.</p>
+<h3 id="ready">Ready to start</h3><p>You get a small app that says hello, runs, and waits for you.</p>${prompt(hello.text, "An app that is ready to develop")}
+<h3 id="idea">Start with an idea</h3><p>Say what you want to make, and your agent builds the first screens too.</p>
+<div class="idea" data-pagefind-ignore><div class="wish"><label for="wish">What do you want to make?</label><textarea id="wish" rows="3" maxlength="600" placeholder="An app where my climbing group plans its trips: who drives, who brings what, and photos afterwards" spellcheck="true"></textarea>
+<div class="seeds" role="group" aria-label="Ideas to begin with">${seeds.map(([name, text]) => `<button type="button" data-seed="${escape(text)}">${name}</button>`).join("")}</div>
+<div class="places" role="group" aria-label="Where it runs"><span>It runs on</span>${places.map(p => `<button type="button" aria-pressed="${p === "iPhone" || p === "Web"}" data-place="${p}">${small.check}${p}</button>`).join("")}</div></div>${prompt(start.text, "Your prompt")}</div>
 <p>For an app you have already, there is <a href="${href("ai")}#add-lightspeed">another prompt</a>.</p>
 <h2 id="exact">1. Exact</h2><p>Skip this if <code>exact</code> runs on your computer. You need <a href="https://git-scm.com">Git</a>, <a href="https://rustup.rs">Rust</a> and <a href="https://bun.sh">Bun</a>. Exact builds from source, which takes several minutes. Keep the folder: <code>exact</code> uses it.</p>${code(exactInstall, true)}<p>iOS and macOS also need a Mac with Xcode. For iOS, the newest Exact needs Xcode 27.1 or&nbsp;later. <a href="https://exact.expo.dev/docs/start">Exact's own guide</a> has the rest.</p>
 <h2 id="new">2. A new app with Lightspeed</h2>${code(fromNothing, true)}<p>You get a small app that runs, with a test. It opens in your browser, and <code>exact dev ios</code> opens it in the iPhone simulator.</p>
@@ -389,6 +401,7 @@ component App:
 <h2 id="all">Every token</h2><p>A token is a named value that components share, such as a colour, a corner or a size. A button's background isn't written as black: it is <code>ui.primary</code>, and <code>ui.primary</code> has one value for light and one for dark. Change that token once, and every button, switch and checkbox that uses it changes too.</p>
 <p>The choices in the builder above set these tokens for you. This is the full list, for when you want to <a href="#tokens">change a single one</a>.</p><p>Each name with <code>-foreground</code> is the text on the one before it. The states and see-through shades follow from the main colours, so you rarely set them. The standard look was inspired by <a href="https://reactnativereusables.com">React Native Reusables</a>.</p>TOKENS`
 
+const repo = "https://github.com/cristiancibu/lightspeed"
 const guide = `<h1>Good to know</h1><p class="lead">What Exact asks of an app that uses Lightspeed, and what isn't finished.</p>
 <h2 id="status">Status</h2><p>Everything here is experimental. It is tested on the web, on an iPhone, on macOS and on an Android emulator, but no app has shipped with it. Exact is at version 0.1.0 and still changes.</p>
 <h2 id="state">State stays with you</h2><p>Controls don't keep their own value. Give them your state with <code>bind</code>, which reads it and writes it.</p>${code(`Input(bind=draft.email, label="Email", kind=InputKind.Email)`)}
@@ -398,6 +411,15 @@ const guide = `<h1>Good to know</h1><p class="lead">What Exact asks of an app th
   scroll(id="page", flex=1, min-height=0):
     column(min-height="100%"):
       Text(value="Your notes")`)}
+<h2 id="edges">Soft edges under the bars</h2><p>On iOS, content that scrolls under a bar can blur little by little or end at a line. Exact has both. Set <code>-exact-scroll-edge-effect-style</code> on the scroller, with the edges and then <code>soft</code>, <code>hard</code> or <code>automatic</code>.</p>${code(`scroll(id="page", flex=1, min-height=0, -exact-scroll-edge-effect-style="top bottom soft"):`)}
+<h2 id="keyboard">The keyboard</h2><p>By default the page ends where the keyboard begins, so a plain strip shows behind the glass keys of iOS. With <code>interactive-widget="resizes-visual"</code> on the root, the page goes on behind them and the scroller makes room for the last field. Write the value out: Exact doesn't follow one that is worked out.</p><p><code>keyboardDismissMode="interactive"</code> lets people drag the keys away. For a tap beside the field, put a button under the content that calls <code>blur()</code>. Browsers do that by themselves, so leave the button out on the web.</p>${code(`main(viewport-fit="cover", interactive-widget="resizes-visual", width="100%", height="100%"):
+  outlet`)}${code(`scroll(id="page", flex=1, min-height=0, keyboardDismissMode="interactive"):
+  column(min-height="100%", position="relative", z-index=0):
+    if touch:
+      button(
+        press=hush, aria-hidden=true, tabindex=-1, aria-label="Put the keyboard away",
+        appearance="none", position="absolute", inset=0, z-index=-1, border-width=0, background-color="ui.clear")
+    Input(bind=name, label="Name")`)}<p>A bar at the bottom, such as a message box, then needs <code>padding-bottom="var(--exact-keyboard-inset-bottom, 0px)"</code> to stay above the keys. Toast does this by itself. The <a href="${repo}/blob/main/apps/showcase/parts.contract">Showcase</a> has all of it in one place.</p>
 <h2 id="lines">Last words of a text</h2><p>Lightspeed's texts keep their last two or three words together, so that no line has one word alone. For a sentence that you draw with <code>text</code>, <code>tidy</code> does the same.</p>${code(`use { tidy } from "@lightspeed/ui"
 
 text(tidy("Yes, 14 days, and you don't need a card."))`)}<p>The spaces between those words are non-breaking ones, in texts of 18 characters or more. A test that compares such a text writes them as <code>\\u00A0</code>: <code>"Enter your email\\u00A0address."</code></p>
@@ -405,13 +427,12 @@ text(tidy("Yes, 14 days, and you don't need a card."))`)}<p>The spaces between t
   provide:
     haptics = false`)}<p>For your own controls, call Exact's <code>haptic("selection")</code> or <code>haptic("success")</code> in an action. If your app has an <code>app</code> line with <code>uses [...]</code>, <code>haptics</code> must be in that list.</p>
 <h2 id="iphone">On your own iPhone</h2><p><code>exact build ios</code> puts your app into a host that is built beforehand. In early versions of Exact 0.1.0 that host has no menus, dialogs or fading: menus lie open on the page, and what should be hidden shows. The simulator is fine. If you see this, update Exact and build the host again.</p>
-<h2 id="timers">Timers</h2><p>A <code>task</code> must be in the app's root, not in a route's screen. That goes for Toast and for the countdown of the verify email form.</p>
+<h2 id="timers">Timers</h2><p>A <code>task</code> must be in the app's root, not in a route's screen. That goes for Toast, for the countdown of the verify email form, and for anything that sets <code>busy</code> back after a while.</p>
 <h2 id="testing">Testing</h2><p>Give a component a <code>testId</code> to find it with <code>exact test</code>. Rows and options add their own id to it, such as <code>notes-trip</code>. Exact's Chrome runner can't use a picker or a slider yet, or read names, focus or <code>disabled</code>. Plain <code>exact test</code> can.</p>
 <h2 id="android">Android</h2><p>List Android in your app's <code>app.json</code> with <code>"host": { "android": {} }</code>, then run <code>bun run lightspeed sync</code>. Exact has no slider on Android and compiles one source for every platform, so for such an app <code>sync</code> puts in a Slider that Lightspeed draws, with a − and a + button beside it. The app gets it on every platform.</p><p>Android draws text fields over everything else. The panels of Color Picker and Icon Picker open in the page there. Popover, Hover Card, Tooltip, Context Menu and User Menu still float, so keep text fields out from under them. Android sends no key presses or hover, and plays no keyframe animations.</p><p>Linux and Windows are <a href="${href("installation")}#soon">on the way</a>.</p>
 <h2 id="check">Check, then run</h2><p><code>exact check</code> doesn't find everything. An app can pass it on macOS and then refuse to start, so also run it on each platform.</p>
 <h2 id="from">Coming from React Native Reusables</h2><p>Lightspeed has the same components, account blocks, look and theme names, written for Exact. Dropdown Menu is <code>Menu</code> here, and a component's parts are props or records, not components of their own.</p>`
 
-const repo = "https://github.com/cristiancibu/lightspeed"
 const contributing = `<h1>Contributing</h1><p class="lead">Lightspeed is open source, and help is welcome: a bug report, a clearer sentence, a fix or a whole component.</p>
 <h2 id="ways">Ways to help</h2><ul><li><strong>Report a bug.</strong> <a href="${repo}/issues/new">Open an issue</a> with the platform, what you did, what you expected and what happened. A few lines of Contract that show it help most.</li><li><strong>Suggest something.</strong> Open an issue before you build a new component or change how one looks, so that no work is wasted.</li><li><strong>Improve the docs.</strong> Every page here comes from the repository. Small fixes can go straight to a pull request.</li><li><strong>Try it on a real device.</strong> It is tested on an iPhone simulator, and not yet on a phone.</li></ul><p>Found a security problem? <a href="${repo}/security/advisories/new">Report it in private</a>, please. Our <a href="${repo}/blob/main/CODE_OF_CONDUCT.md">code of conduct</a> is short.</p>
 <h2 id="setup">Set it up</h2><p>You need <a href="https://bun.sh">Bun</a>, and <a href="https://github.com/expo/exact">Exact</a> built from source. Checking for iOS and macOS needs a Mac. Fork the repository, then:</p>${code(`git clone https://github.com/YOUR-NAME/lightspeed.git

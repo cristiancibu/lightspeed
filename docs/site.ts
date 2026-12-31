@@ -2,7 +2,7 @@
 import { player, type Kind, type Player } from "./logo.ts"
 import { checkTheme, fromShadcn, themeOf, type ThemeFile, type Tokens } from "../packages/ui/theme/theme.ts"
 import { paint } from "./paint.ts"
-import { themePrompt } from "./prompts.ts"
+import { startWith, themePrompt } from "./prompts.ts"
 import { home } from "./home.ts"
 
 /** Changes the words of a button and leaves its icon. */
@@ -32,6 +32,25 @@ for (const button of document.querySelectorAll<HTMLButtonElement>(".copy")) copi
 for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy]")) copies(button, () => document.querySelector(button.dataset.copy!)!.textContent!)
 for (const button of document.querySelectorAll<HTMLButtonElement>("[data-say]")) copies(button, () => button.dataset.say!)
 for (const button of document.querySelectorAll<HTMLButtonElement>("[data-fetch]")) copies(button, () => fetch(button.dataset.fetch!).then(answer => (answer.ok ? answer.text() : Promise.reject())))
+
+// The installation page writes the prompt as you type your idea.
+const idea = document.querySelector<HTMLElement>(".idea")
+if (idea) {
+  const wish = idea.querySelector("textarea")!
+  const code = idea.querySelector("code")!
+  const chosen = [...idea.querySelectorAll<HTMLButtonElement>("[data-place]")]
+  const seeds = [...idea.querySelectorAll<HTMLButtonElement>("[data-seed]")]
+  const write = () => {
+    code.textContent = startWith(wish.value, chosen.filter(b => b.getAttribute("aria-pressed") === "true").map(b => b.dataset.place!))
+    for (const b of seeds) b.setAttribute("aria-pressed", String(wish.value === b.dataset.seed))
+    idea.classList.toggle("full", !!wish.value.trim())
+  }
+  wish.oninput = write
+  for (const b of chosen) b.onclick = () => (b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true")), write())
+  for (const b of seeds) b.onclick = () => ((wish.value = b.dataset.seed!), write())
+  // The browser may bring back what was typed before a reload.
+  write()
+}
 
 const said = document.querySelector<HTMLElement>(".said")!
 let hush = 0

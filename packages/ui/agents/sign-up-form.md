@@ -6,14 +6,20 @@ A new account with an email and a password.
 use { SignUpForm } from "@lightspeed/ui"
 
 state said = ""
+state busy = false
+task answer when busy
+  after(1800, answered)
 action send(email: string, password: string):
+  busy = true
+action answered:
+  busy = false
   said = "Sent"
 action signIn:
   said = ""
 action social(name: string):
   said = name
 view:
-  SignUpForm(submit=send, signIn=signIn, social=social)
+  SignUpForm(submit=send, busy=busy, signIn=signIn, social=social)
 ```
 
 - `least` is the shortest password it takes. Your server must check it again.

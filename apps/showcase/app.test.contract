@@ -124,6 +124,8 @@ test "sign in leads on, and sign up asks for the code":
   tap "sign-in-password-reveal"
   expect name "sign-in-password-reveal" == "Hide the password"
   tap "sign-in-submit"
+  expect text "sign-in-submit" == "Signing in…"
+  clock +1500
   expect text "who" == "ada@example.com"
   tap "sign-out"
   tap "sign-in-sign-up"
@@ -135,6 +137,8 @@ test "sign in leads on, and sign up asks for the code":
   type "sign-up-password" "Long enough 4 me!"
   expect text "sign-up-strength-word" == "Strong"
   tap "sign-up-submit"
+  expect text "sign-up-submit" == "Registering…"
+  clock +1500
   expect tree has "verify"
 
 test "the examples answer":
@@ -154,3 +158,53 @@ test "a card shows what it is made of":
   tap "look-bill"
   expect tree has "part-slider"
   expect tree missing "part-table"
+
+test "a car is let through, fills up and pays, and the shift adds up":
+  at "/station"
+  expect text "step-3" == "Waiting"
+  expect text "station-takings" == "$6,523.75"
+  tap "start-3"
+  expect text "step-3" == "Filling"
+  expect text "cost-3" == "$0.00"
+  clock +4000
+  expect text "cost-3" == "$2.34"
+  expect text "step-5" == "Free"
+  expect text "station-takings" == "$6,555.97"
+  tap "stop-3"
+  expect text "step-3" == "Stopped"
+  clock +2000
+  expect text "cost-3" == "$2.34"
+
+test "all pumps stop at once, and start again":
+  at "/station"
+  tap "halt"
+  tap "station-halt-confirm"
+  expect tree has "halted"
+  expect text "step-1" == "Stopped"
+  tap "run"
+  expect tree missing "halted"
+  expect text "step-1" == "Filling"
+  expect text "step-7" == "Waiting"
+
+test "a truck comes for the low tank":
+  at "/station"
+  tap "station-part-tanks"
+  expect text "state-diesel" == "Low"
+  tap "order-diesel"
+  expect text "toast" == "The truck is\u00A0booked."
+  expect text "state-diesel" == "Truck on its way"
+  clock +12000
+  expect text "toast" == "The truck is\u00A0here."
+  expect text "state-diesel" == "Filling up"
+
+test "new prices go to the pumps after a question":
+  at "/station"
+  tap "station-part-prices"
+  expect text "price-regular" == "$3.459"
+  tap "more-regular"
+  tap "more-regular"
+  expect text "price-regular" == "$3.479"
+  tap "change-prices"
+  tap "station-prices-confirm"
+  clock +3000
+  expect text "toast" == "The new prices are on all eight\u00A0pumps."

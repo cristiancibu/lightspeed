@@ -34,7 +34,7 @@ component SignUpForm(submit: action(string, string), signIn: action(), social: a
         Input(bind=password, id="sign-up-password", label="Password", kind=InputKind.Password, autocomplete="new-password", reveal=true, help=(password == "" ? `At least ${characters(least)}.` : ""), error=passwordError, submit=send, testId=`${testId}-password`)
         if password != "":
           PasswordStrength(value=password, least=least, testId=`${testId}-strength`)
-      Button(label=(busy ? "Creating your account…" : "Continue"), press=send, disabled=busy, testId=`${testId}-submit`)
+      Button(label="Continue", press=send, busy=busy, busyLabel="Registering…", testId=`${testId}-submit`)
       AuthSwitch(question="Already have an account?", label="Sign in", press=signIn, testId=`${testId}-sign-in`)
       Separator(label="or")
       SocialConnections(select=social, disabled=busy, testId=`${testId}-social`)

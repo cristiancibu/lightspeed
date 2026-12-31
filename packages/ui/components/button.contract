@@ -1,6 +1,7 @@
 use { ControlSquare, ControlText, FocusEdge, Pointer } from "./base.contract"
 use { Haptic, hapticKind } from "./haptics.contract"
 use { Icon, IconName } from "./icon.contract"
+use { Turning } from "./progress.contract"
 
 // A branded button. `disabled` blocks the press and fades the button.
 enum ButtonVariant = Default | Destructive | Outline | Secondary | Ghost | Link
@@ -79,11 +80,15 @@ style ButtonMetrics(size: ButtonSize):
 // routes share it. The column takes the caller's size.
 // What you put inside it, such as an Icon, goes before its label. It vibrates
 // only when you give it a `feedback`: most buttons should not.
-component Button(label: string, press: action() = noop, variant: ButtonVariant = ButtonVariant.Default, size: ButtonSize = ButtonSize.Medium, disabled: bool = false, feedback: Haptic = Haptic.None, testId: string = "", style: sizing?):
+// While `busy` it can't be pressed, a turning mark takes the place of what is
+// inside it, and it says `busyLabel`, such as "Saving…".
+component Button(label: string, press: action() = noop, variant: ButtonVariant = ButtonVariant.Default, size: ButtonSize = ButtonSize.Medium, disabled: bool = false, busy: bool = false, busyLabel: string = "", feedback: Haptic = Haptic.None, testId: string = "", style: sizing?):
   slot
   inject:
     haptics: bool = true
   state over = false
+  derive off = disabled || busy
+  derive words = busy && busyLabel != "" ? busyLabel : label
   action hover(on: bool):
     over = on
   action go:
@@ -93,29 +98,47 @@ component Button(label: string, press: action() = noop, variant: ButtonVariant =
   view:
     column(style=[style]):
       if variant == ButtonVariant.Default:
-        button(press=go, disabled=disabled, testId=testId, style=[ButtonDefault, ButtonMetrics(size), Pointer(disabled)]):
-          children
-          text(label, style=[ControlText])
+        button(press=go, disabled=off, testId=testId, style=[ButtonDefault, ButtonMetrics(size), Pointer(off)]):
+          if busy:
+            Turning()
+          else:
+            children
+          text(words, style=[ControlText])
       elif variant == ButtonVariant.Destructive:
-        button(press=go, disabled=disabled, testId=testId, style=[ButtonDestructive, ButtonMetrics(size), Pointer(disabled)]):
-          children
-          text(label, style=[ControlText])
+        button(press=go, disabled=off, testId=testId, style=[ButtonDestructive, ButtonMetrics(size), Pointer(off)]):
+          if busy:
+            Turning()
+          else:
+            children
+          text(words, style=[ControlText])
       elif variant == ButtonVariant.Outline:
-        button(press=go, disabled=disabled, testId=testId, style=[ButtonOutline, ButtonMetrics(size), Pointer(disabled)]):
-          children
-          text(label, style=[ControlText])
+        button(press=go, disabled=off, testId=testId, style=[ButtonOutline, ButtonMetrics(size), Pointer(off)]):
+          if busy:
+            Turning()
+          else:
+            children
+          text(words, style=[ControlText])
       elif variant == ButtonVariant.Secondary:
-        button(press=go, disabled=disabled, testId=testId, style=[ButtonSecondary, ButtonMetrics(size), Pointer(disabled)]):
-          children
-          text(label, style=[ControlText])
+        button(press=go, disabled=off, testId=testId, style=[ButtonSecondary, ButtonMetrics(size), Pointer(off)]):
+          if busy:
+            Turning()
+          else:
+            children
+          text(words, style=[ControlText])
       elif variant == ButtonVariant.Ghost:
-        button(press=go, disabled=disabled, testId=testId, style=[ButtonGhost, ButtonMetrics(size), Pointer(disabled)]):
-          children
-          text(label, style=[ControlText])
+        button(press=go, disabled=off, testId=testId, style=[ButtonGhost, ButtonMetrics(size), Pointer(off)]):
+          if busy:
+            Turning()
+          else:
+            children
+          text(words, style=[ControlText])
       else:
-        button(press=go, hover=hover, disabled=disabled, testId=testId, style=[ButtonLink, ButtonMetrics(size), Pointer(disabled)]):
-          children
-          text(label, style=[ControlText], text-decoration-line=(over ? "underline" : "none"))
+        button(press=go, hover=hover, disabled=off, testId=testId, style=[ButtonLink, ButtonMetrics(size), Pointer(off)]):
+          if busy:
+            Turning()
+          else:
+            children
+          text(words, style=[ControlText], text-decoration-line=(over ? "underline" : "none"))
 
 // A square button that shows an icon. `label` is its name for screen readers.
 component IconButton(label: string, icon: IconName, press: action() = noop, bordered: bool = false, disabled: bool = false, feedback: Haptic = Haptic.None, testId: string = ""):

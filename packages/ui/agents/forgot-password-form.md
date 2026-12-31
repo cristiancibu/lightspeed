@@ -6,10 +6,16 @@ Asks where to send a code for a new password.
 use { ForgotPasswordForm } from "@lightspeed/ui"
 
 state said = ""
+state busy = false
+task answer when busy
+  after(1800, answered)
 action send(email: string):
+  busy = true
+action answered:
+  busy = false
   said = "Sent"
 view:
-  ForgotPasswordForm(submit=send)
+  ForgotPasswordForm(submit=send, busy=busy)
 ```
 
 - Give the same answer whether or not the account exists, so that nobody can test for one.

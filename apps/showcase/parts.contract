@@ -3,13 +3,26 @@ use { Avatar, tidy } from "@lightspeed/ui"
 
 // A screen with its title above and its content in a scroller. iOS shows the
 // title in its own navigation bar.
+// The ground under a page's content. A tap on it puts the keyboard away, as
+// people expect on a phone. It lies under everything else, so give the box around
+// it `position="relative"` and `z-index=0`. Browsers do this by themselves.
+component Ground:
+  inject:
+    touch: bool
+  action hush:
+    blur()
+  view:
+    if touch:
+      button(press=hush, aria-hidden=true, tabindex=-1, aria-label="Put the keyboard away", appearance="none", position="absolute", inset=0, z-index=-1, padding=0, border-width=0, background-color="ui.clear")
+
 component Screen(title: string, level: number = 1, gap: number = 20):
   slot
   view:
-    column(navigationScroll="page", position="absolute", inset=0, background-color="ui.background", padding-right="var(--exact-safe-area-inset-right)", padding-bottom="var(--exact-safe-area-inset-bottom)", padding-left="var(--exact-safe-area-inset-left)"):
+    column(navigationScroll="page", position="absolute", inset=0, background-color="ui.background", padding-right="var(--exact-safe-area-inset-right)", padding-left="var(--exact-safe-area-inset-left)"):
       Bar(title=title, level=level)
-      scroll(id="page", flex=1, min-height=0, overflow-x="hidden"):
-        column(testId="content", gap=gap, box-sizing="border-box", width="100%", max-width="80rem", margin-left="auto", margin-right="auto", padding="20px 20px 28px"):
+      scroll(id="page", flex=1, min-height=0, overflow-x="hidden", keyboardDismissMode="interactive", -exact-scroll-edge-effect-style="top bottom soft"):
+        column(testId="content", gap=gap, box-sizing="border-box", width="100%", max-width="80rem", margin-left="auto", margin-right="auto", padding="20px 20px calc(28px + var(--exact-safe-area-inset-bottom))", min-height="100%", position="relative", z-index=0):
+          Ground()
           children
 
 component Bar(title: string, level: number = 1):

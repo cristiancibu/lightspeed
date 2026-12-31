@@ -23,5 +23,5 @@ component VerifyEmailForm(email: string, submit: action(string), resend: action(
         Input(bind=code, id="verify-code", label="Verification code", kind=InputKind.Code, autocomplete="one-time-code", error=codeError, submit=send, testId=`${testId}-code`)
         SmallLink(label=(wait > 0 ? `Didn't receive the code? Resend (${wait})` : "Didn't receive the code? Resend"), press=resend, disabled=(wait > 0 || busy), small=true, testId=`${testId}-resend`)
       column(gap="ui.space-lg"):
-        Button(label=(busy ? "Checking…" : "Continue"), press=send, disabled=busy, testId=`${testId}-submit`)
+        Button(label="Continue", press=send, busy=busy, busyLabel="Checking…", testId=`${testId}-submit`)
         Button(label="Cancel", press=cancel, variant=ButtonVariant.Link, testId=`${testId}-cancel`)

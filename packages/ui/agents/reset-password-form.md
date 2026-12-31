@@ -6,10 +6,16 @@ A new password and the code from the email.
 use { ResetPasswordForm } from "@lightspeed/ui"
 
 state said = ""
+state busy = false
+task answer when busy
+  after(1800, answered)
 action send(password: string, code: string):
+  busy = true
+action answered:
+  busy = false
   said = "Sent"
 view:
-  ResetPasswordForm(submit=send)
+  ResetPasswordForm(submit=send, busy=busy)
 ```
 
 ```text

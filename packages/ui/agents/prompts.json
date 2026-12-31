@@ -1,15 +1,21 @@
 [
  {
+  "name": "ready-to-start",
+  "title": "Ready to start",
+  "about": "Exact, Lightspeed and a small app that says hello. The rest is up to you.",
+  "text": "Set up Exact and Lightspeed on this computer, and make a small app that is ready to develop.\n\nRead https://cristiancibu.github.io/lightspeed/installation.md and follow it. It sets up Exact if this computer doesn't have it, makes the app and adds Lightspeed. Ask me before you install anything on my computer. Call the folder hello-lightspeed, unless I say otherwise.\n\nKeep the app that \"bun run lightspeed new\" makes: one screen that says hello, a button that counts, and a test. Don't add screens or ideas of your own.\n\nRun exact check and exact test, and fix what they report. Then start exact dev web and open the app.\n\nAt the end, tell me in a few lines where the app is, how to open it on each platform, which file to change first, and how to change its look."
+ },
+ {
   "name": "start-an-app",
-  "title": "Start an app",
-  "about": "From nothing to a running app with Exact and Lightspeed.",
+  "title": "Start with an idea",
+  "about": "From your idea to a running app with Exact and Lightspeed.",
   "asks": [
    {
     "name": "idea",
     "about": "your idea, and the platforms it runs on"
    }
   ],
-  "text": "Make an app with Exact and Lightspeed: <your idea, and the platforms it runs on>.\n\nRead https://cristiancibu.github.io/lightspeed/installation.md and follow it. It sets up Exact if this computer doesn't have it, makes the app and adds Lightspeed. Ask me before you install anything on my computer.\n\nThen read the app's AGENTS.md and the short guide it names. Start from a Lightspeed block or component wherever one fits, and read a component's own file before you use it.\n\nBuild one screen at a time. After each one, run exact check and exact test, and fix what they report. At the end, show me how to open the app on each platform."
+  "text": "Make an app with Exact and Lightspeed: <your idea, and the platforms it runs on>.\n\nRead https://cristiancibu.github.io/lightspeed/installation.md and follow it. It sets up Exact if this computer doesn't have it, makes the app and adds Lightspeed. Ask me before you install anything on my computer.\n\nThen read the app's AGENTS.md and the short guide it names. Before you build, tell me in a few lines which screens you'd make and what people do on each. Start from a Lightspeed block or component wherever one fits, and read a component's own file before you use it.\n\nBuild one screen at a time. Show what happens while it loads, when there is nothing yet and when something fails. After each screen, run exact check and exact test, and fix what they report. At the end, show me how to open the app on each platform."
  },
  {
   "name": "add-lightspeed",

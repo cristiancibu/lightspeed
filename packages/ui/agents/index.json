@@ -141,7 +141,7 @@
   "slug": "dialog",
   "title": "Dialog",
   "group": "component",
-  "summary": "A panel over the page. On iOS it is a sheet. It suits a short task that shouldn't take people away from where they are, such as renaming a project.",
+  "summary": "A panel over the page. On iOS it is a sheet. It suits a short task that shouldn't take people away from where they are, such as inviting someone to a project.",
   "names": [
    "Dialog"
   ],
@@ -383,7 +383,8 @@
   "summary": "Views that share one place. It suits a few parts of one subject that people look at one at a time, such as Account and Password.",
   "names": [
    "Tabs",
-   "TabOption"
+   "TabOption",
+   "TabMotion"
   ],
   "words": "segmented control"
  },
@@ -416,7 +417,9 @@
   "group": "component",
   "summary": "A short message that leaves by itself. It confirms something that just happened and needs no answer, such as a saved change.",
   "names": [
-   "Toast"
+   "Toast",
+   "ToastVariant",
+   "ToastPlace"
   ],
   "words": "notification snackbar"
  },

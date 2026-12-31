@@ -1,7 +1,7 @@
 // An assistant for people who let homes. It shows where each answer comes
 // from, and writes messages that you send yourself.
 use { Badge, BadgeVariant, Button, ButtonSize, ButtonVariant, Icon, IconName, List, ListItem, Spinner, Table, TableColumn, TableRow, Text, TextSize, TextTone, Textarea, tidy } from "@lightspeed/ui"
-use { Bar, Panel, Title, arrive } from "./parts.contract"
+use { Ground, Bar, Panel, Title, arrive } from "./parts.contract"
 
 type Turn = { id: string, mine: bool, body: string, topic: string, photos: string[] }
 type Shot = { id: string, name: string }
@@ -47,8 +47,9 @@ component Assistant:
               Icon(name=IconName.Plus, size=16)
             List(label="Homes", pressable=true, select=choose, testId="homes", items=[ListItem(id="harbour", title="Harbour Street 14", detail="No hot water"), ListItem(id="mill", title="Mill Lane 3", detail="Two offers"), ListItem(id="quay", title="Quayside 21", detail="Viewing on Thursday")])
         column(flex=1, min-width=0):
-          scroll(id="thread", testId="thread", flex=1, min-height=0):
-            column(box-sizing="border-box", width="100%", max-width="42.5rem", margin-left="auto", margin-right="auto", padding="22px 18px", gap=18):
+          scroll(id="thread", testId="thread", flex=1, min-height=0, keyboardDismissMode="interactive", -exact-scroll-edge-effect-style="top bottom soft"):
+            column(box-sizing="border-box", width="100%", max-width="42.5rem", margin-left="auto", margin-right="auto", padding="22px 18px", gap=18, min-height="100%", position="relative", z-index=0):
+              Ground()
               column(gap=4):
                 text(tidy("Good morning. One tenant is waiting for you."), role="heading", aria-level=2, font-size="1.375rem", line-height=1.3, font-weight=600, letter-spacing="-0.025em")
                 Text(value="I've read the leases, papers and messages of your three homes.", tone=TextTone.Muted)
@@ -100,7 +101,7 @@ component Composer(busy: bool, ask: action(string, string[]), say: action(string
   action talk:
     say("Voice isn't part of this demo.")
   view:
-    column(box-sizing="border-box", width="100%", max-width="42.5rem", margin-left="auto", margin-right="auto", padding="6px 14px 14px", gap=10):
+    column(box-sizing="border-box", width="100%", max-width="42.5rem", margin-left="auto", margin-right="auto", padding="6px 14px calc(14px + var(--exact-keyboard-inset-bottom, 0px))", gap=10):
       if picking:
         column(role="group", aria-label="Recent photos", testId="photos", gap=8, padding="0 4px", animation="arrive 200ms ease-out"):
           row(align-items="center", justify-content="space-between", gap=8):

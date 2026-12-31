@@ -41,9 +41,10 @@ theme
   ui.switch-off = light-dark(#e5e5e5, #262626cc)
   ui.switch-thumb = light-dark(#ffffff, #fafafa)
 
-  // Not in shadcn/ui: good news and warnings, and what lies behind a panel.
+  // Not in shadcn/ui: good news, warnings and hints, and what lies behind a panel.
   ui.success = light-dark(#15803d, #4ade80)  pair=ui.background
   ui.warning = light-dark(#b45309, #fbbf24)  pair=ui.background
+  ui.info = light-dark(#1d4ed8, #60a5fa)  pair=ui.background
   ui.shadow = #0000000d  scheme=fixed
   // Browsers dim the page behind a dialog by a tenth already: this makes it half.
   ui.overlay = #00000071  scheme=fixed

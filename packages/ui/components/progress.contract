@@ -23,13 +23,18 @@ keyframes spin:
   from rotate="0deg"
   to rotate="360deg"
 
+// The turning mark by itself, in the colour of the words around it.
+component Turning(size: number = 16, still: bool = false):
+  view:
+    box(aria-hidden=true, width=size, height=size, flex-shrink=0, animation=(still ? "none" : "spin 900ms linear infinite")):
+      svg(width=size, height=size, viewBox="0 0 24 24", fill="none", stroke="currentColor", stroke-width=2.5, stroke-linecap="round"):
+        path(d="M12 3a9 9 0 1 0 9 9")
+
 // Work of unknown length. It is drawn, because browsers have no spinner of their
 // own. Screen readers hear its label as a status. Set `still` for readers who
 // ask for less motion.
 component Spinner(label: string, still: bool = false, testId: string = ""):
   view:
     row(role="status", testId=testId, align-items="center", gap="ui.space-md", color="ui.muted-foreground"):
-      box(aria-hidden=true, width=16, height=16, animation=(still ? "none" : "spin 900ms linear infinite")):
-        svg(width=16, height=16, viewBox="0 0 24 24", fill="none", stroke="currentColor", stroke-width=2.5, stroke-linecap="round"):
-          path(d="M12 3a9 9 0 1 0 9 9")
+      Turning(still=still)
       text(label, font-size="0.875rem", line-height=1.42857)

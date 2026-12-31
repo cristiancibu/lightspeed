@@ -33,7 +33,7 @@ component SignInForm(submit: action(string, string), forgot: action(), signUp: a
         Input(bind=password, id="sign-in-password", label="Password", kind=InputKind.Password, autocomplete="current-password", reveal=true, error=passwordError, submit=send, testId=`${testId}-password`)
         row(position="absolute", top="-2px", right=0):
           SmallLink(label="Forgot your password?", press=forgot, testId=`${testId}-forgot`)
-      Button(label=(busy ? "Signing in…" : "Continue"), press=send, disabled=busy, testId=`${testId}-submit`)
+      Button(label="Continue", press=send, busy=busy, busyLabel="Signing in…", testId=`${testId}-submit`)
       AuthSwitch(question="Don't have an account?", label="Sign up", press=signUp, testId=`${testId}-sign-up`)
       Separator(label="or")
       SocialConnections(select=social, disabled=busy, testId=`${testId}-social`)

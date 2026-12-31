@@ -6,8 +6,10 @@ import { indent, example, exported } from "./source.ts"
 import { pascal } from "./demo.ts"
 import { choices, createTheme, type Neutral, type Radius, type Tokens } from "../packages/ui/theme/theme.ts"
 
-/** Timers run only in an app's root, so these two can't be added and removed. */
-export const parts = [...components, ...blocks].filter(p => !p.root)
+/** Timers run only in an app's root, so what needs one can't be added and removed. The forms do without: they only wait for a server that isn't there. */
+const pause = "task answer when busy\n  after(1800, answered)\n"
+export const parts = [...components, ...blocks].filter(p => !p.root || (p.state?.includes(pause) && !p.state.includes("every(")))
+  .map(p => (p.root ? { ...p, state: p.state!.replace(pause, "").replace("  busy = true\n", "  answered()\n") } : p))
 const start = ["card", "input", "switch", "badge", "tabs"]
 const round: Record<Radius, number> = { none: 0, small: 4, medium: 8, large: 12, round: 18 }
 const grey = { neutral: "#737373", zinc: "#71717a", slate: "#64748b", stone: "#78716c", gray: "#6b7280" }
@@ -40,8 +42,8 @@ font "Inter":
 type Part = { slug: string, title: string }
 type Window = { width: number, height: number }
 
-fn componentParts() -> Part[] = [${list(parts.filter(p => components.includes(p)))}]
-fn blockParts() -> Part[] = [${list(parts.filter(p => blocks.includes(p)))}]
+fn componentParts() -> Part[] = [${list(parts.filter(p => components.some(c => c.slug === p.slug)))}]
+fn blockParts() -> Part[] = [${list(parts.filter(p => blocks.some(b => b.slug === p.slug)))}]
 fn titleOf(slug: string) -> string = match componentParts().concat(blockParts()).find(p => p.slug == slug) { case some(p) => p.title, case none => slug }
 
 component App:

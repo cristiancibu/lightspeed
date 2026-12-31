@@ -1,6 +1,6 @@
-// Eight screens as you would find them in real apps, made of Lightspeed. The
+// Nine screens as you would find them in real apps, made of Lightspeed. The
 // docs' home page runs them. The people, shops and stories are made up.
-use { Link, Heading, Text, TextTone, Toast } from "@lightspeed/ui"
+use { Link, Heading, Text, TextTone, Toast, ToastVariant } from "@lightspeed/ui"
 use { Assistant, Turn, answerTo, topicOf } from "./assistant.contract"
 use { Care } from "./care.contract"
 use { Examples } from "./examples.contract"
@@ -9,6 +9,7 @@ use { Nutrition } from "./nutrition.contract"
 use { Orders } from "./orders.contract"
 use { Screen } from "./parts.contract"
 use { SignIn } from "./sign-in.contract"
+use { Station, advance, openStation, work } from "./station.contract"
 use { Subscriptions } from "./subscriptions.contract"
 
 // Inter, by Rasmus Andersson (SIL Open Font License 1.1: see assets).
@@ -27,6 +28,7 @@ routes nav:
     nutrition "/nutrition" render=build Nutrition
     subscriptions "/subscriptions" render=build Subscriptions
     care "/care" render=build Care
+    station "/station" render=build Station
     signin "/sign-in" render=build SignIn
   notfound render=build Index
 
@@ -42,6 +44,9 @@ component App:
   derive wide = window.width >= 720
   derive full = window.width >= 1000
   state message = ""
+  state tone = ToastVariant.Default
+  state station = openStation()
+  state busy = false
   state wait = 0
   state turns: Turn[60] = []
   state thinking = ""
@@ -53,15 +58,24 @@ component App:
   derive length = match turns.at(-1) { case some(t) => t.mine ? 0 : t.body.length, case none => 0 }
   task countdown when wait > 0:
     every(1000, tick)
+  task beat when top(nav).name == "station":
+    every(1000, second)
+  task finish when busy:
+    after(1400, ready)
   task think when thinking != "":
     after(1500, answer)
   task write when shown < length:
     every(32, more)
   provide:
+    touch = page.platform != "web"
     wide = wide
     full = full
     today = formatDate(time.epochAtZero, time.utcOffset, "iso")
     say = say
+    station = station
+    desk = desk
+    busy = busy
+    begin = begin
     wait = wait
     startWait = startWait
     turns = turns
@@ -75,6 +89,22 @@ component App:
     browse = browse
   action say(text: string):
     message = text
+    tone = ToastVariant.Default
+  action desk(what: string, id: string):
+    station = work(station, what, id)
+    if what == "truck":
+      message = "The truck is booked."
+      tone = ToastVariant.Info
+  action second:
+    let now = advance(station)
+    station = now
+    if now.news != "":
+      message = now.news
+      tone = ToastVariant.Success
+  action begin:
+    busy = true
+  action ready:
+    busy = false
   action dismiss:
     message = ""
   action tick:
@@ -101,9 +131,9 @@ component App:
   action browse:
     picking = !picking
   view:
-    main(viewport-fit="cover", navigationKey=`${top(nav).id}`, width="100%", height="100%", background-color="ui.background", color="ui.foreground", font-family=(page.platform == "web" ? "Inter, sans-serif" : "system-ui")):
+    main(viewport-fit="cover", interactive-widget="resizes-visual", navigationKey=`${top(nav).id}`, width="100%", height="100%", background-color="ui.background", color="ui.foreground", font-family=(page.platform == "web" ? "Inter, sans-serif" : "system-ui")):
       outlet
-      Toast(message=message, dismiss=dismiss, above=lift)
+      Toast(message=message, dismiss=dismiss, variant=tone, above=lift)
 
 component Index:
   view:
@@ -114,6 +144,7 @@ component Index:
         Link(label="AI assistant", href="/assistant", testId="nav-assistant")
         Link(label="Orders", href="/orders", testId="nav-orders")
         Link(label="News", href="/news", testId="nav-news")
+        Link(label="Gas station", href="/station", testId="nav-station")
         Link(label="Nutrition", href="/nutrition", testId="nav-nutrition")
         Link(label="Subscriptions", href="/subscriptions", testId="nav-subscriptions")
         Link(label="Family care", href="/care", testId="nav-care")

@@ -9,6 +9,7 @@ export const works: Work[] = [
   { slug: "assistant", title: "AI assistant", height: 740, text: "For people who let homes. It shows where an answer comes from, and drafts messages that you send yourself. Add a photo with the plus." },
   { slug: "orders", title: "Orders", text: "The morning of a one-person pottery. Add an order from a message, and the numbers follow. Count the takings over any days you like." },
   { slug: "news", title: "News", text: "Each story in three lines before you read on. Save one, or make the text larger." },
+  { slug: "station", title: "Gas station", text: "The desk of a station with eight pumps, running as you watch. Let a car through, stop a pump, order fuel for the low tank or change the prices." },
   { slug: "nutrition", title: "Nutrition", text: "A food diary without red numbers or lost streaks. Words count as well as grams." },
   { slug: "subscriptions", title: "Subscriptions", text: "What you pay for and don't use. Cancel one, and see what you keep." },
   { slug: "care", title: "Family care", text: "A family shares the care of a parent. Take a task that nobody has yet." },

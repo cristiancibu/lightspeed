@@ -11,7 +11,16 @@ const stage = (p: Example) =>
   column(${p.width ? `width="100%", max-width=${p.width}` : `max-width="100%", align-items="center"`}, gap=16):
 ${indent(p.view, 4)}`
 
-/** The app's source, with its routes under `place`. */
+/** Timers read only the root's state. So these demos keep theirs there, and each gets names of its own: `message` becomes `toastUndoMessage`. */
+const apart = (p: { slug: string; state?: string }, code: string) => {
+  const names = new Set([...(p.state ?? "").matchAll(/^(?:state|derive|action|task|resource) (\w+)/gm)].map(m => m[1]))
+  const own = (text: string): string =>
+    // Texts stay, except for what a template puts in. `busy=` is a prop's name, and `.length` a field's.
+    text.replace(/"(?:[^"\\]|\\.)*"|\/\/.*|`[^`]*`|(?<![\w.])[a-z]\w*(?!=(?!=)|\w)/g, t =>
+      t[0] === "`" ? t.replace(/\$\{([^}]*)\}/g, (_, inner) => `\${${own(inner)}}`) : names.has(t) ? name(p.slug) + t[0].toUpperCase() + t.slice(1) : t)
+  return own(code)
+}
+/** The app's source, with its routes under `place`. What needs a timer is outside of the routes. */
 export function demoApp(place: string, pages: (Example & { root?: boolean })[] = [...components, ...blocks].flatMap(p => [p, ...(p.more ?? [])])) {
   const inRoot = pages.filter(p => p.root)
   return `use { ${[...new Set(pages.flatMap(p => example(p).used))].sort().join(", ")} } from "@lightspeed/ui"
@@ -28,11 +37,11 @@ ${pages.map(p => `    ${name(p.slug)} "${place}/${p.slug}" render=build ${p.root
   notfound render=build Nothing
 
 component App:
-${inRoot.map(p => indent(p.state ?? "", 2)).join("\n")}
+${inRoot.map(p => indent(apart(p, p.state ?? ""), 2)).join("\n")}
   view:
     main(navigationKey=\`\${top(nav).id}\`, width="100%", min-height="100%", color="ui.foreground", font-family="Inter, sans-serif"):
       outlet
-${inRoot.map(p => `      if top(nav).name == "${name(p.slug)}":\n${indent(stage(p), 8)}`).join("\n")}
+${inRoot.map(p => `      if top(nav).name == "${name(p.slug)}":\n${indent(apart(p, stage(p)), 8)}`).join("\n")}
 
 ${pages.filter(p => p.styles).map(p => p.styles).join("\n\n")}
 

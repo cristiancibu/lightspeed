@@ -1,4 +1,4 @@
-use { Accordion, AccordionItem, Alert, AlertDialog, AlertVariant, AspectRatio, Avatar, Badge, BadgeVariant, Button, ButtonSize, ButtonVariant, Calendar, Card, Checkbox, Collapsible, ColorPicker, ContextMenu, Dialog, EmptyState, ForgotPasswordForm, FormField, Haptic, Heading, HoverCard, Icon, IconButton, IconName, IconPicker, Input, InputKind, Label, Link, List, ListItem, Menu, Menubar, MenuItem, PasswordStrength, Popover, Progress, RadioGroup, RadioOption, ResetPasswordForm, Reveal, Select, SelectOption, Separator, SignInForm, SignUpForm, Skeleton, Slider, SocialConnections, Spinner, Switch, Table, TableColumn, TableRow, TabOption, Tabs, Text, Textarea, TextSize, TextTone, Toast, Toggle, ToggleGroup, ToggleOption, Tooltip, UserMenu, VerifyEmailForm } from "@lightspeed/ui"
+use { Accordion, AccordionItem, Alert, AlertDialog, AlertVariant, AspectRatio, Avatar, Badge, BadgeVariant, Button, ButtonSize, ButtonVariant, Calendar, Card, Checkbox, Collapsible, ColorPicker, ContextMenu, Dialog, EmptyState, ForgotPasswordForm, FormField, Haptic, Heading, HoverCard, Icon, IconButton, IconName, IconPicker, Input, InputKind, Label, Link, List, ListItem, Menu, Menubar, MenuItem, PasswordStrength, Popover, Progress, RadioGroup, RadioOption, ResetPasswordForm, Reveal, Select, SelectOption, Separator, SignInForm, SignUpForm, Skeleton, Slider, SocialConnections, Spinner, Switch, Table, TableColumn, TableRow, TabMotion, TabOption, Tabs, Text, Textarea, TextSize, TextTone, Toast, ToastPlace, ToastVariant, Toggle, ToggleGroup, ToggleOption, Tooltip, UserMenu, VerifyEmailForm } from "@lightspeed/ui"
 
 // Geist, by Vercel and basement.studio (SIL Open Font License 1.1: see assets).
 font "Geist":
@@ -52,11 +52,23 @@ component App:
   resource time = exactTime()
   state count = 0
   state message = ""
+  state detail = ""
+  state undo = ""
+  state tone = ToastVariant.Default
+  state place = ToastPlace.Bottom
+  state sending = false
   state wait = 0
   state haptics = true
   task countdown when wait > 0:
     every(1000, tick)
+  task arrive when sending
+    after(2000, sent)
   provide:
+    touch = page.platform != "web"
+    sending = sending
+    send = send
+    tell = tell
+    top = atTop
     today = formatDate(time.epochAtZero, time.utcOffset, "iso")
     wait = wait
     startWait = startWait
@@ -75,9 +87,26 @@ component App:
   action startWait:
     wait = 30
   action save:
-    message = "Changes saved."
+    tell("Changes saved.", ToastVariant.Default, "", "")
+  action tell(text: string, kind: ToastVariant, more: string, button: string):
+    message = text
+    tone = kind
+    detail = more
+    undo = button
+    place = ToastPlace.Bottom
+  action atTop:
+    tell("You're back online.", ToastVariant.Success, "", "")
+    place = ToastPlace.Top
+  action undone:
+    count = count + 1
   action dismiss:
     message = ""
+  action send:
+    sending = true
+    tell("Sending the file.", ToastVariant.Loading, "", "")
+  action sent:
+    sending = false
+    tell("File sent.", ToastVariant.Success, "", "")
   action add:
     count = count + 1
   action reset:
@@ -87,9 +116,21 @@ component App:
   action dark:
     setScheme("dark")
   view:
-    main(viewport-fit="cover", navigationKey=`${top(nav).id}`, width="100%", height="100%", background-color="ui.background", color="ui.foreground", font-family=(page.platform == "web" ? "Geist, sans-serif" : "system-ui")):
+    main(viewport-fit="cover", interactive-widget="resizes-visual", navigationKey=`${top(nav).id}`, width="100%", height="100%", background-color="ui.background", color="ui.foreground", font-family=(page.platform == "web" ? "Geist, sans-serif" : "system-ui")):
       outlet
-      Toast(message=message, dismiss=dismiss)
+      Toast(message=message, dismiss=dismiss, variant=tone, detail=detail, actionLabel=undo, action=undone, place=place)
+
+// The ground under a page's content. A tap on it puts the keyboard away, as
+// people expect on a phone. It lies under everything else, so give the box around
+// it `position="relative"` and `z-index=0`. Browsers do this by themselves.
+component Ground:
+  inject:
+    touch: bool
+  action hush:
+    blur()
+  view:
+    if touch:
+      button(press=hush, aria-hidden=true, tabindex=-1, aria-label="Put the keyboard away", appearance="none", position="absolute", inset=0, z-index=-1, padding=0, border-width=0, background-color="ui.clear")
 
 // One screen: its title is the platform's navigation bar on iOS. The ground
 // runs under the system bars, and the padding keeps the content clear of them.
@@ -101,11 +142,12 @@ component App:
 component Page(title: string, level: number = 2):
   slot
   view:
-    column(navigationScroll="page", position="absolute", inset=0, background-color="ui.background", padding-right="var(--exact-safe-area-inset-right)", padding-bottom="var(--exact-safe-area-inset-bottom)", padding-left="var(--exact-safe-area-inset-left)"):
+    column(navigationScroll="page", position="absolute", inset=0, background-color="ui.background", padding-right="var(--exact-safe-area-inset-right)", padding-left="var(--exact-safe-area-inset-left)"):
       header(padding-top="calc(16px + var(--exact-safe-area-inset-top))", padding-right="16px", padding-bottom="16px", padding-left="16px"):
         text(title, role="heading", aria-level=level, font-size="1.25rem", line-height=1.4, font-weight=600, letter-spacing="-0.025em", testId="title")
-      scroll(id="page", flex=1, min-height=0):
-        column(gap=12, box-sizing="border-box", padding="8px 16px 24px", min-height=(level == 1 ? "100%" : "0px")):
+      scroll(id="page", flex=1, min-height=0, keyboardDismissMode="interactive", -exact-scroll-edge-effect-style="top bottom soft"):
+        column(gap=12, box-sizing="border-box", padding="8px 16px calc(24px + var(--exact-safe-area-inset-bottom))", min-height="100%", position="relative", z-index=0):
+          Ground()
           children
 
 component Overview:
@@ -165,6 +207,8 @@ component ButtonSection:
     reset: action
     haptics: bool
     turnHaptics: action(bool)
+    sending: bool
+    send: action
   view:
     Page(title="Button"):
       Text(value=`Pressed ${count} ${count == 1 ? "time" : "times"}`, testId="count")
@@ -177,6 +221,10 @@ component ButtonSection:
         Button(label="Link", press=add, variant=ButtonVariant.Link, testId="link")
         Button(label="Disabled", press=add, disabled=true, testId="disabled")
         IconButton(label="Settings", icon=IconName.Settings, press=add, bordered=true, testId="icon-button")
+      row(gap=12, align-items="center"):
+        Button(label="Send file", press=send, busy=sending, busyLabel="Sending…", testId="send-file"):
+          Icon(name=IconName.Send, size=16)
+        Button(label="Busy", busy=true, variant=ButtonVariant.Outline, testId="busy")
       row(gap=12, align-items="center"):
         Button(label="Small", press=add, size=ButtonSize.Small, testId="small")
         Button(label="Medium", press=add, testId="medium")
@@ -377,19 +425,47 @@ component MenusSection:
       Card():
         Text(value="The bubble floats over this card.")
 
+// A way in of our own, for the tabs below.
+keyframes tumble:
+  from opacity=0.01 rotate="-6deg" scale=0.9
+  to opacity=1 rotate="0deg" scale=1
+
 component TabsSection:
   state tab = "day"
+  state look = "slide"
+  state part = "home"
+  derive motion = look == "slide" ? TabMotion.Slide : look == "fade" ? TabMotion.Fade : look == "rise" ? TabMotion.Rise : look == "zoom" ? TabMotion.Zoom : TabMotion.Custom
+  action choose(values: string[]):
+    look = values.isEmpty() ? "slide" : values.slice(0, 1).join("")
   view:
     Page(title="Tabs"):
       Tabs(bind=tab, id="range", label="Range", tabs=[TabOption(value="day", label="Day"), TabOption(value="week", label="Week"), TabOption(value="month", label="Month")]):
         Text(value=(tab == "day" ? "Today's plan" : tab == "week" ? "This week's plan" : "This month's plan"), testId="tab-text")
+      Heading(value="With icons and motion", level=3)
+      ToggleGroup(label="Motion", values=[look], change=choose, testId="motion", options=[ToggleOption(value="slide", label="Slide"), ToggleOption(value="fade", label="Fade"), ToggleOption(value="rise", label="Rise"), ToggleOption(value="zoom", label="Zoom"), ToggleOption(value="own", label="Own")])
+      Tabs(bind=part, id="part", label="Parts", motion=motion, tabs=[TabOption(value="home", label="Home", icon=some(IconName.Star)), TabOption(value="alerts", label="Alerts", icon=some(IconName.Bell)), TabOption(value="people", label="People", icon=some(IconName.Users))]):
+        column(animation=(look == "own" ? "tumble 320ms ease-out" : "none")):
+          Card(title=(part == "home" ? "Good morning" : part == "alerts" ? "Nothing new" : "Four people"), description=(part == "home" ? "Two things to do today." : part == "alerts" ? "You've seen it all." : "Ada, Grace, Linus and\u00A0you."), testId="part-card")
 
 component ToastSection:
   inject:
     save: action
+    send: action
+    top: action
+    tell: action(string, ToastVariant, string, string)
+    count: number
   view:
     Page(title="Toast"):
       Button(label="Save changes", press=save, testId="save")
+      row(gap=12, flex-wrap="wrap"):
+        Button(label="Success", press=tell("Payment received.", ToastVariant.Success, "", ""), variant=ButtonVariant.Outline, testId="say-success")
+        Button(label="Info", press=tell("A new version is ready.", ToastVariant.Info, "Restart to update.", ""), variant=ButtonVariant.Outline, testId="say-info")
+        Button(label="Warning", press=tell("Your trial ends tomorrow.", ToastVariant.Warning, "Pick a plan to keep your notes.", ""), variant=ButtonVariant.Outline, testId="say-warning")
+        Button(label="Danger", press=tell("The note wasn't saved.", ToastVariant.Destructive, "Check your connection.", "Retry"), variant=ButtonVariant.Outline, testId="say-danger")
+        Button(label="Undo", press=tell("Note deleted.", ToastVariant.Default, "", "Undo"), variant=ButtonVariant.Outline, testId="say-undo")
+        Button(label="Loading", press=send, variant=ButtonVariant.Outline, testId="say-loading")
+        Button(label="At the top", press=top, variant=ButtonVariant.Outline, testId="say-top")
+      Text(value=`Answered ${count} ${count == 1 ? "time" : "times"}`, size=TextSize.Small, tone=TextTone.Muted, testId="answered")
       Text(value="The message leaves after six seconds.", size=TextSize.Small, tone=TextTone.Muted)
 
 component ListSection:

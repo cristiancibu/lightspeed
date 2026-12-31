@@ -1,7 +1,7 @@
 // Every way in, joined up: sign in, sign up, a new password and the code by
 // email. Nothing is sent anywhere.
 use { Avatar, Button, ButtonVariant, ForgotPasswordForm, ResetPasswordForm, SignInForm, SignUpForm, Text, TextTone, VerifyEmailForm } from "@lightspeed/ui"
-use { arrive } from "./parts.contract"
+use { Ground, arrive } from "./parts.contract"
 
 component SignIn:
   inject:
@@ -9,49 +9,62 @@ component SignIn:
     wait: number
     startWait: action
     say: action(string)
-  state step = "in"
+    busy: bool
+    begin: action
   state email = ""
-  state busy = false
+  // Where you are, and where you go once the server has answered. The app's root
+  // plays the server: it holds `busy` for a moment.
+  state step = "in"
+  state to = ""
+  derive place = to != "" && !busy ? to : step
+  action go(next: string):
+    step = place
+    to = next
+    begin()
+  action turn(next: string):
+    step = next
+    to = ""
   action enter(address: string, password: string):
     email = address
-    step = "done"
+    go("done")
   action join(address: string, password: string):
     email = address
-    step = "verify"
+    go("verify")
     startWait()
   action social(name: string):
     email = "ada@example.com"
-    step = "done"
+    go("done")
   action toIn:
-    step = "in"
+    turn("in")
   action toUp:
-    step = "up"
+    turn("up")
   action toForgot:
-    step = "forgot"
+    turn("forgot")
   action recover(address: string):
     email = address
-    step = "reset"
+    go("reset")
     say("Use any code. This is a demo.")
   action renew(code: string, password: string):
-    step = "done"
+    go("done")
   action check(code: string):
-    step = "done"
+    go("done")
   view:
     column(navigationScroll="page", position="absolute", inset=0, background-color="ui.background"):
-      scroll(id="page", flex=1, min-height=0):
-        row(min-height="100%", align-items="stretch"):
+      scroll(id="page", flex=1, min-height=0, keyboardDismissMode="interactive", -exact-scroll-edge-effect-style="top bottom soft"):
+        row(min-height="100%", align-items="stretch", position="relative", z-index=0):
+          Ground()
           column(flex=1, min-width=0, box-sizing="border-box", padding="calc(28px + var(--exact-safe-area-inset-top)) 20px 28px", align-items="center", justify-content="center"):
             column(width="100%", max-width="25rem", animation="arrive 260ms ease-out"):
-              if step == "in":
-                SignInForm(submit=enter, forgot=toForgot, signUp=toUp, social=social, title="Good to see you", description="Sign in to carry on where you left off.")
-              elif step == "up":
-                SignUpForm(submit=join, signIn=toIn, social=social)
-              elif step == "forgot":
-                ForgotPasswordForm(submit=recover)
-              elif step == "reset":
-                ResetPasswordForm(submit=renew)
-              elif step == "verify":
-                VerifyEmailForm(email=email, submit=check, resend=startWait, cancel=toUp, wait=wait)
+              if place == "in":
+                SignInForm(busy=busy, submit=enter, forgot=toForgot, signUp=toUp, social=social, title="Good to see you", description="Sign in to carry on where you left off.")
+              elif place == "up":
+                SignUpForm(busy=busy, submit=join, signIn=toIn, social=social)
+              elif place == "forgot":
+                ForgotPasswordForm(busy=busy, submit=recover)
+              elif place == "reset":
+                ResetPasswordForm(busy=busy, submit=renew)
+              elif place == "verify":
+                VerifyEmailForm(busy=busy, email=email, submit=check, resend=startWait, cancel=toUp, wait=wait)
               else:
                 column(testId="welcome", align-items="center", gap=16, padding="24px 0"):
                   Avatar(initials=email.slice(0, 1).toUpperCase(), size=4)

@@ -1,0 +1,280 @@
+// A filling station on a busy afternoon: eight pumps, four tanks, the prices
+// on the pole and a shift that has to add up. It runs by itself: cars come,
+// wait to be let through, fill up and pay. The station and its numbers are made up.
+use { Alert, AlertDialog, AlertVariant, Badge, BadgeVariant, Button, ButtonSize, ButtonVariant, Haptic, Icon, IconButton, IconName, Input, InputKind, Progress, Switch, TabMotion, TabOption, Table, TableColumn, TableRow, Tabs, Text, TextSize, TextTone, tidy } from "@lightspeed/ui"
+use { Panel, Screen, Stat, Tile, Title, arrive } from "./parts.contract"
+
+// `step` is free, calling (the nozzle is up and waits for a yes), filling,
+// paying or stopped. Fuel is in hundredths of a gallon, and `flow` is how much
+// comes out each second. A pump keeps the price it started with.
+type Pump = { id: string, step: string, grade: string, fuel: number, target: number, flow: number, since: number, mills: number, turn: number }
+type Tank = { id: string, fuel: number, size: number, low: number, water: string, degrees: string, truck: number }
+// Prices go to a tenth of a cent, so they are in mills: 3459 is $3.459.
+type Grade = { id: string, name: string, mills: number, draft: number, rival: number }
+type Sale = { id: string, place: string, what: string, pay: string, cents: number }
+type Station = { pumps: Pump[8], tanks: Tank[4], grades: Grade[4], sales: Sale[12], card: number, cash: number, app: number, gallons: number, cars: number, auto: bool, halted: bool, sending: number, count: number, news: string, tone: string }
+
+fn pump(id: string, step: string, grade: string, fuel: number, target: number, since: number, mills: number) -> Pump = Pump(id=id, step=step, grade=grade, fuel=fuel, target=target, flow=15, since=since, mills=mills, turn=0)
+
+fn openStation() -> Station = Station(
+  pumps=[
+    pump("1", "filling", "regular", 486, 1120, 32, 3459), pump("2", "free", "diesel", 0, 0, 4, 3899),
+    pump("3", "calling", "diesel", 0, 1840, 9, 3899), pump("4", "filling", "diesel", 1652, 1905, 110, 3899),
+    pump("5", "paying", "plus", 835, 835, 1, 3859), pump("6", "free", "regular", 0, 0, 0, 3459),
+    pump("7", "calling", "premium", 0, 1275, 4, 4259), pump("8", "stopped", "regular", 312, 1010, 40, 3459)
+  ],
+  tanks=[
+    Tank(id="regular", fuel=684000, size=1000000, low=200000, water="0.2 in", degrees="58.1 °F", truck=0),
+    Tank(id="plus", fuel=312000, size=600000, low=120000, water="0.1 in", degrees="58.4 °F", truck=0),
+    Tank(id="premium", fuel=265000, size=600000, low=120000, water="0.3 in", degrees="57.9 °F", truck=0),
+    Tank(id="diesel", fuel=148000, size=1000000, low=200000, water="0.4 in", degrees="56.8 °F", truck=0)
+  ],
+  grades=[
+    Grade(id="regular", name="Regular 87", mills=3459, draft=3459, rival=3479), Grade(id="plus", name="Plus 89", mills=3859, draft=3859, rival=3849),
+    Grade(id="premium", name="Premium 93", mills=4259, draft=4259, rival=4299), Grade(id="diesel", name="Diesel", mills=3899, draft=3899, rival=3919)
+  ],
+  sales=[
+    Sale(id="s3", place="Pump 2", what="Diesel, 14.20 gal", pay="Card", cents=5537),
+    Sale(id="s2", place="Shop", what="Two coffees", pay="Cash", cents=560),
+    Sale(id="s1", place="Pump 6", what="Regular 87, 9.85 gal", pay="App", cents=3407)
+  ],
+  card=486210, cash=91840, app=74325, gallons=171840, cars=163, auto=false, halted=false, sending=0, count=3, news="", tone=""
+)
+
+fn money(cents: number) -> string = formatNumber(cents / 100, "currency", "USD")
+fn perGallon(mills: number) -> string = `$${formatNumber(mills / 1000, "decimal", 3)}`
+fn gallons(fuel: number) -> string = `${formatNumber(fuel / 100, "decimal", 2)} gal`
+fn whole(n: number) -> string = formatNumber(round(n), "decimal", 0)
+fn cost(p: Pump) -> number = round(p.fuel * p.mills / 1000)
+fn gradeName(id: string) -> string = id == "regular" ? "Regular 87" : id == "plus" ? "Plus 89" : id == "premium" ? "Premium 93" : "Diesel"
+fn gradeAfter(turn: number) -> string = turn % 5 == 1 ? "diesel" : turn % 5 == 2 ? "premium" : turn % 5 == 3 ? "plus" : "regular"
+fn payFor(n: number) -> string = n % 4 == 1 ? "Cash" : n % 4 == 3 ? "App" : "Card"
+fn millsOf(s: Station, grade: string) -> number = match s.grades.find(g => g.id == grade) { case some(g) => g.mills, case none => 0 }
+
+// One second of one pump. A free one gets its next car after a while, each at
+// a time of its own, and the car takes 6 to 19 gallons.
+fn next(s: Station, p: Pump) -> Pump = (p.step == "filling" ? (p.fuel + p.flow >= p.target ? p with { step: "paying", fuel: p.target, since: 0 } : p with { fuel: p.fuel + p.flow, since: p.since + 1 })
+  : p.step == "paying" ? (p.since >= 4 ? p with { step: "free", fuel: 0, since: 0, turn: p.turn + 1 } : p with { since: p.since + 1 })
+  : p.step == "calling" ? (s.auto && p.since >= 2 ? p with { step: "filling", since: 0 } : p with { since: p.since + 1 })
+  : p.step == "free" && !s.halted && p.since >= 9 + (p.fuel + p.turn * 7 + p.target) % 13 ? p with { step: "calling", grade: gradeAfter(p.turn + p.target), mills: millsOf(s, gradeAfter(p.turn + p.target)), target: 620 + (p.target * 7 + p.turn * 311) % 1300, since: 0 }
+  : p with { since: p.since + 1 })
+
+fn paid(s: Station) -> Pump[] = s.pumps.filter(p => p.step == "paying" && p.since >= 4)
+fn drawn(s: Station, grade: string) -> number = sum(s.pumps.filter(p => p.step == "filling" && p.grade == grade).map(p => min(p.flow, p.target - p.fuel)))
+
+// A truck takes 12 seconds to come, and then fills the tank to nine tenths,
+// which is as full as a tank may be.
+fn nextTank(s: Station, t: Tank) -> Tank = (t.truck > 1 ? t with { truck: t.truck - 1, fuel: t.fuel - drawn(s, t.id) }
+  : t.truck == 1 ? (t.fuel + 42000 >= t.size * 9 / 10 ? t with { truck: 0, fuel: round(t.size * 9 / 10) } : t with { fuel: t.fuel + 42000 })
+  : t with { fuel: max(0, t.fuel - drawn(s, t.id)) })
+
+fn tell(s: Station) -> string = (s.sending == 1 ? "The new prices are on all eight pumps."
+  : s.tanks.some(t => t.truck == 2) ? "The truck is here."
+  : s.tanks.some(t => t.truck == 1 && t.fuel + 42000 >= t.size * 9 / 10) ? "The tank is full again."
+  : "")
+
+fn advance(s: Station) -> Station = s with {
+  pumps: s.pumps.map(p => next(s, p)),
+  tanks: s.tanks.map(t => nextTank(s, t)),
+  sales: paid(s).map((p, i) => Sale(id=`s${s.count + 1 + i}`, place=`Pump ${p.id}`, what=`${gradeName(p.grade)}, ${gallons(p.fuel)}`, pay=payFor(s.count + i), cents=cost(p))).concat(s.sales).slice(0, 12),
+  card: s.card + sum(paid(s).map((p, i) => payFor(s.count + i) == "Card" ? cost(p) : 0)),
+  cash: s.cash + sum(paid(s).map((p, i) => payFor(s.count + i) == "Cash" ? cost(p) : 0)),
+  app: s.app + sum(paid(s).map((p, i) => payFor(s.count + i) == "App" ? cost(p) : 0)),
+  gallons: s.gallons + sum(paid(s).map(p => p.fuel)),
+  cars: s.cars + paid(s).length,
+  count: s.count + paid(s).length,
+  grades: s.sending == 1 ? s.grades.map(g => g with { mills: g.draft }) : s.grades,
+  sending: max(0, s.sending - 1),
+  news: tell(s)
+}
+
+// What a person does at the desk.
+fn turnPump(s: Station, id: string, to: string) -> Station = s with { pumps: s.pumps.map(p => p.id == id ? p with { step: to, since: 0 } : p) }
+fn letAll(s: Station) -> Station = s with { pumps: s.pumps.map(p => p.step == "calling" ? p with { step: "filling", since: 0 } : p) }
+fn haltAll(s: Station) -> Station = s with { halted: true, pumps: s.pumps.map(p => p.step == "filling" || p.step == "calling" ? p with { step: "stopped" } : p) }
+fn runAll(s: Station) -> Station = s with { halted: false, pumps: s.pumps.map(p => p.step == "stopped" ? p with { step: (p.fuel == 0 ? "calling" : "filling"), since: 0 } : p) }
+fn movePrice(s: Station, id: string, by: number) -> Station = s with { grades: s.grades.map(g => g.id == id ? g with { draft: max(1009, g.draft + by) } : g) }
+fn bookTruck(s: Station, id: string) -> Station = s with { tanks: s.tanks.map(t => t.id == id ? t with { truck: 13 } : t) }
+
+// Every button at the desk comes through here. The app's root calls it and
+// keeps the station, because Exact runs timers only there.
+fn work(s: Station, what: string, id: string) -> Station = (what == "start" ? turnPump(s, id, "filling") : what == "stop" ? turnPump(s, id, "stopped") : what == "all" ? letAll(s) : what == "halt" ? haltAll(s) : what == "run" ? runAll(s)
+  : what == "auto" ? s with { auto: !s.auto } : what == "cheaper" ? movePrice(s, id, -10) : what == "dearer" ? movePrice(s, id, 10) : what == "prices" ? s with { sending: 3 }
+  : what == "truck" ? bookTruck(s, id) : s)
+
+component Station:
+  inject:
+    wide: bool
+    full: bool
+    station: Station
+    desk: action(string, string)
+  state part = "pumps"
+  derive waiting = station.pumps.filter(p => p.step == "calling").length
+  derive lowest = station.tanks.filter(t => t.fuel < t.low && t.truck == 0).length
+  derive takings = station.card + station.cash + station.app
+  action halt:
+    showModal("station-halt")
+  view:
+    Screen(title="Station"):
+      row(align-items="center", justify-content="space-between", flex-wrap="wrap", gap=12):
+        column(min-width=0):
+          text("Harbour Road", font-size="1rem", line-height=1.4, font-weight=600)
+          text("Afternoon shift, Nadia at the\u00A0desk", font-size="0.875rem", line-height=1.45, color="ui.muted-foreground")
+        if station.halted:
+          Button(label="Start the pumps", press=desk("run", ""), feedback=Haptic.Medium, testId="run")
+        else:
+          Button(label="Stop all pumps", press=halt, variant=ButtonVariant.Destructive, feedback=Haptic.Warning, testId="halt")
+      AlertDialog(id="station-halt", title="Stop all pumps?", description="Every pump stops at once, also for people who are filling up.", confirmLabel="Stop all", confirm=desk("halt", ""), destructive=true)
+      if station.halted:
+        Alert(title="All pumps are stopped", description="Nobody can fill up until you start them again.", variant=AlertVariant.Destructive, live=true, testId="halted")
+      row(flex-wrap="wrap", gap=12):
+        Stat(label="Takings", value=money(takings), detail=`${whole(station.cars)} cars since 14:00`, testId="station-takings"):
+          Tile():
+            Icon(name=IconName.Dollar, size=16)
+        Stat(label="Fuel sold", value=`${whole(station.gallons / 100)} gal`, detail="6% more than last\u00A0week", testId="station-sold"):
+          Tile():
+            Icon(name=IconName.Fuel, size=16)
+        if wide:
+          Stat(label="Waiting", value=`${waiting}`, detail=(waiting == 0 ? "Nobody in the line" : "For a yes from you"), testId="station-waiting"):
+            Tile():
+              Icon(name=IconName.Clock, size=16)
+          Stat(label="Low tanks", value=`${lowest}`, detail=(lowest == 0 ? "Enough for today" : "Time to order fuel"), testId="station-low"):
+            Tile():
+              Icon(name=IconName.Droplet, size=16)
+      if full:
+        row(align-items="flex-start", gap=20):
+          column(flex=3, min-width=0, gap=20):
+            Pumps(station=station, desk=desk)
+            Shift(station=station, takings=takings)
+          column(flex=2, min-width=0, gap=20):
+            Tanks(station=station, desk=desk)
+            Prices(station=station, desk=desk)
+      else:
+        Tabs(bind=part, id="station-part", label="The station", motion=TabMotion.Slide, tabs=[TabOption(value="pumps", label="Pumps", icon=some(IconName.Fuel)), TabOption(value="tanks", label="Tanks", icon=some(IconName.Droplet)), TabOption(value="prices", label="Prices", icon=some(IconName.Dollar)), TabOption(value="shift", label="Shift", icon=some(IconName.Clock))]):
+          if part == "pumps":
+            Pumps(station=station, desk=desk)
+          elif part == "tanks":
+            Tanks(station=station, desk=desk)
+          elif part == "prices":
+            Prices(station=station, desk=desk)
+          else:
+            Shift(station=station, takings=takings)
+
+component Pumps(station: Station, desk: action(string, string)):
+  derive waiting = station.pumps.filter(p => p.step == "calling").length
+  action trust(on: bool):
+    desk("auto", "")
+  view:
+    Panel(label="Pumps", testId="pumps"):
+      row(align-items="center", justify-content="space-between", gap=12):
+        Title(value="Pumps", detail=(waiting == 0 ? "Nobody is waiting." : `${waiting} ${waiting == 1 ? "car waits" : "cars wait"} for\u00A0you.`))
+        Button(label="Let all through", press=desk("all", ""), variant=ButtonVariant.Outline, size=ButtonSize.Small, disabled=(waiting == 0), feedback=Haptic.Light, testId="let-all")
+      view(display="grid", grid-template-columns="repeat(auto-fit, minmax(8.25rem, 1fr))", gap=10):
+        for p in station.pumps key=p.id:
+          PumpCard(pump=p, desk=desk)
+      Switch(checked=station.auto, change=trust, label="Let cars through by themselves", help="For people who pay by card at the\u00A0pump.", testId="auto")
+
+component PumpCard(pump: Pump, desk: action(string, string)):
+  view:
+    column(role="group", aria-label=`Pump ${pump.id}`, testId=`pump-${pump.id}`, min-width=0, box-sizing="border-box", gap=8, padding=12, border-width=1, border-style="solid", border-color=(pump.step == "calling" ? "ui.warning" : "ui.border"), border-radius="ui.radius-lg", background-color="ui.card"):
+      row(align-items="center", justify-content="space-between", gap=6):
+        text(pump.id, font-size="1.125rem", line-height=1.3, font-weight=600)
+        if pump.step == "filling":
+          Badge(label="Filling", variant=BadgeVariant.Success, testId=`step-${pump.id}`)
+        elif pump.step == "calling":
+          Badge(label="Waiting", variant=BadgeVariant.Warning, testId=`step-${pump.id}`)
+        elif pump.step == "paying":
+          Badge(label="Paying", variant=BadgeVariant.Secondary, testId=`step-${pump.id}`)
+        elif pump.step == "stopped":
+          Badge(label="Stopped", variant=BadgeVariant.Destructive, testId=`step-${pump.id}`)
+        else:
+          Badge(label="Free", variant=BadgeVariant.Outline, testId=`step-${pump.id}`)
+      column(gap=1):
+        text(money(cost(pump)), testId=`cost-${pump.id}`, font-size="1.25rem", line-height=1.3, font-weight=600, letter-spacing="-0.02em", font-variant-numeric="tabular-nums", color=(pump.fuel == 0 ? "ui.muted-foreground" : "ui.foreground"))
+        text(gallons(pump.fuel), font-size="0.8125rem", line-height=1.4, font-variant-numeric="tabular-nums", color="ui.muted-foreground")
+        text((pump.step == "free" ? "No car" : gradeName(pump.grade)), font-size="0.8125rem", line-height=1.4, white-space="nowrap", color="ui.muted-foreground")
+      if pump.step == "calling":
+        Button(label="Let through", press=desk("start", pump.id), size=ButtonSize.Small, feedback=Haptic.Light, testId=`start-${pump.id}`)
+      elif pump.step == "filling":
+        Button(label="Stop", press=desk("stop", pump.id), variant=ButtonVariant.Outline, size=ButtonSize.Small, testId=`stop-${pump.id}`)
+      elif pump.step == "stopped":
+        Button(label="Go on", press=desk("start", pump.id), variant=ButtonVariant.Outline, size=ButtonSize.Small, testId=`start-${pump.id}`)
+      elif pump.step == "paying":
+        Button(label="Paying", busy=true, busyLabel="Paying…", variant=ButtonVariant.Secondary, size=ButtonSize.Small)
+      else:
+        Button(label="Ready", disabled=true, variant=ButtonVariant.Ghost, size=ButtonSize.Small)
+
+component Tanks(station: Station, desk: action(string, string)):
+  view:
+    Panel(label="Tanks", testId="tanks"):
+      Title(value="Tanks", detail="What the gauges under the ground\u00A0say.")
+      for t in station.tanks key=t.id:
+        TankRow(tank=t, desk=desk)
+
+// A tank may be filled to nine tenths. `Room` is what a truck can still bring.
+component TankRow(tank: Tank, desk: action(string, string)):
+  derive share = round(tank.fuel * 100 / tank.size)
+  derive low = tank.fuel < tank.low
+  view:
+    row(gap=14, padding-top=14, border-top-width=1, border-top-style="solid", border-top-color="ui.border", testId=`tank-${tank.id}`):
+      column(aria-hidden=true, position="relative", width=52, height=88, flex-shrink=0, overflow="hidden", box-sizing="border-box", border-width=1, border-style="solid", border-color="ui.input", border-radius="ui.radius-lg", background-color="ui.muted"):
+        box(aria-hidden=true, position="absolute", left=0, right=0, bottom=0, height=86, translate=`0px ${86 - round(tank.fuel * 86 / tank.size)}px`, background-color=(low ? "ui.warning" : "ui.primary"), transition="translate 900ms linear")
+        box(aria-hidden=true, position="absolute", left=0, right=0, bottom=round(tank.low * 86 / tank.size), height=1, background-color="ui.muted-foreground")
+      column(flex=1, min-width=0, gap=6):
+        row(align-items="center", justify-content="space-between", gap=8):
+          text(gradeName(tank.id), font-size="0.9375rem", line-height=1.4, font-weight=500)
+          if tank.truck > 1:
+            Badge(label="Truck on its way", variant=BadgeVariant.Secondary, testId=`state-${tank.id}`)
+          elif tank.truck == 1:
+            Badge(label="Filling up", variant=BadgeVariant.Success, testId=`state-${tank.id}`)
+          elif low:
+            Badge(label="Low", variant=BadgeVariant.Warning, testId=`state-${tank.id}`)
+          else:
+            text(`${share}%`, font-size="0.875rem", line-height=1.4, color="ui.muted-foreground")
+        text(`${whole(tank.fuel / 100)} gal`, testId=`fuel-${tank.id}`, font-size="1.25rem", line-height=1.3, font-weight=600, letter-spacing="-0.02em", font-variant-numeric="tabular-nums")
+        text(tidy(`Room for ${whole(max(0, tank.size * 9 / 10 - tank.fuel) / 100)} gal. Water ${tank.water}, ${tank.degrees}.`), font-size="0.8125rem", line-height=1.45, color="ui.muted-foreground")
+        if low && tank.truck == 0:
+          row:
+            Button(label="Order fuel", press=desk("truck", tank.id), size=ButtonSize.Small, feedback=Haptic.Light, testId=`order-${tank.id}`):
+              Icon(name=IconName.Truck, size=16)
+
+component Prices(station: Station, desk: action(string, string)):
+  derive changed = station.grades.filter(g => g.draft != g.mills).length
+  action ask:
+    showModal("station-prices")
+  view:
+    Panel(label="Prices", testId="prices"):
+      Title(value="Prices", detail="A gallon here, and at the station across the\u00A0road.")
+      for g in station.grades key=g.id:
+        row(align-items="center", gap=10, padding-top=12, border-top-width=1, border-top-style="solid", border-top-color="ui.border"):
+          column(flex=1, min-width=0):
+            text(g.name, font-size="0.9375rem", line-height=1.4, font-weight=500, white-space="nowrap")
+            text(`Theirs ${perGallon(g.rival)}`, font-size="0.8125rem", line-height=1.4, font-variant-numeric="tabular-nums", color="ui.muted-foreground")
+          IconButton(label=`${g.name}, a cent less`, icon=IconName.Minus, press=desk("cheaper", g.id), bordered=true, feedback=Haptic.Selection, testId=`less-${g.id}`)
+          text(perGallon(g.draft), testId=`price-${g.id}`, width="4.25rem", text-align="center", font-size="1rem", line-height=1.4, font-weight=600, font-variant-numeric="tabular-nums", color=(g.draft == g.mills ? "ui.foreground" : "ui.info"))
+          IconButton(label=`${g.name}, a cent more`, icon=IconName.Plus, press=desk("dearer", g.id), bordered=true, feedback=Haptic.Selection, testId=`more-${g.id}`)
+      Button(label=(changed == 0 ? "Nothing to change" : `Change ${changed} ${changed == 1 ? "price" : "prices"}`), press=ask, busy=(station.sending > 0), busyLabel="Sending to the pumps…", disabled=(changed == 0), testId="change-prices")
+      AlertDialog(id="station-prices", title="Change the prices?", description="The pole and the pumps show them in a moment. Who is filling up keeps the old price.", confirmLabel="Change", confirm=desk("prices", ""))
+
+component Shift(station: Station, takings: number):
+  state counted = ""
+  derive drawer = match parseNumber(counted.trim()) { case some(n) => round(n * 100), case none => -1 }
+  action count(text: string):
+    counted = text
+  view:
+    Panel(label="Shift", testId="shift"):
+      Title(value="How people paid")
+      Progress(label=`Card ${money(station.card)}`, value=station.card, max=max(1, takings), testId="by-card")
+      Progress(label=`Cash ${money(station.cash)}`, value=station.cash, max=max(1, takings), testId="by-cash")
+      Progress(label=`App ${money(station.app)}`, value=station.app, max=max(1, takings), testId="by-app")
+      Input(value=counted, edit=count, label="Count the drawer", placeholder="0.00", help=(drawer < 0 ? "Type what is in it, and see if it adds\u00A0up." : drawer == station.cash ? "It adds up to the\u00A0cent." : `${money(drawer > station.cash ? drawer - station.cash : station.cash - drawer)} too ${drawer > station.cash ? "much" : "little"}.`), testId="drawer")
+    Panel(label="Last sales", testId="sales"):
+      Title(value="Last sales")
+      for sale in station.sales.slice(0, 6) key=sale.id:
+        row(align-items="center", gap=10, padding-top=12, border-top-width=1, border-top-style="solid", border-top-color="ui.border", testId=`sale-${sale.id}`, animation="arrive 260ms ease-out"):
+          column(flex=1, min-width=0):
+            text(sale.place, font-size="0.875rem", line-height=1.4, font-weight=500)
+            text(sale.what, font-size="0.8125rem", line-height=1.4, color="ui.muted-foreground")
+          row(align-self="center"):
+            Badge(label=sale.pay, variant=BadgeVariant.Outline)
+          text(money(sale.cents), font-size="0.875rem", line-height=1.4, font-weight=500, font-variant-numeric="tabular-nums", min-width="4rem", text-align="right")
