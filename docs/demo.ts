@@ -20,8 +20,14 @@ const apart = (p: { slug: string; state?: string }, code: string) => {
       t[0] === "`" ? t.replace(/\$\{([^}]*)\}/g, (_, inner) => `\${${own(inner)}}`) : names.has(t) ? name(p.slug) + t[0].toUpperCase() + t.slice(1) : t)
   return own(code)
 }
+type Demo = Example & { root?: boolean }
+/** The demos, shared out over a few apps. A page carries the whole app it is part of, so one app of all of them would be slow to open. */
+export const demoGroups = (count: number) => {
+  const all: Demo[] = [...components, ...blocks].flatMap((p): Demo[] => [p, ...(p.more ?? [])])
+  return Array.from({ length: count }, (_, n) => all.filter((_, i) => i % count === n))
+}
 /** The app's source, with its routes under `place`. What needs a timer is outside of the routes. */
-export function demoApp(place: string, pages: (Example & { root?: boolean })[] = [...components, ...blocks].flatMap(p => [p, ...(p.more ?? [])])) {
+export function demoApp(place: string, pages: Demo[]) {
   const inRoot = pages.filter(p => p.root)
   return `use { ${[...new Set(pages.flatMap(p => example(p).used))].sort().join(", ")} } from "@lightspeed/ui"
 

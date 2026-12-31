@@ -7,7 +7,7 @@ import { close, createIndex } from "pagefind"
 import { cardOf, drawCards, motto, peek, peekOf, size, type Card } from "./cards.ts"
 import { blocks, components, type Page } from "./content.ts"
 import { builderApp, marked, parts, unmark } from "./builder.ts"
-import { demoApp, pascal } from "./demo.ts"
+import { demoApp, demoGroups, pascal } from "./demo.ts"
 import { command, looks, scenes, slides, works } from "./works.ts"
 import { escape, paint } from "./paint.ts"
 import { entry, example, root } from "./source.ts"
@@ -564,15 +564,18 @@ const themed = async (library: string) => {
   found = theme.found
   writeFileSync(forma, theme.text)
 }
-const [demos, builder, looked, showcase, maker, menus] = await Promise.all([
-  make("demo", demoApp(place)),
+const [builder, looked, showcase, maker, menus] = await Promise.all([
   make("builder", builderApp(), themed),
   make("slides", demoApp(place, slides), themed),
   make("showcase", (await Bun.file(join(root, "apps/showcase/app.contract")).text()).replace(/^(    \w+|  home) "\/([\w-]*)" render/gm, (_, name: string, path: string) => `${name} "${place}/app-${path || "index"}" render`).replace(/href="\/([\w-]+)"/g, `href="${place}/app-$1"`), undefined, join(root, "apps/showcase")),
   make("tabmaker", tabMaker()),
   make("menumaker", menuMaker()),
 ])
-for (const app of [demos, showcase]) cpSync(join(app, place), join(out, "demo"), { recursive: true })
+// Four at a time, so that the computer stays usable.
+const shares = demoGroups(10).map((pages, i) => ({ pages, i }))
+const demos: string[] = []
+await Promise.all(Array.from({ length: 4 }, async () => { for (let g; (g = shares.shift()); ) demos[g.i] = await make(`demos${g.i}`, demoApp(place, g.pages)) }))
+for (const app of [...demos, showcase]) cpSync(join(app, place), join(out, "demo"), { recursive: true })
 for (const { slug } of slides) {
   mkdirSync(join(out, "demo", slug), { recursive: true })
   writeFileSync(join(out, "demo", slug, "index.html"), unmark(await Bun.file(join(looked, place, slug, "index.html")).text(), found))
@@ -580,7 +583,7 @@ for (const { slug } of slides) {
 // A field of dots behind each demo.
 const ground = "<style>body{background:radial-gradient(closest-side,light-dark(#fff,#0a0a0a) 72%,transparent) 50% 50%/min(100%,680px) 100% no-repeat,radial-gradient(light-dark(#d4d4d4,#333) 1px,transparent 1px) 50% 50%/20px 20px light-dark(#fff,#0a0a0a)!important}</style>"
 // Exact writes the address of a font from the top of the server, without the site's folder.
-cpSync(join(demos, "assets"), join(out, "demo/assets"), { recursive: true })
+for (const app of demos) cpSync(join(app, "assets"), join(out, "demo/assets"), { recursive: true })
 for (const app of [builder, looked, showcase, maker, menus]) cpSync(join(app, "assets"), join(out, "demo/assets"), { recursive: true })
 const sheet = `<link rel="stylesheet" href="${href("fonts.css")}">`
 const fonts = (html: string) => html.replace(/(["(])\/assets\//g, `$1${place}/assets/`)
