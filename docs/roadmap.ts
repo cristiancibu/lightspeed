@@ -70,12 +70,36 @@ const art: Record<string, string> = {
 }
 const drawing = (name: string) => `<svg class="sketch" viewBox="0 0 160 100" aria-hidden="true">${art[name]}</svg>`
 
-// Every component as a line of light: the ones that are out are lit, each in its own colour and leading to its
-// page, and the planned ones are still dark. The lines stand on a wide page and lie down on a phone.
-const spectrum = (href: (path: string) => string) => `<div class="spectrum" data-pagefind-ignore aria-hidden="true">
-<div class="band lit"><div class="lines">${components.map((c, i) => `<a href="${href(`components/${c.slug}`)}" tabindex="-1" data-name="${c.title}" style="--at:${((i / (components.length - 1)) * 275 + 22).toFixed(0)}"></a>`).join("")}</div><p><b>${components.length}</b> out today</p></div>
-${stops.filter(x => x.components).map(x => `<div class="band is-${x.state.toLowerCase()}" style="--n:${x.components!.length}"><div class="lines">${x.components!.map(c => `<span>${c.title}</span>`).join("")}</div><p><b>${x.version}</b></p></div>`).join("\n")}
-</div>`
+// Every component as a ray of light, flying to the right. The ones that are out are lit, each in its own colour
+// and leading to its page. The planned ones leave the bundle, lose their colour and end at their names: the
+// further away, the later. It is drawn twice, for a wide page and for a phone.
+const rays = (href: (path: string) => string, name: string, w: number, end: number, columns: number[]) => {
+  const planned = stops.filter(x => x.components)
+  const [row, pitch, last] = [22, 5, components.length - 1]
+  const h = planned.reduce((sum, x) => sum + (x.components!.length + 1) * row + 14, 0) - 8
+  const top = (h - last * pitch) / 2
+  const hue = (i: number) => Math.round((i / last) * 275 + 22)
+  const count = planned.reduce((sum, x) => sum + x.components!.length, 0)
+  let y = 14, n = 0
+  const ahead = planned.map((x, k) => {
+    const at = columns[k]
+    const head = word(at, y, x.version, ' class="v"')
+    y += row
+    const lines = x.components!.map(c => {
+      const from = Math.round((n++ / (count - 1)) * last)
+      const [a, z] = [top + from * pitch, y - 4.5]
+      const bend = columns[0] - 24
+      const id = `${name}-${from}`
+      y += row
+      return `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${end}" y1="0" x2="${bend}" y2="0"><stop class="near" style="--at:${hue(from)}"/><stop offset="1" class="far"/></linearGradient><path d="M${end} ${a}C${(end + bend) / 2} ${a} ${(end + bend) / 2} ${z} ${bend} ${z}H${at - 8}" stroke="url(#${id})"/>${word(at, z + 4.5, c.title)}`
+    }).join("")
+    y += 14
+    return `<g class="is-${x.state.toLowerCase()}">${head}${lines}</g>`
+  }).join("\n")
+  return `<svg class="rays ${name}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${ahead}
+<text class="out" x="0" y="${top - 16}"><tspan class="v">${components.length}</tspan> out today</text>
+${components.map((c, i) => `<a href="${href(`components/${c.slug}`)}" tabindex="-1" style="--at:${hue(i)}"><path class="hit" d="M0 ${top + i * pitch}H${end}"/><path d="M0 ${top + i * pitch}H${end}"/><text class="v" x="0" y="${top - 16}">${c.title}</text></a>`).join("")}</svg>`
+}
 
 /** No line of a card, a list or a heading has one word alone. */
 const tie = (text: string) => text.replace(/ (\S+)$/, "&nbsp;$1")
@@ -86,7 +110,7 @@ const reach = () => `<ul class="reach">${[["Web", checked.examples], ["iOS", che
 const rows = (list: [string, string][]) => `<dl class="rows">${list.map(([name, text]) => `<div><dt>${name}</dt><dd>${tie(text)}</dd></div>`).join("")}</dl>`
 
 export const roadmap = ({ href, repo, discord }: { href: (path: string) => string; repo: string; discord: string }) => `<h1>Roadmap</h1><p class="lead">What is out, what we make next, and what comes after. It has no dates: Lightspeed and Exact are both young, and the order can change with what you ask for.</p>
-${spectrum(href)}<p class="key">Each line is a component. The lit ones are out, and lead to their&nbsp;pages.</p>
+<div data-pagefind-ignore>${rays(href, "wide-rays", 728, 330, [462, 548, 634])}${rays(href, "slim-rays", 350, 118, [206, 230, 254])}</div><p class="key">Each ray is a component. The bright ones are out, and lead to their&nbsp;pages.</p>
 <h2 id="versions">Version by version</h2>
 <ol class="stops">${stops.map(x => `<li class="is-${x.state.toLowerCase()}"><h3 id="v${x.version.replace(".", "-")}">${tie(`${x.version} ${x.title}`)}</h3>${pill(x.state)}<p>${x.text}</p><ul>${x.components ? `<li>${x.components.length} components: ${tie(x.components.map(c => c.title).join(", "))}</li>` : ""}${x.points.map(p => `<li>${tie(p)}</li>`).join("")}</ul></li>`).join("")}</ol>
 <h2 id="platforms">Linux and Windows</h2><p>Exact is growing onto both, and Lightspeed goes where Exact goes. We run every example in these docs through Exact's check on each platform. This is how many pass today, with Exact at <code>${checked.exact}</code>.</p>
