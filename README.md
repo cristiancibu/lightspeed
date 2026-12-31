@@ -198,11 +198,12 @@ Hover, focus and see-through shades follow from your choices, in light and dark.
 
 | Web | iOS | macOS | Android | Linux and Windows |
 | :-: | :-: | :-: | :-: | :-: |
-| Tested | Tested on a simulator | Tested | Tested on an emulator | On the way |
+| Tested | Tested on an iPhone | Tested | Tested on an emulator | On the way |
 
 Exact is growing onto Linux and Windows, and Lightspeed will follow as soon as it can. Our Discord,
 [lightspeed/ui](https://discord.gg/wMwtY6nMa2), is where the news comes first, and a good place to talk about Exact,
-Lightspeed and what you're making.
+Lightspeed and what you're making. The [Roadmap](https://cristiancibu.github.io/lightspeed/roadmap) shows how far both are,
+and which components come next.
 
 <details>
 <summary><b>Set up Android</b></summary>

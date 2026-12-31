@@ -16,6 +16,7 @@ If your app has an `app` line with `uses [...]`, add `haptics` to that list: `ap
 - 11 icons: Fuel, Droplet, Truck, Gauge, Clock, Bell, Pause, Play, TrendingUp, Users and CreditCard.
 - The colour `ui.info`, for news that is neither good nor bad.
 - A gas station in the Showcase, with pumps, tanks and prices that run as you watch.
+- A [roadmap](https://cristiancibu.github.io/lightspeed/roadmap): what comes next, and how far Linux and Windows are.
 - Two prompts on the installation page: one for an app that is ready to start, and one that is written around your idea.
 - `feedback` on Button and IconButton, for a button that should be felt: `Button(label="Pay", feedback=Haptic.Success)`.
 - One setting for the whole app: `haptics = false` under `provide:` in its root turns them all off.

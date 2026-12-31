@@ -13,6 +13,7 @@ import { escape, paint } from "./paint.ts"
 import { entry, example, root } from "./source.ts"
 import { everything, guide as guideText, pageText, told } from "./agents.ts"
 import { words } from "./words.ts"
+import { roadmap, roadmapText } from "./roadmap.ts"
 import { hello, places, promptFor, start, tasks } from "./prompts.ts"
 import { releases, tarball, version } from "./releases.ts"
 
@@ -53,7 +54,7 @@ const code = (text: string, plain = false) => `<div class="code" data-pagefind-i
 const prompt = (text: string, name = "Prompt") => `<div class="code prompt" data-pagefind-ignore><p>${small.spark}${name}</p><button type="button" class="copy" data-word="Copy prompt">${small.copy}${small.check}<span>Copy prompt</span></button><pre tabindex="0"><code>${escape(text)}</code></pre></div>`
 
 const groups: [string, { path: string; title: string }[]][] = [
-  ["Start", [{ path: "installation", title: "Installation" }, { path: "ai", title: "Work with AI" }, { path: "customization", title: "Customization" }, { path: "guide", title: "Good to know" }, { path: "releases", title: "Releases" }, { path: "contributing", title: "Contributing" }]],
+  ["Start", [{ path: "installation", title: "Installation" }, { path: "ai", title: "Work with AI" }, { path: "customization", title: "Customization" }, { path: "guide", title: "Good to know" }, { path: "releases", title: "Releases" }, { path: "roadmap", title: "Roadmap" }, { path: "contributing", title: "Contributing" }]],
   ["Blocks", blocks.map(p => ({ path: `blocks/${p.slug}`, title: p.title }))],
   ["Components", components.map(p => ({ path: `components/${p.slug}`, title: p.title }))],
 ]
@@ -72,6 +73,7 @@ const special: Record<string, string> = {
   releases: icon('<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><path d="M7.5 7.5h.01"/>'),
   customization: icon('<path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><path d="M13.5 6.5h.01M17.5 10.5h.01M6.5 12.5h.01M8.5 7.5h.01"/>'),
   guide: icon('<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5M9 18h6M10 22h4"/>'),
+  roadmap: icon('<circle cx="6" cy="19" r="3"/><path d="M9 19h8.500a3.500 3.500 0 0 0 0-7h-11a3.500 3.500 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/>'),
   contributing: icon('<circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7M6 9v12"/>'),
 }
 const nav = (path: string) => groups.map(([title, links]) =>
@@ -363,7 +365,7 @@ const ai = `<h1>Work with AI</h1><p class="lead">Exact is made for agents, and s
 <details class="hand-made"><summary>Connect a tool by hand</summary><p>Most tools take these settings. Some want them under another name, such as <code>servers</code>. The path starts at your app's folder.</p>${code(servers, true)}</details>
 <h2 id="prompts">Prompts for whole tasks</h2><p>Change what is between the angle brackets, then send it. Each <a href="${href("components/button")}">component's page</a> has a prompt of its own, and <a href="${href("customization")}#ask">the theme builder</a> writes one for what you made there.</p>
 ${tasks.map(t => `<h3 id="${t.name}">${t.title}</h3><p>${t.about}</p>${prompt(t.text)}`).join("\n")}
-<h2 id="text">Pages as plain text</h2><p>Add <code>.md</code> to the address of a component, a block, <a href="${href("installation.md")}">Installation</a> or <a href="${href("releases.md")}">Releases</a>. <a href="${href("llms.txt")}">llms.txt</a> lists them all, and <a href="${href("llms-full.txt")}">llms-full.txt</a> has everything in one file, for a chat that can't see your app.</p>`
+<h2 id="text">Pages as plain text</h2><p>Add <code>.md</code> to the address of a component, a block, <a href="${href("installation.md")}">Installation</a>, <a href="${href("releases.md")}">Releases</a> or the <a href="${href("roadmap.md")}">Roadmap</a>. <a href="${href("llms.txt")}">llms.txt</a> lists them all, and <a href="${href("llms-full.txt")}">llms-full.txt</a> has everything in one file, for a chat that can't see your app.</p>`
 
 /** What the builder needs to write out the code of a view. */
 const recipes = Object.fromEntries(parts.map(p => [p.slug, { name: `${pascal(p.slug)}Example`, used: example(p).used, state: p.state, view: p.view }]))
@@ -434,7 +436,7 @@ text(tidy("Yes, 14 days, and you don't need a card."))`)}<p>The spaces between t
 <h2 id="from">Coming from React Native Reusables</h2><p>Lightspeed has the same components, account blocks, look and theme names, written for Exact. Dropdown Menu is <code>Menu</code> here, and a component's parts are props or records, not components of their own.</p>`
 
 const contributing = `<h1>Contributing</h1><p class="lead">Lightspeed is open source, and help is welcome: a bug report, a clearer sentence, a fix or a whole component.</p>
-<h2 id="ways">Ways to help</h2><ul><li><strong>Report a bug.</strong> <a href="${repo}/issues/new">Open an issue</a> with the platform, what you did, what you expected and what happened. A few lines of Contract that show it help most.</li><li><strong>Suggest something.</strong> Open an issue before you build a new component or change how one looks, so that no work is wasted.</li><li><strong>Improve the docs.</strong> Every page here comes from the repository. Small fixes can go straight to a pull request.</li><li><strong>Try it on a real device.</strong> It is tested on an iPhone simulator, and not yet on a phone.</li></ul><p>Found a security problem? <a href="${repo}/security/advisories/new">Report it in private</a>, please. Our <a href="${repo}/blob/main/CODE_OF_CONDUCT.md">code of conduct</a> is short.</p>
+<h2 id="ways">Ways to help</h2><ul><li><strong>Report a bug.</strong> <a href="${repo}/issues/new">Open an issue</a> with the platform, what you did, what you expected and what happened. A few lines of Contract that show it help most.</li><li><strong>Suggest something.</strong> See if it is on the <a href="${href("roadmap")}">Roadmap</a>. Open an issue before you build a new component or change how one looks, so that no work is wasted.</li><li><strong>Improve the docs.</strong> Every page here comes from the repository. Small fixes can go straight to a pull request.</li><li><strong>Try it on a real device.</strong> It is tested on an iPhone simulator, and not yet on a phone.</li></ul><p>Found a security problem? <a href="${repo}/security/advisories/new">Report it in private</a>, please. Our <a href="${repo}/blob/main/CODE_OF_CONDUCT.md">code of conduct</a> is short.</p>
 <h2 id="setup">Set it up</h2><p>You need <a href="https://bun.sh">Bun</a>, and <a href="https://github.com/expo/exact">Exact</a> built from source. Checking for iOS and macOS needs a Mac. Fork the repository, then:</p>${code(`git clone https://github.com/YOUR-NAME/lightspeed.git
 cd lightspeed
 bun install
@@ -468,6 +470,8 @@ write("index.html", frame("", "Lightspeed", "Components, blocks and themes for a
 write("installation.html", frame("installation", "Installation", "How to add Lightspeed to an Exact app.", installation))
 write("ai.html", frame("ai", "Work with AI", "Connect your coding agent to Lightspeed, and prompts to copy.", ai))
 write("releases.html", frame("releases", "Releases", "How Lightspeed's versions work, and what changed in each.", releases(code, prose)))
+write("roadmap.html", frame("roadmap", "Roadmap", "What Lightspeed has, what comes next, and what comes after.", roadmap({ href, repo, discord })))
+write("roadmap.md", roadmapText())
 write("installation.md", installationText)
 write("releases.md", await Bun.file(join(root, "CHANGELOG.md")).text().then(t => `${t}\n## Install the newest version\n\n\`\`\`sh\n${add}\n\`\`\`\n`))
 write("customization.html", frame("customization", "Customization", "Build your own theme on real components, then copy it into your app.", customization.replace("TOKENS", tokenTable)))
@@ -487,6 +491,7 @@ write("llms.txt", `# Lightspeed
 - [Everything in one file](${site}/llms-full.txt): rules, theming, and every component with an example and its props
 - [Installation](${site}/installation.md): Exact and Lightspeed, for a new app or one you have
 - [Releases](${site}/releases.md): what changed in each version
+- [Roadmap](${site}/roadmap.md): what comes next, and what doesn't exist yet
 
 In an app that has Lightspeed, read node_modules/@lightspeed/ui/AGENTS.md instead: it is short, and fits the version of the app.
 
