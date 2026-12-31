@@ -79,9 +79,15 @@ component Input(label: string, value: string, edit: action(string), submit: acti
           )
       FieldNote(help=help, error=error, testId=testId)
 
-// The same field for longer text. `rows` sets its height in lines.
-component Textarea(label: string, value: string, edit: action(string), rows: number = 2, placeholder: string = "", help: string = "", error: string = "", disabled: bool = false, id: string = "", testId: string = "", style: sizing?):
+// The same field for longer text. `rows` sets its height in lines. With
+// `maxRows` it grows with the text up to that many, and then scrolls. It is as
+// wide as its place: give `style` a width to change that. In a browser people
+// can only drag it taller when you say `resizable`.
+component Textarea(label: string, value: string, edit: action(string), rows: number = 2, placeholder: string = "", help: string = "", error: string = "", disabled: bool = false, id: string = "", testId: string = "", style: sizing?, maxRows: number = 0, resizable: bool = false):
   bind value = edit
+  derive grows = maxRows > rows
+  derive tall = `${rows * 1.5 + 1.125}rem`
+  derive most = `${max(rows, maxRows) * 1.5 + 1.125}rem`
   view:
     column(gap="ui.space-sm", style=[style]):
       label(style=[FieldStack]):
@@ -89,6 +95,6 @@ component Textarea(label: string, value: string, edit: action(string), rows: num
         textarea(
           value=value, input=edit, placeholder=placeholder, disabled=disabled, id=id, testId=testId,
           aria-label=label, aria-description=(error == "" ? help : error), aria-invalid=(error != ""),
-          appearance="none", font-family="inherit", style=[FieldBox(error != "", disabled), PlaceholderText, FocusEdge], height=`${rows * 1.5 + 1.125}rem`, min-height=64, line-height=1.42857, padding-left="ui.space-lg", padding-right="ui.space-lg", padding-top="ui.space-md", padding-bottom="ui.space-md"
+          appearance="none", font-family="inherit", style=[FieldBox(error != "", disabled), PlaceholderText, FocusEdge], min-width="100%", max-width="100%", field-sizing="content", min-height=(rows > 1 ? tall : "4rem"), max-height=(resizable && !grows ? "none" : rows > 1 || grows ? most : "4rem"), line-height=1.42857, padding-left="ui.space-lg", padding-right="ui.space-lg", padding-top="ui.space-md", padding-bottom="ui.space-md"
         )
       FieldNote(help=help, error=error, testId=testId)

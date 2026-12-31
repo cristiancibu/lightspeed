@@ -184,17 +184,20 @@ Checkbox(bind=pets, label="Travel with a pet", disabled=true)` },
     view: `ColorPicker(bind=hull, label="Hull", testId="hull", swatches=["#2563eb", "#7c3aed", "#e11d48", "#ea580c", "#16a34a"])
 box(height=72, border-radius=12, background-color=hull)`,
     notes: ["The field takes six hex digits and nothing else. Your state only ever gets a whole colour, such as `#2563eb`.", "The web and Android draw strips to slide on. iOS and macOS show their own sliders.", "On Android the panel opens in the page and moves what follows down, because Android draws text fields over everything else.", "Give `testId` when there is more than one on a page: it must be unique."] },
-  { slug: "context-menu", title: "Context Menu", summary: "Actions for the thing it holds.", use: "It gives files, messages and rows their shortcuts without a button on each one.", open: "Photo actions", width: 320, of: ["ContextMenu", "MenuItem"],
+  { slug: "context-menu", title: "Context Menu", summary: "Actions for the thing it holds.", use: "It gives files, messages and rows their shortcuts without a button on each one.", open: "Photo actions", width: 320, of: ["ContextMenu", "MenuItem", "SubMenuItem"],
     state: `state done = "Right-click the name"
 action act(value: string):
   done = value`,
     view: `ContextMenu(label="Photo actions", select=act, items=[
-  MenuItem(value="Shared", label="Share"),
-  MenuItem(value="Renamed", label="Rename"),
-  MenuItem(value="Deleted", label="Delete", destructive=true)
+  MenuItem(value="Renamed", label="Rename", icon=some(IconName.Pencil)),
+  MenuItem(value="share", label="Share", icon=some(IconName.Share), items=[
+    SubMenuItem(value="Mailed", label="Mail"),
+    SubMenuItem(value="Link copied", label="Copy link")
+  ]),
+  MenuItem(value="Deleted", label="Delete", icon=some(IconName.Trash), divider=true, destructive=true)
 ]):
   Text(value="Saturn, from the window")
-Text(value=done, size=TextSize.Small, tone=TextTone.Muted)`, notes: ["It opens on a right click, and from the button beside it.", "A long press does nothing on iOS: Exact 0.1.0 reports one for route links only. That is why the button is there."] },
+Text(value=done, size=TextSize.Small, tone=TextTone.Muted)`, notes: ["It opens on a right click, and from the button beside it.", "A long press does nothing on iOS: Exact 0.1.0 reports one for route links only. That is why the button is there.", "Its rows are those of a Menubar: icons, ticks, lines, titles and menus of their own. A `shortcut` is only shown here. Put the same keys on a Menu or a button to make them work."] },
   { slug: "dialog", title: "Dialog", summary: "A panel over the page. On iOS it is a sheet.", use: "It suits a short task that shouldn't take people away from where they are, such as inviting someone to a project.", open: "Invite people", height: 640, width: 400, of: ["Dialog"],
     state: `state email = ""
 state role = "edit"
@@ -307,7 +310,7 @@ action open(id: string):
   ListItem(id="Titan", title="Titan", detail="Seven years")
 ])
 Text(value=(trip == "" ? "Pick a trip" : \`You picked \${trip}\`), size=TextSize.Small, tone=TextTone.Muted)`, notes: ["It draws every row and has no swipe actions. For long lists, or rows that swipe to delete, use Exact's `list`."] },
-  { slug: "menu", title: "Dropdown Menu", summary: "A button that opens a menu.", use: "It keeps the actions people need less often behind one button, such as Rename, Duplicate and Delete.", open: "Sort by", height: 360, width: 180, of: ["Menu", "MenuItem"],
+  { slug: "menu", title: "Dropdown Menu", summary: "A button that opens a menu.", use: "It keeps the actions people need less often behind one button, such as Rename, Duplicate and Delete.", open: "Sort by", height: 360, width: 180, of: ["Menu", "MenuItem", "SubMenuItem"],
     state: `state by = "distance"
 action sort(value: string):
   by = value`,
@@ -316,15 +319,92 @@ action sort(value: string):
   MenuItem(value="size", label="Size"),
   MenuItem(value="moons", label="Moons")
 ])
-Text(value=\`Planets by \${by}\`, size=TextSize.Small, tone=TextTone.Muted)`, notes: ["Give `value` to show a tick beside the current choice.", "`id` must be written out and be unique on the page.", "iOS and macOS show their own menu, and Android opens a list in the middle of the screen. The web draws one: arrow keys move through it, and Escape or a press elsewhere closes it."] },
-  { slug: "menubar", title: "Menubar", summary: "Menus side by side.", use: "It suits apps with many commands, such as an editor, where people expect File, Edit and View.", height: 340, of: ["Menubar"],
-    state: `state did = "Nothing done yet"
+Text(value=\`Planets by \${by}\`, size=TextSize.Small, tone=TextTone.Muted)`, notes: ["Give `value` to show a tick beside the current choice.", "`id` must be written out and be unique on the page.", "iOS and macOS show their own menu, and Android opens a list in the middle of the screen. The web draws one: arrow keys move through it, and Escape or a press elsewhere closes it.", "Its rows take icons, shortcuts, ticks, lines, titles and menus of their own. The page of Menubar shows them all."],
+    more: [
+      { slug: "menu-actions", title: "Actions", open: "Note", width: 300, height: 340, text: "Without `value` the rows are plain actions. Each can have an icon and a shortcut, and `destructive` makes one red.",
+        state: `state done = "Nothing yet"
 action act(value: string):
-  did = value`,
-    view: `Menubar(label="Flight plan"):
-  Menu(id="plan-file", label="File", select=act, items=[MenuItem(value="New plan", label="New plan"), MenuItem(value="Saved", label="Save")])
-  Menu(id="plan-edit", label="Edit", select=act, items=[MenuItem(value="Undone", label="Undo"), MenuItem(value="Cleared", label="Clear", destructive=true)])
-Text(value=did, size=TextSize.Small, tone=TextTone.Muted)`, notes: ["This one sits in the page. For the Mac's own menu bar, put Exact's `-exact-menu` on a button."] },
+  done = value`,
+        view: `Menu(id="note-actions", label="Note", select=act, items=[
+  MenuItem(value="Renamed", label="Rename", icon=some(IconName.Pencil)),
+  MenuItem(value="Copied", label="Duplicate", icon=some(IconName.Copy), shortcut="Mod+D"),
+  MenuItem(value="Pinned", label="Pin", icon=some(IconName.Star), disabled=true),
+  MenuItem(value="Deleted", label="Delete", icon=some(IconName.Trash), divider=true, destructive=true)
+])
+Text(value=done, size=TextSize.Small, tone=TextTone.Muted)` }
+    ] },
+  { slug: "menubar", title: "Menubar", summary: "Menus side by side.", use: "It suits apps with many commands, such as an editor, where people expect File, Edit and View.", open: "File", width: 420, height: 400, of: ["Menubar", "MenubarMenu", "MenuItem", "SubMenuItem"],
+    state: `state did = "Nothing done yet"
+state stars = true
+action act(value: string):
+  match value:
+    case "stars":
+      stars = !stars
+    case _:
+      did = value`,
+    view: `Menubar(label="Flight plan", order=["plan-file", "plan-edit", "plan-view"]):
+  MenubarMenu(id="plan-file", label="File", select=act, items=[
+    MenuItem(value="New plan", label="New plan", icon=some(IconName.Plus), shortcut="Mod+J"),
+    MenuItem(value="Saved", label="Save", shortcut="Mod+S"),
+    MenuItem(value="share", label="Share", icon=some(IconName.Share), divider=true, items=[
+      SubMenuItem(value="Mailed", label="Mail", icon=some(IconName.Mail)),
+      SubMenuItem(value="Link copied", label="Copy link", icon=some(IconName.Link), shortcut="Mod+Shift+L")
+    ]),
+    MenuItem(value="Deleted", label="Delete", icon=some(IconName.Trash), divider=true, destructive=true)
+  ])
+  MenubarMenu(id="plan-edit", label="Edit", select=act, items=[
+    MenuItem(value="Undone", label="Undo", shortcut="Mod+Z"),
+    MenuItem(value="Redone", label="Redo", shortcut="Mod+Shift+Z", disabled=true)
+  ])
+  MenubarMenu(id="plan-view", label="View", select=act, items=[
+    MenuItem(value="stars", label="Show stars", checked=some(stars)),
+    MenuItem(value="Mars", label="To Mars", heading="Recent"),
+    MenuItem(value="Titan", label="To Titan")
+  ])
+Text(value=did, size=TextSize.Small, tone=TextTone.Muted)`,
+    more: [
+      { slug: "menubar-nested", title: "A menu inside a menu", open: "File", width: 460, height: 320, text: "Give a row `items`, and it opens a menu of its own. It goes one level deep. The row itself is then never picked, so its `value` only has to be different from the others.",
+        state: `state sent = "Not sent yet"
+action send(value: string):
+  sent = value`,
+        view: `Menubar(label="Photo", order=["photo-file"]):
+  MenubarMenu(id="photo-file", label="File", select=send, items=[
+    MenuItem(value="Opened", label="Open"),
+    MenuItem(value="export", label="Export as", items=[
+      SubMenuItem(value="Sent as PNG", label="PNG"),
+      SubMenuItem(value="Sent as JPEG", label="JPEG"),
+      SubMenuItem(value="Sent as PDF", label="PDF", divider=true)
+    ])
+  ])
+Text(value=sent, size=TextSize.Small, tone=TextTone.Muted)` },
+      { slug: "menubar-shortcuts", title: "Shortcuts", open: "Edit", width: 380, height: 300, text: "Write `shortcut=\"Mod+R\"` and the row shows ⌘R at its end. `Mod` is ⌘ on Apple's systems and Ctrl elsewhere, and `Mod+Shift+R` adds Shift. The keys also work while the menu is closed: click beside the menu here and press them.",
+        state: `state pressed = "Press ⌘K or ⇧⌘K"
+action press(value: string):
+  pressed = value`,
+        view: `Menubar(label="Text", order=["text-edit"]):
+  MenubarMenu(id="text-edit", label="Edit", select=press, items=[
+    MenuItem(value="Link added", label="Add a link", shortcut="Mod+K"),
+    MenuItem(value="Link removed", label="Remove the link", shortcut="Mod+Shift+K")
+  ])
+Text(value=pressed, size=TextSize.Small, tone=TextTone.Muted)` },
+      { slug: "menubar-ticks", title: "Ticks and sections", open: "View", width: 380, height: 420, text: "`checked=some(true)` puts a tick on a row, for something that is on or off. For one choice out of several, give the menu a `value` instead, as on the page of Dropdown Menu. `heading` starts a section with a title, and `divider` draws a line above a row.",
+        state: `state grid = true
+state names = false
+action turn(value: string):
+  if value == "grid":
+    grid = !grid
+  elif value == "names":
+    names = !names`,
+        view: `Menubar(label="Map", order=["map-view"]):
+  MenubarMenu(id="map-view", label="View", select=turn, items=[
+    MenuItem(value="grid", label="Grid", heading="Show", checked=some(grid)),
+    MenuItem(value="names", label="Names of stars", checked=some(names)),
+    MenuItem(value="closer", label="Closer", heading="Zoom"),
+    MenuItem(value="further", label="Further")
+  ])
+Text(value=(grid ? "The grid is on" : "The grid is off"), size=TextSize.Small, tone=TextTone.Muted)` }
+    ],
+    notes: ["On the web, an open menu gives way to the next one as the pointer moves over them. Arrow keys move through the rows and into a menu inside a menu. List the ids of the menus in `order`, and the left and right arrows go from one menu to the next too.", "For the shortcuts to work in a browser, add `\"web_shortcuts\": {}` to `app.json`. Apps made with `bun run lightspeed new` have it.", "The keys that work are `Mod` or `Mod+Shift` with a letter, `Mod` with a digit, and `Mod` with Enter, Backspace, a comma or a slash. Browsers keep some for themselves, such as ⌘T, ⌘W and ⌘N.", "iOS, macOS and Android show menus of their own. There, the rows of a menu inside a menu stand in the same list, under its title. An icon shows where the system has one that matches. iPhones don't show the keys.", "`id` must be written out and be unique on the page, and so must each `value` in a menu.", "This one sits in the page. For the Mac's own menu bar, put Exact's `-exact-menu` on a button."] },
   { slug: "password-strength", title: "Password Strength", summary: "How good a password is, while it is typed.", use: "It goes under the field of a new password, so that people see what a better one would have before they send it.", width: 320, height: 400, of: ["PasswordStrength"],
     state: `state secret = ""`,
     view: `Input(bind=secret, label="New password", kind=InputKind.Password, autocomplete="new-password", reveal=true)
@@ -561,7 +641,21 @@ Text(value="Two seats left", size=TextSize.Small, tone=TextTone.Destructive, str
     ] },
   { slug: "textarea", title: "Textarea", summary: "Several lines of text.", use: "It gives people room for a message, a note or a bio.", width: 360, of: ["Textarea"],
     state: `state log = ""`,
-    view: `Textarea(bind=log, label="Captain's log", placeholder="Quiet day. Saw a comet.", rows=4)` },
+    view: `Textarea(bind=log, label="Captain's log", placeholder="Quiet day. Saw a comet.", rows=4)`,
+    more: [
+      { slug: "textarea-grow", title: "Grow with the text", width: 360, height: 300, text: "`rows` is the height it starts with. With `maxRows` it gets taller as people type, up to that many lines, and then it scrolls.",
+        state: `state note = ""`,
+        view: `Textarea(bind=note, label="Message", placeholder="Write a few lines", rows=2, maxRows=6)` },
+      { slug: "textarea-size", title: "Width and height", width: 480, height: 420, text: "It is as wide as its place. `style` takes `width`, `min-width` and `max-width`. In a browser, `resizable` lets people drag it taller by its corner. Without it, the size stays as you set it.",
+        styles: `style ShortBio:
+  width="100%"
+  max-width=280`,
+        state: `state bio = ""
+state story = ""`,
+        view: `Textarea(bind=bio, label="Bio", rows=2, style=ShortBio)
+Textarea(bind=story, label="Story", rows=3, resizable=true)` }
+    ],
+    notes: ["Nobody can drag it wider than its place. The height is locked too, unless you give it `resizable` or `maxRows`.", "Browsers draw a small mark in the corner of every text area, also where there is nothing to drag."] },
   { slug: "toast", title: "Toast", summary: "A short message that leaves by itself.", use: "It confirms something that just happened and needs no answer, such as a saved change.", open: "Success", root: true, width: 440, height: 340, of: ["Toast", "ToastVariant", "ToastPlace"],
     state: `state message = ""
 state detail = ""

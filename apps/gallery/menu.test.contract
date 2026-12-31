@@ -10,3 +10,14 @@ test "a select reports its choice":
   tap "fruit"
   tap "fruit-list-banana"
   expect text "fruit-value" == "Fruit: banana"
+
+test "a menu inside a menu, a tick, and the arrows of a menubar":
+  at "/menubar"
+  tap "file"
+  tap "file-menu-share"
+  tap "file-menu-mail"
+  expect text "did" == "Chose mail"
+  expect text "wraps" == "Lines wrap"
+  tap "view"
+  tap "view-menu-wrap"
+  expect text "wraps" == "Lines run on"

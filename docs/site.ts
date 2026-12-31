@@ -3,6 +3,7 @@ import { player, type Kind, type Player } from "./logo.ts"
 import { checkTheme, fromShadcn, themeOf, type ThemeFile, type Tokens } from "../packages/ui/theme/theme.ts"
 import { paint } from "./paint.ts"
 import { startWith, themePrompt } from "./prompts.ts"
+import { barCode, barPrompt, readBar } from "./menus.ts"
 import { readMade, tabsCode, tabsPrompt } from "./tabs.ts"
 import { home } from "./home.ts"
 
@@ -853,9 +854,11 @@ ${inset(p.view, 6)}`).join("\n\n")}`
   if (frame.contentDocument?.readyState === "complete") watch()
 }
 
-// The tabs that people put together on the Tabs page. This is an app in a frame too.
-const making = document.querySelector<HTMLIFrameElement>('iframe[src$="/tab-maker"]')
+// The tabs and the menubar that people put together on their pages. These are apps in a frame too.
+const making = document.querySelector<HTMLIFrameElement>('iframe[src$="/tab-maker"], iframe[src$="/menu-maker"]')
 if (making) {
+  const menus = making.src.endsWith("/menu-maker")
+  const tall = making.height
   const watch = () => {
     const page = making.contentDocument
     if (!page?.body) return
@@ -863,7 +866,7 @@ if (making) {
     // Side by side it has room for everything. One above the other, the frame is as tall as what is in it, or as the open icons.
     const fit = () => {
       const end = (id: string) => page.querySelector(`[data-testid=${id}]`)?.getBoundingClientRect().bottom ?? 0
-      const height = making.clientWidth >= 600 ? 640 : Math.ceil(Math.max(end("maker"), end("icon-panel") + 16) + (page.scrollingElement?.scrollTop ?? 0))
+      const height = making.clientWidth >= 600 ? +tall : Math.ceil(Math.max(end("maker"), end("icon-panel") + 16) + (page.scrollingElement?.scrollTop ?? 0))
       if (height > 300 && making.height !== `${height}`) making.height = `${height}`
     }
     new ResizeObserver(fit).observe(page.querySelector("[data-testid=maker]") ?? page.body)
@@ -872,10 +875,11 @@ if (making) {
       const now = page.querySelector("[data-testid=made]")?.textContent ?? ""
       if (now === last) return
       last = now
-      const made = readMade(now)
-      if (!made) return
-      document.querySelector("#made-prompt code")!.textContent = tabsPrompt(made)
-      document.querySelector("#made-code code")!.innerHTML = paint(tabsCode(made))
+      const bar = menus ? readBar(now) : undefined
+      const tabs = menus ? undefined : readMade(now)
+      if (!bar && !tabs) return
+      document.querySelector("#made-prompt code")!.textContent = bar ? barPrompt(bar) : tabsPrompt(tabs!)
+      document.querySelector("#made-code code")!.innerHTML = paint(bar ? barCode(bar) : tabsCode(tabs!))
     }
     new MutationObserver(check).observe(page.body, { subtree: true, childList: true, characterData: true })
     check()

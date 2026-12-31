@@ -139,7 +139,7 @@ export function fresh(folder = ".", args: string[] = [], say = console.log) {
   const name = slug.replace(/-/g, " ").replace(/^./, c => c.toUpperCase())
   // An id is made of parts that start with a letter.
   const id = `com.example.${slug.replace(/-/g, "").replace(/^(?=\d)/, "app")}`
-  replace(join(folder, "app.json"), `${JSON.stringify({ name, app: { id, name }, host: { ios: { minimumOS: "17.0" } }, web_mounted_references: true }, null, 2)}\n`)
+  replace(join(folder, "app.json"), `${JSON.stringify({ name, app: { id, name }, host: { ios: { minimumOS: "17.0" } }, web_mounted_references: true, web_shortcuts: {} }, null, 2)}\n`)
   replace(join(folder, "app.contract"), first)
   replace(join(folder, "app.test.contract"), firstTest)
   if (!existsSync(join(folder, ".gitignore"))) replace(join(folder, ".gitignore"), "node_modules/\n.exact/\ndist/\n")

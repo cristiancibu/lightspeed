@@ -56,7 +56,9 @@ fn iconChoices() -> IconChoice[] = [
   IconChoice(name=IconName.Play, label="Play"),
   IconChoice(name=IconName.TrendingUp, label="Trending up"),
   IconChoice(name=IconName.Users, label="Users"),
-  IconChoice(name=IconName.CreditCard, label="Credit card")
+  IconChoice(name=IconName.CreditCard, label="Credit card"),
+  IconChoice(name=IconName.Trash, label="Trash"),
+  IconChoice(name=IconName.Share, label="Share")
 ]
 fn iconLabel(name: IconName) -> string = match iconChoices().find(c => c.name == name) { case some(c) => c.label, case none => "" }
 

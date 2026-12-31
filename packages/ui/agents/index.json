@@ -133,7 +133,8 @@
   "summary": "Actions for the thing it holds. It gives files, messages and rows their shortcuts without a button on each one.",
   "names": [
    "ContextMenu",
-   "MenuItem"
+   "MenuItem",
+   "SubMenuItem"
   ],
   "words": "right click long press"
  },
@@ -247,7 +248,8 @@
   "summary": "A button that opens a menu. It keeps the actions people need less often behind one button, such as Rename, Duplicate and Delete.",
   "names": [
    "Menu",
-   "MenuItem"
+   "MenuItem",
+   "SubMenuItem"
   ],
   "words": "dropdown"
  },
@@ -257,7 +259,10 @@
   "group": "component",
   "summary": "Menus side by side. It suits apps with many commands, such as an editor, where people expect File, Edit and View.",
   "names": [
-   "Menubar"
+   "Menubar",
+   "MenubarMenu",
+   "MenuItem",
+   "SubMenuItem"
   ],
   "words": ""
  },
@@ -409,7 +414,7 @@
   "names": [
    "Textarea"
   ],
-  "words": "multiline"
+  "words": "multiline resize height rows"
  },
  {
   "slug": "toast",

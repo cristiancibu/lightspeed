@@ -1,7 +1,7 @@
 use { Avatar } from "./avatar.contract"
-use { ControlMedium, ControlSquare, ControlText, FloatingBox, FloatingDanger, FloatingRow, FocusRing, Pointer, appear } from "./base.contract"
+use { ControlMedium, ControlSquare, ControlText, FloatingBox, FloatingRow, FocusRing, Pointer, appear } from "./base.contract"
 use { Icon, IconName } from "./icon.contract"
-use { MenuButton, MenuItem } from "./menu.contract"
+use { MenuButton, MenuItem, MenuRows } from "./menu.contract"
 use { PressAway } from "./press-away.contract"
 use { tidy } from "./typography.contract"
 
@@ -69,14 +69,23 @@ component ContextMenu(label: string, items: MenuItem[], select: action(string), 
   state open = false
   state x = 0
   state y = 0
+  state sub = -1
+  state edge = 0
   action place:
     let spot = frame(`${testId}-box`)
     x = spot.x
     y = spot.y
+    edge = spot.x + spot.width - 208
+    sub = -1
   action show:
     preventDefault() // The browser has a menu of its own.
     place()
     open = true
+  action point(i: number, on: bool):
+    if on:
+      sub = i
+  action unfold(i: number, beside: bool):
+    sub = sub == i && !beside ? -1 : i
   action hide:
     open = false
   action flip:
@@ -97,13 +106,7 @@ component ContextMenu(label: string, items: MenuItem[], select: action(string), 
       if open:
         PressAway(x=x, y=y, close=hide, testId=`${testId}-away`)
         column(role="group", aria-label=label, testId=`${testId}-panel`, style=[FloatingBox], position="absolute", right=0, top="100%", min-width="13rem", padding="ui.space-xs", animation="appear 150ms ease-out"):
-          for item in items key=item.value:
-            if item.destructive:
-              button(press=pick(item.value), testId=`${testId}-${item.value}`, style=[FloatingDanger, Pointer(false)]):
-                text(item.label, font-size="0.875rem", line-height=1.42857)
-            else:
-              button(press=pick(item.value), testId=`${testId}-${item.value}`, style=[FloatingRow, Pointer(false)]):
-                text(item.label, font-size="0.875rem", line-height=1.42857)
+          MenuRows(id=testId, items=items.slice(0, 40), value="", open=sub, from=edge, pick=pick, point=point, unfold=unfold)
           box(aria-hidden=true, height=1, margin-top="ui.space-xs", margin-bottom="ui.space-xs", background-color="ui.border")
           button(press=hide, testId=`${testId}-close`, style=[FloatingRow, Pointer(false)]):
             text("Close", font-size="0.875rem", line-height=1.42857, color="ui.muted-foreground")

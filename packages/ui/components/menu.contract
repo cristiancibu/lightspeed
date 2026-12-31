@@ -1,8 +1,38 @@
-use { ControlMedium, ControlText, FloatingBox, FloatingDanger, FloatingRow, FocusEdge, Page, Pointer, appear } from "./base.contract"
+use { ControlMedium, ControlText, FloatingBox, FloatingRow, FocusEdge, Page, Pointer, appear } from "./base.contract"
 use { Icon, IconName } from "./icon.contract"
 use { PressAway } from "./press-away.contract"
 
-type MenuItem = { value: string, label: string, destructive: bool = false }
+// A row of the menu that another row opens.
+type SubMenuItem = { value: string, label: string, icon: IconName? = none, shortcut: string = "", checked: bool? = none, destructive: bool = false, disabled: bool = false, divider: bool = false }
+
+// A row of a menu. `checked` makes it one that is on or off, with a tick.
+// `heading` puts a title above it, and `divider` a line. `items` are the rows
+// of a menu of its own; its own value is then never picked.
+type MenuItem = { value: string, label: string, destructive: bool = false, icon: IconName? = none, shortcut: string = "", checked: bool? = none, disabled: bool = false, divider: bool = false, heading: string = "", items: SubMenuItem[] = [] }
+
+// The rows as iOS, macOS and Android take them: one list, where a menu inside
+// a menu stands under its own title.
+type PlainRow = { key: string, kind: string, value: string, label: string, icon: IconName?, checked: bool?, destructive: bool, disabled: bool, keys: string }
+type Chord = { value: string, label: string, keys: string }
+
+// Icons that every platform has a symbol of its own for. A native menu shows only these.
+fn known(icon: IconName?) -> bool = match icon { case none => false, case some(i) => i == IconName.Close || i == IconName.Plus || i == IconName.Minus || i == IconName.Search || i == IconName.Info || i == IconName.Settings || i == IconName.LogOut || i == IconName.User || i == IconName.Mail || i == IconName.Lock || i == IconName.More || i == IconName.Moon || i == IconName.Copy || i == IconName.Star || i == IconName.Pencil || i == IconName.Link || i == IconName.Calendar || i == IconName.Package || i == IconName.Send || i == IconName.Image || i == IconName.Camera || i == IconName.Mic || i == IconName.Clock || i == IconName.Bell || i == IconName.Pause || i == IconName.Play || i == IconName.TrendingUp || i == IconName.Users || i == IconName.Trash || i == IconName.Share }
+
+fn mark(kind: string, key: string, label: string) -> PlainRow = PlainRow(key=key, kind=kind, value="", label=label, icon=none, checked=none, destructive=false, disabled=true, keys="")
+fn plainSub(item: SubMenuItem, value: string) -> PlainRow = PlainRow(key=item.value, kind="row", value=item.value, label=item.label, icon=item.icon, checked=(value != "" ? some(item.value == value) : item.checked), destructive=item.destructive, disabled=item.disabled, keys=item.shortcut)
+fn plainRow(item: MenuItem, value: string) -> PlainRow = PlainRow(key=item.value, kind="row", value=item.value, label=item.label, icon=item.icon, checked=(value != "" ? some(item.value == value) : item.checked), destructive=item.destructive, disabled=item.disabled, keys=item.shortcut)
+fn lineAbove(item: MenuItem, i: number, items: MenuItem[40]) -> bool = i > 0 && (item.divider || item.heading != "" || !item.items.isEmpty() || items.slice(i - 1, i).some(b => !b.items.isEmpty()))
+fn plainRows(items: MenuItem[40], value: string) -> PlainRow[] = items.slice(0, 40).map((item, i) => (lineAbove(item, i, items) ? [mark("line", `${item.value}-line`, "")] : []).concat(item.heading != "" ? [mark("title", `${item.value}-title`, item.heading)] : []).concat(item.items.isEmpty() ? [plainRow(item, value)] : [mark("title", `${item.value}-title-of`, item.label)].concat(item.items.slice(0, 20).map(s => plainSub(s, value))))).flat()
+
+fn chords(items: MenuItem[40]) -> Chord[] = items.slice(0, 40).map(item => item.items.isEmpty() ? (item.shortcut == "" || item.disabled ? [] : [Chord(value=item.value, label=item.label, keys=item.shortcut.slice(0, 24))]) : item.items.slice(0, 20).filter(s => s.shortcut != "" && !s.disabled).map(s => Chord(value=s.value, label=s.label, keys=s.shortcut.slice(0, 24)))).flat()
+
+// "Mod+Shift+S" as people read it on a Mac: ⇧⌘S.
+fn lastKey(key: string) -> string = key == "Backspace" ? "⌫" : key == "Enter" ? "↩" : key == "ArrowUp" ? "↑" : key == "ArrowDown" ? "↓" : key == "ArrowLeft" ? "←" : key == "ArrowRight" ? "→" : key == "Escape" ? "esc" : key.toUpperCase()
+fn keyCap(keys: string) -> string = `${keys.includes("Control+") ? "⌃" : ""}${keys.includes("Alt+") ? "⌥" : ""}${keys.includes("Shift+") ? "⇧" : ""}${keys.includes("Mod+") || keys.includes("Meta+") ? "⌘" : ""}${match keys.slice(0, 40).split("+").at(-1) { case some(k) => lastKey(k), case none => "" }}`
+
+fn usable(off: bool[40]) -> number[40] = off.map((o, i) => o ? -1 : i).filter(i => i >= 0)
+fn after(off: bool[40], at: number) -> number = match usable(off).find(i => i > at) { case some(i) => i, case none => match usable(off).at(0) { case some(i) => i, case none => -1 } }
+fn before(off: bool[40], at: number) -> number = match usable(off).filter(i => i < at).at(-1) { case some(i) => i, case none => match usable(off).at(-1) { case some(i) => i, case none => -1 } }
 
 style MenuButton = FocusEdge with:
   appearance="none"
@@ -28,91 +58,271 @@ style MenuButton = FocusEdge with:
 // A button that opens a menu. `select` gets the value of the item pressed. Give
 // `value` to show a checkmark beside the current choice. iOS and macOS show
 // their own menu, and Android opens a list in the middle of the screen; the web
-// draws one. `id` must be a literal, unique on the page.
+// draws one, and listens for the shortcuts. `id` must be a literal, unique on
+// the page.
 component Menu(id: string, label: string, items: MenuItem[], select: action(string), value: string = "", testId: string = ""):
   resource page = exactPage() as shape Page
   view:
     match page.platform:
       case "web":
-        WebMenu(id=id, label=label, items=items, select=select, value=value, testId=testId)
+        WebMenu(id=id, label=label, items=items.slice(0, 40), select=select, value=value, testId=testId)
       case _:
-        box(display="block"):
-          button(popovertarget=id, aria-haspopup="menu", testId=testId, style=[MenuButton, ControlMedium, Pointer(false)]):
-            text(label, style=[ControlText])
-            Icon(name=IconName.ChevronDown, size=16)
-          column(
-            id=id, popover="auto", role="menu", aria-label=label, position-area="bottom span-right", margin="ui.space-xs", padding="ui.space-xs", min-width="10rem", style=[FloatingBox]
-          ):
-            for item in items key=item.value:
-              button(press=select(item.value), popovertarget=id, popovertargetaction="hide", role="menuitemradio", aria-checked=(item.value == value), destructive=item.destructive, testId=`${id}-${item.value}`):
-                text(item.label, font-size="0.9375rem")
+        NativeMenu(id=id, label=label, items=items.slice(0, 40), select=select, value=value, testId=testId)
 
-// The web's menu. Arrow keys move through the rows, and Escape or a press
-// elsewhere closes it.
-component WebMenu(id: string, label: string, items: MenuItem[], select: action(string), value: string, testId: string):
-  state open = false
+// A menu of a Menubar. It takes what Menu takes, and knows its neighbours.
+component MenubarMenu(id: string, label: string, items: MenuItem[], select: action(string), value: string = "", testId: string = ""):
+  inject:
+    barOpen: string
+    barSet: action(string)
+    barStep: action(number)
+  resource page = exactPage() as shape Page
+  view:
+    match page.platform:
+      case "web":
+        WebMenu(id=id, label=label, items=items.slice(0, 40), select=select, value=value, testId=testId, inBar=true, barOpen=barOpen, barSet=barSet, barStep=barStep)
+      case _:
+        NativeMenu(id=id, label=label, items=items.slice(0, 40), select=select, value=value, testId=testId)
+
+component NativeMenu(id: string, label: string, items: MenuItem[40], select: action(string), value: string, testId: string):
+  view:
+    box(display="block"):
+      button(popovertarget=id, aria-haspopup="menu", testId=testId, style=[MenuButton, ControlMedium, Pointer(false)]):
+        text(label, style=[ControlText])
+        MenuMark(shape="down")
+      column(
+        id=id, popover="auto", role="menu", aria-label=label, position-area="bottom span-right", margin="ui.space-xs", padding="ui.space-xs", min-width="10rem", style=[FloatingBox]
+      ):
+        for item in plainRows(items, value) key=item.key:
+          if item.kind == "line":
+            hr()
+          elif item.checked != none:
+            if known(item.icon):
+              button(press=select(item.value), aria-keyshortcuts=(match item.keys { case "Mod+A" => "Mod+A", case "Mod+B" => "Mod+B", case "Mod+C" => "Mod+C", case "Mod+D" => "Mod+D", case "Mod+E" => "Mod+E", case "Mod+F" => "Mod+F", case "Mod+G" => "Mod+G", case "Mod+H" => "Mod+H", case "Mod+I" => "Mod+I", case "Mod+J" => "Mod+J", case "Mod+K" => "Mod+K", case "Mod+L" => "Mod+L", case "Mod+M" => "Mod+M", case "Mod+N" => "Mod+N", case "Mod+O" => "Mod+O", case "Mod+P" => "Mod+P", case "Mod+Q" => "Mod+Q", case "Mod+R" => "Mod+R", case "Mod+S" => "Mod+S", case "Mod+T" => "Mod+T", case "Mod+U" => "Mod+U", case "Mod+V" => "Mod+V", case "Mod+W" => "Mod+W", case "Mod+X" => "Mod+X", case "Mod+Y" => "Mod+Y", case "Mod+Z" => "Mod+Z", case "Mod+Shift+A" => "Mod+Shift+A", case "Mod+Shift+B" => "Mod+Shift+B", case "Mod+Shift+C" => "Mod+Shift+C", case "Mod+Shift+D" => "Mod+Shift+D", case "Mod+Shift+E" => "Mod+Shift+E", case "Mod+Shift+F" => "Mod+Shift+F", case "Mod+Shift+G" => "Mod+Shift+G", case "Mod+Shift+H" => "Mod+Shift+H", case "Mod+Shift+I" => "Mod+Shift+I", case "Mod+Shift+J" => "Mod+Shift+J", case "Mod+Shift+K" => "Mod+Shift+K", case "Mod+Shift+L" => "Mod+Shift+L", case "Mod+Shift+M" => "Mod+Shift+M", case "Mod+Shift+N" => "Mod+Shift+N", case "Mod+Shift+O" => "Mod+Shift+O", case "Mod+Shift+P" => "Mod+Shift+P", case "Mod+Shift+Q" => "Mod+Shift+Q", case "Mod+Shift+R" => "Mod+Shift+R", case "Mod+Shift+S" => "Mod+Shift+S", case "Mod+Shift+T" => "Mod+Shift+T", case "Mod+Shift+U" => "Mod+Shift+U", case "Mod+Shift+V" => "Mod+Shift+V", case "Mod+Shift+W" => "Mod+Shift+W", case "Mod+Shift+X" => "Mod+Shift+X", case "Mod+Shift+Y" => "Mod+Shift+Y", case "Mod+Shift+Z" => "Mod+Shift+Z", case "Mod+0" => "Mod+0", case "Mod+1" => "Mod+1", case "Mod+2" => "Mod+2", case "Mod+3" => "Mod+3", case "Mod+4" => "Mod+4", case "Mod+5" => "Mod+5", case "Mod+6" => "Mod+6", case "Mod+7" => "Mod+7", case "Mod+8" => "Mod+8", case "Mod+9" => "Mod+9", case "Mod+Enter" => "Mod+Enter", case "Mod+Backspace" => "Mod+Backspace", case "Mod+," => "Mod+,", case "Mod+/" => "Mod+/", case _ => "" }), popovertarget=id, popovertargetaction="hide", role="menuitemcheckbox", aria-checked=(item.checked == some(true)), destructive=item.destructive, disabled=item.disabled, testId=`${id}-${item.value}`):
+                image((item.icon == some(IconName.Close) ? "symbol:close" : item.icon == some(IconName.Plus) ? "symbol:add" : item.icon == some(IconName.Minus) ? "symbol:minus" : item.icon == some(IconName.Search) ? "symbol:search" : item.icon == some(IconName.Info) ? "symbol:info" : item.icon == some(IconName.Settings) ? "symbol:settings" : item.icon == some(IconName.LogOut) ? "symbol:sign-out" : item.icon == some(IconName.User) ? "symbol:person" : item.icon == some(IconName.Mail) ? "symbol:mail" : item.icon == some(IconName.Lock) ? "symbol:lock" : item.icon == some(IconName.More) ? "symbol:ellipsis" : item.icon == some(IconName.Moon) ? "symbol:moon" : item.icon == some(IconName.Copy) ? "symbol:copy" : item.icon == some(IconName.Star) ? "symbol:star" : item.icon == some(IconName.Pencil) ? "symbol:pencil" : item.icon == some(IconName.Link) ? "symbol:link" : item.icon == some(IconName.Calendar) ? "symbol:calendar" : item.icon == some(IconName.Package) ? "symbol:package" : item.icon == some(IconName.Send) ? "symbol:send" : item.icon == some(IconName.Image) ? "symbol:photo" : item.icon == some(IconName.Camera) ? "symbol:camera" : item.icon == some(IconName.Mic) ? "symbol:microphone" : item.icon == some(IconName.Clock) ? "symbol:history" : item.icon == some(IconName.Bell) ? "symbol:notifications" : item.icon == some(IconName.Pause) ? "symbol:pause" : item.icon == some(IconName.Play) ? "symbol:play" : item.icon == some(IconName.TrendingUp) ? "symbol:chart" : item.icon == some(IconName.Users) ? "symbol:people" : item.icon == some(IconName.Trash) ? "symbol:delete" : item.icon == some(IconName.Share) ? "symbol:share" : "symbol:circle"))
+                text(item.label, font-size="0.9375rem")
+            else:
+              button(press=select(item.value), aria-keyshortcuts=(match item.keys { case "Mod+A" => "Mod+A", case "Mod+B" => "Mod+B", case "Mod+C" => "Mod+C", case "Mod+D" => "Mod+D", case "Mod+E" => "Mod+E", case "Mod+F" => "Mod+F", case "Mod+G" => "Mod+G", case "Mod+H" => "Mod+H", case "Mod+I" => "Mod+I", case "Mod+J" => "Mod+J", case "Mod+K" => "Mod+K", case "Mod+L" => "Mod+L", case "Mod+M" => "Mod+M", case "Mod+N" => "Mod+N", case "Mod+O" => "Mod+O", case "Mod+P" => "Mod+P", case "Mod+Q" => "Mod+Q", case "Mod+R" => "Mod+R", case "Mod+S" => "Mod+S", case "Mod+T" => "Mod+T", case "Mod+U" => "Mod+U", case "Mod+V" => "Mod+V", case "Mod+W" => "Mod+W", case "Mod+X" => "Mod+X", case "Mod+Y" => "Mod+Y", case "Mod+Z" => "Mod+Z", case "Mod+Shift+A" => "Mod+Shift+A", case "Mod+Shift+B" => "Mod+Shift+B", case "Mod+Shift+C" => "Mod+Shift+C", case "Mod+Shift+D" => "Mod+Shift+D", case "Mod+Shift+E" => "Mod+Shift+E", case "Mod+Shift+F" => "Mod+Shift+F", case "Mod+Shift+G" => "Mod+Shift+G", case "Mod+Shift+H" => "Mod+Shift+H", case "Mod+Shift+I" => "Mod+Shift+I", case "Mod+Shift+J" => "Mod+Shift+J", case "Mod+Shift+K" => "Mod+Shift+K", case "Mod+Shift+L" => "Mod+Shift+L", case "Mod+Shift+M" => "Mod+Shift+M", case "Mod+Shift+N" => "Mod+Shift+N", case "Mod+Shift+O" => "Mod+Shift+O", case "Mod+Shift+P" => "Mod+Shift+P", case "Mod+Shift+Q" => "Mod+Shift+Q", case "Mod+Shift+R" => "Mod+Shift+R", case "Mod+Shift+S" => "Mod+Shift+S", case "Mod+Shift+T" => "Mod+Shift+T", case "Mod+Shift+U" => "Mod+Shift+U", case "Mod+Shift+V" => "Mod+Shift+V", case "Mod+Shift+W" => "Mod+Shift+W", case "Mod+Shift+X" => "Mod+Shift+X", case "Mod+Shift+Y" => "Mod+Shift+Y", case "Mod+Shift+Z" => "Mod+Shift+Z", case "Mod+0" => "Mod+0", case "Mod+1" => "Mod+1", case "Mod+2" => "Mod+2", case "Mod+3" => "Mod+3", case "Mod+4" => "Mod+4", case "Mod+5" => "Mod+5", case "Mod+6" => "Mod+6", case "Mod+7" => "Mod+7", case "Mod+8" => "Mod+8", case "Mod+9" => "Mod+9", case "Mod+Enter" => "Mod+Enter", case "Mod+Backspace" => "Mod+Backspace", case "Mod+," => "Mod+,", case "Mod+/" => "Mod+/", case _ => "" }), popovertarget=id, popovertargetaction="hide", role="menuitemcheckbox", aria-checked=(item.checked == some(true)), destructive=item.destructive, disabled=item.disabled, testId=`${id}-${item.value}`):
+                text(item.label, font-size="0.9375rem")
+          elif known(item.icon):
+            button(press=select(item.value), aria-keyshortcuts=(match item.keys { case "Mod+A" => "Mod+A", case "Mod+B" => "Mod+B", case "Mod+C" => "Mod+C", case "Mod+D" => "Mod+D", case "Mod+E" => "Mod+E", case "Mod+F" => "Mod+F", case "Mod+G" => "Mod+G", case "Mod+H" => "Mod+H", case "Mod+I" => "Mod+I", case "Mod+J" => "Mod+J", case "Mod+K" => "Mod+K", case "Mod+L" => "Mod+L", case "Mod+M" => "Mod+M", case "Mod+N" => "Mod+N", case "Mod+O" => "Mod+O", case "Mod+P" => "Mod+P", case "Mod+Q" => "Mod+Q", case "Mod+R" => "Mod+R", case "Mod+S" => "Mod+S", case "Mod+T" => "Mod+T", case "Mod+U" => "Mod+U", case "Mod+V" => "Mod+V", case "Mod+W" => "Mod+W", case "Mod+X" => "Mod+X", case "Mod+Y" => "Mod+Y", case "Mod+Z" => "Mod+Z", case "Mod+Shift+A" => "Mod+Shift+A", case "Mod+Shift+B" => "Mod+Shift+B", case "Mod+Shift+C" => "Mod+Shift+C", case "Mod+Shift+D" => "Mod+Shift+D", case "Mod+Shift+E" => "Mod+Shift+E", case "Mod+Shift+F" => "Mod+Shift+F", case "Mod+Shift+G" => "Mod+Shift+G", case "Mod+Shift+H" => "Mod+Shift+H", case "Mod+Shift+I" => "Mod+Shift+I", case "Mod+Shift+J" => "Mod+Shift+J", case "Mod+Shift+K" => "Mod+Shift+K", case "Mod+Shift+L" => "Mod+Shift+L", case "Mod+Shift+M" => "Mod+Shift+M", case "Mod+Shift+N" => "Mod+Shift+N", case "Mod+Shift+O" => "Mod+Shift+O", case "Mod+Shift+P" => "Mod+Shift+P", case "Mod+Shift+Q" => "Mod+Shift+Q", case "Mod+Shift+R" => "Mod+Shift+R", case "Mod+Shift+S" => "Mod+Shift+S", case "Mod+Shift+T" => "Mod+Shift+T", case "Mod+Shift+U" => "Mod+Shift+U", case "Mod+Shift+V" => "Mod+Shift+V", case "Mod+Shift+W" => "Mod+Shift+W", case "Mod+Shift+X" => "Mod+Shift+X", case "Mod+Shift+Y" => "Mod+Shift+Y", case "Mod+Shift+Z" => "Mod+Shift+Z", case "Mod+0" => "Mod+0", case "Mod+1" => "Mod+1", case "Mod+2" => "Mod+2", case "Mod+3" => "Mod+3", case "Mod+4" => "Mod+4", case "Mod+5" => "Mod+5", case "Mod+6" => "Mod+6", case "Mod+7" => "Mod+7", case "Mod+8" => "Mod+8", case "Mod+9" => "Mod+9", case "Mod+Enter" => "Mod+Enter", case "Mod+Backspace" => "Mod+Backspace", case "Mod+," => "Mod+,", case "Mod+/" => "Mod+/", case _ => "" }), popovertarget=id, popovertargetaction="hide", destructive=item.destructive, disabled=item.disabled, testId=`${id}-${item.value}`):
+              image((item.icon == some(IconName.Close) ? "symbol:close" : item.icon == some(IconName.Plus) ? "symbol:add" : item.icon == some(IconName.Minus) ? "symbol:minus" : item.icon == some(IconName.Search) ? "symbol:search" : item.icon == some(IconName.Info) ? "symbol:info" : item.icon == some(IconName.Settings) ? "symbol:settings" : item.icon == some(IconName.LogOut) ? "symbol:sign-out" : item.icon == some(IconName.User) ? "symbol:person" : item.icon == some(IconName.Mail) ? "symbol:mail" : item.icon == some(IconName.Lock) ? "symbol:lock" : item.icon == some(IconName.More) ? "symbol:ellipsis" : item.icon == some(IconName.Moon) ? "symbol:moon" : item.icon == some(IconName.Copy) ? "symbol:copy" : item.icon == some(IconName.Star) ? "symbol:star" : item.icon == some(IconName.Pencil) ? "symbol:pencil" : item.icon == some(IconName.Link) ? "symbol:link" : item.icon == some(IconName.Calendar) ? "symbol:calendar" : item.icon == some(IconName.Package) ? "symbol:package" : item.icon == some(IconName.Send) ? "symbol:send" : item.icon == some(IconName.Image) ? "symbol:photo" : item.icon == some(IconName.Camera) ? "symbol:camera" : item.icon == some(IconName.Mic) ? "symbol:microphone" : item.icon == some(IconName.Clock) ? "symbol:history" : item.icon == some(IconName.Bell) ? "symbol:notifications" : item.icon == some(IconName.Pause) ? "symbol:pause" : item.icon == some(IconName.Play) ? "symbol:play" : item.icon == some(IconName.TrendingUp) ? "symbol:chart" : item.icon == some(IconName.Users) ? "symbol:people" : item.icon == some(IconName.Trash) ? "symbol:delete" : item.icon == some(IconName.Share) ? "symbol:share" : "symbol:circle"))
+              text(item.label, font-size="0.9375rem")
+          else:
+            button(press=select(item.value), aria-keyshortcuts=(match item.keys { case "Mod+A" => "Mod+A", case "Mod+B" => "Mod+B", case "Mod+C" => "Mod+C", case "Mod+D" => "Mod+D", case "Mod+E" => "Mod+E", case "Mod+F" => "Mod+F", case "Mod+G" => "Mod+G", case "Mod+H" => "Mod+H", case "Mod+I" => "Mod+I", case "Mod+J" => "Mod+J", case "Mod+K" => "Mod+K", case "Mod+L" => "Mod+L", case "Mod+M" => "Mod+M", case "Mod+N" => "Mod+N", case "Mod+O" => "Mod+O", case "Mod+P" => "Mod+P", case "Mod+Q" => "Mod+Q", case "Mod+R" => "Mod+R", case "Mod+S" => "Mod+S", case "Mod+T" => "Mod+T", case "Mod+U" => "Mod+U", case "Mod+V" => "Mod+V", case "Mod+W" => "Mod+W", case "Mod+X" => "Mod+X", case "Mod+Y" => "Mod+Y", case "Mod+Z" => "Mod+Z", case "Mod+Shift+A" => "Mod+Shift+A", case "Mod+Shift+B" => "Mod+Shift+B", case "Mod+Shift+C" => "Mod+Shift+C", case "Mod+Shift+D" => "Mod+Shift+D", case "Mod+Shift+E" => "Mod+Shift+E", case "Mod+Shift+F" => "Mod+Shift+F", case "Mod+Shift+G" => "Mod+Shift+G", case "Mod+Shift+H" => "Mod+Shift+H", case "Mod+Shift+I" => "Mod+Shift+I", case "Mod+Shift+J" => "Mod+Shift+J", case "Mod+Shift+K" => "Mod+Shift+K", case "Mod+Shift+L" => "Mod+Shift+L", case "Mod+Shift+M" => "Mod+Shift+M", case "Mod+Shift+N" => "Mod+Shift+N", case "Mod+Shift+O" => "Mod+Shift+O", case "Mod+Shift+P" => "Mod+Shift+P", case "Mod+Shift+Q" => "Mod+Shift+Q", case "Mod+Shift+R" => "Mod+Shift+R", case "Mod+Shift+S" => "Mod+Shift+S", case "Mod+Shift+T" => "Mod+Shift+T", case "Mod+Shift+U" => "Mod+Shift+U", case "Mod+Shift+V" => "Mod+Shift+V", case "Mod+Shift+W" => "Mod+Shift+W", case "Mod+Shift+X" => "Mod+Shift+X", case "Mod+Shift+Y" => "Mod+Shift+Y", case "Mod+Shift+Z" => "Mod+Shift+Z", case "Mod+0" => "Mod+0", case "Mod+1" => "Mod+1", case "Mod+2" => "Mod+2", case "Mod+3" => "Mod+3", case "Mod+4" => "Mod+4", case "Mod+5" => "Mod+5", case "Mod+6" => "Mod+6", case "Mod+7" => "Mod+7", case "Mod+8" => "Mod+8", case "Mod+9" => "Mod+9", case "Mod+Enter" => "Mod+Enter", case "Mod+Backspace" => "Mod+Backspace", case "Mod+," => "Mod+,", case "Mod+/" => "Mod+/", case _ => "" }), popovertarget=id, popovertargetaction="hide", destructive=item.destructive, disabled=item.disabled, testId=(item.kind == "title" ? "" : `${id}-${item.value}`)):
+              text(item.label, font-size="0.9375rem")
+
+type Width = { width: number }
+
+// The web's menu. Arrow keys move through the rows and into a menu inside it,
+// and Escape or a press elsewhere closes it. In a Menubar the bar says which
+// one is open.
+component WebMenu(id: string, label: string, items: MenuItem[40], select: action(string), value: string, testId: string, inBar: bool = false, barOpen: string = "", barSet: action(string) = noop, barStep: action(number) = noop):
+  state mine = false
   state x = 0
   state y = 0
-  state at = 0
-  action flip:
+  state at = -1
+  state sub = -1
+  state subAt = -1
+  derive keys = chords(items).slice(0, 24)
+  derive open = inBar ? barOpen == id : mine
+  derive off = items.map(i => i.disabled)
+  derive subOff = match items.at(max(sub, 0)) { case some(i) => i.items.slice(0, 20).map(s => s.disabled), case none => [] }
+  action put(on: bool):
     let spot = frame(`${id}-button`)
     x = spot.x
     y = spot.y
     at = -1
-    open = !open
+    sub = -1
+    subAt = -1
+    if inBar:
+      barSet(on ? id : "")
+    else:
+      mine = on
+  action flip:
+    put(!open)
   action hide:
-    open = false
+    put(false)
     focus(`${id}-button`)
   action pick(chosen: string):
-    open = false
+    put(false)
     focus(`${id}-button`)
     select(chosen)
+  action glide(on: bool):
+    if on && inBar && barOpen != "" && barOpen != id:
+      put(true)
+  action point(i: number, on: bool):
+    if on:
+      sub = i
+      subAt = -1
+  action unfold(i: number, beside: bool):
+    sub = sub == i && !beside ? -1 : i
+    subAt = -1
   action go(to: number):
-    at = to
-    focus(`${id}-row-${to}`)
+    if to >= 0:
+      at = to
+      focus(`${id}-row-${to}`)
+  action goSub(to: number):
+    if to >= 0:
+      subAt = to
+      focus(`${id}-row-${sub}-${to}`)
+  action enter(i: number):
+    let first = match items.at(i) { case some(item) => after(item.items.slice(0, 20).map(s => s.disabled), -1), case none => -1 }
+    if i >= 0 && first >= 0:
+      sub = i
+      subAt = first
+      focus(`${id}-row-${i}-${first}`)
+    elif inBar:
+      at = -1
+      sub = -1
+      barStep(1)
+  action leave:
+    if subAt >= 0:
+      at = sub
+      focus(`${id}-row-${sub}`)
+      sub = -1
+      subAt = -1
+    elif inBar:
+      at = -1
+      sub = -1
+      barStep(-1)
   action key(key: string):
-    if key == "Escape":
-      hide()
-    elif key == "ArrowDown" && open:
-      preventDefault()
-      go((at + 1) % max(items.length, 1))
-    elif key == "ArrowUp" && open:
-      preventDefault()
-      go(at <= 0 ? items.length - 1 : at - 1)
-    elif key == "Home" && open:
-      preventDefault()
-      go(0)
-    elif key == "End" && open:
-      preventDefault()
-      go(max(items.length - 1, 0))
+    if open:
+      if key == "Escape":
+        preventDefault()
+        hide()
+      elif key == "ArrowDown":
+        preventDefault()
+        if subAt >= 0:
+          goSub(after(subOff, subAt))
+        else:
+          go(after(off, at))
+      elif key == "ArrowUp":
+        preventDefault()
+        if subAt >= 0:
+          goSub(before(subOff, subAt))
+        else:
+          go(before(off, at < 0 ? items.length : at))
+      elif key == "ArrowRight":
+        preventDefault()
+        enter(subAt >= 0 ? -1 : at)
+      elif key == "ArrowLeft":
+        preventDefault()
+        leave()
+      elif key == "Home":
+        preventDefault()
+        go(after(off, -1))
+      elif key == "End":
+        preventDefault()
+        go(before(off, items.length))
   view:
-    column(position="relative", z-index=(open ? 10 : 0), align-self="flex-start", keydown=key):
-      button(id=`${id}-button`, press=flip, aria-expanded=open, testId=testId, style=[MenuButton, ControlMedium, Pointer(false)]):
+    column(position="relative", z-index=(open ? 10 : inBar && barOpen != "" ? 11 : 0), align-self="flex-start", keydown=key):
+      // A closed menu's rows aren't on the page, so its shortcuts have buttons of their own.
+      for chord in keys key=chord.value:
+        button(press=select(chord.value), aria-keyshortcuts=(match chord.keys { case "Mod+A" => "Mod+A", case "Mod+B" => "Mod+B", case "Mod+C" => "Mod+C", case "Mod+D" => "Mod+D", case "Mod+E" => "Mod+E", case "Mod+F" => "Mod+F", case "Mod+G" => "Mod+G", case "Mod+H" => "Mod+H", case "Mod+I" => "Mod+I", case "Mod+J" => "Mod+J", case "Mod+K" => "Mod+K", case "Mod+L" => "Mod+L", case "Mod+M" => "Mod+M", case "Mod+N" => "Mod+N", case "Mod+O" => "Mod+O", case "Mod+P" => "Mod+P", case "Mod+Q" => "Mod+Q", case "Mod+R" => "Mod+R", case "Mod+S" => "Mod+S", case "Mod+T" => "Mod+T", case "Mod+U" => "Mod+U", case "Mod+V" => "Mod+V", case "Mod+W" => "Mod+W", case "Mod+X" => "Mod+X", case "Mod+Y" => "Mod+Y", case "Mod+Z" => "Mod+Z", case "Mod+Shift+A" => "Mod+Shift+A", case "Mod+Shift+B" => "Mod+Shift+B", case "Mod+Shift+C" => "Mod+Shift+C", case "Mod+Shift+D" => "Mod+Shift+D", case "Mod+Shift+E" => "Mod+Shift+E", case "Mod+Shift+F" => "Mod+Shift+F", case "Mod+Shift+G" => "Mod+Shift+G", case "Mod+Shift+H" => "Mod+Shift+H", case "Mod+Shift+I" => "Mod+Shift+I", case "Mod+Shift+J" => "Mod+Shift+J", case "Mod+Shift+K" => "Mod+Shift+K", case "Mod+Shift+L" => "Mod+Shift+L", case "Mod+Shift+M" => "Mod+Shift+M", case "Mod+Shift+N" => "Mod+Shift+N", case "Mod+Shift+O" => "Mod+Shift+O", case "Mod+Shift+P" => "Mod+Shift+P", case "Mod+Shift+Q" => "Mod+Shift+Q", case "Mod+Shift+R" => "Mod+Shift+R", case "Mod+Shift+S" => "Mod+Shift+S", case "Mod+Shift+T" => "Mod+Shift+T", case "Mod+Shift+U" => "Mod+Shift+U", case "Mod+Shift+V" => "Mod+Shift+V", case "Mod+Shift+W" => "Mod+Shift+W", case "Mod+Shift+X" => "Mod+Shift+X", case "Mod+Shift+Y" => "Mod+Shift+Y", case "Mod+Shift+Z" => "Mod+Shift+Z", case "Mod+0" => "Mod+0", case "Mod+1" => "Mod+1", case "Mod+2" => "Mod+2", case "Mod+3" => "Mod+3", case "Mod+4" => "Mod+4", case "Mod+5" => "Mod+5", case "Mod+6" => "Mod+6", case "Mod+7" => "Mod+7", case "Mod+8" => "Mod+8", case "Mod+9" => "Mod+9", case "Mod+Enter" => "Mod+Enter", case "Mod+Backspace" => "Mod+Backspace", case "Mod+," => "Mod+,", case "Mod+/" => "Mod+/", case _ => "" }), aria-label=chord.label, aria-hidden=true, tabindex=-1, appearance="none", position="absolute", left=0, top=0, width=1, height=1, padding=0, border-width=0, opacity=0.01, background-color="ui.clear", pointer-events="none")
+      button(id=`${id}-button`, press=flip, hover=glide, aria-expanded=open, testId=testId, position="relative", z-index=1, style=[MenuButton, ControlMedium, Pointer(false)]):
         text(label, style=[ControlText])
-        Icon(name=IconName.ChevronDown, size=16)
+        MenuMark(shape="down")
       if open:
         PressAway(x=x, y=y, close=hide, testId=`${id}-away`)
-        column(role="group", aria-label=label, position="absolute", left=0, top="100%", min-width="9rem", margin-top="ui.space-xs", padding="ui.space-xs", style=[FloatingBox], animation="appear 150ms ease-out"):
-          for item, i in items key=item.value:
-            if item.destructive:
-              button(id=`${id}-row-${i}`, press=pick(item.value), aria-pressed=(item.value == value), testId=`${id}-${item.value}`, style=[FloatingDanger, Pointer(false)]):
-                MenuText(label=item.label, checked=(item.value == value), checks=(value != ""))
-            else:
-              button(id=`${id}-row-${i}`, press=pick(item.value), aria-pressed=(item.value == value), testId=`${id}-${item.value}`, style=[FloatingRow, Pointer(false)]):
-                MenuText(label=item.label, checked=(item.value == value), checks=(value != ""))
+        column(role="group", aria-label=label, position="absolute", z-index=2, left=0, top="100%", min-width="12rem", margin-top="ui.space-xs", padding="ui.space-xs", style=[FloatingBox], animation="appear 150ms ease-out"):
+          MenuRows(id=id, items=items, value=value, open=sub, from=x, pick=pick, point=point, unfold=unfold)
 
-component MenuText(label: string, checked: bool, checks: bool):
+// The rows of a menu that Lightspeed draws. `open` is the place of the row
+// whose own menu shows: on the side with room for it, or below it where neither
+// has. `from` is where the menu begins, from the left of the window.
+component MenuRows(id: string, items: MenuItem[40], value: string, open: number, from: number, pick: action(string), point: action(number, bool), unfold: action(number, bool)):
+  resource window = exactViewport() as shape Width
+  derive right = from + 430 <= window.width
+  derive wide = right || from >= 190
+  derive marks = value != "" || items.some(i => i.checked != none)
+  derive icons = items.some(i => i.icon != none)
+  derive inner = match items.at(max(open, 0)) { case some(i) => i.items.slice(0, 20), case none => [] }
+  action choose(i: number, chosen: string, opens: bool):
+    if opens:
+      unfold(i, wide)
+    else:
+      pick(chosen)
+  action over(i: number, on: bool):
+    if on && wide:
+      point(i, on)
   view:
-    if checks:
-      row(width=16, height=16, align-items="center", flex-shrink=0, aria-hidden=true):
-        if checked:
-          Icon(name=IconName.Check, size=16)
-    text(label, font-size="0.875rem", line-height=1.42857)
+    for item, i in items key=item.value:
+      column(position="relative", hover=over(i)):
+        if i > 0 && (item.divider || item.heading != ""):
+          MenuLine()
+        if item.heading != "":
+          text(item.heading, font-size="0.75rem", line-height=1.33333, font-weight=600, color="ui.muted-foreground", padding-left="ui.space-md", padding-right="ui.space-md", padding-top="ui.space-sm", padding-bottom="ui.space-sm")
+        MenuRow(id=`${id}-row-${i}`, testId=`${id}-${item.value}`, label=item.label, icon=item.icon, icons=icons, marks=marks, checked=(!item.items.isEmpty() ? none : value != "" ? some(item.value == value) : item.checked), shortcut=(item.items.isEmpty() ? item.shortcut : ""), destructive=item.destructive, disabled=item.disabled, opens=!item.items.isEmpty(), open=(open == i), wide=wide, press=choose(i, item.value, !item.items.isEmpty()))
+        if open == i && !item.disabled && !item.items.isEmpty():
+          column(role="group", aria-label=item.label, testId=`${id}-${item.value}-menu`, position=(wide ? "absolute" : "relative"), left=(right ? "100%" : wide ? "auto" : "0px"), right=(wide && !right ? "100%" : "auto"), top=(wide ? "0px" : "auto"), z-index=1, min-width=(wide ? "11rem" : "0px"), padding=(wide ? "ui.space-xs" : "0px"), padding-left=(wide ? "ui.space-xs" : "ui.space-lg"), border-width=(wide ? 1 : 0), border-style="solid", border-color="ui.border", border-radius="ui.radius-md", background-color="ui.popover", animation="appear 120ms ease-out"):
+            SubRows(id=`${id}-row-${i}`, menu=id, items=inner, value=value, pick=pick)
 
-// Menus side by side, as in a desktop app's window. Indent a Menu for each. For
+component SubRows(id: string, menu: string, items: SubMenuItem[20], value: string, pick: action(string)):
+  derive marks = value != "" || items.some(i => i.checked != none)
+  derive icons = items.some(i => i.icon != none)
+  view:
+    for item, i in items key=item.value:
+      if i > 0 && item.divider:
+        MenuLine()
+      MenuRow(id=`${id}-${i}`, testId=`${menu}-${item.value}`, label=item.label, icon=item.icon, icons=icons, marks=marks, checked=(value != "" ? some(item.value == value) : item.checked), shortcut=item.shortcut, destructive=item.destructive, disabled=item.disabled, press=pick(item.value))
+
+component MenuLine:
+  view:
+    box(aria-hidden=true, height=1, margin-top="ui.space-xs", margin-bottom="ui.space-xs", background-color="ui.border")
+
+// The marks a menu draws. An Icon brings every icon it could be, and a page has
+// many rows, so these are drawn on their own.
+component MenuMark(shape: string):
+  view:
+    svg(width=16, height=16, viewBox="0 0 24 24", fill="none", stroke="currentColor", stroke-width=2, stroke-linecap="round", stroke-linejoin="round", flex-shrink=0, aria-hidden=true):
+      if shape == "check":
+        path(d="M20 6 9 17l-5-5")
+      elif shape == "right":
+        path(d="m9 18 6-6-6-6")
+      else:
+        path(d="m6 9 6 6 6-6")
+
+component MenuRow(id: string, testId: string, label: string, icon: IconName?, icons: bool, marks: bool, checked: bool?, shortcut: string, destructive: bool, disabled: bool, press: action(), opens: bool = false, open: bool = false, wide: bool = false):
+  view:
+    button(id=id, press=press, aria-haspopup=(opens ? "menu" : "false"), aria-pressed=(checked == none ? "undefined" : checked == some(true) ? "true" : "false"), disabled=disabled, testId=testId, opacity=(disabled ? 0.5 : 1), color=(destructive ? "ui.destructive" : "ui.popover-foreground"), style=[FloatingRow, Pointer(disabled)]):
+      if marks:
+        row(width=16, height=16, align-items="center", flex-shrink=0, aria-hidden=true):
+          if checked == some(true):
+            MenuMark(shape="check")
+      if icons:
+        row(width=16, height=16, align-items="center", flex-shrink=0, aria-hidden=true):
+          if icon != none:
+            Icon(name=(match icon { case some(i) => i, case none => IconName.Check }), size=16)
+      text(label, flex=1, text-align="left", font-size="0.875rem", line-height=1.42857)
+      if shortcut != "":
+        text(keyCap(shortcut), aria-hidden=true, margin-left="ui.space-xl", font-size="0.75rem", line-height=1.33333, letter-spacing="0.08em", color="ui.muted-foreground")
+      if opens:
+        row(aria-hidden=true, margin-left="ui.space-xl", color="ui.muted-foreground"):
+          MenuMark(shape=(wide ? "right" : "down"))
+
+// Menus side by side, as in a desktop app's window. Indent a MenubarMenu
+// for each. On the web, one open menu gives way to the next as the pointer moves over them.
+// Give their ids in `order` and the left and right arrow keys do the same. For
 // the Mac's own menu bar put `-exact-menu` on a button in the app instead.
-component Menubar(label: string, testId: string = ""):
-  slot
+component Menubar(label: string, order: string[] = [], testId: string = ""):
+  slot:
+    barOpen
+    barSet
+    barStep
+  state barOpen = ""
+  action barSet(id: string):
+    barOpen = id
+  action barStep(by: number):
+    let ids = order.slice(0, 20)
+    let from = ids.indexOf(barOpen)
+    if from >= 0:
+      let to = (from + by + ids.length) % ids.length
+      match ids.at(to):
+        case some(id):
+          barOpen = id
+          focus(`${id}-button`)
+        case none:
+          barOpen = ""
   view:
     row(role="group", aria-label=label, testId=testId, align-self="flex-start", flex-wrap="wrap", gap="ui.space-xs", padding="ui.space-xs", border-width=1, border-style="solid", border-color="ui.border", border-radius="ui.radius-md", background-color="ui.background", box-shadow="0 1px 2px 0 ui.shadow"):
       children

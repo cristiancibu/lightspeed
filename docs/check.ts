@@ -6,6 +6,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { blocks, components, type Example } from "./content.ts"
 import { slides } from "./works.ts"
+import { barCode, sampleBars } from "./menus.ts"
 import { samples, tabsCode } from "./tabs.ts"
 import { entry, example, exported, root } from "./source.ts"
 
@@ -56,10 +57,9 @@ const run = async (page: Example & { whole?: string }) => {
   await check("android")
 }
 const examples = [...pages.flatMap((p): Example[] => [p, ...(p.more ?? [])]), ...slides]
-// What "Create your tabs" writes, as a whole app.
-const written = next ? [] : samples.map((made, i) => {
-  const text = tabsCode(made)
-  return { slug: `made-tabs-${i}`, title: "", view: "", whole: `${text}\n\ncomponent App:\n  view:\n    main:\n      ${text.match(/^component (\w+)/m)![1]}()\n` }
+// What "Create your tabs" and "Create your menubar" write, as whole apps.
+const written = next ? [] : [...samples.map(tabsCode), ...sampleBars.map(barCode)].map((text, i) => {
+  return { slug: `made-${i}`, title: "", view: "", whole: `${text}\n\ncomponent App:\n  view:\n    main:\n      ${text.match(/^component (\w+)/m)![1]}()\n` }
 })
 const queue: (Example & { whole?: string })[] = [...examples, ...written]
 await Promise.all(Array.from({ length: 6 }, async () => { for (let p; (p = queue.shift()); ) await run(p) }))
@@ -75,4 +75,4 @@ if (next) {
   process.exit(0)
 }
 if (failed) process.exit(1)
-console.log(`${examples.length} examples and ${written.length} sets of tabs that the docs write pass on web, iOS, macOS and Android.`)
+console.log(`${examples.length} examples and ${written.length} tabs and menubars that the docs write pass on web, iOS, macOS and Android.`)

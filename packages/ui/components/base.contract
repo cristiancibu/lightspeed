@@ -86,16 +86,6 @@ style FloatingRow:
     outline="0px solid transparent"
     background-color="ui.accent"
 
-style FloatingDanger = FloatingRow with:
-  color="ui.destructive"
-  :hover:
-    background-color="ui.destructive-soft"
-  :active:
-    background-color="ui.destructive-soft"
-  :focus-visible:
-    outline="0px solid transparent"
-    background-color="ui.destructive-soft"
-
 // How a floating panel arrives.
 keyframes appear:
   from opacity=0.01 scale=0.95

@@ -9,5 +9,6 @@
       "minimumOS": "17.0"
     }
   },
-  "web_mounted_references": true
+  "web_mounted_references": true,
+  "web_shortcuts": {}
 }

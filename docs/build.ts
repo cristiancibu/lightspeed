@@ -13,6 +13,8 @@ import { escape, paint } from "./paint.ts"
 import { entry, example, root } from "./source.ts"
 import { everything, guide as guideText, pageText, told } from "./agents.ts"
 import { words } from "./words.ts"
+import { menuMaker } from "./menumaker.ts"
+import { barCode, barPrompt, firstBar } from "./menus.ts"
 import { tabMaker } from "./tabmaker.ts"
 import { first, tabsCode, tabsPrompt } from "./tabs.ts"
 import { roadmap, roadmapText } from "./roadmap.ts"
@@ -206,6 +208,7 @@ const propsTable = (name: string) => {
 
 /** Where people put a component together by hand. */
 const makers: Record<string, string> = {
+  menubar: `<h2 id="create">Create your menubar</h2><p>Name your menus and fill them with rows. The row you choose in the list is the one you change, and the menubar above the list is real: open it and try it. The prompt and the code follow what you make.</p>${demo({ slug: "menu-maker", title: "Create your menubar", height: 760 })}<div id="made-prompt">${prompt(barPrompt(firstBar), "Prompt for your menubar")}</div><div id="made-code">${code(barCode(firstBar))}</div>`,
   tabs: `<h2 id="create">Create your tabs</h2><p>Name your tabs, give them icons and choose how the content moves. The tab that is open is the one you change. The prompt and the code follow what you make.</p>${demo({ slug: "tab-maker", title: "Create your tabs", height: 640 })}<div id="made-prompt">${prompt(tabsPrompt(first), "Prompt for your tabs")}</div><div id="made-code">${code(tabsCode(first))}</div>`,
 }
 
@@ -444,7 +447,7 @@ text(tidy("Yes, 14 days, and you don't need a card."))`)}<p>The spaces between t
 <h2 id="from">Coming from React Native Reusables</h2><p>Lightspeed has the same components, account blocks, look and theme names, written for Exact. Dropdown Menu is <code>Menu</code> here, and a component's parts are props or records, not components of their own.</p>`
 
 const contributing = `<h1>Contributing</h1><p class="lead">Lightspeed is open source, and help is welcome: a bug report, a clearer sentence, a fix or a whole component.</p>
-<h2 id="ways">Ways to help</h2><ul><li><strong>Report a bug.</strong> <a href="${repo}/issues/new">Open an issue</a> with the platform, what you did, what you expected and what happened. A few lines of Contract that show it help most.</li><li><strong>Suggest something.</strong> See if it is on the <a href="${href("roadmap")}">Roadmap</a>. Open an issue before you build a new component or change how one looks, so that no work is wasted.</li><li><strong>Improve the docs.</strong> Every page here comes from the repository. Small fixes can go straight to a pull request.</li><li><strong>Try it on a real device.</strong> It is tested on an iPhone simulator, and not yet on a phone.</li></ul><p>Found a security problem? <a href="${repo}/security/advisories/new">Report it in private</a>, please. Our <a href="${repo}/blob/main/CODE_OF_CONDUCT.md">code of conduct</a> is short.</p>
+<h2 id="ways">Ways to help</h2><ul><li><strong>Report a bug.</strong> <a href="${repo}/issues/new">Open an issue</a> with the platform, what you did, what you expected and what happened. A few lines of Contract that show it help most.</li><li><strong>Suggest something.</strong> See if it is on the <a href="${href("roadmap")}">Roadmap</a>. Open an issue before you build a new component or change how one looks, so that no work is wasted.</li><li><strong>Improve the docs.</strong> Every page here comes from the repository. Small fixes can go straight to a pull request.</li><li><strong>Try it on a real device.</strong> It is tested on an iPhone and its simulator.</li></ul><p>Found a security problem? <a href="${repo}/security/advisories/new">Report it in private</a>, please. Our <a href="${repo}/blob/main/CODE_OF_CONDUCT.md">code of conduct</a> is short.</p>
 <h2 id="setup">Set it up</h2><p>You need <a href="https://bun.sh">Bun</a>, and <a href="https://github.com/expo/exact">Exact</a> built from source. Checking for iOS and macOS needs a Mac. Fork the repository, then:</p>${code(`git clone https://github.com/YOUR-NAME/lightspeed.git
 cd lightspeed
 bun install
@@ -561,12 +564,13 @@ const themed = async (library: string) => {
   found = theme.found
   writeFileSync(forma, theme.text)
 }
-const [demos, builder, looked, showcase, maker] = await Promise.all([
+const [demos, builder, looked, showcase, maker, menus] = await Promise.all([
   make("demo", demoApp(place)),
   make("builder", builderApp(), themed),
   make("slides", demoApp(place, slides), themed),
   make("showcase", (await Bun.file(join(root, "apps/showcase/app.contract")).text()).replace(/^(    \w+|  home) "\/([\w-]*)" render/gm, (_, name: string, path: string) => `${name} "${place}/app-${path || "index"}" render`).replace(/href="\/([\w-]+)"/g, `href="${place}/app-$1"`), undefined, join(root, "apps/showcase")),
   make("tabmaker", tabMaker()),
+  make("menumaker", menuMaker()),
 ])
 for (const app of [demos, showcase]) cpSync(join(app, place), join(out, "demo"), { recursive: true })
 for (const { slug } of slides) {
@@ -577,7 +581,7 @@ for (const { slug } of slides) {
 const ground = "<style>body{background:radial-gradient(closest-side,light-dark(#fff,#0a0a0a) 72%,transparent) 50% 50%/min(100%,680px) 100% no-repeat,radial-gradient(light-dark(#d4d4d4,#333) 1px,transparent 1px) 50% 50%/20px 20px light-dark(#fff,#0a0a0a)!important}</style>"
 // Exact writes the address of a font from the top of the server, without the site's folder.
 cpSync(join(demos, "assets"), join(out, "demo/assets"), { recursive: true })
-for (const app of [builder, looked, showcase, maker]) cpSync(join(app, "assets"), join(out, "demo/assets"), { recursive: true })
+for (const app of [builder, looked, showcase, maker, menus]) cpSync(join(app, "assets"), join(out, "demo/assets"), { recursive: true })
 const sheet = `<link rel="stylesheet" href="${href("fonts.css")}">`
 const fonts = (html: string) => html.replace(/(["(])\/assets\//g, `$1${place}/assets/`)
 for (const file of new Bun.Glob("**/*.html").scanSync(join(out, "demo"))) {
@@ -592,7 +596,7 @@ for (const name of readdirSync(join(out, "demo"))) {
     rmSync(join(out, "demo", name), { recursive: true })
   }
 }
-writeFileSync(join(out, "demo/tab-maker.html"), fonts(await Bun.file(join(maker, "index.html")).text()).replace("</head>", `${sheet}</head>`))
+for (const [name, app] of [["tab-maker", maker], ["menu-maker", menus]]) writeFileSync(join(out, `demo/${name}.html`), fonts(await Bun.file(join(app, "index.html")).text()).replace("</head>", `${sheet}</head>`))
 writeFileSync(join(out, "demo/builder.html"), fonts(unmark(await Bun.file(join(builder, "index.html")).text(), found)).replace("</head>", `${sheet}</head>`))
 await drawCards(out, cards)
 // Discord and others keep a picture by its address. This one changes with the picture, so they fetch the new one.

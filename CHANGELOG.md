@@ -13,7 +13,11 @@ If your app has an `app` line with `uses [...]`, add `haptics` to that list: `ap
 - `motion` on Tabs moves the content too: `TabMotion.Slide`, `Fade`, `Rise` or `Zoom`, and `Custom` for one of your own. Nothing moves on Android yet, or for people who ask for less motion.
 - Toast says what it is about with `variant`: `Success`, `Info`, `Warning`, `Destructive`, or `Loading` with a turning mark. It can have a second line (`detail`), a button (`actionLabel` and `action`), content of your own, another time (`lasts`) and a place at the top (`place`). It stays above the keyboard.
 - `busy` and `busyLabel` on Button, for a turning mark and words such as "Saving…" while your server answers. The account blocks use it: "Registering…", "Signing in…" and so on.
-- 11 icons: Fuel, Droplet, Truck, Gauge, Clock, Bell, Pause, Play, TrendingUp, Users and CreditCard.
+- 13 icons: Fuel, Droplet, Truck, Gauge, Clock, Bell, Pause, Play, TrendingUp, Users, CreditCard, Trash and Share.
+- Menus have everything a desktop app needs: icons, shortcuts such as ⌘R that work while the menu is closed, ticks, lines, titled sections, disabled rows, and a menu inside a menu. This goes for Menu, Menubar and ContextMenu.
+- `MenubarMenu`, for the menus of a Menubar: an open one gives way to the next as the pointer or the arrow keys move along the bar. A `Menu` in a Menubar still works as before.
+- [Create your menubar](https://cristiancibu.github.io/lightspeed/components/menubar#create) on the page of Menubar.
+- `maxRows` on Textarea, to grow with the text, and `resizable`, to let people drag it taller in a browser.
 - The colour `ui.info`, for news that is neither good nor bad.
 - A gas station in the Showcase, with pumps, tanks and prices that run as you watch.
 - [Create your tabs](https://cristiancibu.github.io/lightspeed/components/tabs#create) on the page of Tabs: put them together, choose a motion, and copy the code or a prompt for your agent.
@@ -29,6 +33,7 @@ If your app has an `app` line with `uses [...]`, add `haptics` to that list: `ap
 
 ### Changed
 
+- In a browser, a Textarea can no longer be dragged to another size, unless you say `resizable`.
 - Screen readers now call a `Checkbox` a checkbox, and the options of a `RadioGroup` radio buttons. Before, they were toggle buttons.
 - On the web, Tab goes to a `RadioGroup` once, and arrow keys move the choice. Before, Tab stopped at each option.
 

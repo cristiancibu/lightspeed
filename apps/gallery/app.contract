@@ -1,4 +1,4 @@
-use { Accordion, AccordionItem, Alert, AlertDialog, AlertVariant, AspectRatio, Avatar, Badge, BadgeVariant, Button, ButtonSize, ButtonVariant, Calendar, Card, Checkbox, Collapsible, ColorPicker, ContextMenu, Dialog, EmptyState, ForgotPasswordForm, FormField, Haptic, Heading, HoverCard, Icon, IconButton, IconName, IconPicker, Input, InputKind, Label, Link, List, ListItem, Menu, Menubar, MenuItem, PasswordStrength, Popover, Progress, RadioGroup, RadioOption, ResetPasswordForm, Reveal, Select, SelectOption, Separator, SignInForm, SignUpForm, Skeleton, Slider, SocialConnections, Spinner, Switch, Table, TableColumn, TableRow, TabMotion, TabOption, Tabs, Text, Textarea, TextSize, TextTone, Toast, ToastPlace, ToastVariant, Toggle, ToggleGroup, ToggleOption, Tooltip, UserMenu, VerifyEmailForm } from "@lightspeed/ui"
+use { Accordion, AccordionItem, Alert, AlertDialog, AlertVariant, AspectRatio, Avatar, Badge, BadgeVariant, Button, ButtonSize, ButtonVariant, Calendar, Card, Checkbox, Collapsible, ColorPicker, ContextMenu, Dialog, EmptyState, ForgotPasswordForm, FormField, Haptic, Heading, HoverCard, Icon, IconButton, IconName, IconPicker, Input, InputKind, Label, Link, List, ListItem, Menu, Menubar, MenubarMenu, MenuItem, PasswordStrength, Popover, Progress, RadioGroup, RadioOption, ResetPasswordForm, Reveal, Select, SelectOption, Separator, SignInForm, SignUpForm, Skeleton, Slider, SocialConnections, Spinner, SubMenuItem, Switch, Table, TableColumn, TableRow, TabMotion, TabOption, Tabs, Text, Textarea, TextSize, TextTone, Toast, ToastPlace, ToastVariant, Toggle, ToggleGroup, ToggleOption, Tooltip, UserMenu, VerifyEmailForm } from "@lightspeed/ui"
 
 // Geist, by Vercel and basement.studio (SIL Open Font License 1.1: see assets).
 font "Geist":
@@ -616,14 +616,33 @@ component ContextSection:
 
 component MenubarSection:
   state did = "nothing"
+  state wrap = true
   action act(v: string):
     did = v
+    if v == "wrap":
+      wrap = !wrap
   view:
     Page(title="Menubar"):
-      Menubar(label="Document", testId="bar"):
-        Menu(id="file-menu", label="File", select=act, items=[MenuItem(value="new", label="New"), MenuItem(value="open", label="Open")], testId="file")
-        Menu(id="edit-menu", label="Edit", select=act, items=[MenuItem(value="undo", label="Undo"), MenuItem(value="clear", label="Clear all", destructive=true)], testId="edit")
+      Menubar(label="Document", order=["file-menu", "edit-menu", "view-menu"], testId="bar"):
+        MenubarMenu(id="file-menu", label="File", select=act, testId="file", items=[
+          MenuItem(value="new", label="New", icon=some(IconName.Plus), shortcut="Mod+J"),
+          MenuItem(value="open", label="Open", shortcut="Mod+O"),
+          MenuItem(value="share", label="Share", icon=some(IconName.Share), divider=true, items=[
+            SubMenuItem(value="mail", label="Mail", icon=some(IconName.Mail)),
+            SubMenuItem(value="link", label="Copy link", shortcut="Mod+Shift+L")
+          ])
+        ])
+        MenubarMenu(id="edit-menu", label="Edit", select=act, testId="edit", items=[
+          MenuItem(value="undo", label="Undo", shortcut="Mod+Z"),
+          MenuItem(value="redo", label="Redo", shortcut="Mod+Shift+Z", disabled=true),
+          MenuItem(value="clear", label="Clear all", icon=some(IconName.Trash), divider=true, destructive=true)
+        ])
+        MenubarMenu(id="view-menu", label="View", select=act, testId="view", items=[
+          MenuItem(value="wrap", label="Wrap lines", checked=some(wrap)),
+          MenuItem(value="orbit", label="orbit.md", heading="Recent")
+        ])
       Text(value=`Chose ${did}`, tone=TextTone.Muted, testId="did")
+      Text(value=(wrap ? "Lines wrap" : "Lines run on"), tone=TextTone.Muted, testId="wraps")
 
 component SignInSection:
   state said = ""

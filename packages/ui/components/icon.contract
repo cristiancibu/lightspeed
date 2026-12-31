@@ -1,7 +1,7 @@
 // Paths from Lucide (see THIRD_PARTY.md). The icon takes the text colour around it.
-enum IconName = Check | Close | Plus | Minus | Search | ChevronDown | ChevronUp | ChevronRight | ArrowLeft | ArrowRight | Info | Settings | LogOut | User | Mail | Lock | Alert | CircleCheck | CircleX | More | Sun | Moon | Copy | Star | Pencil | Menu | Link | ChevronLeft | ArrowUp | Eye | EyeOff | Calendar | Package | Send | Dollar | Image | Camera | Paperclip | Mic | AudioLines | Fuel | Droplet | Truck | Gauge | Clock | Bell | Pause | Play | TrendingUp | Users | CreditCard
+enum IconName = Check | Close | Plus | Minus | Search | ChevronDown | ChevronUp | ChevronRight | ArrowLeft | ArrowRight | Info | Settings | LogOut | User | Mail | Lock | Alert | CircleCheck | CircleX | More | Sun | Moon | Copy | Star | Pencil | Menu | Link | ChevronLeft | ArrowUp | Eye | EyeOff | Calendar | Package | Send | Dollar | Image | Camera | Paperclip | Mic | AudioLines | Fuel | Droplet | Truck | Gauge | Clock | Bell | Pause | Play | TrendingUp | Users | CreditCard | Trash | Share
 
-fn later(name: IconName) -> bool = name == IconName.ChevronLeft || name == IconName.ArrowUp || name == IconName.Eye || name == IconName.EyeOff || name == IconName.Calendar || name == IconName.Package || name == IconName.Send || name == IconName.Dollar || name == IconName.Image || name == IconName.Camera || name == IconName.Paperclip || name == IconName.Mic || name == IconName.AudioLines || name == IconName.Fuel || name == IconName.Droplet || name == IconName.Truck || name == IconName.Gauge || name == IconName.Clock || name == IconName.Bell || name == IconName.Pause || name == IconName.Play || name == IconName.TrendingUp || name == IconName.Users || name == IconName.CreditCard
+fn later(name: IconName) -> bool = name == IconName.ChevronLeft || name == IconName.ArrowUp || name == IconName.Eye || name == IconName.EyeOff || name == IconName.Calendar || name == IconName.Package || name == IconName.Send || name == IconName.Dollar || name == IconName.Image || name == IconName.Camera || name == IconName.Paperclip || name == IconName.Mic || name == IconName.AudioLines || name == IconName.Fuel || name == IconName.Droplet || name == IconName.Truck || name == IconName.Gauge || name == IconName.Clock || name == IconName.Bell || name == IconName.Pause || name == IconName.Play || name == IconName.TrendingUp || name == IconName.Users || name == IconName.CreditCard || name == IconName.Trash || name == IconName.Share
 
 // Give `label` when the icon stands alone; without one it is decoration. iOS and
 // macOS draw an icon whose name isn't written out from at most 32 shapes, so
@@ -68,6 +68,10 @@ component Icon(name: IconName, size: number = 20, label: string = ""):
           path(d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M5 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75")
         elif name == IconName.CreditCard:
           path(d="M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM2 10h20")
+        elif name == IconName.Trash:
+          path(d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6")
+        elif name == IconName.Share:
+          path(d="M12 2v13M16 6l-4-4-4 4M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8")
     else:
       svg(
         width=size, height=size, viewBox="0 0 24 24", fill="none", stroke="currentColor",
